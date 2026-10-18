@@ -46,7 +46,7 @@ export function NumberCompareGame({ onCorrect }: { onCorrect?: () => void } = {}
 
   return (
     <div className="flex flex-col items-center gap-8 py-6">
-      <p className="text-2xl font-black text-orange-700">
+      <p className="kids-title text-center text-xl">
         Tap the {round.askBigger ? 'BIGGER' : 'SMALLER'} number!
       </p>
       <div className="flex gap-6">
@@ -55,20 +55,23 @@ export function NumberCompareGame({ onCorrect }: { onCorrect?: () => void } = {}
             key={`${value}-${index}`}
             type="button"
             onClick={() => pick(value)}
-            className="flex h-28 w-28 items-center justify-center rounded-[2rem] bg-gradient-to-br from-orange-400 to-amber-500 text-5xl font-black text-white shadow-xl transition active:scale-95"
+            aria-label={`Number ${value}`}
+            className="kids-answer kids-answer--flush kids-card--adventure h-28 w-28 text-5xl"
           >
             {value}
           </button>
         ))}
       </div>
-      {feedback === 'correct' && (
-        <p className="flex items-center gap-2 text-xl font-bold text-emerald-600">
-          <PartyPopper className="h-6 w-6" /> Yay! Great job!
-        </p>
-      )}
-      {feedback === 'wrong' && <p className="text-xl font-bold text-rose-500">Try again!</p>}
-      <p className="flex items-center gap-2 text-lg font-bold text-amber-600">
-        <Sparkles className="h-5 w-5" /> Stars: {score}
+      <p role="status" aria-live="polite" className="text-xl font-black">
+        {feedback === 'correct' && (
+          <span className="flex items-center gap-2 text-[var(--k-green)]">
+            <PartyPopper aria-hidden="true" className="h-6 w-6" /> Yay! Great job!
+          </span>
+        )}
+        {feedback === 'wrong' && <span className="text-[#b3261e]">Try again!</span>}
+      </p>
+      <p className="flex items-center gap-2 text-lg font-black text-[#b45309]">
+        <Sparkles aria-hidden="true" className="h-5 w-5" /> Stars: {score}
       </p>
     </div>
   );

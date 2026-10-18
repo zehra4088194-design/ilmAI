@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
 import { Flame, Lock, Star, Trophy } from 'lucide-react';
+import { KidsPageHeader } from '@/components/features/kids/kidsUI';
 
 export const metadata = { title: 'Rewards | ilm AI Kids' };
 
@@ -25,26 +26,23 @@ export default async function KidsRewardsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-black text-violet-700 dark:text-violet-200">Rewards / Achievement Room 🏆</h1>
-        <p className="text-sm font-semibold text-violet-500/80 dark:text-violet-300/70">Look at everything you&apos;ve earned!</p>
-      </div>
+      <KidsPageHeader title="Rewards / Achievement Room" emoji="🏆" subtitle="Look at everything you've earned!" />
 
       <div className="grid grid-cols-3 gap-3">
-        <div className="flex flex-col items-center gap-1 rounded-[1.75rem] bg-gradient-to-br from-amber-400 to-yellow-500 p-4 text-center shadow-lg">
-          <Star className="h-6 w-6 text-white" />
-          <span className="text-xl font-black text-white">{profile?.xp || 0}</span>
-          <span className="text-[10px] font-bold text-white/80">Stars</span>
+        <div className="kids-card kids-card--adventure flex flex-col items-center gap-1 p-4 text-center">
+          <Star aria-hidden="true" className="h-6 w-6" fill="currentColor" />
+          <span className="text-xl font-black">{profile?.xp || 0}</span>
+          <span className="text-[10px] font-bold text-white/90">Stars</span>
         </div>
-        <div className="flex flex-col items-center gap-1 rounded-[1.75rem] bg-gradient-to-br from-orange-400 to-red-500 p-4 text-center shadow-lg">
-          <Flame className="h-6 w-6 text-white" />
-          <span className="text-xl font-black text-white">{profile?.streak || 0}</span>
-          <span className="text-[10px] font-bold text-white/80">Day Streak</span>
+        <div className="kids-card kids-card--pink flex flex-col items-center gap-1 p-4 text-center">
+          <Flame aria-hidden="true" className="h-6 w-6" fill="currentColor" />
+          <span className="text-xl font-black">{profile?.streak || 0}</span>
+          <span className="text-[10px] font-bold text-white/90">Day Streak</span>
         </div>
-        <div className="flex flex-col items-center gap-1 rounded-[1.75rem] bg-gradient-to-br from-emerald-400 to-teal-500 p-4 text-center shadow-lg">
-          <Trophy className="h-6 w-6 text-white" />
-          <span className="text-xl font-black text-white">{earnedIds.size}</span>
-          <span className="text-[10px] font-bold text-white/80">Badges</span>
+        <div className="kids-card kids-card--green flex flex-col items-center gap-1 p-4 text-center">
+          <Trophy aria-hidden="true" className="h-6 w-6" />
+          <span className="text-xl font-black">{earnedIds.size}</span>
+          <span className="text-[10px] font-bold text-white/90">Badges</span>
         </div>
       </div>
 
@@ -54,19 +52,22 @@ export default async function KidsRewardsPage() {
           return (
             <div
               key={achievement.id}
-              className={`flex flex-col items-center gap-2 rounded-[1.75rem] p-4 text-center shadow-lg ${
-                isEarned ? 'bg-gradient-to-br from-amber-400 to-orange-500' : 'bg-white/60 opacity-60 dark:bg-white/5'
-              }`}
+              className={`flex flex-col items-center gap-2 p-4 text-center ${isEarned ? 'kids-card kids-card--purple' : 'kids-panel'}`}
             >
-              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white/25">
-                {isEarned ? <Trophy className="h-6 w-6 text-white" /> : <Lock className="text-muted-foreground h-5 w-5" />}
+              <span
+                aria-hidden="true"
+                className={`flex h-12 w-12 items-center justify-center rounded-full ${isEarned ? 'bg-white/25' : 'bg-[var(--k-cream-deep)]'}`}
+              >
+                {isEarned ? <Trophy className="h-6 w-6 text-white" /> : <Lock className="h-5 w-5 text-[var(--k-ink-soft)]" />}
               </span>
-              <span className={`text-xs font-black ${isEarned ? 'text-white' : ''}`}>{achievement.name}</span>
-              <span className={`text-[10px] ${isEarned ? 'text-white/85' : 'text-muted-foreground'}`}>{achievement.description}</span>
+              <span className={`text-xs font-black ${isEarned ? '' : 'text-[var(--k-ink)]'}`}>{achievement.name}</span>
+              <span className={`text-[10px] font-semibold ${isEarned ? 'text-white/90' : 'text-[var(--k-ink-soft)]'}`}>
+                {achievement.description}
+              </span>
             </div>
           );
         })}
-        {list.length === 0 && <p className="text-muted-foreground col-span-full text-center text-sm">No badges set up yet.</p>}
+        {list.length === 0 && <p className="kids-sub col-span-full text-center">No badges set up yet.</p>}
       </div>
     </div>
   );

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Check } from 'lucide-react';
 import { logKidsActivity } from '@/lib/kids/logActivity';
+import { KidsPanel } from './kidsUI';
 
 interface Lesson {
   id: string;
@@ -36,25 +37,23 @@ export function LessonReader({ lessons, category }: { lessons: Lesson[]; categor
   if (active) {
     return (
       <div className="mx-auto max-w-md space-y-5">
-        <button
-          type="button"
-          onClick={() => setActiveId(null)}
-          className="flex items-center gap-1.5 rounded-full bg-white/80 px-4 py-2 text-sm font-bold text-violet-700 shadow-md dark:bg-white/10 dark:text-violet-200"
-        >
-          <ArrowLeft className="h-4 w-4" /> All lessons
+        <button type="button" onClick={() => setActiveId(null)} className="kids-btn kids-btn--soft">
+          <ArrowLeft aria-hidden="true" className="h-4 w-4" /> All lessons
         </button>
-        <div className="rounded-[2rem] bg-white/85 p-6 text-center shadow-xl dark:bg-white/5">
-          <p className="text-6xl">{active.emoji}</p>
-          <p className="mt-3 text-lg font-black text-violet-700 dark:text-violet-200">{active.title}</p>
-          <p className="text-muted-foreground mt-3 text-sm leading-relaxed">{active.content}</p>
-        </div>
+        <KidsPanel className="p-6 text-center">
+          <p aria-hidden="true" className="text-6xl">
+            {active.emoji}
+          </p>
+          <p className="kids-title mt-3 text-lg">{active.title}</p>
+          <p className="kids-sub mt-3 text-sm leading-relaxed">{active.content}</p>
+        </KidsPanel>
         <button
           type="button"
           onClick={markRead}
           disabled={done.has(active.id)}
-          className="mx-auto flex items-center gap-2 rounded-full bg-emerald-600 px-6 py-2.5 text-sm font-bold text-white shadow-md disabled:opacity-60"
+          className={`kids-btn ${done.has(active.id) ? 'kids-btn--success' : 'kids-btn--primary'} mx-auto`}
         >
-          <Check className="h-4 w-4" /> {done.has(active.id) ? `Read! +${active.xp_reward} stars` : "I read it!"}
+          <Check aria-hidden="true" className="h-4 w-4" /> {done.has(active.id) ? `Read! +${active.xp_reward} stars` : 'I read it!'}
         </button>
       </div>
     );
@@ -69,24 +68,30 @@ export function LessonReader({ lessons, category }: { lessons: Lesson[]; categor
     <div className="space-y-6">
       {Object.entries(grouped).map(([cat, items]) => (
         <div key={cat}>
-          <p className="mb-2 text-sm font-black text-violet-600 dark:text-violet-300">{CATEGORY_LABELS[cat] || cat}</p>
+          <p className="kids-label mb-2 px-1">{CATEGORY_LABELS[cat] || cat}</p>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {items.map((lesson) => (
               <button
                 key={lesson.id}
                 type="button"
                 onClick={() => setActiveId(lesson.id)}
-                className="flex flex-col items-center gap-2 rounded-[1.75rem] bg-gradient-to-br from-emerald-500 to-teal-600 p-4 text-center shadow-lg transition active:scale-95"
+                className="kids-card kids-card--green flex flex-col items-center gap-2 p-4 text-center"
               >
-                <span className="text-3xl">{lesson.emoji}</span>
-                <span className="text-xs font-black text-white">{lesson.title}</span>
-                {done.has(lesson.id) && <Check className="h-3.5 w-3.5 text-white" />}
+                <span aria-hidden="true" className="text-3xl">
+                  {lesson.emoji}
+                </span>
+                <span className="text-xs font-black">{lesson.title}</span>
+                {done.has(lesson.id) && (
+                  <span className="flex items-center gap-1 text-[10px] font-black text-white/90">
+                    <Check aria-hidden="true" className="h-3 w-3" /> Read
+                  </span>
+                )}
               </button>
             ))}
           </div>
         </div>
       ))}
-      {lessons.length === 0 && <p className="text-muted-foreground text-sm">No lessons yet.</p>}
+      {lessons.length === 0 && <p className="kids-sub">No lessons yet.</p>}
     </div>
   );
 }

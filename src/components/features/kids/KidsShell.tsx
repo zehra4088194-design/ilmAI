@@ -2,17 +2,31 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { createContext, useContext, useState, type ReactNode } from 'react';
 import { motion } from 'framer-motion';
-import { Flame, Sparkles, Star } from 'lucide-react';
-import type { ReactNode } from 'react';
-import { KIDS_NAV } from './kidsNav';
+import { Flame, Rocket, Search, Star } from 'lucide-react';
+import { KIDS_NAV, KIDS_NAV_GROUPS } from './kidsNav';
+
+const KidsSearchContext = createContext<string>('');
+
+/** The header search box lives in the shell, but the home dashboard's lesson cards need to
+ * filter on it too — so the query is published here instead of duplicated per page. */
+export function useKidsSearch(): string {
+  return useContext(KidsSearchContext);
+}
+
+/** Loose so pages can filter their own lesson objects, not just the raw KIDS_NAV entries. */
+export function matchesKidsQuery(item: { label: string; keywords: string; group: string }, query: string): boolean {
+  const q = query.trim().toLowerCase();
+  if (!q) return true;
+  return `${item.label} ${item.keywords} ${item.group}`.toLowerCase().includes(q);
+}
 
 /**
- * Persistent shell for every /kids/* page — top bar (name + Star/Streak pills + switch
- * to full app) and a nav (bottom pill-bar on mobile, left rail on desktop) covering
- * exactly the requested kids sections, nothing else. Zero shared chrome with the main
- * app's DashboardShell, matching the original KidsDashboardShell's visual language
- * (bright gradients, big rounded shapes, floating emoji) but now multi-route.
+ * Persistent chrome for every /kids/* page: header (mascot avatar, stars, streak, section
+ * search), a grouped learning-section rail on desktop, and the same sections as a scrollable bar on
+ * phones. Colours come from src/styles/kids.css so the zone keeps its look whatever app theme
+ * the student has picked. Shares no chrome with the main DashboardShell.
  */
 export function KidsShell({
   studentName,
@@ -26,91 +40,122 @@ export function KidsShell({
   children: ReactNode;
 }) {
   const pathname = usePathname();
+  const [query, setQuery] = useState('');
+
+  const isActive = (href: string) => (href === '/kids' ? pathname === '/kids' : pathname?.startsWith(href));
+  const railItems = KIDS_NAV.filter((item) => item.key !== 'home' && matchesKidsQuery(item, query));
 
   return (
-    <div className="relative min-h-screen bg-gradient-to-b from-sky-100 via-violet-50 to-amber-50 dark:from-sky-950 dark:via-violet-950 dark:to-amber-950">
-      <div className="mx-auto flex min-h-screen max-w-6xl">
-        {/* Desktop left rail */}
-        <nav className="sticky top-0 hidden h-screen w-44 shrink-0 flex-col gap-1 overflow-y-auto border-r border-white/40 p-3 lg:flex dark:border-white/10">
-          {KIDS_NAV.map((item) => {
-            const active = item.href === '/kids' ? pathname === '/kids' : pathname?.startsWith(item.href);
-            return (
-              <Link
-                key={item.key}
-                href={item.href}
-                className={`flex items-center gap-2 rounded-2xl px-3 py-2.5 text-sm font-bold transition ${
-                  active
-                    ? 'bg-violet-600 text-white shadow-lg'
-                    : 'text-violet-700/80 hover:bg-white/70 dark:text-violet-200/80 dark:hover:bg-white/10'
-                }`}
+    <div className="kids-scope min-h-screen">
+      <KidsSearchContext.Provider value={query}>
+        <header className="kids-header sticky top-0 z-30">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3">
+            <Link href="/kids" className="flex shrink-0 items-center gap-2">
+              <span
+                aria-hidden="true"
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-[linear-gradient(160deg,var(--k-purple-bright),var(--k-purple))] text-2xl shadow-md"
               >
-                <span className="text-xl">{item.emoji}</span> {item.label}
-              </Link>
-            );
-          })}
-        </nav>
+                🦉
+              </span>
+              <span className="hidden text-lg font-black text-[var(--k-ink)] sm:block">ilm AI Kids</span>
+            </Link>
 
-        <div className="flex-1 px-4 pt-5 pb-24 lg:pb-8">
-          {/* Top bar */}
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <p className="text-lg font-black text-violet-700 dark:text-violet-200">Hi {studentName}! 👋</p>
-              <Link
-                href="/dashboard"
-                className="text-xs text-violet-500/60 underline hover:text-violet-600 dark:text-violet-300/50"
-              >
-                I&apos;m not a kid — switch to the full app
-              </Link>
-            </div>
-            <div className="flex items-center gap-2">
-              <motion.span
-                initial={{ scale: 0.9, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                className="flex items-center gap-1.5 rounded-full bg-white/85 px-3 py-1.5 shadow-md dark:bg-white/10"
-              >
-                <Star className="h-4 w-4 text-amber-500" />
-                <span className="text-sm font-black text-amber-600 dark:text-amber-300">{xp}</span>
-              </motion.span>
-              <motion.span
-                initial={{ scale: 0.9, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                transition={{ delay: 0.05 }}
-                className="flex items-center gap-1.5 rounded-full bg-white/85 px-3 py-1.5 shadow-md dark:bg-white/10"
-              >
-                <Flame className="h-4 w-4 text-orange-500" />
-                <span className="text-sm font-black text-orange-600 dark:text-orange-300">{streak}</span>
-              </motion.span>
+            <form role="search" className="order-last flex w-full items-center gap-2 sm:order-none sm:w-auto sm:flex-1" onSubmit={(e) => e.preventDefault()}>
+              <label htmlFor="kids-section-search" className="sr-only">
+                Search lessons and games
+              </label>
+              <input
+                id="kids-section-search"
+                type="search"
+                name="q"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search lessons…"
+                className="kids-search"
+              />
+              <Search aria-hidden="true" className="h-5 w-5 shrink-0 text-[var(--k-ink-soft)]" />
+            </form>
+
+            <p className="order-last w-full text-sm font-bold text-[var(--k-ink-soft)] sm:order-none sm:w-auto">
+              Hi {studentName}! 👋
+            </p>
+
+            <div className="flex shrink-0 items-center gap-2">
+              <span className="kids-stat kids-stat--stars">
+                <Star aria-hidden="true" className="h-4 w-4" fill="currentColor" />
+                <span className="sr-only">Stars earned</span>
+                {xp}
+              </span>
+              <span className="kids-stat kids-stat--streak">
+                <Flame aria-hidden="true" className="h-4 w-4" fill="currentColor" />
+                <span className="sr-only">Day streak</span>
+                {streak}
+              </span>
             </div>
           </div>
+        </header>
 
-          <motion.div key={pathname} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
-            {children}
-          </motion.div>
+        <div className="mx-auto flex max-w-7xl gap-6 px-4">
+          <aside className="hidden w-56 shrink-0 lg:block">
+            <nav aria-label="Kids sections" className="sticky top-24 flex max-h-[calc(100vh-7rem)] flex-col gap-4 overflow-y-auto py-6">
+              {railItems.length === 0 && <p className="kids-sub px-3">Nothing here matches “{query}”.</p>}
+              {KIDS_NAV_GROUPS.map((group) => {
+                const items = railItems.filter((item) => item.group === group.key);
+                if (items.length === 0) return null;
+                return (
+                  <div key={group.key}>
+                    <p className="kids-label px-3 pb-1">{group.label}</p>
+                    <ul className="flex flex-col gap-1">
+                      {items.map((item) => (
+                        <li key={item.key}>
+                          <Link
+                            href={item.href}
+                            className="kids-navlink"
+                            data-active={isActive(item.href) || undefined}
+                            aria-current={isActive(item.href) ? 'page' : undefined}
+                          >
+                            <span aria-hidden="true" className="text-xl">
+                              {item.emoji}
+                            </span>
+                            {item.label}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                );
+              })}
 
-          <p className="mt-8 hidden items-center justify-center gap-1.5 text-center text-sm font-semibold text-violet-500/70 lg:flex dark:text-violet-300/60">
-            <Sparkles className="h-4 w-4" /> A special zone just for you!
-          </p>
+              <Link href="/dashboard" className="kids-navlink">
+                <Rocket aria-hidden="true" className="h-4 w-4" /> I&apos;m not a kid — full app
+              </Link>
+            </nav>
+          </aside>
+
+          <main className="min-w-0 flex-1 py-6 pb-28 lg:pb-10">
+            <motion.div key={pathname} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
+              {children}
+            </motion.div>
+          </main>
         </div>
-      </div>
 
-      {/* Mobile bottom nav */}
-      <nav className="fixed inset-x-0 bottom-0 z-20 flex gap-1 overflow-x-auto border-t border-white/40 bg-white/90 px-2 py-2 backdrop-blur lg:hidden dark:border-white/10 dark:bg-slate-900/90">
-        {KIDS_NAV.map((item) => {
-          const active = item.href === '/kids' ? pathname === '/kids' : pathname?.startsWith(item.href);
-          return (
+        <nav aria-label="Kids sections" className="kids-mobilebar fixed inset-x-0 bottom-0 z-20 flex gap-1 overflow-x-auto px-2 py-2 lg:hidden">
+          {KIDS_NAV.filter((item) => matchesKidsQuery(item, query)).map((item) => (
             <Link
               key={item.key}
               href={item.href}
-              className={`flex shrink-0 flex-col items-center gap-0.5 rounded-xl px-3 py-1.5 text-[10px] font-bold ${
-                active ? 'bg-violet-600 text-white' : 'text-violet-700/70 dark:text-violet-200/70'
-              }`}
+              className="kids-navlink kids-navlink--tile shrink-0"
+              data-active={isActive(item.href) || undefined}
+              aria-current={isActive(item.href) ? 'page' : undefined}
             >
-              <span className="text-lg">{item.emoji}</span>
+              <span aria-hidden="true" className="text-lg">
+                {item.emoji}
+              </span>
               {item.label}
             </Link>
-          );
-        })}
-      </nav>
+          ))}
+        </nav>
+      </KidsSearchContext.Provider>
     </div>
   );
 }

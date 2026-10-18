@@ -64,17 +64,19 @@ export function UrduWordPictureMatchGame({ onCorrect }: { onCorrect?: () => void
 
   return (
     <div className="flex flex-col items-center gap-8 py-6">
-      <p className="text-center text-2xl font-black text-emerald-700">
+      <p className="kids-title text-center text-xl">
         What is this called in Urdu? <span className="block text-lg">اردو میں اسے کیا کہتے ہیں؟</span>
       </p>
-      <div className="rounded-[2rem] bg-emerald-50 p-8 text-7xl shadow-inner dark:bg-emerald-950/30">{round.target.emoji}</div>
+      <div aria-hidden="true" className="kids-panel p-8 text-7xl">
+        {round.target.emoji}
+      </div>
       <div className="grid grid-cols-2 gap-4">
-        {round.options.map((item, index) => (
+        {round.options.map((item) => (
           <button
-            key={`${item.english}-${index}`}
+            key={item.english}
             type="button"
             onClick={() => pick(item.english)}
-            className="flex w-32 flex-col items-center gap-1 rounded-3xl bg-gradient-to-br from-emerald-400 to-teal-600 px-3 py-4 text-white shadow-lg transition active:scale-95"
+            className="kids-answer kids-card--green flex w-32 flex-col items-center gap-1 px-3 py-4"
           >
             <span className={`${notoNastaliqUrdu.className} text-3xl leading-none`} dir="rtl" lang="ur">
               {item.urdu}
@@ -83,14 +85,16 @@ export function UrduWordPictureMatchGame({ onCorrect }: { onCorrect?: () => void
           </button>
         ))}
       </div>
-      {feedback === 'correct' && (
-        <p className="flex items-center gap-2 text-xl font-bold text-emerald-600">
-          <PartyPopper className="h-6 w-6" /> Yay! شاباش!
-        </p>
-      )}
-      {feedback === 'wrong' && <p className="text-xl font-bold text-rose-500">Try again! / پھر کوشش کرو!</p>}
-      <p className="flex items-center gap-2 text-lg font-bold text-amber-600">
-        <Sparkles className="h-5 w-5" /> Stars: {score}
+      <p role="status" aria-live="polite" className="text-xl font-black">
+        {feedback === 'correct' && (
+          <span className="flex items-center gap-2 text-[var(--k-green)]">
+            <PartyPopper aria-hidden="true" className="h-6 w-6" /> Yay! شاباش!
+          </span>
+        )}
+        {feedback === 'wrong' && <span className="text-[#b3261e]">Try again! / پھر کوشش کرو!</span>}
+      </p>
+      <p className="flex items-center gap-2 text-lg font-black text-[#b45309]">
+        <Sparkles aria-hidden="true" className="h-5 w-5" /> Stars: {score}
       </p>
     </div>
   );

@@ -86,11 +86,10 @@ export function MemoryMatchGame({ theme = 'animals', onCorrect }: { theme?: stri
             type="button"
             onClick={() => flip(card.id)}
             disabled={card.matched}
-            className={`flex h-16 w-16 items-center justify-center rounded-2xl text-3xl shadow-lg transition active:scale-95 sm:h-20 sm:w-20 ${
-              card.flipped || card.matched
-                ? 'bg-white dark:bg-white/10'
-                : 'bg-gradient-to-br from-fuchsia-400 to-purple-600'
-            }`}
+            aria-label={card.flipped || card.matched ? card.emoji : 'Hidden card'}
+            className={`kids-answer kids-answer--flush text-3xl ${
+              card.matched ? 'kids-card--green' : card.flipped ? 'kids-panel kids-answer--light' : 'kids-card--purple'
+            } h-16 w-16 sm:h-20 sm:w-20`}
           >
             {card.flipped || card.matched ? card.emoji : ''}
           </button>
@@ -99,20 +98,16 @@ export function MemoryMatchGame({ theme = 'animals', onCorrect }: { theme?: stri
 
       {allMatched ? (
         <div className="flex flex-col items-center gap-2">
-          <p className="flex items-center gap-2 text-xl font-bold text-emerald-600">
-            <PartyPopper className="h-6 w-6" /> All matched in {moves} moves!
+          <p role="status" className="flex items-center gap-2 text-xl font-black text-[var(--k-green)]">
+            <PartyPopper aria-hidden="true" className="h-6 w-6" /> All matched in {moves} moves!
           </p>
-          <button
-            type="button"
-            onClick={reset}
-            className="rounded-full bg-violet-600 px-5 py-2 text-sm font-bold text-white shadow-md"
-          >
+          <button type="button" onClick={reset} className="kids-btn kids-btn--primary">
             Play again
           </button>
         </div>
       ) : (
-        <p className="flex items-center gap-2 text-lg font-bold text-amber-600">
-          <Sparkles className="h-5 w-5" /> Moves: {moves}
+        <p className="flex items-center gap-2 text-lg font-black text-[#b45309]">
+          <Sparkles aria-hidden="true" className="h-5 w-5" /> Moves: {moves}
         </p>
       )}
     </div>

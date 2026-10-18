@@ -3,6 +3,7 @@
 import { useState, type ComponentType } from 'react';
 import { useRouter } from 'next/navigation';
 import { logKidsActivity } from '@/lib/kids/logActivity';
+import { KidsPageHeader, KidsPanel, KidsPillBar } from './kidsUI';
 
 interface GameTab {
   key: string;
@@ -14,10 +15,9 @@ interface GameTab {
 }
 
 /**
- * Shared shell for kids sections that host one or more of the existing kids-zone
- * mini-games (English, Maths, Urdu) — a segmented tab switcher plus the active game,
- * wired so every correct answer logs XP via logKidsActivity/awardXp instead of just
- * incrementing local score like the old kids-zone screens did.
+ * Shared shell for kids sections that host one or more mini-games (English, Maths, Urdu) —
+ * a segmented pill switcher plus the active game, wired so every correct answer logs XP via
+ * logKidsActivity/awardXp instead of only incrementing local score.
  */
 export function GameTabsSection({ title, subtitle, tabs }: { title: string; subtitle: string; tabs: GameTab[] }) {
   const [activeKey, setActiveKey] = useState(tabs[0]?.key);
@@ -35,33 +35,13 @@ export function GameTabsSection({ title, subtitle, tabs }: { title: string; subt
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-black text-violet-700 dark:text-violet-200">{title}</h1>
-        <p className="text-sm font-semibold text-violet-500/80 dark:text-violet-300/70">{subtitle}</p>
-      </div>
+      <KidsPageHeader title={title} subtitle={subtitle} />
 
-      {tabs.length > 1 && (
-        <div className="flex flex-wrap gap-2">
-          {tabs.map((tab) => (
-            <button
-              key={tab.key}
-              type="button"
-              onClick={() => setActiveKey(tab.key)}
-              className={`flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-black transition ${
-                tab.key === activeKey
-                  ? 'bg-violet-600 text-white shadow-md'
-                  : 'bg-white/70 text-violet-700/80 dark:bg-white/10 dark:text-violet-200/80'
-              }`}
-            >
-              <span>{tab.emoji}</span> {tab.label}
-            </button>
-          ))}
-        </div>
-      )}
+      {tabs.length > 1 && <KidsPillBar items={tabs} activeKey={activeKey} onSelect={setActiveKey} label="Choose a game" />}
 
-      <div className="rounded-[2rem] bg-white/80 p-4 shadow-xl dark:bg-white/5">
+      <KidsPanel>
         <active.Component onCorrect={handleCorrect} />
-      </div>
+      </KidsPanel>
     </div>
   );
 }

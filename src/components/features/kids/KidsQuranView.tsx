@@ -73,82 +73,77 @@ export function KidsQuranView({
   return (
     <div className="mx-auto max-w-md space-y-5">
       <div>
-        <h1 className="flex items-center gap-2 text-2xl font-black text-violet-700 dark:text-violet-200">
-          <BookOpenText className="h-6 w-6 text-emerald-500" /> Quran Class 📗
+        <h1 className="kids-title flex items-center gap-2 text-xl">
+          <BookOpenText aria-hidden="true" className="h-6 w-6 text-[var(--k-green)]" /> Quran Class 📗
         </h1>
-        <p className="text-sm font-semibold text-violet-500/80 dark:text-violet-300/70">
-          Your daily morning recitation class.
-        </p>
+        <p className="kids-sub">Your daily morning recitation class.</p>
       </div>
 
       {groups.length === 0 ? (
-        <div className="rounded-[2rem] bg-white/80 p-6 text-center shadow-xl dark:bg-white/5">
-          <p className="text-4xl">📗</p>
-          <p className="mt-2 text-sm font-semibold">No Quran class yet</p>
-          <p className="text-muted-foreground mt-1 text-xs">Ask your parent to add you to a Quran group.</p>
+        <div className="kids-panel p-6 text-center">
+          <p aria-hidden="true" className="text-4xl">
+            📗
+          </p>
+          <p className="mt-2 text-sm font-bold text-[var(--k-ink)]">No Quran class yet</p>
+          <p className="mt-1 text-xs font-semibold text-[var(--k-ink-soft)]">Ask your parent to add you to a Quran group.</p>
         </div>
       ) : (
         groups.map((group) => {
           const status = classStatus(group, attendance.attendedToday);
           return (
-            <div key={group.id} className="space-y-4 rounded-[2rem] bg-white/85 p-5 shadow-xl dark:bg-white/5">
+            <div key={group.id} className="kids-panel space-y-4 p-5">
               <div>
-                <p className="text-lg font-black text-violet-700 dark:text-violet-200">{group.name}</p>
-                <p className="text-muted-foreground flex items-center gap-1.5 text-xs">
-                  <Clock className="h-3.5 w-3.5" />
+                <p className="text-lg font-black text-[var(--k-ink)]">{group.name}</p>
+                <p className="flex items-center gap-1.5 text-xs font-semibold text-[var(--k-ink-soft)]">
+                  <Clock aria-hidden="true" className="h-3.5 w-3.5" />
                   {group.session_time} · {group.days_of_week.map((d) => DAY_LABELS[d - 1]).join(', ')} · with {group.teacher_name}
                 </p>
               </div>
 
-              <div className="rounded-2xl bg-emerald-500/10 p-3">
-                <p className="text-[11px] font-black text-emerald-700 dark:text-emerald-300">Today's Lesson</p>
-                <p className="text-sm font-semibold">{group.current_lesson || 'Your teacher hasn\'t set today\'s lesson yet.'}</p>
+              <div className="kids-panel kids-panel--flat p-3">
+                <p className="text-[11px] font-black text-[var(--k-green)]">Today&apos;s Lesson</p>
+                <p className="text-sm font-semibold text-[var(--k-ink)]">
+                  {group.current_lesson || 'Your teacher hasn\'t set today\'s lesson yet.'}
+                </p>
               </div>
 
               <div
-                className={`rounded-2xl p-3 text-sm font-bold ${
+                className={`p-3 text-sm font-bold ${
                   status.tone === 'green'
-                    ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                    ? 'bg-[#e2f6ec] text-[var(--k-green)]'
                     : status.tone === 'amber'
-                      ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
-                      : 'bg-muted text-muted-foreground'
-                }`}
+                      ? 'bg-[#fff1d6] text-[#8a5000]'
+                      : 'bg-[var(--k-cream-deep)] text-[var(--k-ink-soft)]'
+                } rounded-2xl`}
               >
                 {status.label}
               </div>
 
-              <button
-                type="button"
-                disabled={group.status !== 'active'}
-                onClick={() => setActiveGroup(group)}
-                className="flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-emerald-500 to-teal-600 py-3 text-sm font-black text-white shadow-lg disabled:opacity-50"
-              >
-                <Phone className="h-4 w-4" /> Join Class
+              <button type="button" disabled={group.status !== 'active'} onClick={() => setActiveGroup(group)} className="kids-btn kids-btn--success w-full">
+                <Phone aria-hidden="true" className="h-4 w-4" /> Join Class
               </button>
             </div>
           );
         })
       )}
 
-      <div className="rounded-[2rem] bg-white/85 p-5 shadow-xl dark:bg-white/5">
-        <p className="text-sm font-black text-violet-700 dark:text-violet-200">Reading &amp; Practice</p>
-        <p className="text-muted-foreground mt-1 text-xs">Did you read/practice your Quran lesson today?</p>
+      <div className="kids-panel p-5">
+        <p className="text-sm font-black text-[var(--k-ink)]">Reading &amp; Practice</p>
+        <p className="mt-1 text-xs font-semibold text-[var(--k-ink-soft)]">Did you read/practice your Quran lesson today?</p>
         <button
           type="button"
           onClick={markPractice}
           disabled={practiceDone || saving}
-          className={`mt-3 flex w-full items-center justify-center gap-2 rounded-full py-2.5 text-sm font-black text-white shadow-md disabled:opacity-70 ${
-            practiceDone ? 'bg-emerald-500' : 'bg-violet-600'
-          }`}
+          className={`kids-btn mt-3 w-full ${practiceDone ? 'kids-btn--success' : 'kids-btn--primary'}`}
         >
-          <Check className="h-4 w-4" /> {practiceDone ? 'Done for today!' : 'I practiced today!'}
+          <Check aria-hidden="true" className="h-4 w-4" /> {practiceDone ? 'Done for today!' : 'I practiced today!'}
         </button>
       </div>
 
-      <div className="rounded-[2rem] bg-white/85 p-5 shadow-xl dark:bg-white/5">
-        <p className="text-sm font-black text-violet-700 dark:text-violet-200">Attendance</p>
-        <p className="mt-1 text-3xl font-black text-emerald-600">{attendance.thisMonthCount}</p>
-        <p className="text-muted-foreground text-xs">classes attended this month</p>
+      <div className="kids-panel p-5">
+        <p className="text-sm font-black text-[var(--k-ink)]">Attendance</p>
+        <p className="mt-1 text-3xl font-black text-[var(--k-green)]">{attendance.thisMonthCount}</p>
+        <p className="text-xs font-semibold text-[var(--k-ink-soft)]">classes attended this month</p>
       </div>
     </div>
   );

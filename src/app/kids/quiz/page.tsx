@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import Link from 'next/link';
 import { McqDeck } from '@/components/features/kids/McqDeck';
+import { KidsPageHeader, KidsPanel } from '@/components/features/kids/kidsUI';
 
 export const metadata = { title: 'Interactive Quizzes | ilm AI Kids' };
 
@@ -36,24 +37,23 @@ export default async function KidsQuizPage({ searchParams }: { searchParams?: Pr
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-black text-violet-700 dark:text-violet-200">Interactive Quizzes ❓</h1>
-        <p className="text-sm font-semibold text-violet-500/80 dark:text-violet-300/70">Pick a subject and test yourself!</p>
-      </div>
+      <KidsPageHeader title="Interactive Quizzes" emoji="❓" subtitle="Pick a subject and test yourself!" />
       <div className="flex flex-wrap gap-2">
         {SUBJECTS.map((s) => (
           <Link
             key={s.key}
             href={s.key === 'all' ? '/kids/quiz' : `/kids/quiz?subject=${s.key}`}
-            className={`flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-black transition ${
-              subject === s.key ? 'bg-violet-600 text-white shadow-md' : 'bg-white/70 text-violet-700/80 dark:bg-white/10 dark:text-violet-200/80'
-            }`}
+            data-active={subject === s.key || undefined}
+            aria-current={subject === s.key ? 'page' : undefined}
+            className="kids-pill"
           >
-            <span>{s.emoji}</span> {s.label}
+            <span aria-hidden="true">{s.emoji}</span> {s.label}
           </Link>
         ))}
       </div>
-      <McqDeck key={subject} items={items} category="quiz" />
+      <KidsPanel>
+        <McqDeck key={subject} items={items} category="quiz" />
+      </KidsPanel>
     </div>
   );
 }

@@ -63,30 +63,31 @@ export function SightWordMatchGame({ onCorrect }: { onCorrect?: () => void } = {
 
   return (
     <div className="flex flex-col items-center gap-8 py-6">
-      <p className="text-2xl font-black text-blue-700">Which picture matches this word?</p>
-      <div className="rounded-[2rem] bg-gradient-to-br from-blue-500 to-indigo-600 px-8 py-5 text-4xl font-black tracking-widest text-white shadow-xl">
-        {round.target.word}
-      </div>
+      <p className="kids-title text-center text-xl">Which picture matches this word?</p>
+      <div className="kids-card kids-card--cyan px-8 py-5 text-4xl font-black tracking-widest">{round.target.word}</div>
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         {round.options.map((option, index) => (
           <button
             key={`${option.word}-${index}`}
             type="button"
             onClick={() => pick(option.word)}
-            className="flex h-20 w-20 items-center justify-center rounded-3xl bg-white text-5xl shadow-lg transition active:scale-95 dark:bg-white/10"
+            aria-label={option.word}
+            className="kids-answer kids-answer--flush kids-panel kids-answer--light h-20 w-20 text-5xl"
           >
             {option.emoji}
           </button>
         ))}
       </div>
-      {feedback === 'correct' && (
-        <p className="flex items-center gap-2 text-xl font-bold text-emerald-600">
-          <PartyPopper className="h-6 w-6" /> Yay! Great job!
-        </p>
-      )}
-      {feedback === 'wrong' && <p className="text-xl font-bold text-rose-500">Try again!</p>}
-      <p className="flex items-center gap-2 text-lg font-bold text-amber-600">
-        <Sparkles className="h-5 w-5" /> Stars: {score}
+      <p role="status" aria-live="polite" className="text-xl font-black">
+        {feedback === 'correct' && (
+          <span className="flex items-center gap-2 text-[var(--k-green)]">
+            <PartyPopper aria-hidden="true" className="h-6 w-6" /> Yay! Great job!
+          </span>
+        )}
+        {feedback === 'wrong' && <span className="text-[#b3261e]">Try again!</span>}
+      </p>
+      <p className="flex items-center gap-2 text-lg font-black text-[#b45309]">
+        <Sparkles aria-hidden="true" className="h-5 w-5" /> Stars: {score}
       </p>
     </div>
   );

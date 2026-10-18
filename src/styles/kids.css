@@ -1,0 +1,392 @@
+/*
+ * ilm AI Kids zone — fixed, playful palette for /kids/* only.
+ *
+ * Deliberately NOT built from the app's hsl() theme tokens: globals.css re-paints
+ * .bg-white / .text-black / .bg-card for every dark theme family, which would flatten a
+ * kid's bright card into the app's dark card colour. Scoping plain hex values under
+ * .kids-scope keeps the zone readable in every theme and touches nothing outside /kids.
+ */
+
+.kids-scope {
+  --k-cream: #fff7ea;
+  --k-cream-deep: #ffedd6;
+  --k-paper: #ffffff;
+  --k-ink: #3b2356;
+  --k-ink-soft: #6e5a85;
+  --k-adventure: #ff8a1f;
+  --k-adventure-bright: #ffc24d;
+  --k-adventure-ink: #4a1d00;
+  --k-night: #2c1a4d;
+  --k-night-bright: #45246e;
+  --k-cyan: #0b8fa8;
+  --k-cyan-bright: #35d0e8;
+  --k-purple: #6b3fd8;
+  --k-purple-bright: #a785ff;
+  --k-pink: #d63373;
+  --k-pink-bright: #ff9ec4;
+  --k-green: #0c8a5f;
+  --k-green-bright: #55e0a8;
+  --k-radius: 26px;
+
+  color-scheme: light;
+  background-color: var(--k-cream);
+  color: var(--k-ink);
+}
+
+.kids-scope :focus-visible {
+  outline: 3px solid var(--k-purple);
+  outline-offset: 3px;
+  border-radius: 12px;
+}
+
+/* ---------- type ---------- */
+/* Sizes and colours are left to the Tailwind utilities on each element: this file is a plain
+   import, so it sits outside Tailwind's cascade layers and would otherwise win over every
+   text-xl / text-3xl written in the markup. */
+.kids-title {
+  font-family: var(--font-kalam), var(--font-inter), sans-serif;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.kids-sub {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--k-ink-soft);
+}
+
+.kids-label {
+  font-family: var(--font-kalam), var(--font-inter), sans-serif;
+  font-weight: 700;
+  font-size: 0.8125rem;
+  color: var(--k-ink-soft);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* Labels that sit on the dark night panel, where ink-soft would disappear. */
+.kids-label--light {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+/* ---------- surfaces ---------- */
+.kids-panel {
+  background: var(--k-paper);
+  border: 2px solid var(--k-cream-deep);
+  border-radius: var(--k-radius);
+  box-shadow: 0 14px 30px rgba(59, 35, 86, 0.1);
+}
+
+.kids-panel--flat {
+  background: var(--k-cream);
+  box-shadow: none;
+}
+
+.kids-panel--night {
+  background: linear-gradient(160deg, var(--k-night-bright), var(--k-night) 65%);
+  border-color: transparent;
+  color: #fff;
+}
+
+.kids-banner {
+  background: radial-gradient(120% 140% at 8% 0%, var(--k-adventure-bright) 0%, transparent 55%),
+    linear-gradient(135deg, var(--k-adventure-bright), var(--k-adventure));
+  border-radius: 32px;
+  color: var(--k-adventure-ink);
+  box-shadow: 0 18px 34px rgba(255, 138, 31, 0.28);
+}
+
+/* Lesson / section cards: bright highlight in the corner, deep body so white label text
+   keeps at least 4.5:1 contrast everywhere it actually sits. */
+.kids-card {
+  border-radius: var(--k-radius);
+  color: #fff;
+  box-shadow: 0 14px 26px rgba(59, 35, 86, 0.16);
+}
+
+.kids-card--cyan {
+  background: radial-gradient(115% 95% at 12% 4%, var(--k-cyan-bright) 0%, transparent 52%), var(--k-cyan);
+}
+.kids-card--purple {
+  background: radial-gradient(115% 95% at 12% 4%, var(--k-purple-bright) 0%, transparent 52%), var(--k-purple);
+}
+.kids-card--pink {
+  background: radial-gradient(115% 95% at 12% 4%, var(--k-pink-bright) 0%, transparent 52%), var(--k-pink);
+}
+.kids-card--green {
+  background: radial-gradient(115% 95% at 12% 4%, var(--k-green-bright) 0%, transparent 52%), var(--k-green);
+}
+
+.kids-card--adventure {
+  background: radial-gradient(115% 95% at 12% 4%, var(--k-adventure-bright) 0%, transparent 52%), var(--k-adventure);
+}
+
+.kids-card--night {
+  background: radial-gradient(115% 95% at 12% 4%, var(--k-purple-bright) 0%, transparent 52%), var(--k-night);
+}
+
+.kids-card:disabled {
+  cursor: not-allowed;
+  opacity: 0.85;
+}
+
+/* ---------- controls ---------- */
+.kids-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  padding: 0.7rem 1.4rem;
+  font-weight: 800;
+  font-size: 0.9375rem;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+.kids-btn:active {
+  transform: translateY(2px);
+}
+.kids-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.kids-btn--primary {
+  background: var(--k-purple);
+  color: #fff;
+  box-shadow: 0 5px 0 #4b26a5;
+}
+.kids-btn--adventure {
+  background: var(--k-night);
+  color: #fff;
+  box-shadow: 0 5px 0 #1a0f30;
+}
+.kids-btn--success {
+  background: var(--k-green);
+  color: #fff;
+  box-shadow: 0 5px 0 #076043;
+}
+.kids-btn--soft {
+  background: var(--k-paper);
+  color: var(--k-ink);
+  box-shadow: 0 5px 0 rgba(59, 35, 86, 0.16);
+}
+
+/* The two full-width page calls-to-action ("Start mission", "Join class"). */
+.kids-btn--large {
+  width: 100%;
+  padding: 1rem 1.4rem;
+  font-size: 1.125rem;
+}
+
+/* Buttons that sit inside a small tile, where the default padding would overflow. */
+.kids-btn--compact {
+  padding: 0.35rem 0.7rem;
+  font-size: 0.8125rem;
+}
+
+.kids-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 999px;
+  padding: 0.5rem 1rem;
+  font-weight: 800;
+  font-size: 0.875rem;
+  background: var(--k-paper);
+  color: var(--k-ink);
+  border: 2px solid var(--k-cream-deep);
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.kids-pill[data-active='true'] {
+  background: var(--k-purple);
+  border-color: var(--k-purple);
+  color: #fff;
+}
+
+.kids-navlink {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  border-radius: 20px;
+  padding: 0.6rem 0.85rem;
+  font-weight: 800;
+  font-size: 0.9375rem;
+  color: var(--k-ink);
+  transition: background-color 0.12s ease, transform 0.12s ease;
+}
+
+.kids-navlink:hover {
+  background: var(--k-cream-deep);
+}
+
+.kids-navlink[data-active='true'] {
+  background: var(--k-purple);
+  color: #fff;
+  box-shadow: 0 8px 18px rgba(107, 63, 216, 0.32);
+}
+
+.kids-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 999px;
+  padding: 0.35rem 0.75rem;
+  background: var(--k-paper);
+  border: 2px solid var(--k-cream-deep);
+  font-weight: 800;
+  font-size: 0.875rem;
+}
+
+.kids-stat--stars {
+  color: #b45309;
+}
+
+.kids-stat--streak {
+  color: #c2410c;
+}
+
+.kids-search {
+  flex: 1 1 auto;
+  min-width: 0;
+  border-radius: 999px;
+  border: 2px solid var(--k-cream-deep);
+  background: var(--k-paper);
+  padding: 0.6rem 1rem;
+  font-weight: 600;
+  font-size: 1rem;
+  color: var(--k-ink);
+}
+
+.kids-search::placeholder {
+  color: var(--k-ink-soft);
+}
+
+.kids-meter {
+  height: 0.6rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.35);
+  overflow: hidden;
+}
+
+.kids-meter > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: #fff;
+  transition: width 0.35s ease;
+}
+
+.kids-meter--light {
+  background: var(--k-cream-deep);
+}
+
+.kids-meter--light > span {
+  background: var(--k-purple);
+}
+
+.kids-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border-radius: 999px;
+  padding: 0.25rem 0.7rem;
+  background: var(--k-cream-deep);
+  color: var(--k-ink);
+  font-weight: 800;
+  font-size: 0.75rem;
+}
+
+/* ---------- chrome ---------- */
+.kids-header {
+  background: var(--k-cream);
+  border-bottom: 2px solid var(--k-cream-deep);
+}
+
+.kids-mobilebar {
+  background: var(--k-paper);
+  border-top: 2px solid var(--k-cream-deep);
+}
+
+.kids-navlink--tile {
+  flex-direction: column;
+  gap: 0.05rem;
+  padding: 0.4rem 0.75rem;
+  border-radius: 18px;
+  font-size: 0.625rem;
+  color: var(--k-ink);
+}
+
+/* ---------- answer buttons (adventure + mini games) ---------- */
+.kids-answer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 24px;
+  padding: 1rem;
+  font-weight: 800;
+  color: #fff;
+  box-shadow: 0 10px 20px rgba(59, 35, 86, 0.18);
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.kids-answer:active {
+  transform: translateY(2px) scale(0.97);
+}
+.kids-answer:disabled {
+  cursor: default;
+}
+
+.kids-answer--right {
+  outline: 4px solid var(--k-green-bright);
+  outline-offset: 2px;
+}
+
+/* For answer buttons that show a light surface (flipped memory cards, picture tiles) —
+   .kids-answer paints its label white for the coloured fills. */
+.kids-answer--light {
+  color: var(--k-ink);
+}
+
+/* Fixed-size tiles (emoji faces, colour swatches) that need the whole box for the glyph. */
+.kids-answer--flush {
+  padding: 0;
+}
+.kids-answer--wrong {
+  outline: 4px solid #e5484d;
+  outline-offset: 2px;
+  opacity: 0.7;
+}
+
+.kids-speak {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  border-radius: 999px;
+  padding: 0.45rem 0.9rem;
+  font-weight: 800;
+  font-size: 0.8125rem;
+  background: var(--k-cyan);
+  color: #fff;
+  cursor: pointer;
+}
+
+.kids-speak--onDark {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kids-scope *,
+  .kids-scope *::before,
+  .kids-scope *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
 import { StoryReader } from '@/components/features/kids/StoryReader';
+import { KidsPageHeader } from '@/components/features/kids/kidsUI';
 
 export const metadata = { title: 'Stories | ilm AI Kids' };
 
@@ -14,10 +15,7 @@ export default async function KidsStoriesPage() {
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-black text-violet-700 dark:text-violet-200">Stories 📖</h1>
-        <p className="text-sm font-semibold text-violet-500/80 dark:text-violet-300/70">Tap a story to read it!</p>
-      </div>
+      <KidsPageHeader title="Stories" emoji="📖" subtitle="Tap a story to read it!" />
       <StoryReader stories={items} />
     </div>
   );

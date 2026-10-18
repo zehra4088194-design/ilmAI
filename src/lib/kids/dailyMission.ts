@@ -31,3 +31,23 @@ export function computeDailyMissionStatus(todayCategories: Iterable<string>): Da
 
   return { missionDone, englishDone, mathsDone, quranDone, gameDone, rewardDone, allFiveDone, doneCount };
 }
+
+export interface DailyMissionStep {
+  key: string;
+  label: string;
+  emoji: string;
+  href: string;
+  done: boolean;
+}
+
+/** The 5 step tiles, in order — built here so the home dashboard and the mission page can never
+ * drift into two different checklists. */
+export function buildDailyMissionSteps(status: DailyMissionStatus): DailyMissionStep[] {
+  return [
+    { key: 'mission', label: 'Mission', emoji: '🎯', href: '/kids/mission', done: status.missionDone },
+    { key: 'english', label: 'English', emoji: '🔤', href: '/kids/english', done: status.englishDone },
+    { key: 'maths', label: 'Maths', emoji: '🔢', href: '/kids/maths', done: status.mathsDone },
+    { key: 'quran', label: 'Quran', emoji: '📗', href: '/kids/quran', done: status.quranDone },
+    { key: 'memory', label: 'Game', emoji: '🧠', href: '/kids/memory', done: status.gameDone },
+  ];
+}

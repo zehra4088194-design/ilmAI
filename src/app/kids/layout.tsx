@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
+import '@/styles/kids.css';
 import { createClient } from '@/lib/supabase/server';
 import { resolveKidsDashboardEligibility } from '@/lib/kids/resolveEligibility';
 import { KidsShell } from '@/components/features/kids/KidsShell';

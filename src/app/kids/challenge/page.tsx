@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
 import { McqDeck } from '@/components/features/kids/McqDeck';
+import { KidsPageHeader } from '@/components/features/kids/kidsUI';
 
 export const metadata = { title: "Daily Mini Challenge | ilm AI Kids" };
 
@@ -51,14 +52,9 @@ export default async function KidsChallengePage() {
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-black text-violet-700 dark:text-violet-200">Daily Mini Challenge ⚡</h1>
-        <p className="text-sm font-semibold text-violet-500/80 dark:text-violet-300/70">
-          One special question today — come back tomorrow for a new one!
-        </p>
-      </div>
+      <KidsPageHeader title="Daily Mini Challenge" emoji="⚡" subtitle="One special question today — come back tomorrow for a new one!" />
       {items.length === 0 ? (
-        <p className="text-muted-foreground text-sm">No challenge available yet — check back soon!</p>
+        <p className="kids-sub">No challenge available yet — check back soon!</p>
       ) : (
         <McqDeck items={items} category="challenge" />
       )}

@@ -3,34 +3,32 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Check, Volume2 } from 'lucide-react';
+import { KidsPageHeader } from '@/components/features/kids/kidsUI';
 import { logKidsActivity } from '@/lib/kids/logActivity';
+import { isSpeechAvailable, speakWord } from '@/lib/kids/speak';
 
 const ITEMS = [
-  { text: 'Apple', emoji: '🍎' },
-  { text: 'Cat', emoji: '🐱' },
-  { text: 'Dog', emoji: '🐶' },
-  { text: 'Sun', emoji: '☀️' },
-  { text: 'Ball', emoji: '⚽' },
-  { text: 'Star', emoji: '⭐' },
-  { text: 'Fish', emoji: '🐟' },
-  { text: 'Tree', emoji: '🌳' },
-  { text: 'Car', emoji: '🚗' },
-  { text: 'Book', emoji: '📚' },
-  { text: 'House', emoji: '🏠' },
-  { text: 'Flower', emoji: '🌸' },
+  { text: 'Apple', say: 'AP-ul', emoji: '🍎' },
+  { text: 'Cat', say: 'KAT', emoji: '🐱' },
+  { text: 'Dog', say: 'DOG', emoji: '🐶' },
+  { text: 'Sun', say: 'SUN', emoji: '☀️' },
+  { text: 'Ball', say: 'BAWL', emoji: '⚽' },
+  { text: 'Star', say: 'STAR', emoji: '⭐' },
+  { text: 'Fish', say: 'FISH', emoji: '🐟' },
+  { text: 'Tree', say: 'TREE', emoji: '🌳' },
+  { text: 'Car', say: 'KAR', emoji: '🚗' },
+  { text: 'Book', say: 'BUK', emoji: '📚' },
+  { text: 'House', say: 'HOWS', emoji: '🏠' },
+  { text: 'Flower', say: 'FLOW-ur', emoji: '🌸' },
 ];
 
 export default function KidsListenRepeatPage() {
   const [done, setDone] = useState<Set<string>>(new Set());
+  const [quietWord, setQuietWord] = useState<string | null>(null);
   const router = useRouter();
 
-  const speak = (text: string) => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.rate = 0.85;
-    utterance.pitch = 1.1;
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(utterance);
+  const listen = (item: (typeof ITEMS)[number]) => {
+    if (speakWord(item.text) === 'no-audio') setQuietWord(item.text);
   };
 
   const markDone = async (text: string) => {
@@ -42,36 +40,39 @@ export default function KidsListenRepeatPage() {
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-black text-violet-700 dark:text-violet-200">Listen &amp; Repeat 🔊</h1>
-        <p className="text-sm font-semibold text-violet-500/80 dark:text-violet-300/70">
-          Tap the speaker, listen carefully, then say the word out loud!
+      <KidsPageHeader title="Listen & Repeat" emoji="🔊" subtitle="Tap the speaker, listen carefully, then say the word out loud!" />
+
+      {!isSpeechAvailable() && (
+        <p className="kids-panel p-3 text-sm font-bold text-[var(--k-ink)]">
+          This device has no voice audio, so each word shows a sound guide when you tap Listen.
         </p>
-      </div>
+      )}
+
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
         {ITEMS.map((item) => (
-          <div key={item.text} className="flex flex-col items-center gap-2 rounded-[1.75rem] bg-white/85 p-4 text-center shadow-lg dark:bg-white/10">
-            <span className="text-4xl">{item.emoji}</span>
-            <span className="text-sm font-black text-violet-700 dark:text-violet-200">{item.text}</span>
+          <div key={item.text} className="kids-panel flex flex-col items-center gap-2 p-4 text-center">
+            <span aria-hidden="true" className="text-4xl">
+              {item.emoji}
+            </span>
+            <span className="text-sm font-black text-[var(--k-ink)]">{item.text}</span>
             <div className="flex gap-1.5">
-              <button
-                type="button"
-                onClick={() => speak(item.text)}
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-sky-500 text-white shadow-md active:scale-95"
-              >
-                <Volume2 className="h-4 w-4" />
+              <button type="button" onClick={() => listen(item)} aria-label={`Listen to ${item.text}`} className="kids-speak">
+                <Volume2 aria-hidden="true" className="h-4 w-4" />
               </button>
               <button
                 type="button"
                 onClick={() => markDone(item.text)}
                 disabled={done.has(item.text)}
-                className={`flex h-9 items-center gap-1 rounded-full px-3 text-xs font-bold text-white shadow-md active:scale-95 ${
-                  done.has(item.text) ? 'bg-emerald-500' : 'bg-violet-600'
-                }`}
+                className={`kids-btn kids-btn--compact ${done.has(item.text) ? 'kids-btn--success' : 'kids-btn--primary'}`}
               >
-                <Check className="h-3.5 w-3.5" /> {done.has(item.text) ? 'Said it!' : 'I said it!'}
+                <Check aria-hidden="true" className="h-3.5 w-3.5" /> {done.has(item.text) ? 'Said it!' : 'I said it!'}
               </button>
             </div>
+            {quietWord === item.text && (
+              <p role="status" className="kids-chip">
+                Say it like: {item.say}
+              </p>
+            )}
           </div>
         ))}
       </div>

@@ -4,25 +4,26 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { Check, Lock } from 'lucide-react';
+import { Lock } from 'lucide-react';
 import { logKidsActivity } from '@/lib/kids/logActivity';
+import type { DailyMissionStep } from '@/lib/kids/dailyMission';
+import { KIDS_NAV } from './kidsNav';
 import { toast } from 'sonner';
 
-interface Step {
-  key: string;
-  label: string;
-  emoji: string;
-  href: string;
-  done: boolean;
+export type KidsMissionStep = DailyMissionStep;
+
+/** Each step tile wears the same card colour as that section everywhere else in the zone. */
+function accentFor(stepKey: string): string {
+  return KIDS_NAV.find((item) => item.key === stepKey)?.accent || 'purple';
 }
 
-/** The homepage "Today's Learning" strip: Mission → English → Maths → Quran → Game → Reward. */
+/** The "Today's steps" strip: Mission → English → Maths → Quran → Game → Reward. */
 export function TodaysLearningStrip({
   steps,
   rewardDone,
   rewardUnlocked,
 }: {
-  steps: Step[];
+  steps: KidsMissionStep[];
   rewardDone: boolean;
   rewardUnlocked: boolean;
 }) {
@@ -40,60 +41,46 @@ export function TodaysLearningStrip({
     }
   };
 
-  const allSteps: (Step & { isReward?: boolean })[] = [
-    ...steps,
-    { key: 'reward', label: 'Reward', emoji: '🎁', href: '/kids/rewards', done: rewardDone, isReward: true },
-  ];
-
   return (
     <div className="grid grid-cols-3 gap-3 sm:grid-cols-6">
-      {allSteps.map((step, index) => {
-        const content = (
-          <motion.div
-            initial={{ scale: 0.9, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ delay: index * 0.05 }}
-            className={`relative flex flex-col items-center gap-1.5 rounded-[1.5rem] p-3 text-center shadow-lg ${
-              step.done
-                ? 'bg-gradient-to-br from-emerald-400 to-teal-500'
-                : step.isReward && !rewardUnlocked
-                  ? 'bg-muted/50'
-                  : 'bg-white/85 dark:bg-white/10'
-            }`}
+      {steps.map((step, index) => (
+        <motion.div key={step.key} initial={{ scale: 0.94, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: index * 0.05 }}>
+          <Link
+            href={step.href}
+            className={`kids-card kids-card--${step.done ? 'green' : accentFor(step.key)} flex flex-col items-center gap-1.5 p-3`}
           >
-            {step.done && (
-              <span className="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-white text-emerald-600 shadow">
-                <Check className="h-3 w-3" strokeWidth={3} />
-              </span>
-            )}
-            <span className="text-3xl">
-              {step.isReward && !rewardUnlocked ? <Lock className="text-muted-foreground mx-auto h-7 w-7" /> : step.emoji}
+            <span aria-hidden="true" className="text-3xl">
+              {step.emoji}
             </span>
-            <span className={`text-xs font-black ${step.done ? 'text-white' : 'text-violet-700 dark:text-violet-200'}`}>
-              {step.label}
-            </span>
-          </motion.div>
-        );
-
-        if (step.isReward) {
-          return (
-            <button
-              key={step.key}
-              type="button"
-              disabled={!rewardUnlocked || rewardDone || claiming}
-              onClick={claimReward}
-              className="disabled:cursor-not-allowed"
-            >
-              {content}
-            </button>
-          );
-        }
-        return (
-          <Link key={step.key} href={step.href}>
-            {content}
+            <span className="text-xs font-black">{step.label}</span>
+            <span className="text-[10px] font-bold text-white/85">{step.done ? 'Done ✓' : 'Not yet'}</span>
           </Link>
-        );
-      })}
+        </motion.div>
+      ))}
+
+      <motion.div initial={{ scale: 0.94, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: steps.length * 0.05 }}>
+        <button
+          type="button"
+          onClick={claimReward}
+          disabled={!rewardUnlocked || rewardDone || claiming}
+          aria-label={
+            rewardDone ? 'Daily reward claimed' : rewardUnlocked ? 'Claim your daily reward of 20 stars' : 'Daily reward locked — finish today’s steps first'
+          }
+          className={`kids-card flex ${rewardDone ? 'kids-card--green' : rewardUnlocked ? 'kids-card--adventure' : 'kids-card--night'} w-full flex-col items-center gap-1.5 p-3`}
+        >
+          {rewardUnlocked || rewardDone ? (
+            <span aria-hidden="true" className="text-3xl">
+              🎁
+            </span>
+          ) : (
+            <Lock aria-hidden="true" className="h-7 w-7 text-white/80" />
+          )}
+          <span className="text-xs font-black">Reward</span>
+          <span className="text-[10px] font-bold text-white/85">
+            {rewardDone ? 'Claimed ✓' : rewardUnlocked ? 'Tap to claim +20' : 'Locked'}
+          </span>
+        </button>
+      </motion.div>
     </div>
   );
 }

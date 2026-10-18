@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
 import { LessonReader } from '@/components/features/kids/LessonReader';
+import { KidsPageHeader } from '@/components/features/kids/kidsUI';
 
 export const metadata = { title: 'Islamic Learning | ilm AI Kids' };
 
@@ -12,10 +13,7 @@ export default async function KidsIslamicPage() {
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-black text-violet-700 dark:text-violet-200">Islamic Learning 🕌</h1>
-        <p className="text-sm font-semibold text-violet-500/80 dark:text-violet-300/70">Duas, stories, and good values!</p>
-      </div>
+      <KidsPageHeader title="Islamic Learning" emoji="🕌" subtitle="Duas, stories, and good values!" />
       <LessonReader lessons={lessons || []} category="islamic" />
     </div>
   );

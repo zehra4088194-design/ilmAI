@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
 import { McqDeck } from '@/components/features/kids/McqDeck';
+import { KidsPageHeader } from '@/components/features/kids/kidsUI';
 
 export const metadata = { title: 'General Knowledge | ilm AI Kids' };
 
@@ -22,10 +23,7 @@ export default async function KidsGkPage() {
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-black text-violet-700 dark:text-violet-200">General Knowledge 🌍</h1>
-        <p className="text-sm font-semibold text-violet-500/80 dark:text-violet-300/70">Fun facts about our world!</p>
-      </div>
+      <KidsPageHeader title="General Knowledge" emoji="🌍" subtitle="Fun facts about our world!" />
       <McqDeck items={items} category="gk" />
     </div>
   );
