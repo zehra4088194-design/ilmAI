@@ -4,6 +4,7 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
+import rehypeHighlight from 'rehype-highlight';
 import { ThumbsUp, ThumbsDown, Sparkles, CheckCircle2 } from 'lucide-react';
 import { cn } from '@/lib/utils/cn';
 import { toast } from 'sonner';
@@ -105,7 +106,10 @@ export function AiAnswerRenderer({ content, className, card = true, label, feedb
     <div className={cn('ai-doc-body prose prose-sm dark:prose-invert max-w-none overflow-x-auto', className)}>
       <ReactMarkdown
         remarkPlugins={[remarkGfm, remarkMath]}
-        rehypePlugins={[[rehypeKatex, { strict: false }]]}
+        // Unlabelled fences are left alone (detect defaults to false) — pseudocode should not be
+        // guessed into some unrelated language, and an unregistered language tag degrades to plain
+        // text inside rehype-highlight rather than throwing.
+        rehypePlugins={[[rehypeKatex, { strict: false }], rehypeHighlight]}
         components={{
           a: ({ href, children, ...props }) => (
             <a
@@ -154,10 +158,10 @@ export function AiAnswerRenderer({ content, className, card = true, label, feedb
             const codeProps = (codeElement as { props?: { className?: string; children?: unknown } })?.props;
             const language = /language-(\w+)/.exec(codeProps?.className || '')?.[1];
             if (language === 'chart' || language === 'json' || !language) {
-              const raw = Array.isArray(codeProps?.children)
-                ? codeProps.children.join('')
-                : String(codeProps?.children ?? '');
-              const trimmed = raw.replace(/\n$/, '');
+              // Highlighting turns the code element's children into token <span>s, so the raw text
+              // has to be flattened back out — String(children) would give "[object Object]" and
+              // every chart spec would silently fall through to a plain code block.
+              const trimmed = flattenToText((codeProps?.children as ReactNode) ?? '').replace(/\n$/, '');
               if (language === 'chart') return <ChartBlock spec={trimmed} />;
               if (parseChartSpec(trimmed)) return <ChartBlock spec={trimmed} />;
             }

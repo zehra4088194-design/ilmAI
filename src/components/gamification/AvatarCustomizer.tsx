@@ -1,10 +1,11 @@
 'use client';
 
 import Image from 'next/image';
-import { useTransition } from 'react';
+import { useState, useTransition } from 'react';
 import { Coins, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { equipAvatarItem, purchaseAvatarItem } from '@/app/(dashboard)/avatar/actions';
 
 type AvatarItem = {
@@ -22,22 +23,32 @@ const SLOT_ORDER = ['background', 'base', 'hair', 'outfit', 'accessory'];
 
 export function AvatarCustomizer({ items, coins }: { items: AvatarItem[]; coins: number }) {
   const [pending, startTransition] = useTransition();
+  const [purchaseItem, setPurchaseItem] = useState<AvatarItem | null>(null);
   const equipped = SLOT_ORDER.map((slot) => items.find((item) => item.slot === slot && item.equipped) || items.find((item) => item.slot === slot && item.is_default)).filter(Boolean) as AvatarItem[];
 
   const choose = (item: AvatarItem) => {
     startTransition(async () => {
       if (!item.owned && !item.is_default) {
-        if (!confirm(`Buy ${item.name} for ${item.coin_price} coins?`)) return;
-        const bought = await purchaseAvatarItem(item.id);
-        if (bought.status !== 'success') {
-          toast.error(bought.error || 'Purchase failed');
-          return;
-        }
+        setPurchaseItem(item);
+        return;
       }
       const result = await equipAvatarItem(item.id);
       if (result.status === 'success') toast.success('Avatar updated');
       else toast.error(result.error || 'Could not equip item');
     });
+  };
+
+  const confirmPurchase = async () => {
+    if (!purchaseItem) return;
+    const bought = await purchaseAvatarItem(purchaseItem.id);
+    if (bought.status !== 'success') {
+      toast.error(bought.error || 'Purchase failed');
+      return;
+    }
+    const result = await equipAvatarItem(purchaseItem.id);
+    if (result.status === 'success') toast.success('Avatar updated');
+    else toast.error(result.error || 'Could not equip item');
+    setPurchaseItem(null);
   };
 
   return (
@@ -74,6 +85,14 @@ export function AvatarCustomizer({ items, coins }: { items: AvatarItem[]; coins:
         ))}
         <Button disabled={pending} variant="outline">{pending ? <Loader2 className="h-4 w-4 animate-spin" /> : null} Updating</Button>
       </div>
+      <ConfirmDialog
+        open={!!purchaseItem}
+        onOpenChange={(open) => !open && setPurchaseItem(null)}
+        title="Confirm purchase"
+        description={purchaseItem ? `Buy ${purchaseItem.name} for ${purchaseItem.coin_price} coins?` : ''}
+        confirmText="Buy"
+        onConfirm={confirmPurchase}
+      />
     </div>
   );
 }

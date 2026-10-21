@@ -18,8 +18,9 @@ async function recentlyNotified(admin: any, userId: string, link: string, title:
 }
 
 export async function GET(req: NextRequest) {
+  const cronSecret = process.env.CRON_SECRET;
   const authHeader = req.headers.get('authorization');
-  if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
+  if (!cronSecret || authHeader !== `Bearer ${cronSecret}`) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
@@ -105,7 +106,15 @@ export async function GET(req: NextRequest) {
     const link = `/planner/today?autoRevision=exam_countdown&subjectId=${subjectRow.id}&examDate=${examDateIso}&testId=${test.id}`;
     // Deduped per exact link (subject+date+test), same helper as every other reminder in this
     // route — a rescheduled test date naturally produces a new link and re-triggers.
-    if (await recentlyNotified(admin, test.student_id, link, title, new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString())) {
+    if (
+      await recentlyNotified(
+        admin,
+        test.student_id,
+        link,
+        title,
+        new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString()
+      )
+    ) {
       continue;
     }
 

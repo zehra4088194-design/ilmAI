@@ -29,7 +29,11 @@ export async function getCollegeOverview(supabase: SupabaseClient, context: Coll
     announcements,
     events,
   ] = await Promise.all([
-    db.from('college_enrollments').select('id', { count: 'exact', head: true }).eq('organization_id', organizationId).eq('status', 'active'),
+    db
+      .from('college_enrollments')
+      .select('id', { count: 'exact', head: true })
+      .eq('organization_id', organizationId)
+      .eq('status', 'active'),
     db
       .from('college_memberships')
       .select('id', { count: 'exact', head: true })
@@ -47,7 +51,11 @@ export async function getCollegeOverview(supabase: SupabaseClient, context: Coll
       .eq('organization_id', organizationId)
       .eq('attendance_date', today)
       .in('status', ['absent', 'late']),
-    db.from('college_fee_invoices').select('id', { count: 'exact', head: true }).eq('organization_id', organizationId).in('status', ['overdue', 'partial']),
+    db
+      .from('college_fee_invoices')
+      .select('id', { count: 'exact', head: true })
+      .eq('organization_id', organizationId)
+      .in('status', ['overdue', 'partial']),
     db
       .from('college_assignments')
       .select('id', { count: 'exact', head: true })
@@ -93,7 +101,10 @@ export type CollegeAbsenceAlertRow = {
   guardianName: string | null;
 };
 
-export async function getCollegeTodayAbsences(supabase: SupabaseClient, context: CollegeContext): Promise<CollegeAbsenceAlertRow[]> {
+export async function getCollegeTodayAbsences(
+  supabase: SupabaseClient,
+  context: CollegeContext
+): Promise<CollegeAbsenceAlertRow[]> {
   const db = supabase as any;
   const organizationId = context.organization.id;
   const today = new Date().toISOString().slice(0, 10);
@@ -101,7 +112,9 @@ export async function getCollegeTodayAbsences(supabase: SupabaseClient, context:
   const records = await rows(
     db
       .from('college_attendance_records')
-      .select('id, status, student_id, profiles!college_attendance_records_student_id_fkey(id, full_name), college_sections!college_attendance_records_section_id_fkey(name, college_semesters!college_sections_semester_id_fkey(name))')
+      .select(
+        'id, status, student_id, profiles!college_attendance_records_student_id_fkey(id, full_name), college_sections!college_attendance_records_section_id_fkey(name, college_semesters!college_sections_semester_id_fkey(name))'
+      )
       .eq('organization_id', organizationId)
       .eq('attendance_date', today)
       .in('status', ['absent', 'late'])
@@ -114,7 +127,9 @@ export async function getCollegeTodayAbsences(supabase: SupabaseClient, context:
   const guardianLinks = await rows(
     db
       .from('college_guardians')
-      .select('student_id, is_primary, receives_alerts, guardian:profiles!college_guardians_guardian_id_fkey(full_name, phone)')
+      .select(
+        'student_id, is_primary, receives_alerts, guardian:profiles!college_guardians_guardian_id_fkey(full_name, phone)'
+      )
       .eq('organization_id', organizationId)
       .eq('receives_alerts', true)
       .in('student_id', studentIds)
@@ -131,7 +146,11 @@ export async function getCollegeTodayAbsences(supabase: SupabaseClient, context:
   return records.map((row: any) => {
     const profile = Array.isArray(row.profiles) ? row.profiles[0] : row.profiles;
     const section = Array.isArray(row.college_sections) ? row.college_sections[0] : row.college_sections;
-    const semester = section ? (Array.isArray(section.college_semesters) ? section.college_semesters[0] : section.college_semesters) : null;
+    const semester = section
+      ? Array.isArray(section.college_semesters)
+        ? section.college_semesters[0]
+        : section.college_semesters
+      : null;
     const guardian = guardianByStudent.get(row.student_id);
     return {
       id: row.id,
@@ -149,13 +168,28 @@ export async function getCollegeAcademicSetup(supabase: SupabaseClient, context:
   const db = supabase as any;
   const organizationId = context.organization.id;
   const [campuses, departments, years, semesters, sections, offerings, profiles] = await Promise.all([
-    rows(db.from('college_campuses').select('*').eq('organization_id', organizationId).order('is_main', { ascending: false }).order('name')),
+    rows(
+      db
+        .from('college_campuses')
+        .select('*')
+        .eq('organization_id', organizationId)
+        .order('is_main', { ascending: false })
+        .order('name')
+    ),
     rows(db.from('college_academic_departments').select('*').eq('organization_id', organizationId).order('name')),
-    rows(db.from('college_academic_years').select('*').eq('organization_id', organizationId).order('starts_on', { ascending: false })),
+    rows(
+      db
+        .from('college_academic_years')
+        .select('*')
+        .eq('organization_id', organizationId)
+        .order('starts_on', { ascending: false })
+    ),
     rows(
       db
         .from('college_semesters')
-        .select('*, college_academic_departments!college_semesters_department_id_fkey(name), college_academic_years!college_semesters_academic_year_id_fkey(name)')
+        .select(
+          '*, college_academic_departments!college_semesters_department_id_fkey(name), college_academic_years!college_semesters_academic_year_id_fkey(name)'
+        )
         .eq('organization_id', organizationId)
         .order('display_order')
         .order('name')
@@ -163,14 +197,18 @@ export async function getCollegeAcademicSetup(supabase: SupabaseClient, context:
     rows(
       db
         .from('college_sections')
-        .select('*, college_semesters!college_sections_semester_id_fkey(name), profiles!college_sections_advisor_id_fkey(full_name)')
+        .select(
+          '*, college_semesters!college_sections_semester_id_fkey(name), profiles!college_sections_advisor_id_fkey(full_name)'
+        )
         .eq('organization_id', organizationId)
         .order('name')
     ),
     rows(
       db
         .from('college_course_offerings')
-        .select('*, college_sections!college_course_offerings_section_id_fkey(name), profiles!college_course_offerings_teacher_id_fkey(full_name)')
+        .select(
+          '*, college_sections!college_course_offerings_section_id_fkey(name), profiles!college_course_offerings_teacher_id_fkey(full_name)'
+        )
         .eq('organization_id', organizationId)
         .order('course_name')
     ),
@@ -201,20 +239,40 @@ export async function getCollegePeople(supabase: SupabaseClient, context: Colleg
     rows(
       db
         .from('college_enrollments')
-        .select('*, profiles!college_enrollments_student_id_fkey(id, full_name, email), college_sections!college_enrollments_section_id_fkey(name, college_semesters!college_sections_semester_id_fkey(name))')
+        .select(
+          '*, profiles!college_enrollments_student_id_fkey(id, full_name, email), college_sections!college_enrollments_section_id_fkey(name, college_semesters!college_sections_semester_id_fkey(name))'
+        )
         .eq('organization_id', organizationId)
         .order('created_at', { ascending: false })
     ),
     rows(
       db
         .from('college_guardians')
-        .select('*, student:profiles!college_guardians_student_id_fkey(full_name), guardian:profiles!college_guardians_guardian_id_fkey(full_name, email)')
+        .select(
+          '*, student:profiles!college_guardians_student_id_fkey(full_name), guardian:profiles!college_guardians_guardian_id_fkey(full_name, email)'
+        )
         .eq('organization_id', organizationId)
     ),
-    rows(db.from('college_sections').select('id, name, advisor_id, college_semesters!college_sections_semester_id_fkey(name)').eq('organization_id', organizationId).eq('is_active', true)),
-    rows(db.from('college_academic_years').select('id, name').eq('organization_id', organizationId).order('starts_on', { ascending: false })),
+    rows(
+      db
+        .from('college_sections')
+        .select('id, name, advisor_id, college_semesters!college_sections_semester_id_fkey(name)')
+        .eq('organization_id', organizationId)
+        .eq('is_active', true)
+    ),
+    rows(
+      db
+        .from('college_academic_years')
+        .select('id, name')
+        .eq('organization_id', organizationId)
+        .order('starts_on', { ascending: false })
+    ),
     rows(db.from('college_organization_plan_settings').select('*').eq('organization_id', organizationId).limit(1)),
-    db.from('college_enrollments').select('id', { count: 'exact', head: true }).eq('organization_id', organizationId).eq('status', 'active'),
+    db
+      .from('college_enrollments')
+      .select('id', { count: 'exact', head: true })
+      .eq('organization_id', organizationId)
+      .eq('status', 'active'),
   ]);
   return {
     memberships,
@@ -232,7 +290,9 @@ export async function getCollegeAdmissions(supabase: SupabaseClient, context: Co
   return rows(
     db
       .from('college_admissions')
-      .select('*, college_campuses!college_admissions_campus_id_fkey(name), college_academic_years!college_admissions_academic_year_id_fkey(name), college_admission_documents!college_admission_documents_admission_id_fkey(id, document_type, file_name, verification_status)')
+      .select(
+        '*, college_campuses!college_admissions_campus_id_fkey(name), college_academic_years!college_admissions_academic_year_id_fkey(name), college_admission_documents!college_admission_documents_admission_id_fkey(id, document_type, file_name, verification_status)'
+      )
       .eq('organization_id', context.organization.id)
       .order('created_at', { ascending: false })
   );
@@ -242,7 +302,13 @@ export async function getCollegeAttendance(supabase: SupabaseClient, context: Co
   const db = supabase as any;
   const organizationId = context.organization.id;
   const [sections, enrollments, records, leaves, staffMembers, staffRecords] = await Promise.all([
-    rows(db.from('college_sections').select('id, name, advisor_id, college_semesters!college_sections_semester_id_fkey(name)').eq('organization_id', organizationId).eq('is_active', true)),
+    rows(
+      db
+        .from('college_sections')
+        .select('id, name, advisor_id, college_semesters!college_sections_semester_id_fkey(name)')
+        .eq('organization_id', organizationId)
+        .eq('is_active', true)
+    ),
     rows(
       db
         .from('college_enrollments')
@@ -250,7 +316,13 @@ export async function getCollegeAttendance(supabase: SupabaseClient, context: Co
         .eq('organization_id', organizationId)
         .eq('status', 'active')
     ),
-    rows(db.from('college_attendance_records').select('*').eq('organization_id', organizationId).eq('attendance_date', date)),
+    rows(
+      db
+        .from('college_attendance_records')
+        .select('*')
+        .eq('organization_id', organizationId)
+        .eq('attendance_date', date)
+    ),
     rows(
       db
         .from('college_leave_requests')
@@ -268,14 +340,21 @@ export async function getCollegeAttendance(supabase: SupabaseClient, context: Co
         .in('member_role', ['owner', 'admin', 'admissions', 'teacher', 'staff', 'accountant'])
         .order('member_role')
     ),
-    rows(db.from('college_staff_attendance').select('*').eq('organization_id', organizationId).eq('attendance_date', date)),
+    rows(
+      db.from('college_staff_attendance').select('*').eq('organization_id', organizationId).eq('attendance_date', date)
+    ),
   ]);
   return { sections, enrollments, records, leaves, staffMembers, staffRecords, date };
 }
 
 export async function getCollegeExamReportCards(supabase: SupabaseClient, context: CollegeContext, examId: string) {
   const db = supabase as any;
-  const { data: exam } = await db.from('college_exams').select('id, name, term').eq('id', examId).eq('organization_id', context.organization.id).maybeSingle();
+  const { data: exam } = await db
+    .from('college_exams')
+    .select('id, name, term')
+    .eq('id', examId)
+    .eq('organization_id', context.organization.id)
+    .maybeSingle();
   if (!exam) return null;
 
   const cards = await rows(
@@ -444,11 +523,19 @@ export async function getCollegeExams(supabase: SupabaseClient, context: College
   const db = supabase as any;
   const organizationId = context.organization.id;
   const [exams, schedules, marks, sections, years, offerings, enrollments] = await Promise.all([
-    rows(db.from('college_exams').select('*').eq('organization_id', organizationId).order('starts_on', { ascending: false })),
+    rows(
+      db
+        .from('college_exams')
+        .select('*')
+        .eq('organization_id', organizationId)
+        .order('starts_on', { ascending: false })
+    ),
     rows(
       db
         .from('college_exam_schedules')
-        .select('*, college_exams!college_exam_schedules_exam_id_fkey(name), college_sections!college_exam_schedules_section_id_fkey(name, college_semesters!college_sections_semester_id_fkey(name))')
+        .select(
+          '*, college_exams!college_exam_schedules_exam_id_fkey(name), college_sections!college_exam_schedules_section_id_fkey(name, college_semesters!college_sections_semester_id_fkey(name))'
+        )
         .eq('organization_id', organizationId)
         .order('exam_date')
     ),
@@ -460,9 +547,27 @@ export async function getCollegeExams(supabase: SupabaseClient, context: College
         .order('entered_at', { ascending: false })
         .limit(500)
     ),
-    rows(db.from('college_sections').select('id, name, advisor_id, college_semesters!college_sections_semester_id_fkey(name)').eq('organization_id', organizationId).eq('is_active', true)),
-    rows(db.from('college_academic_years').select('id, name').eq('organization_id', organizationId).order('starts_on', { ascending: false })),
-    rows(db.from('college_course_offerings').select('id, section_id, course_name').eq('organization_id', organizationId).order('course_name')),
+    rows(
+      db
+        .from('college_sections')
+        .select('id, name, advisor_id, college_semesters!college_sections_semester_id_fkey(name)')
+        .eq('organization_id', organizationId)
+        .eq('is_active', true)
+    ),
+    rows(
+      db
+        .from('college_academic_years')
+        .select('id, name')
+        .eq('organization_id', organizationId)
+        .order('starts_on', { ascending: false })
+    ),
+    rows(
+      db
+        .from('college_course_offerings')
+        .select('id, section_id, course_name')
+        .eq('organization_id', organizationId)
+        .order('course_name')
+    ),
     rows(
       db
         .from('college_enrollments')
@@ -478,11 +583,19 @@ export async function getCollegeFees(supabase: SupabaseClient, context: CollegeC
   const db = supabase as any;
   const organizationId = context.organization.id;
   const [structures, invoices, payments, years, semesters, students] = await Promise.all([
-    rows(db.from('college_fee_structures').select('*, college_semesters!college_fee_structures_semester_id_fkey(name)').eq('organization_id', organizationId).order('created_at', { ascending: false })),
+    rows(
+      db
+        .from('college_fee_structures')
+        .select('*, college_semesters!college_fee_structures_semester_id_fkey(name)')
+        .eq('organization_id', organizationId)
+        .order('created_at', { ascending: false })
+    ),
     rows(
       db
         .from('college_fee_invoices')
-        .select('*, profiles!college_fee_invoices_student_id_fkey(full_name), college_fee_structures!college_fee_invoices_fee_structure_id_fkey(name)')
+        .select(
+          '*, profiles!college_fee_invoices_student_id_fkey(full_name), college_fee_structures!college_fee_invoices_fee_structure_id_fkey(name)'
+        )
         .eq('organization_id', organizationId)
         .order('due_date', { ascending: false })
         .limit(500)
@@ -490,12 +603,20 @@ export async function getCollegeFees(supabase: SupabaseClient, context: CollegeC
     rows(
       db
         .from('college_fee_payments')
-        .select('*, college_fee_invoices!college_fee_payments_invoice_id_fkey(voucher_number), profiles!college_fee_payments_received_by_fkey(full_name)')
+        .select(
+          '*, college_fee_invoices!college_fee_payments_invoice_id_fkey(voucher_number), profiles!college_fee_payments_received_by_fkey(full_name)'
+        )
         .eq('organization_id', organizationId)
         .order('paid_at', { ascending: false })
         .limit(500)
     ),
-    rows(db.from('college_academic_years').select('id, name').eq('organization_id', organizationId).order('starts_on', { ascending: false })),
+    rows(
+      db
+        .from('college_academic_years')
+        .select('id, name')
+        .eq('organization_id', organizationId)
+        .order('starts_on', { ascending: false })
+    ),
     rows(db.from('college_semesters').select('id, name').eq('organization_id', organizationId).eq('is_active', true)),
     rows(
       db
@@ -515,7 +636,9 @@ export async function getCollegeDefaulters(supabase: SupabaseClient, context: Co
   const invoices = await rows(
     db
       .from('college_fee_invoices')
-      .select('id, student_id, voucher_number, due_date, total_amount, paid_amount, status, profiles!college_fee_invoices_student_id_fkey(full_name)')
+      .select(
+        'id, student_id, voucher_number, due_date, total_amount, paid_amount, status, profiles!college_fee_invoices_student_id_fkey(full_name)'
+      )
       .eq('organization_id', organizationId)
       .in('status', ['overdue', 'partial', 'issued'])
       .order('due_date', { ascending: true })
@@ -623,7 +746,11 @@ export async function getCollegeLedger(supabase: SupabaseClient, context: Colleg
 
   const [payments, expenses] = await Promise.all([
     rows(
-      db.from('college_fee_payments').select('amount, paid_at').eq('organization_id', organizationId).gte('paid_at', sinceIso)
+      db
+        .from('college_fee_payments')
+        .select('amount, paid_at')
+        .eq('organization_id', organizationId)
+        .gte('paid_at', sinceIso)
     ),
     rows(
       db
@@ -669,7 +796,9 @@ export async function getCollegeAcademics(supabase: SupabaseClient, context: Col
     rows(
       db
         .from('college_assignments')
-        .select('*, college_sections!college_assignments_section_id_fkey(name, college_semesters!college_sections_semester_id_fkey(name))')
+        .select(
+          '*, college_sections!college_assignments_section_id_fkey(name, college_semesters!college_sections_semester_id_fkey(name))'
+        )
         .eq('organization_id', organizationId)
         .order('due_at', { ascending: false })
         .limit(200)
@@ -677,7 +806,9 @@ export async function getCollegeAcademics(supabase: SupabaseClient, context: Col
     rows(
       db
         .from('college_timetable_slots')
-        .select('*, college_sections!college_timetable_slots_section_id_fkey(name, college_semesters!college_sections_semester_id_fkey(name)), profiles!college_timetable_slots_teacher_id_fkey(full_name)')
+        .select(
+          '*, college_sections!college_timetable_slots_section_id_fkey(name, college_semesters!college_sections_semester_id_fkey(name)), profiles!college_timetable_slots_teacher_id_fkey(full_name)'
+        )
         .eq('organization_id', organizationId)
         .order('day_of_week')
         .order('starts_at')
@@ -690,9 +821,28 @@ export async function getCollegeAcademics(supabase: SupabaseClient, context: Col
         .order('lesson_date', { ascending: false })
         .limit(200)
     ),
-    rows(db.from('college_calendar_events').select('*').eq('organization_id', organizationId).order('starts_at', { ascending: false }).limit(200)),
-    rows(db.from('college_sections').select('id, name, advisor_id, college_semesters!college_sections_semester_id_fkey(name)').eq('organization_id', organizationId).eq('is_active', true)),
-    rows(db.from('college_course_offerings').select('id, section_id, course_name, teacher_id').eq('organization_id', organizationId).order('course_name')),
+    rows(
+      db
+        .from('college_calendar_events')
+        .select('*')
+        .eq('organization_id', organizationId)
+        .order('starts_at', { ascending: false })
+        .limit(200)
+    ),
+    rows(
+      db
+        .from('college_sections')
+        .select('id, name, advisor_id, college_semesters!college_sections_semester_id_fkey(name)')
+        .eq('organization_id', organizationId)
+        .eq('is_active', true)
+    ),
+    rows(
+      db
+        .from('college_course_offerings')
+        .select('id, section_id, course_name, teacher_id')
+        .eq('organization_id', organizationId)
+        .order('course_name')
+    ),
   ]);
   return { assignments, timetable, lessonPlans, events, sections, offerings };
 }
@@ -701,7 +851,14 @@ export async function getCollegeCommunication(supabase: SupabaseClient, context:
   const db = supabase as any;
   const organizationId = context.organization.id;
   const [announcements, deliveries, campuses, messages, sectionRows] = await Promise.all([
-    rows(db.from('college_announcements').select('*, college_campuses!college_announcements_campus_id_fkey(name)').eq('organization_id', organizationId).order('created_at', { ascending: false }).limit(200)),
+    rows(
+      db
+        .from('college_announcements')
+        .select('*, college_campuses!college_announcements_campus_id_fkey(name)')
+        .eq('organization_id', organizationId)
+        .order('created_at', { ascending: false })
+        .limit(200)
+    ),
     rows(
       db
         .from('college_notification_deliveries')
@@ -745,10 +902,28 @@ export async function getCollegeReports(supabase: SupabaseClient, context: Colle
         .eq('organization_id', organizationId)
         .gte('attendance_date', new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10))
     ),
-    rows(db.from('college_fee_invoices').select('status, total_amount, paid_amount, due_date').eq('organization_id', organizationId)),
-    rows(db.from('college_report_cards').select('percentage, grade, gpa, published_at').eq('organization_id', organizationId).not('published_at', 'is', null)),
+    rows(
+      db
+        .from('college_fee_invoices')
+        .select('status, total_amount, paid_amount, due_date')
+        .eq('organization_id', organizationId)
+    ),
+    rows(
+      db
+        .from('college_report_cards')
+        .select('percentage, grade, gpa, published_at')
+        .eq('organization_id', organizationId)
+        .not('published_at', 'is', null)
+    ),
     rows(db.from('college_admissions').select('status, created_at').eq('organization_id', organizationId)),
-    rows(db.from('college_audit_logs').select('*').eq('organization_id', organizationId).order('created_at', { ascending: false }).limit(100)),
+    rows(
+      db
+        .from('college_audit_logs')
+        .select('*')
+        .eq('organization_id', organizationId)
+        .order('created_at', { ascending: false })
+        .limit(100)
+    ),
   ]);
   return { attendance, invoices, reportCards, admissions, auditLogs };
 }
@@ -787,7 +962,9 @@ export async function getCollegeGrowthInsights(supabase: SupabaseClient, context
     rows(
       db
         .from('college_attendance_records')
-        .select('status, college_sections!college_attendance_records_section_id_fkey(name, college_semesters!college_sections_semester_id_fkey(name))')
+        .select(
+          'status, college_sections!college_attendance_records_section_id_fkey(name, college_semesters!college_sections_semester_id_fkey(name))'
+        )
         .eq('organization_id', organizationId)
         .gte('attendance_date', since30)
     ),
@@ -800,7 +977,11 @@ export async function getCollegeGrowthInsights(supabase: SupabaseClient, context
 
   const sectionAttendance = sectionAttendanceRaw.map((row: any) => {
     const section = Array.isArray(row.college_sections) ? row.college_sections[0] : row.college_sections;
-    const semester = section ? (Array.isArray(section.college_semesters) ? section.college_semesters[0] : section.college_semesters) : null;
+    const semester = section
+      ? Array.isArray(section.college_semesters)
+        ? section.college_semesters[0]
+        : section.college_semesters
+      : null;
     return { status: row.status, label: [semester?.name, section?.name].filter(Boolean).join(' - ') || 'Unassigned' };
   });
 
@@ -823,7 +1004,11 @@ export async function getCollegePortalData(supabase: SupabaseClient, context: Co
   if (role === 'student') studentIds = [context.userId];
   if (role === 'parent') {
     const guardians = await rows(
-      db.from('college_guardians').select('student_id').eq('organization_id', organizationId).eq('guardian_id', context.userId)
+      db
+        .from('college_guardians')
+        .select('student_id')
+        .eq('organization_id', organizationId)
+        .eq('guardian_id', context.userId)
     );
     studentIds = guardians.map((item: any) => item.student_id);
   }
@@ -840,102 +1025,120 @@ export async function getCollegePortalData(supabase: SupabaseClient, context: Co
   const sectionIds = Array.from(new Set(enrollmentRows.map((item: any) => item.section_id)));
   const leaveRequesterIds = studentIds.length ? studentIds : [context.userId];
 
-  const [announcements, events, timetable, assignments, attendance, reportCards, invoices, students, leaves, messages] = await Promise.all([
-    rows(
-      db
-        .from('college_announcements')
-        .select('id, title, body, priority, published_at')
-        .eq('organization_id', organizationId)
-        .contains('audience_roles', [role])
-        .not('published_at', 'is', null)
-        .or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`)
-        .order('published_at', { ascending: false })
-        .limit(20)
-    ),
-    rows(
-      db
-        .from('college_calendar_events')
-        .select('id, title, event_type, starts_at, ends_at')
-        .eq('organization_id', organizationId)
-        .gte('starts_at', new Date().toISOString())
-        .order('starts_at')
-        .limit(20)
-    ),
-    sectionIds.length
-      ? rows(
-          db
-            .from('college_timetable_slots')
-            .select('*, college_sections!college_timetable_slots_section_id_fkey(name, college_semesters!college_sections_semester_id_fkey(name))')
-            .eq('organization_id', organizationId)
-            .in('section_id', sectionIds)
-            .order('day_of_week')
-            .order('starts_at')
-        )
-      : Promise.resolve([]),
-    sectionIds.length
-      ? rows(
-          db
-            .from('college_assignments')
-            .select('*, college_sections!college_assignments_section_id_fkey(name, college_semesters!college_sections_semester_id_fkey(name))')
-            .eq('organization_id', organizationId)
-            .in('section_id', sectionIds)
-            .order('due_at', { ascending: false })
-            .limit(50)
-        )
-      : Promise.resolve([]),
-    studentIds.length
-      ? rows(
-          db
-            .from('college_attendance_records')
-            .select('*, profiles!college_attendance_records_student_id_fkey(full_name)')
-            .eq('organization_id', organizationId)
-            .in('student_id', studentIds)
-            .order('attendance_date', { ascending: false })
-            .limit(120)
-        )
-      : Promise.resolve([]),
-    studentIds.length
-      ? rows(
-          db
-            .from('college_report_cards')
-            .select('*, college_exams!college_report_cards_exam_id_fkey(name)')
-            .eq('organization_id', organizationId)
-            .in('student_id', studentIds)
-            .not('published_at', 'is', null)
-            .order('published_at', { ascending: false })
-        )
-      : Promise.resolve([]),
-    studentIds.length
-      ? rows(
-          db
-            .from('college_fee_invoices')
-            .select('*, profiles!college_fee_invoices_student_id_fkey(full_name)')
-            .eq('organization_id', organizationId)
-            .in('student_id', studentIds)
-            .order('due_date', { ascending: false })
-        )
-      : Promise.resolve([]),
-    studentIds.length ? rows(db.from('profiles').select('id, full_name, avatar_url').in('id', studentIds)) : Promise.resolve([]),
-    rows(
-      db
-        .from('college_leave_requests')
-        .select('*')
-        .eq('organization_id', organizationId)
-        .in('requester_id', leaveRequesterIds)
-        .order('created_at', { ascending: false })
-        .limit(20)
-    ),
-    rows(
-      db
-        .from('college_contact_messages')
-        .select('*')
-        .eq('organization_id', organizationId)
-        .eq('sender_id', context.userId)
-        .order('created_at', { ascending: false })
-        .limit(20)
-    ),
-  ]);
-  return { announcements, events, timetable, assignments, attendance, reportCards, invoices, students, leaves, messages };
+  const [announcements, events, timetable, assignments, attendance, reportCards, invoices, students, leaves, messages] =
+    await Promise.all([
+      rows(
+        db
+          .from('college_announcements')
+          .select('id, title, body, priority, published_at')
+          .eq('organization_id', organizationId)
+          .contains('audience_roles', [role])
+          .not('published_at', 'is', null)
+          .or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`)
+          .order('published_at', { ascending: false })
+          .limit(20)
+      ),
+      rows(
+        db
+          .from('college_calendar_events')
+          .select('id, title, event_type, starts_at, ends_at')
+          .eq('organization_id', organizationId)
+          .gte('starts_at', new Date().toISOString())
+          .order('starts_at')
+          .limit(20)
+      ),
+      sectionIds.length
+        ? rows(
+            db
+              .from('college_timetable_slots')
+              .select(
+                '*, college_sections!college_timetable_slots_section_id_fkey(name, college_semesters!college_sections_semester_id_fkey(name))'
+              )
+              .eq('organization_id', organizationId)
+              .in('section_id', sectionIds)
+              .order('day_of_week')
+              .order('starts_at')
+          )
+        : Promise.resolve([]),
+      sectionIds.length
+        ? rows(
+            db
+              .from('college_assignments')
+              .select(
+                '*, college_sections!college_assignments_section_id_fkey(name, college_semesters!college_sections_semester_id_fkey(name))'
+              )
+              .eq('organization_id', organizationId)
+              .in('section_id', sectionIds)
+              .order('due_at', { ascending: false })
+              .limit(50)
+          )
+        : Promise.resolve([]),
+      studentIds.length
+        ? rows(
+            db
+              .from('college_attendance_records')
+              .select('*, profiles!college_attendance_records_student_id_fkey(full_name)')
+              .eq('organization_id', organizationId)
+              .in('student_id', studentIds)
+              .order('attendance_date', { ascending: false })
+              .limit(120)
+          )
+        : Promise.resolve([]),
+      studentIds.length
+        ? rows(
+            db
+              .from('college_report_cards')
+              .select('*, college_exams!college_report_cards_exam_id_fkey(name)')
+              .eq('organization_id', organizationId)
+              .in('student_id', studentIds)
+              .not('published_at', 'is', null)
+              .order('published_at', { ascending: false })
+          )
+        : Promise.resolve([]),
+      studentIds.length
+        ? rows(
+            db
+              .from('college_fee_invoices')
+              .select('*, profiles!college_fee_invoices_student_id_fkey(full_name)')
+              .eq('organization_id', organizationId)
+              .in('student_id', studentIds)
+              .order('due_date', { ascending: false })
+          )
+        : Promise.resolve([]),
+      studentIds.length
+        ? rows(db.from('profiles').select('id, full_name, avatar_url').in('id', studentIds))
+        : Promise.resolve([]),
+      rows(
+        db
+          .from('college_leave_requests')
+          .select('*')
+          .eq('organization_id', organizationId)
+          .in('requester_id', leaveRequesterIds)
+          .order('created_at', { ascending: false })
+          .limit(20)
+      ),
+      rows(
+        db
+          .from('college_contact_messages')
+          .select('*')
+          .eq('organization_id', organizationId)
+          .eq('sender_id', context.userId)
+          .order('created_at', { ascending: false })
+          .limit(20)
+      ),
+    ]);
+  return {
+    announcements,
+    events,
+    timetable,
+    assignments,
+    attendance,
+    reportCards,
+    invoices,
+    students,
+    leaves,
+    messages,
+  };
 }
 
 export type PendingCollegeStudentAddition = {
@@ -955,14 +1158,20 @@ export async function getPendingCollegeStudentAdditions(
   const db = supabase as any;
   const { data, error } = await db
     .from('college_pending_student_additions')
-    .select('id, section_id, extracted_name, extracted_roll_number, status, created_at, college_sections!college_pending_student_additions_section_id_fkey(name, college_semesters!college_sections_semester_id_fkey(name))')
+    .select(
+      'id, section_id, extracted_name, extracted_roll_number, status, created_at, college_sections!college_pending_student_additions_section_id_fkey(name, college_semesters!college_sections_semester_id_fkey(name))'
+    )
     .eq('organization_id', organizationId)
     .eq('status', 'pending_principal_approval')
     .order('created_at', { ascending: true });
   if (error) throw new Error(error.message);
   return (data ?? []).map((row: any) => {
     const section = Array.isArray(row.college_sections) ? row.college_sections[0] : row.college_sections;
-    const semester = section ? (Array.isArray(section.college_semesters) ? section.college_semesters[0] : section.college_semesters) : null;
+    const semester = section
+      ? Array.isArray(section.college_semesters)
+        ? section.college_semesters[0]
+        : section.college_semesters
+      : null;
     return {
       id: row.id,
       section_id: row.section_id,
@@ -1006,7 +1215,11 @@ export async function getCollegeParentMessagingContacts(supabase: SupabaseClient
 
   return (teachers || []).map((teacher: any) => {
     const profile = Array.isArray(teacher.profiles) ? teacher.profiles[0] : teacher.profiles;
-    return { profileId: teacher.profile_id, fullName: profile?.full_name || 'Teacher', avatarUrl: profile?.avatar_url || null };
+    return {
+      profileId: teacher.profile_id,
+      fullName: profile?.full_name || 'Teacher',
+      avatarUrl: profile?.avatar_url || null,
+    };
   });
 }
 
@@ -1024,7 +1237,11 @@ export async function getCollegePrincipalContacts(supabase: SupabaseClient, cont
 
   return (principals || []).map((item: any) => {
     const profile = Array.isArray(item.profiles) ? item.profiles[0] : item.profiles;
-    return { profileId: item.profile_id, fullName: profile?.full_name || 'Principal', avatarUrl: profile?.avatar_url || null };
+    return {
+      profileId: item.profile_id,
+      fullName: profile?.full_name || 'Principal',
+      avatarUrl: profile?.avatar_url || null,
+    };
   });
 }
 
@@ -1045,12 +1262,24 @@ export async function searchCollegeChapters(
   if (options?.subjectId) {
     q = q.eq('subject_id', options.subjectId);
   }
-  if (options?.gradeLevels?.length) {
-    q = q.or(options.gradeLevels.map((gl) => `grade_levels.cs.[${gl}]`).join(','));
+  const gradeFilters = (options?.gradeLevels || [])
+    .map((gl) => gl.replace(/[(),[\]]/g, ''))
+    .filter(Boolean)
+    .map((gl) => `grade_levels.cs.[${gl}]`);
+  if (gradeFilters.length) {
+    // `.cs()` values are pasted into an `.or()` list, so the list delimiters are stripped first
+    // — real grade levels are `grade_level` enum labels and never contain these characters.
+    q = q.or(gradeFilters.join(','));
   }
 
   const { data } = await q.order('order_index').limit(options?.limit || 10);
-  return (data || []) as { id: string; name: string; subject_id: string; grade_levels: string[] | null; order_index: number }[];
+  return (data || []) as {
+    id: string;
+    name: string;
+    subject_id: string;
+    grade_levels: string[] | null;
+    order_index: number;
+  }[];
 }
 
 // College mirror of getStudentContacts in school-erp/queries.ts.

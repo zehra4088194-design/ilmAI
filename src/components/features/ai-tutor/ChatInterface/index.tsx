@@ -21,7 +21,15 @@ import { toast } from 'sonner';
 import { createClient } from '@/lib/supabase/client';
 
 export function ChatInterface() {
-  const { activeConversationId, conversations, createConversation, addMessage, updateLastMessage, isStreaming, setStreaming } = useChatStore();
+  const {
+    activeConversationId,
+    conversations,
+    createConversation,
+    addMessage,
+    updateLastMessage,
+    isStreaming,
+    setStreaming,
+  } = useChatStore();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [provider, setProvider] = useState<AiProviderId>('groq');
   const [tier, setTier] = useState<ModelTier>('mini');
@@ -37,7 +45,7 @@ export function ChatInterface() {
   const isFreeTier = !user || user.subscriptionTier === 'FREE';
   const hasLiveVoiceAccess = !!user && settings.subscriptionPlans[userTier].access.liveVoice;
 
-  const activeConversation = conversations.find(c => c.id === activeConversationId);
+  const activeConversation = conversations.find((c) => c.id === activeConversationId);
   const messages = activeConversation?.messages || [];
 
   useEffect(() => {
@@ -67,15 +75,24 @@ export function ChatInterface() {
     let convId = activeConversationId;
     if (!convId) convId = createConversation();
 
-    addMessage({ role: 'user', content: text });
-    addMessage({ role: 'assistant', content: '' });
+    addMessage({ role: 'user', content: text }, convId);
+    addMessage({ role: 'assistant', content: '' }, convId);
     setStreaming(true);
 
     try {
       const response = await fetch('/api/ai/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: text, conversationId: convId, history: messages.slice(-10), provider, tier, subject: subject?.name, subjectId: subject?.id, source: 'ai_tutor' }),
+        body: JSON.stringify({
+          message: text,
+          conversationId: convId,
+          history: messages.slice(-10),
+          provider,
+          tier,
+          subject: subject?.name,
+          subjectId: subject?.id,
+          source: 'ai_tutor',
+        }),
       });
 
       if (!response.ok) {
@@ -93,12 +110,12 @@ export function ChatInterface() {
           if (done) break;
           const chunk = decoder.decode(value);
           fullText += chunk;
-          updateLastMessage(fullText);
+          updateLastMessage(fullText, convId);
         }
       }
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Something went wrong.');
-      updateLastMessage('Sorry, something went wrong. Please try again.');
+      updateLastMessage('Sorry, something went wrong. Please try again.', convId);
     } finally {
       setStreaming(false);
     }
@@ -123,7 +140,12 @@ export function ChatInterface() {
           <aside className="bg-background border-border relative flex h-dvh w-72 max-w-[86vw] flex-col border-r shadow-2xl">
             <div className="border-border flex min-h-14 items-center justify-between border-b px-4">
               <p className="font-semibold">Chat history</p>
-              <Button variant="ghost" size="icon-sm" onClick={() => setSidebarOpen(false)} aria-label="Close chat history">
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                onClick={() => setSidebarOpen(false)}
+                aria-label="Close chat history"
+              >
                 <X className="h-4 w-4" />
               </Button>
             </div>
@@ -137,7 +159,15 @@ export function ChatInterface() {
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Header */}
         <div className="border-border flex min-h-14 min-w-0 items-center gap-2 border-b px-2 py-2 sm:gap-3 sm:px-4">
-          <Button variant="ghost" size="icon-sm" className="shrink-0 lg:hidden" onClick={() => setSidebarOpen(true)} aria-label="Open chat history"><Menu className="h-4 w-4" /></Button>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            className="shrink-0 lg:hidden"
+            onClick={() => setSidebarOpen(true)}
+            aria-label="Open chat history"
+          >
+            <Menu className="h-4 w-4" />
+          </Button>
           <TeacherIdentityCard subjectName={subject?.name} size="md" className="min-w-0 flex-1" />
           <div className="hidden shrink-0 sm:block">
             <CreditBalancePill />
@@ -146,7 +176,17 @@ export function ChatInterface() {
             <LiveVoiceCall subject={subject?.name} hasAccess={hasLiveVoiceAccess} userTier={userTier} />
           </div>
           <div className="shrink-0">
-            <AIProviderSelector provider={provider} tier={tier} onChange={(p, t) => { setProvider(p); setTier(t); }} isFreeTier={isFreeTier} userTier={user?.subscriptionTier || 'FREE'} compact />
+            <AIProviderSelector
+              provider={provider}
+              tier={tier}
+              onChange={(p, t) => {
+                setProvider(p);
+                setTier(t);
+              }}
+              isFreeTier={isFreeTier}
+              userTier={user?.subscriptionTier || 'FREE'}
+              compact
+            />
           </div>
         </div>
         <div className="border-border flex items-center justify-end border-b px-3 py-2 sm:hidden">
@@ -158,13 +198,22 @@ export function ChatInterface() {
           {showSubjectPicker ? (
             <SubjectPicker
               subjects={subjects}
-              onSelect={(s) => { setSubject(s); setSubjectPicked(true); }}
+              onSelect={(s) => {
+                setSubject(s);
+                setSubjectPicked(true);
+              }}
             />
           ) : messages.length === 0 ? (
             <div className="flex min-h-full flex-col items-center justify-center px-2 py-6 text-center sm:px-4">
-              <TeacherIdentityCard subjectName={subject?.name} size="lg" className="flex-col text-center mb-4 [&>div:last-child]:mt-2" />
-              <h2 className="text-xl font-bold mb-2">Ask AI Tutor</h2>
-              <p className="text-muted-foreground text-sm mb-6 max-w-sm">Ask anything about Physics, Chemistry, Math, or another subject. Scan a photo or start a voice call.</p>
+              <TeacherIdentityCard
+                subjectName={subject?.name}
+                size="lg"
+                className="mb-4 flex-col text-center [&>div:last-child]:mt-2"
+              />
+              <h2 className="mb-2 text-xl font-bold">Ask AI Tutor</h2>
+              <p className="text-muted-foreground mb-6 max-w-sm text-sm">
+                Ask anything about Physics, Chemistry, Math, or another subject. Scan a photo or start a voice call.
+              </p>
               <SuggestionChips
                 subjectName={subject?.name}
                 onSelect={(prompt) => {
@@ -175,7 +224,9 @@ export function ChatInterface() {
             </div>
           ) : (
             <>
-              {messages.map((msg) => <ChatMessage key={msg.id} message={msg} subject={subject?.name} />)}
+              {messages.map((msg) => (
+                <ChatMessage key={msg.id} message={msg} subject={subject?.name} />
+              ))}
               {isStreaming && messages[messages.length - 1]?.content === '' && <TypingIndicator />}
             </>
           )}

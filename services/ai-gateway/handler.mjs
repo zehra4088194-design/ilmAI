@@ -38,7 +38,15 @@
  *                       and OPENROUTER_API_KEYS_JSON remain supported). Rotation is the default;
  *                       the app can request one fixed key number per provider.
  * DEEPSEEK_API_KEY -> one direct DeepSeek key
+ * CLOUDFLARE_API_KEYS_JSON or CLOUDFLARE_API_KEY_1..20 -> Workers AI API token
+ *                       (dashboard: R&D > Account > Account ID for
+ *                       CLOUDFLARE_ACCOUNT_ID, then create an AI-only token).
+ *                       Only /image uses it; the free tier is 10,000 neurons a
+ *                       day for the whole account (~520 square images).
  * Numbered PREFIX_1 .. PREFIX_20 secrets remain backwards-compatible.
+ *
+ * OPTIONAL (Image generation — has a safe built-in default):
+ * CLOUDFLARE_IMAGE_MODEL -> defaults to '@cf/black-forest-labs/flux-1-schnell'.
  *
  * OPTIONAL (Live Voice Call — has a safe built-in default, only set if you
  * want to override without waiting for a redeploy):
@@ -56,6 +64,14 @@
 // vision favors the lighter model because it is optimized for extraction.
 const GEMINI_FLASH_MODEL = 'gemini-3.5-flash-lite';
 const GEMINI_DOCUMENT_MODEL = 'gemini-3.5-flash-lite';
+
+// Image generation runs on Cloudflare Workers AI: a real API token (like the
+// Groq pool) instead of a browser-side service that shares one anonymous budget.
+// flux-1-schnell bills 4.80 neurons per 512x512 tile AND 9.60 per step, so the
+// default square 1024x1024 image at 4 steps costs ~57.6 neurons. The free tier is
+// 10,000 neurons/day for the whole account (resets 00:00 UTC) — roughly 170
+// images. The model takes only prompt/steps/seed, so every image is square.
+const CLOUDFLARE_IMAGE_MODEL = '@cf/black-forest-labs/flux-1-schnell';
 
 // OpenRouter serves its free router first and only falls back to DeepSeek V4
 // Flash — same OpenRouter API, same single key — when the free router actually
@@ -197,6 +213,7 @@ function getKeyHealth(env) {
     ['deepseek', 'DEEPSEEK_API_KEY'],
     ['openrouter', 'OPENROUTER_API_KEY'],
     ['ocrSpace', 'OCRSPACE_API_KEY'],
+    ['cloudflare', 'CLOUDFLARE_API_KEY'],
   ];
 
   return providers.map(([provider, prefix]) => {
@@ -588,6 +605,48 @@ async function callOcrSpace(key, base64Image, mimeType, language = 'eng') {
   return { ok: true, data: text };
 }
 
+// ---------------- IMAGE GENERATION: Cloudflare Workers AI ----------------
+// flux-1-schnell answers with base64 JPEG inside `result`. Cloudflare wraps even
+// its 200 responses in {success:false, errors:[...]}, so both shapes are checked.
+async function callCloudflareImage(key, accountId, model, { prompt, steps, seed }) {
+  // The model id contains path slashes (@cf/black-forest-labs/flux-1-schnell), so
+  // it is filtered rather than URL-encoded (%2F breaks the endpoint). It only ever
+  // comes from CLOUDFLARE_IMAGE_MODEL, never from the caller's request body.
+  const safeModel = String(model).replace(/[^@a-zA-Z0-9._/-]/g, '');
+  const res = await fetch(
+    `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/run/${safeModel}`,
+    {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt, steps, ...(seed ? { seed } : {}) }),
+      signal: AbortSignal.timeout(60_000),
+    }
+  );
+  const raw = await res.text();
+  let payload;
+  try {
+    payload = JSON.parse(raw);
+  } catch {
+    return { ok: false, status: res.status || 502, error: `Cloudflare image API: ${raw.slice(0, 300)}` };
+  }
+  const errorList = Array.isArray(payload.errors) ? payload.errors : [];
+  const describe = () =>
+    errorList.map((e) => `${e.code ?? ''}: ${e.message ?? 'request failed'}`).join('; ') || 'unknown Cloudflare error';
+
+  if (!res.ok || payload.success === false) {
+    // 10000 = authentication error, 7003 = invalid API token: another token can fix
+    // those, so report them as retryable for the rotation loop. A rejected prompt or
+    // a spent free-tier allowance is identical for every token of the account, so
+    // those return 422 and stop after the first attempt.
+    const authFailure = errorList.some((e) => Number(e.code) === 10000 || Number(e.code) === 7003);
+    const status = authFailure ? 401 : res.ok ? 422 : res.status;
+    return { ok: false, status, error: `Cloudflare image API: ${describe()}` };
+  }
+  const image = String(payload.result?.image || payload.result?.b64_json || payload.result?.base64 || '');
+  if (!image) return { ok: false, status: 502, error: 'Cloudflare image API returned no image data' };
+  return { ok: true, data: { image, mimeType: String(payload.result?.contentType || 'image/jpeg') } };
+}
+
 // ---------------- LIVE VOICE CALL: ephemeral token minting ----------------
 // The browser never gets a real Gemini key. Instead we mint a short-lived,
 // single-use "ephemeral token" (Google's AuthTokenService.CreateToken) with
@@ -806,6 +865,39 @@ async function handleOcrSpace(req, env) {
   return json({ text: result.data, providerUsed: 'ocr-space', keyIndexUsed: result.keyIndexUsed });
 }
 
+// ---------------- ROUTE: /image ----------------
+async function handleImageGenerate(req, env) {
+  const body = await req.json().catch(() => ({}));
+  const prompt = String(body.prompt || '').trim().slice(0, 2048);
+  const accountId = String(env.CLOUDFLARE_ACCOUNT_ID || '').trim();
+  const model = String(env.CLOUDFLARE_IMAGE_MODEL || CLOUDFLARE_IMAGE_MODEL);
+  // flux-1-schnell rejects a prompt over 2048 characters outright.
+  if (prompt.length < 3) return json({ error: 'A prompt is required to generate an image' }, 400);
+  if (!accountId) return json({ error: 'CLOUDFLARE_ACCOUNT_ID is not configured in the gateway' }, 500);
+
+  const steps = Math.min(8, Math.max(1, Number(body.steps) || 4));
+  const seed = Number.isInteger(Number(body.seed)) && Number(body.seed) >= 0 ? Number(body.seed) : undefined;
+
+  const result = await withKeyRotation(
+    getKeys(env, 'CLOUDFLARE_API_KEY'),
+    (key) => callCloudflareImage(key, accountId, model, { prompt, steps, seed }),
+    'Cloudflare image',
+    DEFAULT_KEY_ATTEMPTS,
+    'cloudflare'
+  );
+  if (!result.ok) {
+    return json({ error: result.error || 'Cloudflare image generation failed' }, result.status || 502);
+  }
+  return json({
+    image: result.data.image,
+    mimeType: result.data.mimeType,
+    providerUsed: 'cloudflare-workers-ai',
+    modelUsed: model,
+    prompt,
+    keyIndexUsed: result.keyIndexUsed,
+  });
+}
+
 // ---------------- ROUTE: /live/token ----------------
 async function handleLiveToken(req, env) {
   const body = await req.json().catch(() => ({}));
@@ -859,6 +951,7 @@ export default {
         deepseek: getKeys(env, 'DEEPSEEK_API_KEY').length > 0,
         openrouter: getKeys(env, 'OPENROUTER_API_KEY').length > 0,
         ocrSpace: getKeys(env, 'OCRSPACE_API_KEY').length > 0,
+        cloudflareImage: getKeys(env, 'CLOUDFLARE_API_KEY').length > 0 && Boolean(env.CLOUDFLARE_ACCOUNT_ID),
       };
       const ready = providers.local || providers.gemini || providers.deepseek || providers.groq;
       return json(
@@ -874,9 +967,11 @@ export default {
       );
     }
 
-    // Auth check (skip only for /health)
+    // Auth check (skip only for /health). Fails closed when GATEWAY_SECRET is unset: an
+    // undefined secret would otherwise make the expected header the literal string
+    // "Bearer undefined", which any anonymous client can send to spend the vendor key pools.
     const auth = req.headers.get('Authorization') || '';
-    if (auth !== `Bearer ${env.GATEWAY_SECRET}`) {
+    if (!env.GATEWAY_SECRET || auth !== `Bearer ${env.GATEWAY_SECRET}`) {
       return json({ error: 'Unauthorized — missing or invalid gateway secret' }, 401);
     }
 
@@ -884,11 +979,12 @@ export default {
       if (url.pathname === '/chat' && req.method === 'POST') return await handleChat(req, env);
       if (url.pathname === '/document-scan' && req.method === 'POST') return await handleDocumentScan(req, env);
       if (url.pathname === '/ocr-space' && req.method === 'POST') return await handleOcrSpace(req, env);
+      if (url.pathname === '/image' && req.method === 'POST') return await handleImageGenerate(req, env);
       if (url.pathname === '/live/token' && req.method === 'POST') return await handleLiveToken(req, env);
       if (url.pathname === '/key-health' && req.method === 'GET') {
         return json({ status: 'success', data: getKeyHealth(env), generatedAt: new Date().toISOString() });
       }
-      return json({ error: 'Not found. Use /chat, /document-scan, /ocr-space, /live/token, /key-health, /health, or /ready' }, 404);
+      return json({ error: 'Not found. Use /chat, /image, /document-scan, /ocr-space, /live/token, /key-health, /health, or /ready' }, 404);
     } catch (err) {
       return json({ error: `Gateway error: ${err.message}` }, 500);
     }

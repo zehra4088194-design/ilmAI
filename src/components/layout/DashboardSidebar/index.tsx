@@ -36,6 +36,7 @@ import {
   Camera,
   MessageCircle,
   Sparkles,
+  ImagePlus,
   WandSparkles,
   Gamepad2,
   Music2,
@@ -105,7 +106,7 @@ const NAV_GROUPS = [
     items: [
       { icon: WandSparkles, label: 'AI Humanizer', href: '/humanizer', badge: 'AI' },
       { icon: Music2, label: 'Rest Sounds', href: '/rest', badge: 'Pro' },
-      { icon: Mic2, label: 'Speaking Practice', href: '/tutor/speaking-practice', badge: 'AI' },
+      { icon: ImagePlus, label: 'Image Generator', href: '/image-generator', badge: 'AI' },
       { icon: Sparkles, label: 'Motivation', href: '/motivation', badge: 'AI' },
       { icon: Cake, label: 'Age Counter', href: '/age-counter' },
     ],
@@ -184,7 +185,7 @@ const UNIVERSITY_NAV_GROUPS = [
     items: [
       { icon: WandSparkles, label: 'AI Humanizer', href: '/humanizer', badge: 'AI' },
       { icon: Music2, label: 'Rest Sounds', href: '/rest', badge: 'Pro' },
-      { icon: Mic2, label: 'Speaking Practice', href: '/tutor/speaking-practice', badge: 'AI' },
+      { icon: ImagePlus, label: 'Image Generator', href: '/image-generator', badge: 'AI' },
       { icon: Sparkles, label: 'Motivation', href: '/motivation', badge: 'AI' },
       { icon: Cake, label: 'Age Counter', href: '/age-counter' },
     ],
@@ -859,7 +860,13 @@ export function DashboardSidebar({
       <div className="shrink-0 px-3 pt-2">
         <button
           type="button"
-          onClick={() => setSupportOpen(true)}
+          onClick={() => {
+            // Every other drawer action closes the drawer first. This one opened the dialog while
+            // the drawer stayed mounted at z-[95] over it (the dialog is z-50), so the donation
+            // screen appeared stuck behind the menu and vanished again when the menu was closed.
+            setMobileOpen(false);
+            setSupportOpen(true);
+          }}
           className="text-sidebar-foreground/60 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors"
         >
           <HandHeart className="h-4 w-4 shrink-0 text-rose-400" />

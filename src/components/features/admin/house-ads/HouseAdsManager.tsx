@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import {
   Dialog,
   DialogContent,
@@ -104,6 +105,8 @@ export function HouseAdsManager() {
   const [to, setTo] = useState('');
   const [sortKey, setSortKey] = useState<SortKey>('impressions');
   const [sortDesc, setSortDesc] = useState(true);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [bannerToDelete, setBannerToDelete] = useState<BannerStat['banner'] | null>(null);
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<AdBanner | null>(null);
@@ -270,14 +273,21 @@ export function HouseAdsManager() {
   }
 
   async function remove(banner: AdBanner) {
-    if (!confirm(`Delete "${banner.title}"? Its click and impression history will also be deleted.`)) return;
+    setBannerToDelete(banner);
+    setShowDeleteConfirm(true);
+  }
+
+  async function confirmDelete() {
+    if (!bannerToDelete) return;
     try {
-      const response = await fetch(`/api/admin/ads/${banner.id}`, { method: 'DELETE' });
+      const response = await fetch(`/api/admin/ads/${bannerToDelete.id}`, { method: 'DELETE' });
       if (!response.ok) throw new Error('Delete failed.');
-      setStats((current) => current.filter((row) => row.banner.id !== banner.id));
+      setStats((current) => current.filter((row) => row.banner.id !== bannerToDelete.id));
       toast.success('Banner deleted.');
     } catch {
       toast.error('Banner could not be deleted.');
+    } finally {
+      setBannerToDelete(null);
     }
   }
 
@@ -513,6 +523,15 @@ export function HouseAdsManager() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      <ConfirmDialog
+        open={showDeleteConfirm}
+        onOpenChange={setShowDeleteConfirm}
+        title="Delete banner?"
+        description={bannerToDelete ? `Delete "${bannerToDelete.title}"? Its click and impression history will also be deleted.` : ''}
+        confirmText="Delete"
+        variant="destructive"
+        onConfirm={confirmDelete}
+      />
     </div>
   );
 }

@@ -39,7 +39,11 @@ const DEVICE_TABLES = [
 ];
 
 async function syncDevice(db: any, table: (typeof DEVICE_TABLES)[number], device: any) {
-  const { data: org } = await db.from(table.organizations).select('timezone').eq('id', device.organization_id).maybeSingle();
+  const { data: org } = await db
+    .from(table.organizations)
+    .select('timezone')
+    .eq('id', device.organization_id)
+    .maybeSingle();
   // Every organization row defaults `timezone` to a real IANA zone at creation
   // (see school/college settings forms) — 'UTC' here is only a last-resort
   // fallback if that's ever missing, not the expected case.
@@ -94,10 +98,18 @@ async function syncDevice(db: any, table: (typeof DEVICE_TABLES)[number], device
       .eq('membership_id', membershipId)
       .eq('attendance_date', date)
       .maybeSingle();
-    const checkIn = existingRow?.check_in_at && new Date(existingRow.check_in_at) < min ? existingRow.check_in_at : min.toISOString();
-    const checkOut = existingRow?.check_out_at && new Date(existingRow.check_out_at) > max ? existingRow.check_out_at : max.toISOString();
+    const checkIn =
+      existingRow?.check_in_at && new Date(existingRow.check_in_at) < min ? existingRow.check_in_at : min.toISOString();
+    const checkOut =
+      existingRow?.check_out_at && new Date(existingRow.check_out_at) > max
+        ? existingRow.check_out_at
+        : max.toISOString();
 
-    const { data: membership } = await db.from(table.memberships).select('organization_id').eq('id', membershipId).maybeSingle();
+    const { data: membership } = await db
+      .from(table.memberships)
+      .select('organization_id')
+      .eq('id', membershipId)
+      .maybeSingle();
     if (!membership) continue;
 
     const { error } = await db.from(table.attendance).upsert(
@@ -118,7 +130,8 @@ async function syncDevice(db: any, table: (typeof DEVICE_TABLES)[number], device
 }
 
 export async function GET(request: NextRequest) {
-  if (request.headers.get('authorization') !== `Bearer ${process.env.CRON_SECRET}`) {
+  const cronSecret = process.env.CRON_SECRET;
+  if (!cronSecret || request.headers.get('authorization') !== `Bearer ${cronSecret}`) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 

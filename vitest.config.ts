@@ -8,7 +8,15 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: ['./tests/setup.ts'],
-    exclude: ['**/node_modules/**', '**/.next/**', '**/services/**'],
+    // Nested repo copies (`ilm-seo-fix/`, `.claude/worktrees/`) hold duplicate test files that
+    // import through this checkout's node_modules and hang the forks pool on startup.
+    exclude: [
+      '**/node_modules/**',
+      '**/.next/**',
+      '**/services/**',
+      '**/.claude/**',
+      'ilm-seo-fix/**',
+    ],
   },
   resolve: {
     alias: { '@': path.resolve(__dirname, './src') },

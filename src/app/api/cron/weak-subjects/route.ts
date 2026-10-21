@@ -17,8 +17,9 @@ export const runtime = 'nodejs';
 // alerting once (dedupe below is "ever", not just 7 days — the baseline itself never changes) for
 // any subject they flagged 'needs-work' with zero completed quizzes in it so far.
 export async function GET(req: NextRequest) {
+  const cronSecret = process.env.CRON_SECRET;
   const authHeader = req.headers.get('authorization');
-  if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
+  if (!cronSecret || authHeader !== `Bearer ${cronSecret}`) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
@@ -65,10 +66,7 @@ export async function GET(req: NextRequest) {
         .from('quiz_sessions')
         .select('user_id, subject_id')
         .eq('status', 'COMPLETED')
-        .in(
-          'user_id',
-          [...new Set(baselinePairs.map((p) => p.userId))]
-        );
+        .in('user_id', [...new Set(baselinePairs.map((p) => p.userId))]);
       everQuizzed = new Set((everSessions || []).map((s: any) => `${s.user_id}:${s.subject_id}`));
     }
     const bootstrapGroups = baselinePairs

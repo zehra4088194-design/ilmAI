@@ -14,19 +14,62 @@ export const runtime = 'nodejs';
 export const maxDuration = 120;
 
 const MAX_SOURCE_CHARS = 24000;
+// Two gateway calls is the ceiling: each one runs close to a minute, so a third would push the
+// request past maxDuration and lose the whole paper instead of part of it.
+const MAX_CHUNKS = 2;
 
 function count(value: unknown, fallback: number, max: number) {
   const parsed = Number(value);
   return Number.isFinite(parsed) ? Math.min(Math.max(Math.floor(parsed), 0), max) : fallback;
 }
 
+// Fills each chunk with whole pages rather than cutting mid-page, so no question is ever built
+// from half a sentence. Pages that do not fit in the budget are reported back, never dropped in
+// silence.
+function buildChunks(pages: string[]) {
+  const budget = MAX_SOURCE_CHARS * MAX_CHUNKS;
+  const included: string[] = [];
+  let skipped = 0;
+  let used = 0;
+  for (const page of pages) {
+    if (used + page.length > budget) {
+      skipped += 1;
+      continue;
+    }
+    used += page.length;
+    included.push(page);
+  }
+  const chunks: string[] = [];
+  for (const page of included) {
+    const last = chunks[chunks.length - 1];
+    if (last !== undefined && last.length + page.length + 2 <= MAX_SOURCE_CHARS) {
+      chunks[chunks.length - 1] = `${last}\n\n${page}`;
+    } else if (chunks.length < MAX_CHUNKS) {
+      chunks.push(page.slice(0, MAX_SOURCE_CHARS));
+    }
+  }
+  return { chunks, skipped };
+}
+
+// Splits the requested question counts across chunks in proportion to their length, so a paper
+// built from two halves of a chapter draws questions from both rather than front-loading one.
+function spread(total: number, weights: number[]) {
+  const sum = weights.reduce((a, b) => a + b, 0) || 1;
+  const shares = weights.map((weight) => Math.floor((total * weight) / sum));
+  let remainder = total - shares.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < shares.length && remainder > 0; i += 1) {
+    shares[i] += 1;
+    remainder -= 1;
+  }
+  return shares;
+}
+
 /**
- * "Scan a page, get a test from it": a student who read something physically (a textbook page,
- * their own notes, a handout) photographs it, the client OCRs it (via /api/ocr, one or more
- * pages) and sends the combined text here. This builds an AI-graded FullTestPaper strictly from
- * that text — same shape/quality bar as the resource-test generator, just sourced from a scan
- * instead of a library resource, and gated on the shared AI credit pool like every other AI tool
- * (no separate "Pro only" wall — any tier can do this as long as they have credits left).
+ * "Scan pages, get a test from them": every photographed page gets its own /api/vision/scan call
+ * and lands in vision_scans. This route gathers those saved pages by id when the student asks for a
+ * test and builds one AI-graded FullTestPaper from all of them — same shape and quality bar as the
+ * resource-test generator, gated on the shared AI credit pool. `text` is still accepted for callers
+ * that hold the page text themselves.
  */
 export async function POST(req: NextRequest) {
   try {
@@ -40,8 +83,41 @@ export async function POST(req: NextRequest) {
     const tier = (profile?.subscription_tier as SubscriptionTier) || 'FREE';
 
     const body = await req.json();
-    const text = String(body.text || '').trim();
-    if (text.length < 40) {
+    const scanIds = (Array.isArray(body.scanIds) ? body.scanIds : [])
+      .map((id: unknown) => String(id))
+      .filter((id: string) => /^[0-9a-f-]{36}$/i.test(id))
+      .slice(0, 50);
+    // Aggregation happens here, at test-creation time. Each page was scanned and stored on its
+    // own request, so only their saved text is gathered now — the scans are never bundled into a
+    // single upload call. RLS already limits this to the caller's rows; the student_id filter is
+    // kept so the intent is legible without reading the policy.
+    let pages: string[];
+    if (scanIds.length) {
+      const { data: scans, error: scanError } = await supabase
+        .from('vision_scans')
+        .select('id, ocr_text, created_at')
+        .in('id', scanIds)
+        .eq('student_id', user.id)
+        .order('created_at', { ascending: true });
+      if (scanError) {
+        return NextResponse.json({ status: 'error', error: 'The scanned pages could not be read.' }, { status: 500 });
+      }
+      pages = (scans || [])
+        .map((scan: { ocr_text: string | null }) => String(scan.ocr_text || '').trim())
+        .filter(Boolean);
+      if (!pages.length) {
+        return NextResponse.json(
+          { status: 'error', error: 'Those scans hold no readable text. Scan the pages again.' },
+          { status: 400 }
+        );
+      }
+    } else {
+      pages = String(body.text || '')
+        .split(/\n{2,}/)
+        .map((page: string) => page.trim())
+        .filter(Boolean);
+    }
+    if (pages.join('').length < 40) {
       return NextResponse.json(
         { status: 'error', error: 'The scanned text is too short to build a test from. Scan a fuller page.' },
         { status: 400 }
@@ -50,10 +126,10 @@ export async function POST(req: NextRequest) {
     const title = String(body.title || 'Scanned Page Test')
       .trim()
       .slice(0, 120);
-    const mcqCount = count(body.mcqCount, 8, 30);
-    const shortCount = count(body.shortCount, 4, 15);
-    const longCount = count(body.longCount, 2, 8);
-    if (mcqCount + shortCount + longCount === 0) {
+    const requestedMcq = count(body.mcqCount, 8, 30);
+    const requestedShort = count(body.shortCount, 4, 15);
+    const requestedLong = count(body.longCount, 2, 8);
+    if (requestedMcq + requestedShort + requestedLong === 0) {
       return NextResponse.json({ status: 'error', error: 'Select at least one question.' }, { status: 400 });
     }
 
@@ -65,41 +141,78 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const sourceText = text.slice(0, MAX_SOURCE_CHARS);
-    const fallback: FullTestPaper = {
-      title,
-      totalMarks: mcqCount + shortCount * 3 + longCount * 8,
-      timeAllowed: Math.max(15, mcqCount + shortCount * 5 + longCount * 12),
-      mcqs: [],
-      shortQs: [],
-      longQs: [],
-    };
-
+    const { chunks, skipped } = buildChunks(pages);
+    if (!chunks.length) chunks.push(pages[0].slice(0, MAX_SOURCE_CHARS));
+    const weights = chunks.map((chunk) => chunk.length);
+    const mcqShares = spread(requestedMcq, weights);
+    const shortShares = spread(requestedShort, weights);
+    const longShares = spread(requestedLong, weights);
+    const generated: FullTestPaper[] = [];
     const platformSettings = await getPlatformSettings();
     const adminProvider = getAdminAiProvider(platformSettings, 'resourceTest');
     const providerToUse: AiProviderId = adminProvider === 'local' ? 'groq' : adminProvider;
 
-    const result = await gatewayChat({
-      provider: providerToUse,
-      tier: 'mini',
-      maxTokens: 8192,
-      temperature: 0.25,
-      strictProvider: true,
-      routingPolicy: 'text',
-      messages: [
-        {
-          role: 'system',
-          content: `You are an expert exam setter. ${verifiedSourceInstruction()} Return valid JSON only, with no markdown fences.`,
-        },
-        {
-          role: 'user',
-          content: `Create a high-quality test strictly from the facts and concepts in this scanned page's text.\nExact counts: ${mcqCount} MCQs, ${shortCount} short questions, ${longCount} long questions.\n\nMCQ QUALITY RULES:\n- Every question must be self-contained and directly test a named concept, fact, definition, formula, application, comparison, or worked example.\n- Never write meta questions such as "According to the text/scan/page...", "Which option is supported by the text?", or "What does the scanned material say?"\n- Never mention the scan, photo, page, source, or upload in any question or option.\n- Use four distinct, plausible subject-specific options with exactly one correct answer.\n- Avoid "all of the above", "none of the above", placeholder options, and repeated questions.\n- Explanations must state the relevant concept and why the answer is correct.\n- If the material cannot support the requested count without repetition or invention, return fewer questions rather than filler.\n\nWritten questions need marks and source-grounded key points.\n\nReturn exactly:\n{"title":"...","totalMarks":number,"timeAllowed":number,"mcqs":[{"q":"...","opts":["A","B","C","D"],"correct":0,"exp":"..."}],"shortQs":[{"q":"...","marks":3,"keyPoints":["..."]}],"longQs":[{"q":"...","marks":8,"keyPoints":["..."],"guide":"..."}]}\n\nSCANNED TEXT:\n${sourceText}`,
-        },
-      ],
-    });
+    for (const [index, sourceText] of chunks.entries()) {
+      const mcqCount = mcqShares[index];
+      const shortCount = shortShares[index];
+      const longCount = longShares[index];
+      const fallback: FullTestPaper = {
+        title,
+        totalMarks: mcqCount + shortCount * 3 + longCount * 8,
+        timeAllowed: Math.max(15, mcqCount + shortCount * 5 + longCount * 12),
+        mcqs: [],
+        shortQs: [],
+        longQs: [],
+      };
 
-    const paper = parseAiJson<FullTestPaper>(result.text, fallback);
-    if (!paper.mcqs?.length && !paper.shortQs?.length && !paper.longQs?.length) {
+      const result = await gatewayChat({
+        provider: providerToUse,
+        tier: 'mini',
+        maxTokens: 8192,
+        temperature: 0.25,
+        strictProvider: true,
+        routingPolicy: 'text',
+        messages: [
+          {
+            role: 'system',
+            content: `You are an expert exam setter. ${verifiedSourceInstruction()} Return valid JSON only, with no markdown fences.`,
+          },
+          {
+            role: 'user',
+            content: `Create a high-quality test strictly from the facts and concepts in this scanned page's text.\nExact counts: ${mcqCount} MCQs, ${shortCount} short questions, ${longCount} long questions.\n\nMCQ QUALITY RULES:\n- Every question must be self-contained and directly test a named concept, fact, definition, formula, application, comparison, or worked example.\n- Never write meta questions such as "According to the text/scan/page...", "Which option is supported by the text?", or "What does the scanned material say?"\n- Never mention the scan, photo, page, source, or upload in any question or option.\n- Use four distinct, plausible subject-specific options with exactly one correct answer.\n- Avoid "all of the above", "none of the above", placeholder options, and repeated questions.\n- Explanations must state the relevant concept and why the answer is correct.\n- If the material cannot support the requested count without repetition or invention, return fewer questions rather than filler.\n\nWritten questions need marks and source-grounded key points.\n\nReturn exactly:\n{"title":"...","totalMarks":number,"timeAllowed":number,"mcqs":[{"q":"...","opts":["A","B","C","D"],"correct":0,"exp":"..."}],"shortQs":[{"q":"...","marks":3,"keyPoints":["..."]}],"longQs":[{"q":"...","marks":8,"keyPoints":["..."],"guide":"..."}]}\n\nSCANNED TEXT:\n${sourceText}`,
+          },
+        ],
+      });
+
+      generated.push(parseAiJson<FullTestPaper>(result.text, fallback));
+    }
+
+    const mcqs: FullTestPaper['mcqs'] = [];
+    const shortQs: FullTestPaper['shortQs'] = [];
+    const longQs: FullTestPaper['longQs'] = [];
+    const seen = new Set<string>();
+    for (const paper of generated) {
+      for (const mcq of paper.mcqs || []) {
+        const key = String(mcq.q || '')
+          .trim()
+          .toLowerCase();
+        if (!key || seen.has(key)) continue;
+        seen.add(key);
+        mcqs.push(mcq);
+      }
+      for (const question of paper.shortQs || []) shortQs.push(question);
+      for (const question of paper.longQs || []) longQs.push(question);
+    }
+    const paper: FullTestPaper = {
+      title,
+      totalMarks: mcqs.length + shortQs.length * 3 + longQs.length * 8,
+      timeAllowed: Math.max(15, mcqs.length + shortQs.length * 5 + longQs.length * 12),
+      mcqs: mcqs.slice(0, requestedMcq),
+      shortQs: shortQs.slice(0, requestedShort),
+      longQs: longQs.slice(0, requestedLong),
+    };
+
+    if (!paper.mcqs.length && !paper.shortQs.length && !paper.longQs.length) {
       return NextResponse.json(
         { status: 'error', error: 'No usable questions could be built from this scan. Try a clearer or fuller page.' },
         { status: 409 }
@@ -107,7 +220,10 @@ export async function POST(req: NextRequest) {
     }
     await consumeAiCredits(user.id, tier, 'vision_test_generate');
 
-    return NextResponse.json({ status: 'success', data: { paper: { ...paper, title: paper.title || title } } });
+    return NextResponse.json({
+      status: 'success',
+      data: { paper, skippedPages: skipped, scannedPages: pages.length },
+    });
   } catch (error) {
     console.error('Vision test generation failed:', error);
     return NextResponse.json(

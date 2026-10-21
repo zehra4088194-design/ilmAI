@@ -10,7 +10,8 @@ export const maxDuration = 60;
 // a paid tier. The profile column is a cached compatibility field used by many older routes, so this
 // sweep keeps that cache in sync instead of leaving an expired manual grant active forever.
 export async function GET(req: NextRequest) {
-  if (req.headers.get('authorization') !== `Bearer ${process.env.CRON_SECRET}`) {
+  const cronSecret = process.env.CRON_SECRET;
+  if (!cronSecret || req.headers.get('authorization') !== `Bearer ${cronSecret}`) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
@@ -44,7 +45,10 @@ export async function GET(req: NextRequest) {
 
     if (cancelError) {
       console.error('expired subscription cancel failed:', cancelError);
-      return NextResponse.json({ error: `Expired subscriptions could not be canceled: ${cancelError.message}` }, { status: 500 });
+      return NextResponse.json(
+        { error: `Expired subscriptions could not be canceled: ${cancelError.message}` },
+        { status: 500 }
+      );
     }
   }
 

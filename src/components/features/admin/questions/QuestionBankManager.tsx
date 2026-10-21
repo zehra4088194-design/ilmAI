@@ -10,6 +10,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 
 type Subject = { id: string; name: string; grade_levels?: string[]; boards?: string[] };
 type Chapter = { id: string; name: string; grade_levels?: string[]; boards?: string[] };
@@ -42,6 +43,8 @@ export function QuestionBankManager() {
   const [optionsText, setOptionsText] = useState('A) \nB) \nC) \nD) ');
   const [correctAnswer, setCorrectAnswer] = useState('');
   const [explanation, setExplanation] = useState('');
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [questionToDelete, setQuestionToDelete] = useState<string | null>(null);
 
   const filteredSubjects = useMemo(() => {
     return subjects.filter((subject) => {
@@ -163,14 +166,20 @@ export function QuestionBankManager() {
   }
 
   async function deleteQuestion(id: string) {
-    if (!confirm('Delete this question?')) return;
-    const res = await fetch(`/api/admin/questions/${id}`, { method: 'DELETE' });
+    setQuestionToDelete(id);
+    setShowDeleteConfirm(true);
+  }
+
+  async function confirmDeleteQuestion() {
+    if (!questionToDelete) return;
+    const res = await fetch(`/api/admin/questions/${questionToDelete}`, { method: 'DELETE' });
     if (!res.ok) {
       toast.error('Question could not be deleted.');
       return;
     }
-    setQuestions((current) => current.filter((question) => question.id !== id));
+    setQuestions((current) => current.filter((question) => question.id !== questionToDelete));
     toast.success('Question deleted.');
+    setQuestionToDelete(null);
   }
 
   return (
@@ -237,3 +246,13 @@ function Select({ label, value, onChange, options, placeholder }: { label: strin
     </label>
   );
 }
+
+<ConfirmDialog
+        open={showDeleteConfirm}
+        onOpenChange={setShowDeleteConfirm}
+        title="Delete question?"
+        description="This action cannot be undone."
+        confirmText="Delete"
+        variant="destructive"
+        onConfirm={confirmDeleteQuestion}
+      />

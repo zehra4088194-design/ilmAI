@@ -64,10 +64,7 @@ export async function POST(req: NextRequest) {
   // a school/college as the sponsor, but independent students can receive PRO/ELITE
   // without providing any institution.
   if (institutionName && !institutionType) {
-    return NextResponse.json(
-      { error: 'Select School or College when providing a sponsor name.' },
-      { status: 400 }
-    );
+    return NextResponse.json({ error: 'Select School or College when providing a sponsor name.' }, { status: 400 });
   }
 
   let adminClient;
@@ -107,6 +104,8 @@ export async function POST(req: NextRequest) {
 
   const now = new Date().toISOString();
   if (tier === 'FREE') {
+    // Only ever touch the admin's own manual row: cancelling every row for the user would also
+    // cancel a live Paddle/PayPro subscription and cut off someone who paid through a gateway.
     const { error: subscriptionError } = await adminClient
       .from('subscriptions')
       .update({
@@ -115,7 +114,8 @@ export async function POST(req: NextRequest) {
         cancel_at_period_end: false,
         updated_at: now,
       })
-      .eq('user_id', userId);
+      .eq('user_id', userId)
+      .eq('provider', 'manual_admin');
 
     if (subscriptionError) {
       console.error('manual subscription free sync error:', subscriptionError);
@@ -135,28 +135,26 @@ export async function POST(req: NextRequest) {
       updated_at: now,
     };
 
-    const { data: existingSubscription, error: existingError } = await adminClient
+    // Keyed upsert on the unique provider_subscription_id rather than "the newest row of any
+    // provider": a manual grant must never rewrite a Paddle/PayPro row, because that id is the
+    // webhook's upsert target and clobbering it orphans the paid record. One write, one row, so no
+    // risk of the unique index rejecting two manual rows forced onto the same id.
+    const { error: subscriptionError } = await adminClient
       .from('subscriptions')
-      .select('id')
-      .eq('user_id', userId)
-      .order('created_at', { ascending: false })
-      .limit(1)
-      .maybeSingle();
+      .upsert(subscriptionPayload, { onConflict: 'provider_subscription_id' });
 
-    if (existingError) {
-      console.error('manual subscription lookup error:', existingError);
-      return NextResponse.json(
-        { error: `The profile was updated, but the subscription lookup failed: ${existingError.message}` },
-        { status: 500 }
-      );
+    if (!subscriptionError) {
+      // An earlier manual grant (different tier or duration) is a separate row, and
+      // selectEffectiveSubscription would keep honouring it whenever it is the better deal — an
+      // admin downgrading to PRO must not have that silently undone. Provider-owned rows stay out
+      // of this entirely.
+      await adminClient
+        .from('subscriptions')
+        .update({ status: 'canceled', updated_at: now })
+        .eq('user_id', userId)
+        .eq('provider', 'manual_admin')
+        .neq('provider_subscription_id', subscriptionPayload.provider_subscription_id);
     }
-
-    const { error: subscriptionError } = existingSubscription
-      ? await adminClient.from('subscriptions').update(subscriptionPayload).eq('id', existingSubscription.id)
-      : await adminClient.from('subscriptions').insert({
-          ...subscriptionPayload,
-          user_id: userId,
-        });
 
     if (subscriptionError) {
       console.error('manual subscription sync error:', subscriptionError);

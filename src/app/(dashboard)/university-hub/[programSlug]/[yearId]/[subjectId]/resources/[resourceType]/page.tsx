@@ -3,13 +3,10 @@ import { notFound } from 'next/navigation';
 import { ArrowLeft, FileText } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { HouseAdBanner } from '@/components/features/ads/HouseAdBanner';
+import { SmartAdCard } from '@/components/features/ads/SmartAdCard';
 import { UNIVERSITY_RESOURCE_TYPES, type UniversityResourceType } from '@/lib/university-hub/types';
 import { UniversityResourceRow } from '@/components/features/university-hub/UniversityResourceRow';
-import {
-  getUniversitySubjectById,
-  getUniversitySubjectResources,
-} from '@/lib/university-hub/queries';
+import { getUniversitySubjectById, getUniversitySubjectResources } from '@/lib/university-hub/queries';
 
 export default async function UniversityResourceListPage({
   params,
@@ -31,29 +28,29 @@ export default async function UniversityResourceListPage({
   // reader/AI layer and is never shown as a separate openable file.
   const stem = (title: string) =>
     title
-      .replace(/_(?:Dark|Light)\\.pdf$/i, '')
-      .replace(/_content\\.txt$/i, '')
-      .replace(/\\.(?:pdf|txt)$/i, '')
+      .replace(/_(?:Dark|Light)\.pdf$/i, '')
+      .replace(/_content\.txt$/i, '')
+      .replace(/\.(?:pdf|txt)$/i, '')
       .trim()
       .toLowerCase();
 
   const displayTitle = (title: string) =>
     title
-      .replace(/_(?:Dark|Light)\\.pdf$/i, '')
-      .replace(/_content\\.txt$/i, '')
-      .replace(/\\.(?:pdf|txt)$/i, '')
+      .replace(/_(?:Dark|Light)\.pdf$/i, '')
+      .replace(/_content\.txt$/i, '')
+      .replace(/\.(?:pdf|txt)$/i, '')
       .replace(/_/g, ' ')
-      .replace(/\\s+/g, ' ')
+      .replace(/\s+/g, ' ')
       .trim();
 
   const grouped = new Map<string, { id: string; title: string; sort_order: number }>();
   for (const resource of matchingResources) {
-    if (!resource.url || !/\\.pdf$/i.test(resource.title)) continue;
+    if (!resource.url || !/\.pdf$/i.test(resource.title)) continue;
     const key = stem(resource.title);
     if (!key) continue;
     const existing = grouped.get(key);
-    const isLight = /_Light\\.pdf$/i.test(resource.title);
-    if (!existing || (isLight && !/_Light\\.pdf$/i.test(existing.title))) {
+    const isLight = /_Light\.pdf$/i.test(resource.title);
+    if (!existing || (isLight && !/_Light\.pdf$/i.test(existing.title))) {
       grouped.set(key, {
         id: resource.id,
         title: displayTitle(resource.title),
@@ -62,9 +59,7 @@ export default async function UniversityResourceListPage({
     }
   }
 
-  const resources = [...grouped.values()].sort(
-    (a, b) => a.sort_order - b.sort_order || a.title.localeCompare(b.title)
-  );
+  const resources = [...grouped.values()].sort((a, b) => a.sort_order - b.sort_order || a.title.localeCompare(b.title));
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
@@ -80,7 +75,7 @@ export default async function UniversityResourceListPage({
         </h1>
       </header>
 
-      <HouseAdBanner slot="store_products" categoryContext={subject.name} />
+      <SmartAdCard slot="store_products" googleAdSlot="1339708149" fluidFormat={false} categoryContext={subject.name} />
 
       {resources.length === 0 ? (
         <EmptyState
@@ -91,11 +86,7 @@ export default async function UniversityResourceListPage({
       ) : (
         <div className="space-y-2">
           {resources.map((resource) => (
-            <UniversityResourceRow
-              key={resource.id}
-              id={resource.id}
-              title={resource.title}
-            />
+            <UniversityResourceRow key={resource.id} id={resource.id} title={resource.title} />
           ))}
         </div>
       )}

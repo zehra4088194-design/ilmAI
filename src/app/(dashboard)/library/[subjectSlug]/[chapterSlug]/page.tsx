@@ -6,7 +6,7 @@ import { createServiceClient } from '@/lib/supabase/service';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { HouseAdBanner } from '@/components/features/ads/HouseAdBanner';
+import { SmartAdCard } from '@/components/features/ads/SmartAdCard';
 import {
   buildCatalogSearch,
   getLibraryResourceTypeLabel,
@@ -144,7 +144,7 @@ export default async function LibraryChapterPage({
         <h1 className="mt-4 text-2xl font-bold sm:text-3xl">{chapter?.name || 'General Files'}</h1>
         <p className="text-muted-foreground mt-2">The next page will open only files from the section you select.</p>
       </div>
-      <HouseAdBanner slot="store_products" className="mx-auto max-w-5xl" categoryContext={subject?.name} />
+      <SmartAdCard slot="store_products" googleAdSlot="1339708149" fluidFormat={false} className="mx-auto max-w-5xl" categoryContext={subject?.name} />
 
       {availableSections.length ? (
         <div className="grid gap-4 sm:grid-cols-2">

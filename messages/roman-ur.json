@@ -87,10 +87,6 @@
     "title": "Scan & Solve",
     "subtitle": "Textbook pages, handwriting, formulas aur diagrams scan karein."
   },
-  "voicePractice": {
-    "title": "AI Speaking Practice",
-    "subtitle": "Record karein, transcript aur pronunciation feedback lein."
-  },
   "offline": {
     "title": "Downloads",
     "subtitle": "Saved resources offline parhein."

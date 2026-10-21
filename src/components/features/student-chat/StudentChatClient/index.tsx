@@ -13,6 +13,7 @@ import { Badge } from '@/components/ui/badge';
 import { EmojiPickerButton } from '@/components/ui/EmojiPickerButton';
 import { ChatAttachmentButton } from '@/components/ui/ChatAttachmentButton';
 import { ChatAttachmentBubble } from '@/components/ui/ChatAttachmentBubble';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { useAuth } from '@/hooks/auth/useAuth';
 import { usePlatformSettings } from '@/hooks/usePlatformSettings';
 import { cn } from '@/lib/utils/cn';
@@ -73,6 +74,7 @@ export function StudentChatClient() {
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [moderationAlert, setModerationAlert] = useState<string | null>(null);
   const requestedChatId = searchParams.get('requestId');
 
@@ -222,7 +224,6 @@ export function StudentChatClient() {
   };
 
   const deleteChat = async (requestId: string) => {
-    if (!window.confirm('Delete this chat? This removes every message and cannot be undone.')) return;
     try {
       const res = await fetch(`/api/student-chat/requests?requestId=${requestId}`, { method: 'DELETE' });
       const json = await res.json();
@@ -466,7 +467,7 @@ export function StudentChatClient() {
               <Button
                 size="icon-sm"
                 variant="ghost"
-                onClick={() => deleteChat(selected.id)}
+                onClick={() => setShowDeleteConfirm(true)}
                 aria-label="Delete chat"
                 title="Delete chat"
                 className="hover:bg-destructive/10 hover:text-destructive"
@@ -633,6 +634,15 @@ export function StudentChatClient() {
           </CardContent>
         </Card>
       </div>
+      <ConfirmDialog
+        open={showDeleteConfirm}
+        onOpenChange={setShowDeleteConfirm}
+        title="Delete chat?"
+        description="This removes every message and cannot be undone."
+        confirmText="Delete"
+        variant="destructive"
+        onConfirm={() => selected && deleteChat(selected.id)}
+      />
     </div>
   );
 }

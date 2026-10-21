@@ -626,6 +626,93 @@ option {
   font-size: 0.8rem;
 }
 
+/* Syntax-highlighted code (rehype-highlight in AiAnswerRenderer). Token colours follow VS Code's
+   Light+/Dark+ editor palettes, since that is the look students recognise from their own editor.
+   The dark override mirrors the theme-class list in the `@custom-variant dark` near the top of
+   this file — add a new dark theme there and here together. */
+.ai-doc-body pre {
+  --tok-plain: #1f2328;
+  --tok-comment: #6f7377;
+  --tok-keyword: #cf222e;
+  --tok-control: #af00db;
+  --tok-string: #a31515;
+  --tok-number: #098658;
+  --tok-literal: #0000ff;
+  --tok-function: #795e26;
+  --tok-type: #267f99;
+  --tok-variable: #001080;
+  --tok-meta: #808000;
+  --tok-regexp: #811f3f;
+  background: #fbfbfd;
+  color: var(--tok-plain);
+}
+:is(.light-dark, .dark-dark, .theme-pink-dark, .theme-blue-dark, .theme-paper-dark, .theme-midnight-dark,
+    .theme-forest-dark, .theme-sunset-dark, .theme-copper-dark, .theme-ice-dark) .ai-doc-body pre {
+  --tok-plain: #d4d4d4;
+  --tok-comment: #6a9955;
+  --tok-keyword: #569cd6;
+  --tok-control: #c586c0;
+  --tok-string: #ce9178;
+  --tok-number: #b5cea8;
+  --tok-literal: #569cd6;
+  --tok-function: #dcdcaa;
+  --tok-type: #4ec9b0;
+  --tok-variable: #9cdcfe;
+  --tok-meta: #c586c0;
+  --tok-regexp: #d16969;
+  background: #1e1e1e;
+  border-color: #303030;
+}
+.ai-doc-body pre .hljs-comment,
+.ai-doc-body pre .hljs-quote {
+  color: var(--tok-comment);
+  font-style: italic;
+}
+.ai-doc-body pre .hljs-keyword,
+.ai-doc-body pre .hljs-selector-tag,
+.ai-doc-body pre .hljs-literal,
+.ai-doc-body pre .hljs-doctag,
+.ai-doc-body pre .hljs-meta {
+  color: var(--tok-keyword);
+}
+.ai-doc-body pre .hljs-name,
+.ai-doc-body pre .hljs-section,
+.ai-doc-body pre .hljs-strong {
+  color: var(--tok-control);
+}
+.ai-doc-body pre .hljs-string,
+.ai-doc-body pre .hljs-regexp,
+.ai-doc-body pre .hljs-addition,
+.ai-doc-body pre .hljs-template-variable {
+  color: var(--tok-string);
+}
+.ai-doc-body pre .hljs-number,
+.ai-doc-body pre .hljs-symbol,
+.ai-doc-body pre .hljs-bullet {
+  color: var(--tok-number);
+}
+.ai-doc-body pre .hljs-title,
+.ai-doc-body pre .hljs-title.function_,
+.ai-doc-body pre .hljs-title.class_,
+.ai-doc-body pre .hljs-built_in {
+  color: var(--tok-function);
+}
+.ai-doc-body pre .hljs-type,
+.ai-doc-body pre .hljs-class,
+.ai-doc-body pre .hljs-selector-class {
+  color: var(--tok-type);
+}
+.ai-doc-body pre .hljs-variable,
+.ai-doc-body pre .hljs-params,
+.ai-doc-body pre .hljs-attr,
+.ai-doc-body pre .hljs-attribute,
+.ai-doc-body pre .hljs-property {
+  color: var(--tok-variable);
+}
+.ai-doc-body pre .hljs-deletion {
+  color: var(--tok-regexp);
+}
+
 .ai-doc-body blockquote {
   border-left: 3px solid hsl(var(--brand-secondary) / 0.5);
   padding-left: 0.85rem;

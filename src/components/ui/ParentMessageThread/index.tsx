@@ -9,6 +9,7 @@ import { ChatAttachmentBubble } from '@/components/ui/ChatAttachmentBubble';
 import { cn } from '@/lib/utils/cn';
 import { toast } from 'sonner';
 import { useCalling } from '@/components/features/calling/CallProvider';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 
 interface Message {
   id: string;
@@ -46,6 +47,7 @@ export function ParentMessageThread({
   const [sending, setSending] = useState(false);
   const [open, setOpen] = useState(autoOpen);
   const [contact, setContact] = useState<Contact | null>(null);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
   const calling = useCalling();
 
@@ -113,7 +115,6 @@ export function ParentMessageThread({
   }, [messages]);
 
   const clearChat = async () => {
-    if (!window.confirm('Delete this chat? This removes every message and cannot be undone.')) return;
     try {
       const res = await fetch(`/api/parent/messages?linkId=${linkId}`, { method: 'DELETE' });
       if (!res.ok) throw new Error();
@@ -207,7 +208,7 @@ export function ParentMessageThread({
           )}
           <button
             type="button"
-            onClick={clearChat}
+            onClick={() => setShowDeleteConfirm(true)}
             aria-label="Delete chat"
             title="Delete chat"
             className="text-muted-foreground hover:text-destructive"
@@ -267,6 +268,15 @@ export function ParentMessageThread({
           <Send className="h-4 w-4" />
         </Button>
       </div>
+      <ConfirmDialog
+        open={showDeleteConfirm}
+        onOpenChange={setShowDeleteConfirm}
+        title="Delete chat?"
+        description="This removes every message and cannot be undone."
+        confirmText="Delete"
+        variant="destructive"
+        onConfirm={clearChat}
+      />
     </div>
   );
 }

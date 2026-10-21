@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Plus, Trash2, ChevronUp, ChevronDown, Pencil, Check, X, ListTree, Loader2 } from 'lucide-react';
 import { BOARDS, GRADE_LEVELS } from '@/lib/constants';
 import { toast } from 'sonner';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 
 interface Chapter {
   id: string;
@@ -49,6 +50,8 @@ export function ChapterManager({ subjectId, subjectBoards, subjectGradeLevels, i
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editName, setEditName] = useState('');
   const [editBoards, setEditBoards] = useState<string[]>([]);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [itemToDelete, setItemToDelete] = useState<{ type: 'chapter' | 'topic'; id: string } | null>(null);
   const [editGradeLevels, setEditGradeLevels] = useState<string[]>([]);
   const [expandedChapterId, setExpandedChapterId] = useState<string | null>(null);
   const [topicsByChapter, setTopicsByChapter] = useState<Record<string, Topic[]>>({});
@@ -92,14 +95,38 @@ export function ChapterManager({ subjectId, subjectBoards, subjectGradeLevels, i
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm('Delete this chapter? Its topics and questions will also be deleted.')) return;
+    setItemToDelete({ type: 'chapter', id });
+    setShowDeleteConfirm(true);
+  };
+
+  const handleDeleteTopic = async (topicId: string) => {
+    setItemToDelete({ type: 'topic', id: topicId });
+    setShowDeleteConfirm(true);
+  };
+
+  const confirmDelete = async () => {
+    if (!itemToDelete) return;
     try {
-      const res = await fetch(`/api/admin/chapters/${id}`, { method: 'DELETE' });
-      if (!res.ok) throw new Error((await res.json()).error);
-      setChapters((prev) => prev.filter((c) => c.id !== id));
-      toast.success('Chapter deleted.');
+      if (itemToDelete.type === 'chapter') {
+        const res = await fetch(`/api/admin/chapters/${itemToDelete.id}`, { method: 'DELETE' });
+        if (!res.ok) throw new Error((await res.json()).error);
+        setChapters((prev) => prev.filter((c) => c.id !== itemToDelete.id));
+        toast.success('Chapter deleted.');
+      } else {
+        const res = await fetch(`/api/admin/topics/${itemToDelete.id}`, { method: 'DELETE' });
+        if (!res.ok) throw new Error((await res.json()).error);
+        setChapters((prev) =>
+          prev.map((c) => ({
+            ...c,
+            topics: c.topics.filter((t) => t.id !== itemToDelete.id),
+          }))
+        );
+        toast.success('Topic deleted.');
+      }
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Delete failed.');
+    } finally {
+      setItemToDelete(null);
     }
   };
 
@@ -245,16 +272,7 @@ export function ChapterManager({ subjectId, subjectBoards, subjectGradeLevels, i
   };
 
   const deleteTopic = async (chapterId: string, topicId: string) => {
-    if (!confirm('Delete this topic?')) return;
-    try {
-      const res = await fetch(`/api/admin/topics/${topicId}`, { method: 'DELETE' });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error);
-      setTopicsByChapter((prev) => ({ ...prev, [chapterId]: (prev[chapterId] || []).filter((topic) => topic.id !== topicId) }));
-      toast.success('Topic deleted.');
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Topic could not be deleted.');
-    }
+    handleDeleteTopic(topicId);
   };
 
   return (
@@ -353,6 +371,15 @@ export function ChapterManager({ subjectId, subjectBoards, subjectGradeLevels, i
         ))}
         {chapters.length === 0 && <p className="text-sm text-muted-foreground text-center py-8">No chapters yet. Add one above.</p>}
       </div>
+      <ConfirmDialog
+        open={showDeleteConfirm}
+        onOpenChange={setShowDeleteConfirm}
+        title={itemToDelete?.type === 'chapter' ? 'Delete chapter?' : 'Delete topic?'}
+        description={itemToDelete?.type === 'chapter' ? 'This will also delete all topics and questions in this chapter.' : 'This action cannot be undone.'}
+        confirmText="Delete"
+        variant="destructive"
+        onConfirm={confirmDelete}
+      />
     </div>
   );
 }

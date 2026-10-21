@@ -390,7 +390,7 @@ export function UserManagementTable() {
                             <p className="mb-2 text-xs text-muted-foreground">Sponsor (optional) — leave empty for an independent student.</p>
                             <div className="grid gap-3 sm:grid-cols-2">
                             <Select
-                              value={selection.institutionType}
+                              value={selection.institutionType ?? undefined}
                               onValueChange={(value) => updateSelection(selectedUser.id, { institutionType: value as InstitutionType })}
                             >
                               <SelectTrigger aria-label="Sponsor type">

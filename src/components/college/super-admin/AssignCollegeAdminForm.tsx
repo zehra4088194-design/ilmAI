@@ -1,11 +1,12 @@
 "use client";
 
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { assignCollegeAdmin, removeCollegeAdmin } from "@/lib/college/actions/super-admin";
 
 interface AssignCollegeAdminFormProps {
@@ -15,6 +16,7 @@ interface AssignCollegeAdminFormProps {
 
 export function AssignCollegeAdminForm({ collegeId, currentAdmin }: AssignCollegeAdminFormProps) {
   const [isPending, startTransition] = useTransition();
+  const [showRemoveConfirm, setShowRemoveConfirm] = useState(false);
   const router = useRouter();
 
   function handleSubmit(formData: FormData) {
@@ -32,16 +34,17 @@ export function AssignCollegeAdminForm({ collegeId, currentAdmin }: AssignColleg
   }
 
   function handleRemove() {
-    if (!confirm("Remove this college's admin?")) return;
-    startTransition(async () => {
-      const result = await removeCollegeAdmin(collegeId);
-      if (result.success) {
-        toast.success("Admin removed.");
-        router.refresh();
-      } else {
-        toast.error(result.error ?? "Could not remove the admin.");
-      }
-    });
+    setShowRemoveConfirm(true);
+  }
+
+  async function confirmRemove() {
+    const result = await removeCollegeAdmin(collegeId);
+    if (result.success) {
+      toast.success("Admin removed.");
+      router.refresh();
+    } else {
+      toast.error(result.error ?? "Could not remove the admin.");
+    }
   }
 
   return (
@@ -72,6 +75,15 @@ export function AssignCollegeAdminForm({ collegeId, currentAdmin }: AssignColleg
       <p className="text-xs text-muted-foreground">
         The person must already have an ilm AI account with this email. Assigning a new admin replaces the current one.
       </p>
+      <ConfirmDialog
+        open={showRemoveConfirm}
+        onOpenChange={setShowRemoveConfirm}
+        title="Remove admin?"
+        description="This will remove the current college admin."
+        confirmText="Remove"
+        variant="destructive"
+        onConfirm={confirmRemove}
+      />
     </div>
   );
 }

@@ -20,11 +20,6 @@ type StudySessionSignal = {
   created_at: string | null;
 };
 
-type TwinGate = {
-  last_recomputed_at: string | null;
-  signal_count: number | null;
-};
-
 function clamp(value: number, min = 0, max = 100) {
   return Math.min(max, Math.max(min, value));
 }
@@ -43,7 +38,7 @@ function sortedObject(entries: [string, number][], ascending = true): JsonMap {
   return Object.fromEntries(
     entries
       .filter(([, value]) => Number.isFinite(value))
-      .sort((a, b) => ascending ? a[1] - b[1] : b[1] - a[1])
+      .sort((a, b) => (ascending ? a[1] - b[1] : b[1] - a[1]))
       .slice(0, 20)
       .map(([key, value]) => [key, Math.round(clamp(value))])
   );
@@ -53,22 +48,22 @@ export async function shouldRecomputeDigitalTwin(studentId: string) {
   const supabase = createServiceClient() as any;
   const { data, error } = await supabase
     .from('student_digital_twin')
-    .select('last_recomputed_at, signal_count')
+    .select('last_recomputed_at')
     .eq('student_id', studentId)
     .maybeSingle();
 
-  const twin = data as TwinGate;
+  const twin = data as { last_recomputed_at: string | null };
   if (error || !twin?.last_recomputed_at) return true;
 
   const minutesSince = (Date.now() - new Date(twin.last_recomputed_at).getTime()) / 60000;
-  const nextSignalCount = (twin.signal_count || 0) + 1;
 
-  if (minutesSince < 10 && nextSignalCount < 3) {
-    await supabase
-      .from('student_digital_twin')
-      .update({ signal_count: nextSignalCount, updated_at: new Date().toISOString() })
-      .eq('student_id', studentId);
-    return false;
+  if (minutesSince < 10) {
+    const { data: count, error: countError } = await supabase.rpc('increment_twin_signal_count', {
+      p_student_id: studentId,
+    });
+    // If the counter could not be read, recompute rather than skip — a missing row or a failed
+    // call must not silently park the twin on stale data.
+    if (!countError && Number(count) < 3) return false;
   }
 
   return true;
@@ -80,7 +75,9 @@ export async function recomputeDigitalTwin(studentId: string) {
   const [{ data: quizRows, error: quizError }, { data: studyRows, error: studyError }] = await Promise.all([
     supabase
       .from('quiz_sessions')
-      .select('subject_id, chapter_ids, completed_at, time_spent, score, total_marks, correct_count, incorrect_count, skipped_count')
+      .select(
+        'subject_id, chapter_ids, completed_at, time_spent, score, total_marks, correct_count, incorrect_count, skipped_count'
+      )
       .eq('user_id', studentId)
       .eq('status', 'COMPLETED')
       .order('completed_at', { ascending: false })
@@ -148,7 +145,9 @@ export async function recomputeDigitalTwin(studentId: string) {
 
   const strengthEntries: [string, number][] = Array.from(strengthTotals.entries()).map(([key, value]) => {
     const correctRate = (value.correct / Math.max(1, value.total)) * 100;
-    const avgSpeed = value.speed.length ? value.speed.reduce((sum, item) => sum + item, 0) / value.speed.length : avgSolveSpeed || 60;
+    const avgSpeed = value.speed.length
+      ? value.speed.reduce((sum, item) => sum + item, 0) / value.speed.length
+      : avgSolveSpeed || 60;
     const speedBoost = avgSolveSpeed && avgSpeed < avgSolveSpeed ? 10 : 0;
     return [key, clamp(correctRate + speedBoost)];
   });
@@ -158,8 +157,7 @@ export async function recomputeDigitalTwin(studentId: string) {
     const bucket = bucketStudyTime(study.created_at || study.date);
     if (bucket) timeBuckets.set(bucket, (timeBuckets.get(bucket) || 0) + 1);
   }
-  const preferredStudyTime =
-    Array.from(timeBuckets.entries()).sort((a, b) => b[1] - a[1])[0]?.[0] || null;
+  const preferredStudyTime = Array.from(timeBuckets.entries()).sort((a, b) => b[1] - a[1])[0]?.[0] || null;
 
   const attentionSpanMinutes = studies.length
     ? studies.reduce((sum, item) => sum + (item.duration || 0), 0) / studies.length / 60

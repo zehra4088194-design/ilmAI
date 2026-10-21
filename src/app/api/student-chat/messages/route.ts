@@ -140,14 +140,15 @@ ${transcript}`,
       return null;
     }
 
-    const warningCount = Number(request.moderation_warning_count || 0);
-    if (warningCount >= 1) {
+    const { data: warningCount } = await chatsAdmin.rpc('increment_chat_moderation_warnings', {
+      p_request_id: request.id,
+    });
+    if ((warningCount as number) >= 2) {
       const blockedUntil = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString();
       await chatsAdmin
         .from('student_chat_requests')
         .update({
           ...updateBase,
-          moderation_warning_count: warningCount + 1,
           moderation_blocked_until: blockedUntil,
         })
         .eq('id', request.id);
@@ -162,13 +163,7 @@ ${transcript}`,
       };
     }
 
-    await chatsAdmin
-      .from('student_chat_requests')
-      .update({
-        ...updateBase,
-        moderation_warning_count: 1,
-      })
-      .eq('id', request.id);
+    await chatsAdmin.from('student_chat_requests').update(updateBase).eq('id', request.id);
     await notifyBoth(admin, request, {
       title: 'Study chat warning',
       message: alert,
@@ -214,7 +209,8 @@ export async function GET(req: NextRequest) {
     .order('created_at', { ascending: true })
     .limit(200);
 
-  if (error) return NextResponse.json({ error: 'Messages could not be loaded. Check the chats DB schema.' }, { status: 500 });
+  if (error)
+    return NextResponse.json({ error: 'Messages could not be loaded. Check the chats DB schema.' }, { status: 500 });
   const archived = await loadArchivedChatMessages<any>(chatsAdmin, 'student', requestId);
   const merged = mergeChatMessages(archived, data || []);
   const messages = await Promise.all(

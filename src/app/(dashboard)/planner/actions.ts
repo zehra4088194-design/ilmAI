@@ -233,16 +233,14 @@ export async function completePlannerSession(sessionId: string) {
     date: completedAt.slice(0, 10),
   });
 
-  const { data: profile } = await supabase.from('profiles').select('total_study_time').eq('id', user.id).single();
+  const { data: profile } = await supabase.from('profiles').select('id').eq('id', user.id).maybeSingle();
   if (profile) {
     await awardXp(user.id, xpEarned, 'study_session_complete');
     await awardCoins(user.id, COINS_PER_STUDY_SESSION, 'study_session_complete', sessionId);
-    await supabase
-      .from('profiles')
-      .update({
-        total_study_time: (profile.total_study_time || 0) + Number(session.duration_minutes || 0) * 60,
-      })
-      .eq('id', user.id);
+    await (supabase as any).rpc('increment_study_time', {
+      p_user_id: user.id,
+      p_seconds: Number(session.duration_minutes || 0) * 60,
+    });
     await supabase.rpc('update_streak', { p_user_id: user.id });
   }
 

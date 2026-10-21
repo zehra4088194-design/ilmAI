@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
+import { toast } from 'sonner';
 
 function Block({ block }: { block: any }) {
   return (
@@ -64,7 +65,7 @@ export default function CurriculumReaderPage({ params }: { params: Promise<{ id:
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || 'Unable to start test');
       setTestNodeId(targetNodeId); setTest(json); setTab('test');
-    } catch (e: any) { alert(e.message); } finally { setBusy(false); }
+    } catch (e: any) { toast.error(e.message); } finally { setBusy(false); }
   }
 
   async function submitTest() {
@@ -75,7 +76,7 @@ export default function CurriculumReaderPage({ params }: { params: Promise<{ id:
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || 'Unable to submit test');
       setResult(json.result); setTest(null); setTestNodeId('');
-    } catch (e: any) { alert(e.message); } finally { setBusy(false); }
+    } catch (e: any) { toast.error(e.message); } finally { setBusy(false); }
   }
 
   if (!node) return <main className="min-h-screen bg-slate-950 p-8 text-slate-300">Loading curriculum…</main>;

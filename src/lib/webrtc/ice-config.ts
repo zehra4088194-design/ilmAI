@@ -6,6 +6,8 @@
  * ready for new RTCPeerConnection().
  */
 
+import { logger } from '@/lib/logger';
+
 export interface IceServerConfig {
   urls: string;
   username?: string;
@@ -45,7 +47,7 @@ export async function getIceServers(): Promise<IceServerConfig[]> {
     });
 
     if (!res.ok) {
-      console.warn('TURN credentials fetch failed, using STUN only');
+      logger.warn('TURN credentials fetch failed, using STUN only');
       cachedIceServers = GOOGLE_STUN_SERVERS;
       cacheTimestamp = now;
       return GOOGLE_STUN_SERVERS;

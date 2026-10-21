@@ -6,8 +6,9 @@ import { resolveAiRoutingProvider } from '@/lib/platform-settings/server';
 export const runtime = 'nodejs';
 
 export async function GET(req: NextRequest) {
+  const cronSecret = process.env.CRON_SECRET;
   const authHeader = req.headers.get('authorization');
-  if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
+  if (!cronSecret || authHeader !== `Bearer ${cronSecret}`) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
   try {
@@ -48,7 +49,7 @@ export async function GET(req: NextRequest) {
     const profileMap: Record<string, number> = {};
     for (const p of profiles || []) profileMap[p.id] = p.streak;
 
-    const snapshots = userIds.map(userId => {
+    const snapshots = userIds.map((userId) => {
       const userSessions = byUser[userId] || [];
       const quizStats = quizByUser[userId] || { count: 0, totalScore: 0 };
       return {
@@ -56,11 +57,11 @@ export async function GET(req: NextRequest) {
         week_start: weekStartStr,
         xp_earned: userSessions.reduce((sum, s) => sum + (s.xp_earned || 0), 0),
         quizzes_completed: quizStats.count,
-        average_score: quizStats.count > 0 ? Math.round(quizStats.totalScore / quizStats.count * 100) / 100 : 0,
+        average_score: quizStats.count > 0 ? Math.round((quizStats.totalScore / quizStats.count) * 100) / 100 : 0,
         study_minutes: Math.round(userSessions.reduce((sum, s) => sum + (s.duration || 0), 0) / 60),
         streak_days: profileMap[userId] || 0,
-        subjects_studied: [...new Set(userSessions.filter(s => s.type !== 'AI_CHAT').map(s => s.type))],
-        ai_messages_sent: userSessions.filter(s => s.type === 'AI_CHAT').length,
+        subjects_studied: [...new Set(userSessions.filter((s) => s.type !== 'AI_CHAT').map((s) => s.type))],
+        ai_messages_sent: userSessions.filter((s) => s.type === 'AI_CHAT').length,
       };
     });
 
@@ -86,7 +87,10 @@ export async function GET(req: NextRequest) {
           routingPolicy: 'text',
           tier: 'mini',
           messages: [
-            { role: 'system', content: 'Write a concise, supportive weekly parent report. No alarmist language. Return plain text.' },
+            {
+              role: 'system',
+              content: 'Write a concise, supportive weekly parent report. No alarmist language. Return plain text.',
+            },
             { role: 'user', content: JSON.stringify(summary) },
           ],
           maxTokens: 220,
@@ -101,13 +105,19 @@ export async function GET(req: NextRequest) {
         summary,
         ai_narrative: aiNarrative,
         suggested_actions: [
-          summary.quizzes_completed === 0 ? 'Encourage one low-pressure practice quiz.' : 'Review quiz feedback together once.',
-          summary.study_minutes < 120 ? 'Help reserve two short study blocks next week.' : 'Keep the current study rhythm steady.',
+          summary.quizzes_completed === 0
+            ? 'Encourage one low-pressure practice quiz.'
+            : 'Review quiz feedback together once.',
+          summary.study_minutes < 120
+            ? 'Help reserve two short study blocks next week.'
+            : 'Keep the current study rhythm steady.',
         ],
       });
     }
     if (reports.length) {
-      await supabase.from('parent_weekly_reports' as any).upsert(reports, { onConflict: 'parent_id,student_id,week_start_date' });
+      await supabase
+        .from('parent_weekly_reports' as any)
+        .upsert(reports, { onConflict: 'parent_id,student_id,week_start_date' });
     }
 
     return NextResponse.json({ status: 'success', processed: snapshots.length, parentReports: reports.length });

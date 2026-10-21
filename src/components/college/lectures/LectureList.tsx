@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { Video, Pencil, Trash2, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { deleteLecture } from '@/lib/college/actions/lectures';
 import { LectureFormDialog } from '@/components/college/lectures/LectureFormDialog';
 import type { CollegeLecture } from '@/lib/college/types';
@@ -14,6 +15,8 @@ export function LectureList({ collegeId, initialLectures }: { collegeId: string;
   const [lectures, setLectures] = useState(initialLectures);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<CollegeLecture | null>(null);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [lectureToDelete, setLectureToDelete] = useState<CollegeLecture | null>(null);
   const [isPending, startTransition] = useTransition();
   const router = useRouter();
 
@@ -32,17 +35,21 @@ export function LectureList({ collegeId, initialLectures }: { collegeId: string;
   }
 
   function handleDelete(lecture: CollegeLecture) {
-    if (!confirm(`Delete "${lecture.title}"? This can't be undone.`)) return;
-    startTransition(async () => {
-      const result = await deleteLecture(lecture.id);
-      if (result.success) {
-        setLectures((prev) => prev.filter((l) => l.id !== lecture.id));
-        toast.success('Lecture deleted.');
-        router.refresh();
-      } else {
-        toast.error(result.error ?? 'Could not delete the lecture.');
-      }
-    });
+    setLectureToDelete(lecture);
+    setShowDeleteConfirm(true);
+  }
+
+  async function confirmDelete() {
+    if (!lectureToDelete) return;
+    const result = await deleteLecture(lectureToDelete.id);
+    if (result.success) {
+      setLectures((prev) => prev.filter((l) => l.id !== lectureToDelete.id));
+      toast.success('Lecture deleted.');
+      router.refresh();
+    } else {
+      toast.error(result.error ?? 'Could not delete the lecture.');
+    }
+    setLectureToDelete(null);
   }
 
   return (
@@ -103,6 +110,15 @@ export function LectureList({ collegeId, initialLectures }: { collegeId: string;
         collegeId={collegeId}
         lecture={editing}
         onSaved={() => router.refresh()}
+      />
+      <ConfirmDialog
+        open={showDeleteConfirm}
+        onOpenChange={setShowDeleteConfirm}
+        title="Delete lecture?"
+        description={lectureToDelete ? `Delete "${lectureToDelete.title}"? This can't be undone.` : ''}
+        confirmText="Delete"
+        variant="destructive"
+        onConfirm={confirmDelete}
       />
     </div>
   );

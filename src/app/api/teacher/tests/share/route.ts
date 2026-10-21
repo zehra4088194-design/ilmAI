@@ -5,7 +5,9 @@ import { createNotificationsIfEnabled } from '@/lib/notifications/preferences';
 
 export async function POST(req: NextRequest) {
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: 'Login required.' }, { status: 401 });
 
   const body = await req.json();
@@ -22,72 +24,108 @@ export async function POST(req: NextRequest) {
     db.from('teacher_classes').select('id, teacher_id, name').eq('id', classId).maybeSingle(),
   ]);
   if (!test || test.created_by !== user.id) return NextResponse.json({ error: 'Test access denied.' }, { status: 403 });
-  if (!klass || klass.teacher_id !== user.id) return NextResponse.json({ error: 'Class access denied.' }, { status: 403 });
+  if (!klass || klass.teacher_id !== user.id)
+    return NextResponse.json({ error: 'Class access denied.' }, { status: 403 });
 
   const { data: enrollments } = await db.from('class_enrollments').select('student_id').eq('class_id', classId);
   const enrolledIds = new Set((enrollments || []).map((row: any) => String(row.student_id)));
-  const studentIds = (requestedStudentIds.length ? requestedStudentIds : Array.from(enrolledIds)).filter((id: string) => enrolledIds.has(id));
+  const studentIds = (requestedStudentIds.length ? requestedStudentIds : Array.from(enrolledIds)).filter((id: string) =>
+    enrolledIds.has(id)
+  );
   if (!studentIds.length) return NextResponse.json({ error: 'No enrolled students selected.' }, { status: 409 });
 
   const snapshot = test.paper_snapshot || {};
   const questions = [
-    ...(snapshot.mcqs || []), ...(snapshot.shortQuestions || []), ...(snapshot.longQuestions || []),
-    ...(snapshot.letterQuestions || []), ...(snapshot.vocabQuestions || []), ...(snapshot.grammarQuestions || []),
-    ...(snapshot.numericalQuestions || []), ...(snapshot.extraQuestions || []),
+    ...(snapshot.mcqs || []),
+    ...(snapshot.shortQuestions || []),
+    ...(snapshot.longQuestions || []),
+    ...(snapshot.letterQuestions || []),
+    ...(snapshot.vocabQuestions || []),
+    ...(snapshot.grammarQuestions || []),
+    ...(snapshot.numericalQuestions || []),
+    ...(snapshot.extraQuestions || []),
   ];
   if (!questions.length) return NextResponse.json({ error: 'This test has no questions to share.' }, { status: 409 });
 
-  const totalMarks = Number(snapshot.totalMarks || questions.reduce((sum: number, q: any) => sum + Number(q.marks || 1), 0));
-  const rows: any[] = [];
-  for (const studentId of studentIds) {
-    const { data: existing } = await service
-      .from('teacher_test_shares')
-      .select('id, quiz_session_id')
-      .eq('test_id', testId)
-      .eq('class_id', classId)
-      .eq('student_id', studentId)
-      .maybeSingle();
+  const totalMarks = Number(
+    snapshot.totalMarks || questions.reduce((sum: number, q: any) => sum + Number(q.marks || 1), 0)
+  );
 
-    let quizSessionId = existing?.quiz_session_id || null;
-    if (!quizSessionId) {
-      const { data: quiz, error: quizError } = await service.from('quiz_sessions').insert({
-        user_id: studentId,
-        subject_id: snapshot.subject?.id || null,
-        chapter_ids: snapshot.chapter?.id ? [snapshot.chapter.id] : [],
-        questions,
-        current_index: 0,
-        answers: {},
-        status: 'NOT_STARTED',
-        mode: 'TEST',
-        total_marks: totalMarks,
-        class_id: classId,
-      }).select('id').single();
-      if (quizError) return NextResponse.json({ error: quizError.message }, { status: 500 });
-      quizSessionId = quiz.id;
-    }
+  // One round trip per table instead of three per student.
+  const { data: existingShares } = await service
+    .from('teacher_test_shares')
+    .select('student_id, quiz_session_id')
+    .eq('test_id', testId)
+    .eq('class_id', classId)
+    .in('student_id', studentIds);
+  const existingSessionByStudent = new Map<string, string>(
+    (existingShares || [])
+      .filter((row: any) => row.quiz_session_id)
+      .map((row: any) => [String(row.student_id), String(row.quiz_session_id)])
+  );
 
-    const { data: share, error: shareError } = await service.from('teacher_test_shares').upsert({
-      test_id: testId,
-      class_id: classId,
-      teacher_id: user.id,
-      student_id: studentId,
-      quiz_session_id: quizSessionId,
-      status: 'assigned',
-      due_at: dueAt,
-    }, { onConflict: 'test_id,class_id,student_id' }).select('id, student_id, status, due_at').single();
-    if (shareError) return NextResponse.json({ error: shareError.message }, { status: 500 });
-    rows.push(share);
+  const needsSession = studentIds.filter((id: string) => !existingSessionByStudent.has(id));
+  if (needsSession.length) {
+    const { data: quizzes, error: quizError } = await service
+      .from('quiz_sessions')
+      .insert(
+        needsSession.map((studentId: string) => ({
+          user_id: studentId,
+          subject_id: snapshot.subject?.id || null,
+          chapter_ids: snapshot.chapter?.id ? [snapshot.chapter.id] : [],
+          questions,
+          current_index: 0,
+          answers: {},
+          status: 'NOT_STARTED',
+          mode: 'TEST',
+          total_marks: totalMarks,
+          class_id: classId,
+        }))
+      )
+      .select('id, user_id');
+    if (quizError) return NextResponse.json({ error: quizError.message }, { status: 500 });
+    for (const quiz of quizzes || []) existingSessionByStudent.set(String(quiz.user_id), String(quiz.id));
   }
+
+  const { data: shares, error: shareError } = await service
+    .from('teacher_test_shares')
+    .upsert(
+      studentIds.map((studentId: string) => ({
+        test_id: testId,
+        class_id: classId,
+        teacher_id: user.id,
+        student_id: studentId,
+        quiz_session_id: existingSessionByStudent.get(studentId) || null,
+        status: 'assigned',
+        due_at: dueAt,
+      })),
+      { onConflict: 'test_id,class_id,student_id' }
+    )
+    .select('id, student_id, status, due_at');
+  if (shareError) return NextResponse.json({ error: shareError.message }, { status: 500 });
+
+  const shareByStudent = new Map<string, any>((shares || []).map((row: any) => [String(row.student_id), row]));
+  const rows = studentIds.map((id: string) => shareByStudent.get(id)).filter(Boolean);
 
   if (rows.length) {
-    await createNotificationsIfEnabled(service, 'studyReminders', rows.map((row: any) => ({
-      user_id: row.student_id,
-      type: 'SYSTEM',
-      title: 'New teacher test assigned',
-      message: `${test.title}${dueAt ? ` · Due ${new Date(dueAt).toLocaleString()}` : ''}`,
-      link: `/teacher/shared-tests/${row.id}`,
-    })));
+    await createNotificationsIfEnabled(
+      service,
+      'studyReminders',
+      rows.map((row: any) => ({
+        user_id: row.student_id,
+        type: 'SYSTEM',
+        title: 'New teacher test assigned',
+        message: `${test.title}${dueAt ? ` · Due ${new Date(dueAt).toLocaleString()}` : ''}`,
+        link: `/teacher/shared-tests/${row.id}`,
+      }))
+    );
   }
 
-  return NextResponse.json({ shared: true, count: rows.length, shares: rows, className: klass.name, title: test.title });
+  return NextResponse.json({
+    shared: true,
+    count: rows.length,
+    shares: rows,
+    className: klass.name,
+    title: test.title,
+  });
 }

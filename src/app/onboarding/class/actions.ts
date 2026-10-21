@@ -2,10 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
-import {
-  CLASS_SELECTION_GRADE_LEVELS,
-  type GradeLevel,
-} from '@/lib/supabase/getUserGradeLevel';
+import { CLASS_SELECTION_GRADE_LEVELS, type GradeLevel } from '@/lib/supabase/getUserGradeLevel';
 import { OUTPUT_STYLES, type EducationLevel, type PreferredOutputStyle } from '@/lib/constants/university';
 
 export interface ActionResult {
@@ -20,10 +17,12 @@ export interface ActionResult {
 function isValidGradeLevel(value: unknown): value is (typeof CLASS_SELECTION_GRADE_LEVELS)[number] {
   return (
     typeof value === 'string' &&
-    CLASS_SELECTION_GRADE_LEVELS.includes(
-      value as (typeof CLASS_SELECTION_GRADE_LEVELS)[number]
-    )
+    CLASS_SELECTION_GRADE_LEVELS.includes(value as (typeof CLASS_SELECTION_GRADE_LEVELS)[number])
   );
+}
+
+function isValidOutputStyle(value: unknown): value is PreferredOutputStyle {
+  return typeof value === 'string' && OUTPUT_STYLES.some((style) => style.value === value);
 }
 
 async function requireStudentProfile() {
@@ -65,10 +64,7 @@ export async function completeOnboarding(gradeLevel: GradeLevel): Promise<Action
     return { success: false, error: error ?? 'Could not save your class. Please try again.' };
   }
 
-  const educationLevel: EducationLevel =
-    gradeLevel === 'GRADE_11' || gradeLevel === 'GRADE_12' || gradeLevel === 'A_LEVEL'
-      ? 'college'
-      : 'school';
+  const educationLevel: EducationLevel = gradeLevel === 'GRADE_11' || gradeLevel === 'GRADE_12' ? 'college' : 'school';
 
   const { error: updateError } = await supabase
     .from('profiles')
@@ -99,7 +95,10 @@ export async function completeUniversityOnboarding(input: {
 }): Promise<ActionResult> {
   const program = input.program.trim();
   const semester = input.semester.trim();
-  const courses = input.courses.map((course) => course.trim()).filter(Boolean).slice(0, 12);
+  const courses = input.courses
+    .map((course) => course.trim())
+    .filter(Boolean)
+    .slice(0, 12);
   const preferredOutputStyle = isValidOutputStyle(input.preferredOutputStyle) ? input.preferredOutputStyle : 'simple';
 
   if (!program || !semester) {
@@ -134,9 +133,7 @@ export async function completeUniversityOnboarding(input: {
   return { success: true };
 }
 
-export async function setGradeLevel(
-  gradeLevel: GradeLevel
-): Promise<ActionResult> {
+export async function setGradeLevel(gradeLevel: GradeLevel): Promise<ActionResult> {
   if (!isValidGradeLevel(gradeLevel)) {
     return { success: false, error: 'Invalid grade level provided.' };
   }

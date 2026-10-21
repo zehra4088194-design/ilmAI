@@ -379,10 +379,6 @@
     "title": "Scan & Solve",
     "subtitle": "Scan textbook pages, handwriting, formulas, and diagrams."
   },
-  "voicePractice": {
-    "title": "AI Speaking Practice",
-    "subtitle": "Record, transcribe, and get pronunciation feedback."
-  },
   "research": {
     "title": "Research Assistant",
     "guidance": "Guidance only, not a plagiarism detector."

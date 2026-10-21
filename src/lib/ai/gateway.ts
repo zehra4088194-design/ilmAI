@@ -184,6 +184,26 @@ export async function gatewayChat({
   throw new GatewayError('AI gateway failed on all configured providers.', 502, lastError);
 }
 
+export interface GatewayImageRequest {
+  prompt: string;
+  steps?: number;
+  seed?: number;
+}
+
+export interface GatewayImageResponse {
+  image: string;
+  mimeType: string;
+  providerUsed: string;
+  modelUsed: string;
+}
+
+/** Server-side image generation through the gateway's Cloudflare Workers AI
+ * token pool. The token never reaches the browser, and the caller sends no
+ * provider name, so gatewayFetch skips the chat key-selection block. */
+export async function gatewayImage({ prompt, steps, seed }: GatewayImageRequest): Promise<GatewayImageResponse> {
+  return gatewayFetch('/image', { prompt, steps, seed }) as Promise<GatewayImageResponse>;
+}
+
 export async function sendAiMessage(opts: {
   provider?: AiProviderId;
   tier?: ModelTier;

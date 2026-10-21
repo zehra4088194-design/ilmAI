@@ -8,17 +8,39 @@ function schoolGrantSubscriptionId(organizationId: string, profileId: string) {
   return `school_erp:${organizationId}:${profileId}`;
 }
 
+// `renews_on` is a Postgres `date`, so a bare "2026-10-18" parses as UTC midnight. It has to
+// be read as the end of that day, otherwise an institution loses access at the start of the
+// very day it paid for. null means an admin opened the plan by hand with no paid-through
+// date, which is deliberately treated as open-ended.
+function paidThrough(renewsOn: string | null) {
+  if (!renewsOn) return null;
+  const date = new Date(renewsOn.length === 10 ? `${renewsOn}T23:59:59.999Z` : renewsOn);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
 async function resolveGrantParams(db: any, organizationId: string) {
   const { data: plan } = await db
     .from('school_organization_plan_settings')
-    .select('grant_tier, billing_status, trial_ends_at, billing_scope')
+    .select('grant_tier, billing_status, trial_ends_at, renews_on')
+    .eq('organization_id', organizationId)
+    .maybeSingle();
+  // billing_scope was added outside supabase/migrations, so it is queried separately: a
+  // missing column fails the whole select, and folding it in here would silently discard
+  // renews_on along with it — reintroducing the never-revoked grant this file guards.
+  const { data: scope } = await db
+    .from('school_organization_plan_settings')
+    .select('billing_scope')
     .eq('organization_id', organizationId)
     .maybeSingle();
   const tier: 'PRO' | 'ELITE' = plan?.grant_tier === 'ELITE' ? 'ELITE' : 'PRO';
-  const periodEnd = plan?.billing_status === 'trial' && plan?.trial_ends_at
-    ? plan.trial_ends_at
-    : SCHOOL_GRANT_PERIOD_END;
-  const billingScope = plan?.billing_scope === 'institution_wide' ? 'institution_wide' : 'management';
+  const paidUntil = paidThrough(plan?.renews_on || null);
+  const periodEnd =
+    plan?.billing_status === 'trial' && plan?.trial_ends_at
+      ? plan.trial_ends_at
+      : paidUntil
+        ? paidUntil.toISOString()
+        : SCHOOL_GRANT_PERIOD_END;
+  const billingScope = scope?.billing_scope === 'institution_wide' ? 'institution_wide' : 'management';
   return { tier, periodEnd, billingScope } as const;
 }
 
@@ -34,17 +56,23 @@ async function reconcileProfileTier(db: any, profileId: string) {
 export async function isOrganizationBillingActive(db: any, organizationId: string) {
   const { data } = await db
     .from('school_organization_plan_settings')
-    .select('billing_status, trial_ends_at')
+    .select('billing_status, trial_ends_at, renews_on')
     .eq('organization_id', organizationId)
     .maybeSingle();
-  if (data?.billing_status === 'active') return true;
   if (data?.billing_status === 'trial' && data?.trial_ends_at) {
     return new Date(data.trial_ends_at).getTime() > Date.now();
   }
-  return false;
+  if (data?.billing_status !== 'active') return false;
+  const paidUntil = paidThrough(data?.renews_on || null);
+  return !paidUntil || paidUntil.getTime() > Date.now();
 }
 
-async function schoolRoleReceivesInstitutionGrant(db: any, organizationId: string, profileId: string, billingScope: 'management' | 'institution_wide') {
+async function schoolRoleReceivesInstitutionGrant(
+  db: any,
+  organizationId: string,
+  profileId: string,
+  billingScope: 'management' | 'institution_wide'
+) {
   if (billingScope === 'institution_wide') return true;
   const { data: membership } = await db
     .from('school_memberships')
@@ -59,7 +87,10 @@ async function schoolRoleReceivesInstitutionGrant(db: any, organizationId: strin
 export async function grantSchoolSubscription(organizationId: string, profileId: string) {
   const admin = (await createAdminClient()) as any;
   const { tier, periodEnd, billingScope } = await resolveGrantParams(admin, organizationId);
-  if (!(await isOrganizationBillingActive(admin, organizationId)) || !(await schoolRoleReceivesInstitutionGrant(admin, organizationId, profileId, billingScope))) {
+  if (
+    !(await isOrganizationBillingActive(admin, organizationId)) ||
+    !(await schoolRoleReceivesInstitutionGrant(admin, organizationId, profileId, billingScope))
+  ) {
     await admin
       .from('subscriptions')
       .update({ status: 'canceled' })
@@ -109,9 +140,10 @@ export async function syncOrganizationSchoolGrants(organizationId: string, shoul
 
   if (shouldGrant && billingActive) {
     const { tier, periodEnd, billingScope } = await resolveGrantParams(admin, organizationId);
-    const targetRows = billingScope === 'institution_wide'
-      ? rows
-      : rows.filter((row: { role: string }) => !['student', 'parent'].includes(row.role));
+    const targetRows =
+      billingScope === 'institution_wide'
+        ? rows
+        : rows.filter((row: { role: string }) => !['student', 'parent'].includes(row.role));
     const eligibleIds: string[] = Array.from(new Set(targetRows.map((row: { profileId: string }) => row.profileId)));
     const staleIds = allProfileIds.filter((id) => !eligibleIds.includes(id));
     if (eligibleIds.length) {
@@ -134,13 +166,19 @@ export async function syncOrganizationSchoolGrants(organizationId: string, shoul
       await admin
         .from('subscriptions')
         .update({ status: 'canceled' })
-        .in('provider_subscription_id', staleIds.map((profileId) => schoolGrantSubscriptionId(organizationId, profileId)));
+        .in(
+          'provider_subscription_id',
+          staleIds.map((profileId) => schoolGrantSubscriptionId(organizationId, profileId))
+        );
     }
   } else {
     await admin
       .from('subscriptions')
       .update({ status: 'canceled' })
-      .in('provider_subscription_id', allProfileIds.map((profileId) => schoolGrantSubscriptionId(organizationId, profileId)));
+      .in(
+        'provider_subscription_id',
+        allProfileIds.map((profileId) => schoolGrantSubscriptionId(organizationId, profileId))
+      );
   }
 
   await reconcileProfileTiers(admin, allProfileIds);

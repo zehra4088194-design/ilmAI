@@ -25,14 +25,12 @@ function resolveGradeLevel(value: unknown): GradeLevel | null {
     : null;
 }
 
+// 'admin' is deliberately absent: user_metadata is client-writable (supabase.auth.updateUser),
+// so honouring it here would let any signed-in user escalate themselves to admin on their next
+// login. /api/auth/ensure-profile already omits it for the same reason — admins are provisioned
+// directly on the profiles row, never declared at signup.
 function resolveRole(value: unknown): Database['public']['Enums']['user_role'] | null {
-  return value === 'parent' ||
-    value === 'teacher' ||
-    value === 'admin' ||
-    value === 'principal' ||
-    value === 'student'
-    ? value
-    : null;
+  return value === 'parent' || value === 'teacher' || value === 'principal' || value === 'student' ? value : null;
 }
 
 function resolveEducationLevel(value: unknown): EducationLevel | null {
@@ -51,7 +49,11 @@ function resolvePhone(value: unknown): string | null {
   if (typeof value !== 'string') return null;
   const phone = value.trim().replace(/\s+/g, ' ');
   const digits = phone.replace(/\D/g, '');
-  return phone.length >= 7 && phone.length <= 24 && digits.length >= 7 && digits.length <= 15 && /^[+()0-9\s-]+$/.test(phone)
+  return phone.length >= 7 &&
+    phone.length <= 24 &&
+    digits.length >= 7 &&
+    digits.length <= 15 &&
+    /^[+()0-9\s-]+$/.test(phone)
     ? phone
     : null;
 }
@@ -93,8 +95,14 @@ export async function GET(request: NextRequest) {
   const origin = getRequestSiteUrl(request);
   const code = searchParams.get('code');
   const requestedRedirect = searchParams.get('redirect') || '/dashboard';
+  // Resolving through the URL parser rather than string prefixes catches the forms a
+  // startsWith('/') check misses: "/\evil.com" and its %5C spelling parse as protocol-relative,
+  // so Location would send the user off-site right after a successful login.
+  const resolvedRedirect = new URL(requestedRedirect, origin);
   const redirectTo =
-    requestedRedirect.startsWith('/') && !requestedRedirect.startsWith('//') ? requestedRedirect : '/dashboard';
+    resolvedRedirect.origin === origin
+      ? `${resolvedRedirect.pathname}${resolvedRedirect.search}${resolvedRedirect.hash}`
+      : '/dashboard';
   const isParentLinkRedirect = redirectTo.startsWith('/parent-link');
   const redirectRole = resolveRole(searchParams.get('role'));
   const redirectEducationLevel = resolveEducationLevel(searchParams.get('education_level'));
@@ -166,7 +174,8 @@ export async function GET(request: NextRequest) {
       // back to the existing profile row so a returning young child (e.g. re-clicking an old
       // confirmation link) still resolves correctly.
       const isYoungChild =
-        resolvedRole === 'student' && isYoungLearnerByAge(metadataDateOfBirth ?? existingProfile?.date_of_birth ?? null);
+        resolvedRole === 'student' &&
+        isYoungLearnerByAge(metadataDateOfBirth ?? existingProfile?.date_of_birth ?? null);
       const metadataOnboardingCompleted =
         resolvedRole !== 'student' ||
         (metadataEducationLevel === 'university'

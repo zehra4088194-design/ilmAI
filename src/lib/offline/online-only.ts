@@ -85,7 +85,7 @@ export const ONLINE_ONLY_PAGE_PREFIXES = [
   // rather than page-wide.
   '/full-test',
   '/scan',
-  '/tutor/speaking-practice',
+  '/image-generator',
   '/checkout',
 ] as const;
 

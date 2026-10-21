@@ -83,7 +83,7 @@ Use Chrome DevTools → Application → Service Workers, and Network → "Offlin
    it flips to "Saved offline" immediately and still shows that state after a full page reload. Go offline, open
    it from `/downloads` — it must open with no network requests.
 3. **Online-only surfaces show the banner, not a hang** — go offline, then visit `/ai-tutor`, `/scan`,
-   `/full-test`, `/student-chat`, `/tutor/speaking-practice`, and `/checkout`: each must show the "internet
+   `/full-test`, `/student-chat`, `/image-generator`, and `/checkout`: each must show the "internet
    chahiye" banner immediately, never a spinner that never resolves or a raw fetch error in the console.
 4. **Two-account isolation** — sign in as account A, save a file offline, sign out, sign in as account B: `/downloads`
    must show zero of account A's files, and "Clear all" as account B must not remove account A's saved files.

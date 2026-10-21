@@ -2,7 +2,7 @@ import { Metadata } from 'next';
 import { createClient } from '@/lib/supabase/server';
 import { createServiceClient } from '@/lib/supabase/service';
 import { LibraryGrid } from '@/components/features/library/LibraryGrid';
-import { HouseAdBanner } from '@/components/features/ads/HouseAdBanner';
+import { SmartAdCard } from '@/components/features/ads/SmartAdCard';
 import { isCatalogResourceVisible, normalizeLegacyCatalogResource } from '@/lib/resources/catalog';
 
 export const metadata: Metadata = {
@@ -64,7 +64,7 @@ export default async function LibraryPage() {
           Choose textbooks, notes, pairing schemes, or guess papers, then open the relevant subject and file.
         </p>
       </div>
-      <HouseAdBanner slot="store_products" className="mx-auto max-w-5xl" />
+      <SmartAdCard slot="store_products" googleAdSlot="1339708149" fluidFormat={false} className="mx-auto max-w-5xl" />
       <LibraryGrid resources={visibleResources as any} />
     </div>
   );

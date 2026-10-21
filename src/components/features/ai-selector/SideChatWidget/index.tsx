@@ -25,15 +25,12 @@ interface SideChatMessage {
 
 type SearchLinkResult = { name?: string; subtitle?: string; href?: string };
 
-function filterLinksForGrade(
-  links: Array<{ label: string; href: string }> | undefined,
-  gradeLevel?: string | null,
-) {
+function filterLinksForGrade(links: Array<{ label: string; href: string }> | undefined, gradeLevel?: string | null) {
   if (!links?.length || !gradeLevel) return links || [];
   const match = String(gradeLevel).match(/(9|10|11|12)/);
   if (!match) return links;
   const currentClass = match[1];
-  const classPattern = /(?:grade|class)[\\s_-]*(9|10|11|12)/i;
+  const classPattern = /(?:grade|class)[\s_-]*(9|10|11|12)/i;
   return links.filter((link) => {
     const explicitClass = `${link.label} ${link.href}`.match(classPattern);
     return !explicitClass || explicitClass[1] === currentClass;
@@ -259,7 +256,7 @@ export function SideChatWidget() {
       content: '',
       links: filterLinksForGrade(
         isTeacher ? getTeacherLinks(pathname) : getDestinationSuggestions(text),
-        user.gradeLevel,
+        user.gradeLevel
       ),
     };
     const baseMessages = [...messages, userMsg, assistantMsg];
@@ -278,7 +275,7 @@ export function SideChatWidget() {
               ...message,
               links: filterLinksForGrade(
                 Array.from(new Map(merged.map((link) => [link.href, link])).values()).slice(0, 8),
-                user.gradeLevel,
+                user.gradeLevel
               ),
             };
           })

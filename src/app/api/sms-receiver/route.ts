@@ -1,3 +1,4 @@
+import { timingSafeEqual } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/server';
 import { normalizeTid } from '@/lib/payments/jazzcash';
@@ -61,7 +62,12 @@ export async function POST(request: NextRequest) {
     request.headers.get('x-webhook-secret') ||
     request.headers.get('authorization')?.replace(/^Bearer\s+/i, '') ||
     new URL(request.url).searchParams.get('secret'); // some Android apps can only send query params
-  if (providedSecret !== WEBHOOK_SECRET) {
+  // Length-guarded constant-time compare: a `!==` against this secret leaks how many leading
+  // characters were right, and this endpoint is the only identity check between an anonymous POST
+  // and a paid plan being activated.
+  const expected = Buffer.from(WEBHOOK_SECRET);
+  const provided = Buffer.from(providedSecret || '');
+  if (provided.length !== expected.length || !timingSafeEqual(provided, expected)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 

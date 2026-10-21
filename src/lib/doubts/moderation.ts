@@ -18,7 +18,10 @@ export async function moderatePeerRepliesIfNeeded(db: any, doubt: any) {
   try {
     const totalReplies = Number(doubt.peer_reply_count || 0);
     const lastChecked = Number(doubt.moderation_last_checked_count || 0);
-    if (totalReplies < PEER_DOUBT_MODERATION_CHECK_EVERY || totalReplies - lastChecked < PEER_DOUBT_MODERATION_CHECK_EVERY) {
+    if (
+      totalReplies < PEER_DOUBT_MODERATION_CHECK_EVERY ||
+      totalReplies - lastChecked < PEER_DOUBT_MODERATION_CHECK_EVERY
+    ) {
       return null;
     }
 
@@ -76,17 +79,17 @@ ${transcript}`,
       return null;
     }
 
-    const warningCount = Number(doubt.moderation_warning_count || 0);
-    if (warningCount >= 1) {
+    const { data: warningCount } = await db.rpc('increment_doubt_moderation_warnings', { p_doubt_id: doubt.id });
+    if ((warningCount as number) >= 2) {
       const blockedUntil = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString();
       await db
         .from('doubts')
-        .update({ ...updateBase, moderation_warning_count: warningCount + 1, moderation_blocked_until: blockedUntil })
+        .update({ ...updateBase, moderation_blocked_until: blockedUntil })
         .eq('id', doubt.id);
       return { action: 'blocked' as const, reason, blockedUntil };
     }
 
-    await db.from('doubts').update({ ...updateBase, moderation_warning_count: 1 }).eq('id', doubt.id);
+    await db.from('doubts').update(updateBase).eq('id', doubt.id);
     if (doubt.student_id) {
       await createNotificationIfEnabled(db, 'studentChat', {
         user_id: doubt.student_id,

@@ -4,7 +4,8 @@ import { extractGoogleDriveFileId } from '@/lib/utils/filePreview';
 import type { SubscriptionTier } from '@/types';
 import { getR2ObjectStream, getR2Text, parseR2Uri } from '@/lib/storage/r2';
 
-export type ProtectedResourceKind = 'library' | 'past-paper' | 'college-resource' | 'class-library' | 'university-resource';
+export type ProtectedResourceKind =
+  'library' | 'past-paper' | 'college-resource' | 'class-library' | 'university-resource';
 export type ResourceMode = 'light' | 'dark';
 
 type ProfileScope = {
@@ -96,21 +97,48 @@ function isVisibleForProfile(resource: { board?: string | null; grade_level?: st
   return boardMatches && gradeMatches;
 }
 
+const PRIVATE_HOST_BLOCKS = [
+  /^10\./,
+  /^127\./,
+  /^169\.254\./, // link-local, incl. the AWS/GCP/Azure/OpenStack metadata IP 169.254.169.254
+  /^172\.(1[6-9]|2\d|3[01])\./,
+  /^192\.168\./,
+  /^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./, // CGNAT, incl. Alibaba's 100.100.100.200
+  /^0\./, // 0.0.0.0 and the rest of the non-routable 0/8 block
+];
+
+function isPrivateAddress(host: string) {
+  if (PRIVATE_HOST_BLOCKS.some((block) => block.test(host))) return true;
+  if (/^(?:\d+|0x[0-9a-f]+)$/i.test(host)) return true; // 2130706433 / 0x7f000001 style loopback
+  if (host.includes(':')) {
+    if (host === '::' || host === '::1' || /^f[cd]/i.test(host) || /^fe[89ab]/i.test(host)) return true;
+    const mapped = host.match(/(\d{1,3}(?:\.\d{1,3}){3})$/);
+    if (mapped && isPrivateAddress(mapped[1]!)) return true;
+  }
+  return false;
+}
+
+// Checks the literal host only. A public hostname that resolves to an internal address, or an
+// https redirect that lands on one, still gets through — closing that needs DNS-pinned fetches,
+// which the Drive confirmation-URL redirect below cannot survive.
 function safeRemoteUrl(url: string) {
   const driveId = extractGoogleDriveFileId(url);
   if (driveId) return `https://drive.google.com/uc?export=download&id=${encodeURIComponent(driveId)}`;
 
   const parsed = new URL(url);
   if (parsed.protocol !== 'https:') throw new Error('Only HTTPS resource URLs are allowed.');
-  const hostname = parsed.hostname.toLowerCase();
+  // URL keeps the brackets on an IPv6 literal host, so 'hostname === "::1"' never matched.
+  const hostname = parsed.hostname.toLowerCase().replace(/^\[([^[\]]*)\]$/, '$1');
   if (
+    !hostname ||
     hostname === 'localhost' ||
-    hostname === '127.0.0.1' ||
-    hostname === '::1' ||
+    hostname.endsWith('.localhost') ||
     hostname.endsWith('.local') ||
-    /^10\./.test(hostname) ||
-    /^192\.168\./.test(hostname) ||
-    /^172\.(1[6-9]|2\d|3[01])\./.test(hostname)
+    hostname.endsWith('.internal') ||
+    hostname === 'metadata.goog' ||
+    hostname.endsWith('.metadata.goog') ||
+    hostname === 'instance-data' ||
+    isPrivateAddress(hostname)
   ) {
     throw new Error('Private network resource URLs are not allowed.');
   }
@@ -149,9 +177,9 @@ function getGoogleDriveConfirmationUrl(response: Response, html: string) {
 
 function universityResourceStem(title: string) {
   return title
-    .replace(/_(?:Dark|Light)\\.pdf$/i, '')
-    .replace(/_content\\.txt$/i, '')
-    .replace(/\\.(?:pdf|txt)$/i, '')
+    .replace(/_(?:Dark|Light)\.pdf$/i, '')
+    .replace(/_content\.txt$/i, '')
+    .replace(/\.(?:pdf|txt)$/i, '')
     .trim()
     .toLowerCase();
 }
@@ -159,38 +187,47 @@ function universityResourceStem(title: string) {
 async function getUniversityProtectedResource(
   resourceId: string,
   mode: ResourceMode,
-  profile: ProfileScope,
+  profile: ProfileScope
 ): Promise<ProtectedResource | null> {
   const admin = createServiceClient() as any;
-  const { data: seed } = await admin
+  const { data: seed, error: seedError } = await admin
     .from('university_subject_resources')
     .select('id, subject_id, resource_type, title, url')
     .eq('id', resourceId)
     .maybeSingle();
+  // A failed read is not "this resource does not exist" — callers render null as a 404 / a
+  // permanent "Resource no longer exists" job failure, so a hiccup must surface as an error.
+  if (seedError) throw new Error(`University resource lookup failed: ${seedError.message || 'unknown error'}`);
   if (!seed?.url || !seed.subject_id) return null;
 
-  const { data: siblings } = await admin
+  const { data: siblings, error: siblingsError } = await admin
     .from('university_subject_resources')
     .select('id, subject_id, resource_type, title, url, sort_order')
     .eq('subject_id', seed.subject_id)
     .eq('resource_type', seed.resource_type);
+  if (siblingsError)
+    throw new Error(`University resource family lookup failed: ${siblingsError.message || 'unknown error'}`);
 
   const stem = universityResourceStem(seed.title);
   const family = (siblings || []).filter((row: any) => universityResourceStem(row.title) === stem);
-  const pdfRows = family.filter((row: any) => /\\.pdf$/i.test(row.title) && typeof row.url === 'string' && row.url.length > 0);
+  const pdfRows = family.filter(
+    (row: any) => /\.pdf$/i.test(row.title) && typeof row.url === 'string' && row.url.length > 0
+  );
   if (!pdfRows.length) return null;
 
-  const light = pdfRows.find((row: any) => /_Light\\.pdf$/i.test(row.title)) || pdfRows.find((row: any) => !/_Dark\\.pdf$/i.test(row.title));
-  const dark = pdfRows.find((row: any) => /_Dark\\.pdf$/i.test(row.title)) || light;
-  const textRow = family.find((row: any) => /_content\\.txt$/i.test(row.title) || /\\.txt$/i.test(row.title));
-  const sourceUrl = mode === 'dark' ? (dark?.url || light?.url) : (light?.url || dark?.url);
+  const light =
+    pdfRows.find((row: any) => /_Light\.pdf$/i.test(row.title)) ||
+    pdfRows.find((row: any) => !/_Dark\.pdf$/i.test(row.title));
+  const dark = pdfRows.find((row: any) => /_Dark\.pdf$/i.test(row.title)) || light;
+  const textRow = family.find((row: any) => /_content\.txt$/i.test(row.title) || /\.txt$/i.test(row.title));
+  const sourceUrl = mode === 'dark' ? dark?.url || light?.url : light?.url || dark?.url;
   if (!sourceUrl) return null;
 
   const displayTitle = (light?.title || dark?.title || seed.title)
-    .replace(/_(?:Light|Dark)\\.pdf$/i, '')
-    .replace(/\\.(?:pdf|txt)$/i, '')
+    .replace(/_(?:Light|Dark)\.pdf$/i, '')
+    .replace(/\.(?:pdf|txt)$/i, '')
     .replace(/_/g, ' ')
-    .replace(/\\s+/g, ' ')
+    .replace(/\s+/g, ' ')
     .trim();
 
   return {
@@ -217,13 +254,14 @@ export async function getProtectedResource(
 
   const admin = (await createAdminClient()) as any;
   const pdfAdmin = createServiceClient() as any;
-  const { data: profile } = await admin
+  const { data: profile, error: profileError } = await admin
     .from('profiles')
     .select(
       'subscription_tier, board, grade_level, college_id, university_stream, university_degree, university_semester'
     )
     .eq('id', userId)
     .maybeSingle();
+  if (profileError) throw new Error(`Profile lookup failed: ${profileError.message || 'unknown error'}`);
   if (!profile) return null;
 
   if (kind === 'university-resource') return getUniversityProtectedResource(resourceId, mode, profile);

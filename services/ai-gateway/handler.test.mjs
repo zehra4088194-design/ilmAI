@@ -278,3 +278,105 @@ test('handwritten vision returns transcription and summary in one Gemini call', 
     globalThis.fetch = originalFetch;
   }
 });
+
+function imageRequest(body, secret = 'test-secret') {
+  return new Request('http://gateway/image', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${secret}` },
+    body: JSON.stringify(body),
+  });
+}
+
+test('image generation posts the prompt to Workers AI and returns the base64 JPEG', async () => {
+  const originalFetch = globalThis.fetch;
+  let requestedUrl = '';
+  let headers;
+  let requestBody;
+  globalThis.fetch = async (url, options = {}) => {
+    requestedUrl = String(url);
+    headers = options.headers;
+    requestBody = JSON.parse(options.body);
+    return Response.json({ success: true, result: { image: 'aW1hZ2U=' } });
+  };
+
+  try {
+    const response = await gateway.fetch(
+      imageRequest({ prompt: 'A labeled water cycle diagram', steps: 99, seed: 7 }),
+      {
+        GATEWAY_SECRET: 'test-secret',
+        CLOUDFLARE_ACCOUNT_ID: 'acct123',
+        CLOUDFLARE_API_KEYS_JSON: JSON.stringify([{ key: 'cf-token' }]),
+      }
+    );
+    const body = await response.json();
+
+    assert.equal(response.status, 200);
+    // Slashes in the model id stay literal — %2F is rejected by the endpoint.
+    assert.equal(requestedUrl, 'https://api.cloudflare.com/client/v4/accounts/acct123/ai/run/@cf/black-forest-labs/flux-1-schnell');
+    assert.equal(headers.Authorization, 'Bearer cf-token');
+    assert.equal(requestBody.prompt, 'A labeled water cycle diagram');
+    assert.equal(requestBody.steps, 8, 'steps are clamped to the model maximum');
+    assert.equal(requestBody.seed, 7);
+    assert.equal(body.image, 'aW1hZ2U=');
+    assert.equal(body.mimeType, 'image/jpeg');
+    assert.equal(body.modelUsed, '@cf/black-forest-labs/flux-1-schnell');
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('image generation reports a Cloudflare success:false error and does not burn every key', async () => {
+  const originalFetch = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = async () => {
+    calls += 1;
+    return Response.json({ success: false, errors: [{ code: 5004, message: 'Not enough neurons remaining' }] });
+  };
+
+  try {
+    const response = await gateway.fetch(
+      imageRequest({ prompt: 'A cat wearing a crown' }),
+      {
+        GATEWAY_SECRET: 'test-secret',
+        CLOUDFLARE_ACCOUNT_ID: 'acct123',
+        CLOUDFLARE_API_KEYS_JSON: JSON.stringify([{ key: 'cf-token-1' }, { key: 'cf-token-2' }]),
+      }
+    );
+    const body = await response.json();
+
+    assert.equal(response.status, 422);
+    assert.equal(calls, 1, 'an account-level failure is identical for every token');
+    assert.match(body.error, /5004: Not enough neurons remaining/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('image generation needs a token, an account id and stays behind the gateway secret', async () => {
+  const noToken = await gateway.fetch(imageRequest({ prompt: 'A cat' }), {
+    GATEWAY_SECRET: 'test-secret',
+    CLOUDFLARE_ACCOUNT_ID: 'acct123',
+  });
+  assert.equal(noToken.status, 502);
+  assert.match((await noToken.json()).error, /No keys configured/);
+
+  const noAccount = await gateway.fetch(imageRequest({ prompt: 'A cat' }), {
+    GATEWAY_SECRET: 'test-secret',
+    CLOUDFLARE_API_KEY: 'cf-token',
+  });
+  assert.equal(noAccount.status, 500);
+
+  const shortPrompt = await gateway.fetch(imageRequest({ prompt: 'x' }), {
+    GATEWAY_SECRET: 'test-secret',
+    CLOUDFLARE_ACCOUNT_ID: 'acct123',
+    CLOUDFLARE_API_KEY: 'cf-token',
+  });
+  assert.equal(shortPrompt.status, 400);
+
+  const unauthenticated = await gateway.fetch(imageRequest({ prompt: 'A cat' }, 'wrong-secret'), {
+    GATEWAY_SECRET: 'test-secret',
+    CLOUDFLARE_ACCOUNT_ID: 'acct123',
+    CLOUDFLARE_API_KEY: 'cf-token',
+  });
+  assert.equal(unauthenticated.status, 401);
+});

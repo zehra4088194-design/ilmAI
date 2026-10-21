@@ -1,8 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Camera, FileImage, ListChecks, Loader2, ScanLine, Sparkles, Trash2 } from 'lucide-react';
+import { Camera, Check, FileImage, ListChecks, Loader2, ScanLine, Sparkles, Trash2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -18,24 +18,47 @@ const SCAN_TYPES = [
   { value: 'biology', label: 'Biology' },
 ];
 
+const MAX_FILES = 30;
+const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
+
+type ScanItem = {
+  key: string;
+  file: File;
+  preview: string;
+  status: 'queued' | 'scanning' | 'done' | 'failed';
+  scanId?: string;
+  noText?: boolean;
+  error?: string;
+};
+
+// Each page is its own /api/vision/scan request — that is the whole point of the queue — but two
+// at a time keeps a 30-page upload from tripping the gateway's rate limit or exhausting the
+// browser's connections to our own origin.
+async function scanEach<T>(items: T[], run: (item: T) => Promise<void>) {
+  const queue = items.slice();
+  await Promise.all(
+    Array.from({ length: Math.min(2, queue.length) }, async () => {
+      let next = queue.shift();
+      while (next !== undefined) {
+        await run(next);
+        next = queue.shift();
+      }
+    })
+  );
+}
+
 export function VisionScanClient() {
   const router = useRouter();
-  const [file, setFile] = useState<File | null>(null);
-  const [preview, setPreview] = useState<string | null>(null);
+  const [items, setItems] = useState<ScanItem[]>([]);
   const [scanType, setScanType] = useState('textbook_page');
   const [language, setLanguage] = useState('en');
-  const [loading, setLoading] = useState(false);
+  const [scanning, setScanning] = useState(false);
   const [result, setResult] = useState<{
     ocr_text: string;
     ai_explanation: string;
     remaining_credits?: number;
     credit_cost?: number;
   } | null>(null);
-
-  // "Make a test from this" — every successfully scanned page's text is kept here so a student
-  // who photographed several pages of the same chapter can build one test from all of them, not
-  // just the last scan. Cleared once a test is generated.
-  const [testPages, setTestPages] = useState<string[]>([]);
   const [buildingTest, setBuildingTest] = useState(false);
   // How many of each question type to ask for — matches /api/vision/test-generate's own
   // defaults/caps (8/4/2, max 30/15/8) so the numbers here stay meaningful even before the user
@@ -44,49 +67,95 @@ export function VisionScanClient() {
   const [shortCount, setShortCount] = useState(4);
   const [longCount, setLongCount] = useState(2);
 
-  const onFile = (next: File | null) => {
-    if (!next) return;
-    if (!next.type.startsWith('image/')) {
-      toast.error('Upload an image only.');
-      return;
+  // Object URLs outlive the component unless revoked, and a phone camera photo is a few MB each.
+  const itemsRef = useRef<ScanItem[]>(items);
+  itemsRef.current = items;
+  useEffect(() => () => itemsRef.current.forEach((item) => URL.revokeObjectURL(item.preview)), []);
+
+  const patch = (key: string, changes: Partial<ScanItem>) =>
+    setItems((prev) => prev.map((item) => (item.key === key ? { ...item, ...changes } : item)));
+
+  const addFiles = (files: FileList | null) => {
+    if (!files?.length) return;
+    const accepted: ScanItem[] = [];
+    for (const file of Array.from(files)) {
+      if (!file.type.startsWith('image/')) {
+        toast.error(`${file.name} is not an image.`);
+        continue;
+      }
+      if (file.size > MAX_IMAGE_BYTES) {
+        toast.error(`${file.name} is larger than 4MB.`);
+        continue;
+      }
+      accepted.push({
+        key: `${file.name}-${file.size}-${accepted.length}-${Date.now()}`,
+        file,
+        preview: URL.createObjectURL(file),
+        status: 'queued',
+      });
     }
-    if (next.size > 4 * 1024 * 1024) {
-      toast.error('The image must be smaller than 4 MB.');
-      return;
-    }
-    setFile(next);
-    setPreview(URL.createObjectURL(next));
+    if (!accepted.length) return;
+    setItems((prev) => {
+      const merged = [...prev, ...accepted];
+      if (merged.length > MAX_FILES) toast.error(`Only the first ${MAX_FILES} pages can be scanned at once.`);
+      const dropped = merged.slice(MAX_FILES);
+      dropped.forEach((item) => URL.revokeObjectURL(item.preview));
+      return merged.slice(0, MAX_FILES);
+    });
+  };
+
+  const removeItem = (key: string) =>
+    setItems((prev) => {
+      const target = prev.find((item) => item.key === key);
+      if (target) URL.revokeObjectURL(target.preview);
+      return prev.filter((item) => item.key !== key);
+    });
+
+  const clearAll = () => {
+    items.forEach((item) => URL.revokeObjectURL(item.preview));
+    setItems([]);
     setResult(null);
   };
 
-  const scan = async () => {
-    if (!file) return;
-    setLoading(true);
-    try {
-      const form = new FormData();
-      form.append('file', file);
-      form.append('scan_type', scanType);
-      form.append('language', language);
-      const res = await fetch('/api/vision/scan', { method: 'POST', body: form });
-      const json = await res.json();
-      if (json.status === 'error') {
-        toast.error(json.error);
-        return;
+  const pending = items.filter((item) => item.status === 'queued' || item.status === 'failed');
+  const scanned = items.filter((item) => item.status === 'done' && item.scanId && !item.noText);
+
+  const scanAll = async () => {
+    if (!pending.length) return;
+    setScanning(true);
+    let failed = 0;
+    await scanEach(pending, async (item) => {
+      patch(item.key, { status: 'scanning', error: undefined });
+      try {
+        const form = new FormData();
+        form.append('file', item.file);
+        form.append('scan_type', scanType);
+        form.append('language', language);
+        const res = await fetch('/api/vision/scan', { method: 'POST', body: form });
+        const json = await res.json();
+        if (json.status === 'error') {
+          failed += 1;
+          patch(item.key, { status: 'failed', error: json.error });
+          return;
+        }
+        // A scan can succeed and still yield nothing readable; the row exists, it just contributes
+        // no text to the test.
+        patch(item.key, { status: 'done', scanId: json.data?.id, noText: !String(json.data?.ocr_text || '').trim() });
+        setResult(json.data);
+      } catch {
+        failed += 1;
+        patch(item.key, { status: 'failed', error: 'The scan could not be processed.' });
       }
-      setResult(json.data);
-      if (json.data?.ocr_text?.trim()) setTestPages((prev) => [...prev, json.data.ocr_text]);
-    } catch {
-      toast.error('The scan could not be processed.');
-    } finally {
-      setLoading(false);
-    }
+    });
+    setScanning(false);
+    if (failed) toast.error(`${failed} page${failed > 1 ? 's' : ''} could not be scanned. Try those again.`);
   };
 
-  // Sends every page scanned so far to the AI test generator, then hands the generated paper to
-  // /full-test the same way a resource-based test does — via sessionStorage — so it reuses that
-  // page's whole take/grade experience instead of building a second one here.
+  // Only here — not at upload time — are the pages gathered together: the request carries the ids of
+  // the scans already stored by their own calls, and the route reads their text back.
   const buildTest = async () => {
-    if (!testPages.length) return;
+    const scanIds = scanned.reduce<string[]>((ids, item) => (item.scanId ? [...ids, item.scanId] : ids), []);
+    if (!scanIds.length) return;
     if (mcqCount + shortCount + longCount === 0) {
       toast.error('Pick at least one question to generate.');
       return;
@@ -97,8 +166,8 @@ export function VisionScanClient() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          text: testPages.join('\n\n'),
-          title: testPages.length > 1 ? `Scanned Pages Test (${testPages.length} pages)` : 'Scanned Page Test',
+          scanIds,
+          title: scanIds.length > 1 ? `Scanned Pages Test (${scanIds.length} pages)` : 'Scanned Page Test',
           mcqCount,
           shortCount,
           longCount,
@@ -109,11 +178,13 @@ export function VisionScanClient() {
         toast.error(json.error);
         return;
       }
+      if (json.data?.skippedPages) {
+        toast.error(`${json.data.skippedPages} scanned page(s) were beyond what one test can hold.`);
+      }
       window.sessionStorage.setItem(
         'ilm-ai-resource-test',
         JSON.stringify({ paper: json.data.paper, resourceTitle: json.data.paper.title })
       );
-      setTestPages([]);
       toast.success('Test ready — opening it now.');
       router.push('/full-test');
     } catch {
@@ -131,7 +202,8 @@ export function VisionScanClient() {
         </Badge>
         <h1 className="text-2xl font-bold">Scan & Solve</h1>
         <p className="text-muted-foreground">
-          Scan a textbook, handwritten answer, formula, or diagram and get a step-by-step explanation.
+          Scan any number of textbook pages, handwritten answers, formulas, or diagrams and get a step-by-step
+          explanation for each.
         </p>
       </div>
 
@@ -142,22 +214,73 @@ export function VisionScanClient() {
               <input
                 type="file"
                 accept="image/*"
-                capture="environment"
+                multiple
                 className="hidden"
-                onChange={(event) => onFile(event.target.files?.[0] || null)}
+                onChange={(event) => {
+                  addFiles(event.target.files);
+                  event.target.value = '';
+                }}
               />
-              {preview ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={preview} alt="Scan preview" className="max-h-64 rounded-lg object-contain" />
+              {items.length ? (
+                <>
+                  <p className="mb-2 font-semibold">
+                    {items.length} page{items.length > 1 ? 's' : ''} selected
+                  </p>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={items[items.length - 1].preview}
+                    alt="Latest scan preview"
+                    className="max-h-44 rounded-lg object-contain"
+                  />
+                  <p className="text-muted-foreground mt-2 text-xs">Pick more images to add them to this batch.</p>
+                </>
               ) : (
                 <>
                   <Camera className="mb-3 h-10 w-10 text-violet-400" />
-                  <p className="font-semibold">Take a photo with your camera or upload an image</p>
-                  <p className="text-muted-foreground mt-1 text-sm">The camera will open directly on mobile.</p>
-                  <p className="text-muted-foreground mt-1 text-xs">Maximum image size 4MB.</p>
+                  <p className="font-semibold">Take or upload one page — or as many as you need</p>
+                  <p className="text-muted-foreground mt-1 text-sm">
+                    Select several photos at once on mobile or desktop.
+                  </p>
+                  <p className="text-muted-foreground mt-1 text-xs">Maximum 30 pages, 4MB each.</p>
                 </>
               )}
             </label>
+
+            {!!items.length && (
+              <ul className="divide-border max-h-56 space-y-1 overflow-y-auto border-y py-1">
+                {items.map((item, index) => (
+                  <li key={item.key} className="flex items-center gap-2 py-1 text-sm">
+                    <span className="text-muted-foreground w-5 shrink-0 text-right text-xs">{index + 1}</span>
+                    <span className="truncate">{item.file.name}</span>
+                    {item.status === 'queued' && (
+                      <span className="text-muted-foreground ml-auto shrink-0 text-xs">queued</span>
+                    )}
+                    {item.status === 'scanning' && (
+                      <Loader2 className="ml-auto h-4 w-4 shrink-0 animate-spin text-violet-400" />
+                    )}
+                    {item.status === 'done' &&
+                      (item.noText ? (
+                        <span className="text-muted-foreground ml-auto shrink-0 text-xs">no text found</span>
+                      ) : (
+                        <Check className="ml-auto h-4 w-4 shrink-0 text-emerald-500" />
+                      ))}
+                    {item.status === 'failed' && (
+                      <span className="ml-auto shrink-0 text-xs text-red-500" title={item.error}>
+                        failed
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => removeItem(item.key)}
+                      aria-label={`Remove ${item.file.name}`}
+                      className="text-muted-foreground hover:text-foreground shrink-0"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
 
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
@@ -188,10 +311,23 @@ export function VisionScanClient() {
               </div>
             </div>
 
-            <Button variant="gradient" className="w-full" onClick={scan} disabled={!file || loading}>
-              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ScanLine className="h-4 w-4" />}
-              Process Document
+            <Button
+              variant="gradient"
+              className="w-full"
+              onClick={scanAll}
+              disabled={!pending.length || scanning || buildingTest}
+            >
+              {scanning ? <Loader2 className="h-4 w-4 animate-spin" /> : <ScanLine className="h-4 w-4" />}
+              {scanning
+                ? `Scanning ${scanned.length}/${items.length}`
+                : `Scan${pending.length > 1 ? ` all ${pending.length} pages` : ' page'}`}
             </Button>
+            {!!items.length && (
+              <Button variant="ghost" className="w-full" onClick={clearAll} disabled={scanning || buildingTest}>
+                <Trash2 className="h-4 w-4" />
+                Clear pages
+              </Button>
+            )}
           </CardContent>
         </Card>
 
@@ -201,7 +337,10 @@ export function VisionScanClient() {
               <CardContent className="flex min-h-72 flex-col items-center justify-center p-8 text-center">
                 <FileImage className="text-muted-foreground/50 mb-3 h-10 w-10" />
                 <p className="font-semibold">Your result will appear here</p>
-                <p className="text-muted-foreground mt-1 text-sm">Printed scan uses 1 credit. Handwritten, Math, and formula scans use 3 credits.</p>
+                <p className="text-muted-foreground mt-1 text-sm">
+                  Each page is scanned on its own. Printed scan uses 1 credit. Handwritten, Math, and formula scans use
+                  3 credits.
+                </p>
               </CardContent>
             </Card>
           )}
@@ -226,26 +365,18 @@ export function VisionScanClient() {
             </>
           )}
 
-          {testPages.length > 0 && (
+          {!!scanned.length && (
             <Card className="border-emerald-500/40 bg-emerald-500/5">
               <CardContent className="space-y-3 p-5">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 text-sm font-semibold">
                     <ListChecks className="h-4 w-4 text-emerald-500" />
-                    {testPages.length} page{testPages.length > 1 ? 's' : ''} ready for a test
+                    {scanned.length} page{scanned.length > 1 ? 's' : ''} ready for a test
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setTestPages([])}
-                    aria-label="Clear scanned pages"
-                    className="text-muted-foreground hover:text-foreground"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
                 </div>
                 <p className="text-muted-foreground text-xs">
-                  Scan another page above to add it to this test, or pick how many of each question type you want
-                  and let AI build the test from what you&apos;ve scanned so far.
+                  Add more pages above and scan them, or pick how many of each question type you want and the test will
+                  be built from every scanned page at once.
                 </p>
                 <div className="grid grid-cols-3 gap-2">
                   {(
@@ -272,9 +403,9 @@ export function VisionScanClient() {
                     </label>
                   ))}
                 </div>
-                <Button variant="gradient" className="w-full" onClick={buildTest} disabled={buildingTest}>
+                <Button variant="gradient" className="w-full" onClick={buildTest} disabled={buildingTest || scanning}>
                   {buildingTest ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-                  Generate test from scan{testPages.length > 1 ? 's' : ''}
+                  Generate test from {scanned.length > 1 ? `${scanned.length} scans` : 'scan'}
                 </Button>
               </CardContent>
             </Card>

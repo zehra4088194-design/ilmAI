@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { GoogleDriveResourceCard } from '@/components/features/library/GoogleDriveResourceCard';
 import { isStorePurchasableStudyResource } from '@/lib/library/storeStudyNoteEligibility';
-import { HouseAdBanner } from '@/components/features/ads/HouseAdBanner';
+import { SmartAdCard } from '@/components/features/ads/SmartAdCard';
 import {
   buildCatalogSearch,
   getLibrarySection,
@@ -117,7 +117,7 @@ export default async function LibrarySectionPage({
         <p className="text-muted-foreground mt-2">This page contains only {section.title.toLowerCase()} files.</p>
       </div>
 
-      <HouseAdBanner slot="store_products" className="mx-auto max-w-5xl" categoryContext={subject?.name} />
+      <SmartAdCard slot="store_products" googleAdSlot="1339708149" fluidFormat={false} className="mx-auto max-w-5xl" categoryContext={subject?.name} />
 
       {visibleResources.length ? (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">

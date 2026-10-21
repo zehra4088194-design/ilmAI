@@ -5,11 +5,52 @@ import { updateSession } from '@/lib/supabase/middleware';
 import { matchesRoutePrefix } from '@/lib/navigation/route-prefix';
 import { resolveSchoolRole, schoolAdminHomeForRole } from '@/lib/school-erp/access';
 import { resolveCollegeRole, collegeAdminHomeForRole } from '@/lib/college-erp/access';
-import { getPublicRequestUrl, getRequestHost, isPlayConsumptionOnlyHost, PLAY_CONSUMPTION_ONLY_HEADER } from '@/lib/payments/distribution';
+import {
+  getPublicRequestUrl,
+  getRequestHost,
+  isPlayConsumptionOnlyHost,
+  PLAY_CONSUMPTION_ONLY_HEADER,
+} from '@/lib/payments/distribution';
 import { getRequestSiteUrl } from '@/lib/utils/siteUrl';
 
 const AUTH_ROUTES = ['/login', '/register', '/forgot-password'];
-const PROTECTED_PREFIXES = ['/dashboard','/study','/practice','/ai-tutor','/student-chat','/progress','/leaderboard','/settings','/mcq','/flashcards','/notes','/scan','/results','/subscription','/bookmarks','/doubts','/routine','/guess-paper','/full-test','/parent','/essay-writer','/age-counter','/humanizer','/university','/insights','/planner','/achievements','/avatar','/portfolio','/career','/opportunities','/teacher','/join-class','/college/dashboard','/school'];
+const PROTECTED_PREFIXES = [
+  '/dashboard',
+  '/study',
+  '/practice',
+  '/ai-tutor',
+  '/student-chat',
+  '/progress',
+  '/leaderboard',
+  '/settings',
+  '/mcq',
+  '/flashcards',
+  '/notes',
+  '/scan',
+  '/results',
+  '/subscription',
+  '/bookmarks',
+  '/doubts',
+  '/routine',
+  '/guess-paper',
+  '/full-test',
+  '/parent',
+  '/essay-writer',
+  '/age-counter',
+  '/humanizer',
+  '/university',
+  '/insights',
+  '/planner',
+  '/achievements',
+  '/avatar',
+  '/portfolio',
+  '/career',
+  '/opportunities',
+  '/teacher',
+  '/join-class',
+  '/college',
+  '/school',
+];
 const ADMIN_PREFIXES = ['/admin'];
 const COLLEGE_ADMIN_PREFIXES = ['/college-admin'];
 const SCHOOL_ADMIN_PREFIXES = ['/school-admin'];
@@ -32,14 +73,20 @@ async function resolveInstitutionPortalHome(supabase: SupabaseClient, userId: st
 async function institutionPlanSetupPath(supabase: SupabaseClient, userId: string) {
   const schoolRole = await resolveSchoolRole(supabase, userId);
   if (schoolRole && ['owner', 'admin'].includes(schoolRole.role)) {
-    const { data } = await (supabase as any).from('school_organization_plan_settings')
-      .select('plan_setup_complete').eq('organization_id', schoolRole.organizationId).maybeSingle();
+    const { data } = await (supabase as any)
+      .from('school_organization_plan_settings')
+      .select('plan_setup_complete')
+      .eq('organization_id', schoolRole.organizationId)
+      .maybeSingle();
     if (data && data.plan_setup_complete === false) return '/institution-plan-setup';
   }
   const collegeRole = await resolveCollegeRole(supabase, userId);
   if (collegeRole && ['owner', 'admin'].includes(collegeRole.role)) {
-    const { data } = await (supabase as any).from('college_organization_plan_settings')
-      .select('plan_setup_complete').eq('organization_id', collegeRole.organizationId).maybeSingle();
+    const { data } = await (supabase as any)
+      .from('college_organization_plan_settings')
+      .select('plan_setup_complete')
+      .eq('organization_id', collegeRole.organizationId)
+      .maybeSingle();
     if (data && data.plan_setup_complete === false) return '/institution-plan-setup';
   }
   return null;
@@ -67,8 +114,17 @@ function buildContentSecurityPolicy(nonce: string) {
 export async function middleware(request: NextRequest) {
   const nonce = crypto.randomUUID().replace(/-/g, '');
   const contentSecurityPolicy = buildContentSecurityPolicy(nonce);
+  // Assigned once updateSession() runs; its response carries any freshly rotated session cookies.
+  let sessionResponse: NextResponse | null = null;
   const secure = <T extends NextResponse>(response: T) => {
     response.headers.set('Content-Security-Policy', contentSecurityPolicy);
+    // supabase-js rotates the access token partway through a session and the replacement
+    // cookies exist only on the response updateSession() built. Each redirect branch below
+    // constructs a new response, so without this copy the rotated token is dropped and the
+    // visitor is bounced back to the login page on their next request.
+    if (sessionResponse && response !== sessionResponse) {
+      for (const cookie of sessionResponse.cookies.getAll()) response.cookies.set(cookie);
+    }
     return response;
   };
   const { pathname } = request.nextUrl;
@@ -99,8 +155,17 @@ export async function middleware(request: NextRequest) {
   if (playConsumptionOnly && (pathname === '/checkout' || pathname === '/pricing')) {
     return secure(NextResponse.redirect(getPublicRequestUrl(request.headers, request.url, '/subscription')));
   }
-  if (playConsumptionOnly && request.method === 'POST' && (pathname === '/api/payments/create-session' || pathname === '/api/institution-plan-inquiry')) {
-    return secure(NextResponse.json({ status: 'consumption_only', error: 'External purchases are not available in the Play Store app.' }, { status: 403 }));
+  if (
+    playConsumptionOnly &&
+    request.method === 'POST' &&
+    (pathname === '/api/payments/create-session' || pathname === '/api/institution-plan-inquiry')
+  ) {
+    return secure(
+      NextResponse.json(
+        { status: 'consumption_only', error: 'External purchases are not available in the Play Store app.' },
+        { status: 403 }
+      )
+    );
   }
 
   const forwardedHeaders = new Headers(request.headers);
@@ -110,6 +175,7 @@ export async function middleware(request: NextRequest) {
   if (playConsumptionOnly) forwardedHeaders.set(PLAY_CONSUMPTION_ONLY_HEADER, '1');
   else forwardedHeaders.delete(PLAY_CONSUMPTION_ONLY_HEADER);
   const { user, response, supabase } = await updateSession(request, forwardedHeaders);
+  sessionResponse = response;
 
   // Phone is optional during account creation and general app access.
   // Feature-specific flows can request it only when a dialable contact number is actually needed.
@@ -126,17 +192,25 @@ export async function middleware(request: NextRequest) {
 
   if (matchesRoutePrefix(pathname, '/teacher')) {
     if (!user) return secure(NextResponse.redirect(`${origin}/login?redirect=${encodeURIComponent(requestedPath)}`));
-    const portalHome = await resolveInstitutionPortalHome(supabase, user.id);
-    if (portalHome && portalHome !== pathname) return secure(NextResponse.redirect(`${origin}${portalHome}`));
-    const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single();
-    if (profile?.role !== 'teacher' && profile?.role !== 'admin') return secure(NextResponse.redirect(`${origin}/dashboard`));
+    // /teacher/shared-tests/[id] is the link a teacher assigns to a student, and the page
+    // checks ownership itself (the share's student_id must be the viewer). Applying the staff
+    // gate below to it would bounce that student — and every teacher who belongs to a school
+    // or college, since they resolve to a portal home — off the page before it renders.
+    if (!matchesRoutePrefix(pathname, '/teacher/shared-tests')) {
+      const portalHome = await resolveInstitutionPortalHome(supabase, user.id);
+      if (portalHome && portalHome !== pathname) return secure(NextResponse.redirect(`${origin}${portalHome}`));
+      const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single();
+      if (profile?.role !== 'teacher' && profile?.role !== 'admin')
+        return secure(NextResponse.redirect(`${origin}/dashboard`));
+    }
     return secure(response);
   }
 
   if (COLLEGE_ADMIN_PREFIXES.some((p) => matchesRoutePrefix(pathname, p))) {
     if (!user) return secure(NextResponse.redirect(`${origin}/login?redirect=${encodeURIComponent(requestedPath)}`));
     const collegeRole = await resolveCollegeRole(supabase, user.id);
-    if (collegeRole && (collegeRole.role === 'student' || collegeRole.role === 'parent')) return secure(NextResponse.redirect(`${origin}${collegeAdminHomeForRole(collegeRole.role)}`));
+    if (collegeRole && (collegeRole.role === 'student' || collegeRole.role === 'parent'))
+      return secure(NextResponse.redirect(`${origin}${collegeAdminHomeForRole(collegeRole.role)}`));
     if (!collegeRole) {
       const schoolRole = await resolveSchoolRole(supabase, user.id);
       if (schoolRole) return secure(NextResponse.redirect(`${origin}${schoolAdminHomeForRole(schoolRole.role)}`));
@@ -147,12 +221,13 @@ export async function middleware(request: NextRequest) {
   if (SCHOOL_ADMIN_PREFIXES.some((p) => matchesRoutePrefix(pathname, p))) {
     if (!user) return secure(NextResponse.redirect(`${origin}/login?redirect=${encodeURIComponent(requestedPath)}`));
     const schoolRole = await resolveSchoolRole(supabase, user.id);
-    if (schoolRole && (schoolRole.role === 'student' || schoolRole.role === 'parent')) return secure(NextResponse.redirect(`${origin}${schoolAdminHomeForRole(schoolRole.role)}`));
+    if (schoolRole && (schoolRole.role === 'student' || schoolRole.role === 'parent'))
+      return secure(NextResponse.redirect(`${origin}${schoolAdminHomeForRole(schoolRole.role)}`));
     if (!schoolRole) {
       const collegeRole = await resolveCollegeRole(supabase, user.id);
       if (collegeRole) return secure(NextResponse.redirect(`${origin}${collegeAdminHomeForRole(collegeRole.role)}`));
     }
-    if (schoolRole && ['owner','admin'].includes(schoolRole.role)) {
+    if (schoolRole && ['owner', 'admin'].includes(schoolRole.role)) {
       const setupPath = await institutionPlanSetupPath(supabase, user.id);
       if (setupPath) return secure(NextResponse.redirect(`${origin}${setupPath}`));
     }
@@ -177,10 +252,15 @@ export async function middleware(request: NextRequest) {
       let refererPath = '';
       const referer = request.headers.get('referer');
       if (referer) {
-        try { refererPath = new URL(referer).pathname; } catch { refererPath = ''; }
+        try {
+          refererPath = new URL(referer).pathname;
+        } catch {
+          refererPath = '';
+        }
       }
       const recoveringFromSchool = refererPath === '/school' && portalHome === '/school';
-      if (portalHome && portalHome !== pathname && !recoveringFromSchool) return secure(NextResponse.redirect(`${origin}${portalHome}`));
+      if (portalHome && portalHome !== pathname && !recoveringFromSchool)
+        return secure(NextResponse.redirect(`${origin}${portalHome}`));
     }
     const onboardingRedirect = await enforceOnboarding(request, supabase);
     if (onboardingRedirect) return secure(onboardingRedirect);

@@ -139,7 +139,9 @@ export async function getTodayAbsences(supabase: SupabaseClient, context: School
   const guardianLinks = await rows(
     db
       .from('school_guardians')
-      .select('student_id, is_primary, receives_alerts, guardian:profiles!school_guardians_guardian_id_fkey(full_name, phone)')
+      .select(
+        'student_id, is_primary, receives_alerts, guardian:profiles!school_guardians_guardian_id_fkey(full_name, phone)'
+      )
       .eq('organization_id', organizationId)
       .eq('receives_alerts', true)
       .in('student_id', studentIds)
@@ -156,7 +158,11 @@ export async function getTodayAbsences(supabase: SupabaseClient, context: School
   return records.map((row: any) => {
     const profile = Array.isArray(row.profiles) ? row.profiles[0] : row.profiles;
     const section = Array.isArray(row.school_sections) ? row.school_sections[0] : row.school_sections;
-    const klass = section ? (Array.isArray(section.school_classes) ? section.school_classes[0] : section.school_classes) : null;
+    const klass = section
+      ? Array.isArray(section.school_classes)
+        ? section.school_classes[0]
+        : section.school_classes
+      : null;
     const guardian = guardianByStudent.get(row.student_id);
     return {
       id: row.id,
@@ -255,7 +261,9 @@ export async function getSchoolAcademicSetup(supabase: SupabaseClient, context: 
     rows(
       db
         .from('school_classes')
-        .select('*, school_campuses!school_classes_campus_id_fkey(name), school_academic_years!school_classes_academic_year_id_fkey(name)')
+        .select(
+          '*, school_campuses!school_classes_campus_id_fkey(name), school_academic_years!school_classes_academic_year_id_fkey(name)'
+        )
         .eq('organization_id', organizationId)
         .order('display_order')
         .order('name')
@@ -263,14 +271,18 @@ export async function getSchoolAcademicSetup(supabase: SupabaseClient, context: 
     rows(
       db
         .from('school_sections')
-        .select('*, school_classes!school_sections_class_id_fkey(name), profiles!school_sections_homeroom_teacher_id_fkey(full_name)')
+        .select(
+          '*, school_classes!school_sections_class_id_fkey(name), profiles!school_sections_homeroom_teacher_id_fkey(full_name)'
+        )
         .eq('organization_id', organizationId)
         .order('name')
     ),
     rows(
       db
         .from('school_subject_offerings')
-        .select('*, school_sections!school_subject_offerings_section_id_fkey(name), profiles!school_subject_offerings_teacher_id_fkey(full_name)')
+        .select(
+          '*, school_sections!school_subject_offerings_section_id_fkey(name), profiles!school_subject_offerings_teacher_id_fkey(full_name)'
+        )
         .eq('organization_id', organizationId)
         .order('subject_name')
     ),
@@ -592,7 +604,11 @@ export async function getSchoolIdCardRoster(supabase: SupabaseClient, context: S
   const students = enrollments.map((e: any) => {
     const profile = Array.isArray(e.profiles) ? e.profiles[0] : e.profiles;
     const section = Array.isArray(e.school_sections) ? e.school_sections[0] : e.school_sections;
-    const klass = section ? (Array.isArray(section.school_classes) ? section.school_classes[0] : section.school_classes) : null;
+    const klass = section
+      ? Array.isArray(section.school_classes)
+        ? section.school_classes[0]
+        : section.school_classes
+      : null;
     return {
       studentId: e.student_id,
       sectionId: e.section_id,
@@ -623,7 +639,9 @@ export async function getSchoolExams(supabase: SupabaseClient, context: SchoolCo
     rows(
       db
         .from('school_exam_schedules')
-        .select('*, school_exams!school_exam_schedules_exam_id_fkey(name), school_sections!school_exam_schedules_section_id_fkey(name, school_classes!school_sections_class_id_fkey(name))')
+        .select(
+          '*, school_exams!school_exam_schedules_exam_id_fkey(name), school_sections!school_exam_schedules_section_id_fkey(name, school_classes!school_sections_class_id_fkey(name))'
+        )
         .eq('organization_id', organizationId)
         .order('exam_date')
     ),
@@ -681,7 +699,9 @@ export async function getSchoolFees(supabase: SupabaseClient, context: SchoolCon
     rows(
       db
         .from('school_fee_invoices')
-        .select('*, profiles!school_fee_invoices_student_id_fkey(full_name), school_fee_structures!school_fee_invoices_fee_structure_id_fkey(name)')
+        .select(
+          '*, profiles!school_fee_invoices_student_id_fkey(full_name), school_fee_structures!school_fee_invoices_fee_structure_id_fkey(name)'
+        )
         .eq('organization_id', organizationId)
         .order('due_date', { ascending: false })
         .limit(500)
@@ -689,7 +709,9 @@ export async function getSchoolFees(supabase: SupabaseClient, context: SchoolCon
     rows(
       db
         .from('school_fee_payments')
-        .select('*, school_fee_invoices!school_fee_payments_invoice_id_fkey(voucher_number), profiles!school_fee_payments_received_by_fkey(full_name)')
+        .select(
+          '*, school_fee_invoices!school_fee_payments_invoice_id_fkey(voucher_number), profiles!school_fee_payments_received_by_fkey(full_name)'
+        )
         .eq('organization_id', organizationId)
         .order('paid_at', { ascending: false })
         .limit(500)
@@ -747,7 +769,9 @@ export async function getSchoolDefaulters(supabase: SupabaseClient, context: Sch
   const invoices = await rows(
     db
       .from('school_fee_invoices')
-      .select('id, student_id, voucher_number, due_date, total_amount, paid_amount, status, profiles!school_fee_invoices_student_id_fkey(full_name)')
+      .select(
+        'id, student_id, voucher_number, due_date, total_amount, paid_amount, status, profiles!school_fee_invoices_student_id_fkey(full_name)'
+      )
       .eq('organization_id', organizationId)
       .in('status', ['overdue', 'partial', 'issued'])
       .order('due_date', { ascending: true })
@@ -858,7 +882,11 @@ export async function getSchoolLedger(supabase: SupabaseClient, context: SchoolC
 
   const [payments, expenses] = await Promise.all([
     rows(
-      db.from('school_fee_payments').select('amount, paid_at').eq('organization_id', organizationId).gte('paid_at', sinceIso)
+      db
+        .from('school_fee_payments')
+        .select('amount, paid_at')
+        .eq('organization_id', organizationId)
+        .gte('paid_at', sinceIso)
     ),
     rows(
       db
@@ -946,7 +974,9 @@ export async function getSchoolAcademics(supabase: SupabaseClient, context: Scho
     rows(
       db
         .from('school_homework')
-        .select('*, school_sections!school_homework_section_id_fkey(name, school_classes!school_sections_class_id_fkey(name))')
+        .select(
+          '*, school_sections!school_homework_section_id_fkey(name, school_classes!school_sections_class_id_fkey(name))'
+        )
         .eq('organization_id', organizationId)
         .order('due_at', { ascending: false })
         .limit(200)
@@ -998,7 +1028,11 @@ export async function getSchoolAcademics(supabase: SupabaseClient, context: Scho
 // Phase 6c — per-announcement read-receipt stats. Joins school_notification_deliveries (in_app
 // channel only — email/SMS/WhatsApp/push have no equivalent "read" concept in this app) to
 // notifications.is_read via the notification_id link added alongside this feature.
-export async function getAnnouncementReadStats(supabase: SupabaseClient, organizationId: string, announcementIds: string[]) {
+export async function getAnnouncementReadStats(
+  supabase: SupabaseClient,
+  organizationId: string,
+  announcementIds: string[]
+) {
   if (!announcementIds.length) return new Map<string, { delivered: number; read: number }>();
   const db = supabase as any;
   const { data } = await db
@@ -1084,7 +1118,9 @@ export async function getSchoolReports(supabase: SupabaseClient, context: School
     rows(
       db
         .from('school_report_cards')
-        .select('id, student_id, percentage, grade, gpa, published_at, profiles!school_report_cards_student_id_fkey(full_name)')
+        .select(
+          'id, student_id, percentage, grade, gpa, published_at, profiles!school_report_cards_student_id_fkey(full_name)'
+        )
         .eq('organization_id', organizationId)
         .not('published_at', 'is', null)
         .order('published_at', { ascending: false })
@@ -1136,7 +1172,9 @@ export async function getSchoolGrowthInsights(supabase: SupabaseClient, context:
     rows(
       db
         .from('school_attendance_records')
-        .select('status, school_sections!school_attendance_records_section_id_fkey(name, school_classes!school_sections_class_id_fkey(name))')
+        .select(
+          'status, school_sections!school_attendance_records_section_id_fkey(name, school_classes!school_sections_class_id_fkey(name))'
+        )
         .eq('organization_id', organizationId)
         .gte('attendance_date', since30)
     ),
@@ -1149,7 +1187,11 @@ export async function getSchoolGrowthInsights(supabase: SupabaseClient, context:
 
   const sectionAttendance = sectionAttendanceRaw.map((row: any) => {
     const section = Array.isArray(row.school_sections) ? row.school_sections[0] : row.school_sections;
-    const klass = section ? (Array.isArray(section.school_classes) ? section.school_classes[0] : section.school_classes) : null;
+    const klass = section
+      ? Array.isArray(section.school_classes)
+        ? section.school_classes[0]
+        : section.school_classes
+      : null;
     return { status: row.status, label: [klass?.name, section?.name].filter(Boolean).join(' - ') || 'Unassigned' };
   });
 
@@ -1269,7 +1311,9 @@ export async function getSchoolPortalData(supabase: SupabaseClient, context: Sch
       ? rows(
           db
             .from('school_timetable_entries')
-            .select('*, school_sections!school_timetable_entries_section_id_fkey(name, school_classes!school_sections_class_id_fkey(name))')
+            .select(
+              '*, school_sections!school_timetable_entries_section_id_fkey(name, school_classes!school_sections_class_id_fkey(name))'
+            )
             .eq('organization_id', organizationId)
             .in('section_id', sectionIds)
             .order('day_of_week')
@@ -1280,7 +1324,9 @@ export async function getSchoolPortalData(supabase: SupabaseClient, context: Sch
       ? rows(
           db
             .from('school_homework')
-            .select('*, school_sections!school_homework_section_id_fkey(name, school_classes!school_sections_class_id_fkey(name))')
+            .select(
+              '*, school_sections!school_homework_section_id_fkey(name, school_classes!school_sections_class_id_fkey(name))'
+            )
             .eq('organization_id', organizationId)
             .in('section_id', sectionIds)
             .order('due_at', { ascending: false })
@@ -1423,14 +1469,20 @@ export async function getPendingStudentAdditions(
   const db = supabase as any;
   const { data, error } = await db
     .from('school_pending_student_additions')
-    .select('id, section_id, extracted_name, extracted_roll_number, status, created_at, school_sections!school_pending_student_additions_section_id_fkey(name, school_classes!school_sections_class_id_fkey(name))')
+    .select(
+      'id, section_id, extracted_name, extracted_roll_number, status, created_at, school_sections!school_pending_student_additions_section_id_fkey(name, school_classes!school_sections_class_id_fkey(name))'
+    )
     .eq('organization_id', organizationId)
     .eq('status', 'pending_principal_approval')
     .order('created_at', { ascending: true });
   if (error) throw new Error(error.message);
   return (data ?? []).map((row: any) => {
     const section = Array.isArray(row.school_sections) ? row.school_sections[0] : row.school_sections;
-    const klass = section ? (Array.isArray(section.school_classes) ? section.school_classes[0] : section.school_classes) : null;
+    const klass = section
+      ? Array.isArray(section.school_classes)
+        ? section.school_classes[0]
+        : section.school_classes
+      : null;
     return {
       id: row.id,
       section_id: row.section_id,
@@ -1556,7 +1608,10 @@ export async function getSubstituteSuggestions(supabase: SupabaseClient, context
 
   const overlaps = (aStart: string, aEnd: string, bStart: string, bEnd: string) => aStart < bEnd && bStart < aEnd;
   const teacherNameByProfileId = new Map(
-    teachers.map((t: any) => [t.profile_id, (Array.isArray(t.profiles) ? t.profiles[0] : t.profiles)?.full_name || 'Teacher'])
+    teachers.map((t: any) => [
+      t.profile_id,
+      (Array.isArray(t.profiles) ? t.profiles[0] : t.profiles)?.full_name || 'Teacher',
+    ])
   );
 
   return timetable
@@ -1569,10 +1624,14 @@ export async function getSubstituteSuggestions(supabase: SupabaseClient, context
           (teacher: any) =>
             !timetable.some(
               (other: any) =>
-                other.teacher_id === teacher.profile_id && overlaps(period.starts_at, period.ends_at, other.starts_at, other.ends_at)
+                other.teacher_id === teacher.profile_id &&
+                overlaps(period.starts_at, period.ends_at, other.starts_at, other.ends_at)
             )
         )
-        .map((teacher: any) => ({ profileId: teacher.profile_id, fullName: teacherNameByProfileId.get(teacher.profile_id) }));
+        .map((teacher: any) => ({
+          profileId: teacher.profile_id,
+          fullName: teacherNameByProfileId.get(teacher.profile_id),
+        }));
       return {
         periodId: period.id,
         sectionName: section?.name || 'Section',
@@ -1617,7 +1676,13 @@ export async function getTeacherPerformanceInsights(supabase: SupabaseClient, co
         .gte('attendance_date', since)
         .in('marked_by', teacherIds)
     ),
-    rows(db.from('teacher_generated_tests').select('created_by, created_at').in('created_by', teacherIds).gte('created_at', sinceTs)),
+    rows(
+      db
+        .from('teacher_generated_tests')
+        .select('created_by, created_at')
+        .in('created_by', teacherIds)
+        .gte('created_at', sinceTs)
+    ),
   ]);
 
   const attendanceDaysByTeacher = new Map<string, Set<string>>();
@@ -1760,11 +1825,23 @@ export async function searchChapters(
   if (options?.subjectId) {
     q = q.eq('subject_id', options.subjectId);
   }
-  if (options?.gradeLevels?.length) {
-    // Match chapters that include ANY of the selected grade levels
-    q = q.or(options.gradeLevels.map((gl) => `grade_levels.cs.[${gl}]`).join(','));
+  const gradeFilters = (options?.gradeLevels || [])
+    .map((gl) => gl.replace(/[(),[\]]/g, ''))
+    .filter(Boolean)
+    .map((gl) => `grade_levels.cs.[${gl}]`);
+  if (gradeFilters.length) {
+    // Match chapters that include ANY of the selected grade levels. The `.cs()` values are pasted
+    // into an `.or()` list, so the list delimiters are stripped first — real grade levels are
+    // `grade_level` enum labels (GRADE_9 … A_LEVEL) and never contain these characters.
+    q = q.or(gradeFilters.join(','));
   }
 
   const { data } = await q.order('order_index').limit(options?.limit || 10);
-  return (data || []) as { id: string; name: string; subject_id: string; grade_levels: string[] | null; order_index: number }[];
+  return (data || []) as {
+    id: string;
+    name: string;
+    subject_id: string;
+    grade_levels: string[] | null;
+    order_index: number;
+  }[];
 }

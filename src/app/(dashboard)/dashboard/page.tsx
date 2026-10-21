@@ -18,7 +18,7 @@ import { Button } from '@/components/ui/button';
 import { ParentConnectPrompt } from '@/components/features/parent/ParentConnectPrompt';
 import { InstallAppButton } from '@/components/features/dashboard/InstallAppButton';
 import { StudyBuddyCard } from '@/components/features/dashboard/StudyBuddyCard';
-import { HouseAdBanner } from '@/components/features/ads/HouseAdBanner';
+import { SmartAdCard } from '@/components/features/ads/SmartAdCard';
 import { InstitutionQuickAccess } from '@/components/features/institution/InstitutionQuickAccess';
 
 export const metadata: Metadata = { title: 'Dashboard' };
@@ -44,7 +44,7 @@ export default async function DashboardPage() {
       <div className="space-y-6">
         <UniversityDashboard profile={profile} />
         <InstallAppButton />
-        <HouseAdBanner slot="store_products" />
+        <SmartAdCard slot="store_products" googleAdSlot="1339708149" fluidFormat={false} />
         {!approvedParentLink && <ParentConnectPrompt />}
         <InstitutionQuickAccess />
       </div>
@@ -168,7 +168,7 @@ export default async function DashboardPage() {
           </Button>
         </div>
       )}
-      <HouseAdBanner slot="store_products" />
+      <SmartAdCard slot="store_products" googleAdSlot="1339708149" fluidFormat={false} />
       <InstitutionQuickAccess />
       {!approvedParentLink && <ParentConnectPrompt />}
       <StudyBuddyCard myStreak={profile?.streak || 0} />

@@ -7,6 +7,7 @@ import { FileText, Pencil, Trash2, Plus, Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { deleteResource } from '@/lib/college/actions/resources';
 import { ResourceFormDialog } from '@/components/college/resources/ResourceFormDialog';
 import type { CollegeResource } from '@/lib/college/types';
@@ -28,6 +29,8 @@ export function ResourceList({
   const [resources, setResources] = useState(initialResources);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<CollegeResource | null>(null);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [resourceToDelete, setResourceToDelete] = useState<CollegeResource | null>(null);
   const [isPending, startTransition] = useTransition();
   const router = useRouter();
 
@@ -46,17 +49,21 @@ export function ResourceList({
   }
 
   function handleDelete(resource: CollegeResource) {
-    if (!confirm(`Delete "${resource.title}"? This can't be undone.`)) return;
-    startTransition(async () => {
-      const result = await deleteResource(resource.id, resource.file_url);
-      if (result.success) {
-        setResources((prev) => prev.filter((r) => r.id !== resource.id));
-        toast.success('Resource deleted.');
-        router.refresh();
-      } else {
-        toast.error(result.error ?? 'Could not delete the resource.');
-      }
-    });
+    setResourceToDelete(resource);
+    setShowDeleteConfirm(true);
+  }
+
+  async function confirmDelete() {
+    if (!resourceToDelete) return;
+    const result = await deleteResource(resourceToDelete.id, resourceToDelete.file_url);
+    if (result.success) {
+      setResources((prev) => prev.filter((r) => r.id !== resourceToDelete.id));
+      toast.success('Resource deleted.');
+      router.refresh();
+    } else {
+      toast.error(result.error ?? 'Could not delete the resource.');
+    }
+    setResourceToDelete(null);
   }
 
   return (
@@ -135,6 +142,15 @@ export function ResourceList({
         collegeId={collegeId}
         resource={editing}
         onSaved={() => router.refresh()}
+      />
+      <ConfirmDialog
+        open={showDeleteConfirm}
+        onOpenChange={setShowDeleteConfirm}
+        title="Delete resource?"
+        description={resourceToDelete ? `Delete "${resourceToDelete.title}"? This can't be undone.` : ''}
+        confirmText="Delete"
+        variant="destructive"
+        onConfirm={confirmDelete}
       />
     </div>
   );

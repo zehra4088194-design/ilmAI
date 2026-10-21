@@ -109,7 +109,11 @@ export async function completeQuizSession(
       .eq('client_idempotency_key', idempotencyKey)
       .maybeSingle();
     if (existing) {
-      return { ok: true, status: 200, body: { status: 'success', data: { id: existing.id, xpEarned: 0 }, deduped: true } };
+      return {
+        ok: true,
+        status: 200,
+        body: { status: 'success', data: { id: existing.id, xpEarned: 0 }, deduped: true },
+      };
     }
   }
 
@@ -158,13 +162,9 @@ export async function completeQuizSession(
     date: new Date().toISOString().slice(0, 10),
   });
 
-  const { data: profile } = await supabase.from('profiles').select('total_study_time').eq('id', userId).single();
   await awardXp(userId, xpEarned, 'quiz_complete');
   await awardCoins(userId, COINS_PER_QUIZ_COMPLETION, 'quiz_complete', inserted.id);
-  await supabase
-    .from('profiles')
-    .update({ total_study_time: (profile?.total_study_time || 0) + timeSpent })
-    .eq('id', userId);
+  await (supabase as any).rpc('increment_study_time', { p_user_id: userId, p_seconds: timeSpent });
   await supabase.rpc('update_streak', { p_user_id: userId });
   await updateLearningSignals(supabase, userId, session);
 

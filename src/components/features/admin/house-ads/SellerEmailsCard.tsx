@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 
 type Seller = { email: string; created_at: string };
 
@@ -19,6 +20,8 @@ export function SellerEmailsCard() {
   const [loading, setLoading] = useState(true);
   const [email, setEmail] = useState('');
   const [adding, setAdding] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [sellerToRemove, setSellerToRemove] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -61,14 +64,21 @@ export function SellerEmailsCard() {
   }
 
   async function removeSeller(sellerEmail: string) {
-    if (!confirm(`Remove ${sellerEmail} as a seller? Their existing banners stay live but they lose /seller access.`)) return;
+    setSellerToRemove(sellerEmail);
+    setShowDeleteConfirm(true);
+  }
+
+  async function confirmRemoveSeller() {
+    if (!sellerToRemove) return;
     try {
-      const response = await fetch(`/api/admin/ads/sellers?email=${encodeURIComponent(sellerEmail)}`, { method: 'DELETE' });
+      const response = await fetch(`/api/admin/ads/sellers?email=${encodeURIComponent(sellerToRemove)}`, { method: 'DELETE' });
       if (!response.ok) throw new Error();
-      setSellers((current) => current.filter((s) => s.email !== sellerEmail));
+      setSellers((current) => current.filter((s) => s.email !== sellerToRemove));
       toast.success('Seller removed.');
     } catch {
       toast.error('Seller could not be removed.');
+    } finally {
+      setSellerToRemove(null);
     }
   }
 
@@ -113,6 +123,15 @@ export function SellerEmailsCard() {
           </div>
         )}
       </CardContent>
+      <ConfirmDialog
+        open={showDeleteConfirm}
+        onOpenChange={setShowDeleteConfirm}
+        title="Remove seller?"
+        description={sellerToRemove ? `Remove ${sellerToRemove} as a seller? Their existing banners stay live but they lose /seller access.` : ''}
+        confirmText="Remove"
+        variant="destructive"
+        onConfirm={confirmRemoveSeller}
+      />
     </Card>
   );
 }

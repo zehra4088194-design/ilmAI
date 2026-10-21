@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { cn } from '@/lib/utils/cn';
 
 type Song = {
@@ -67,6 +68,8 @@ export function RestLibraryAdmin() {
   const [songForm, setSongForm] = useState({ playlist_id: '', title: '', artist: '', youtube_url: '', order_index: 0 });
   const [saving, setSaving] = useState(false);
   const [uploadPct, setUploadPct] = useState<number | null>(null);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [playlistToDelete, setPlaylistToDelete] = useState<string | null>(null);
   const [pendingUpload, setPendingUpload] = useState<{
     uri: string;
     size: number;
@@ -291,12 +294,21 @@ export function RestLibraryAdmin() {
   };
 
   const deletePlaylist = async (id: string) => {
-    if (!confirm('Delete this playlist? Its tracks will also be deleted.')) return;
-    const res = await fetch(`/api/admin/music-playlists?id=${id}`, { method: 'DELETE' });
+    setPlaylistToDelete(id);
+    setShowDeleteConfirm(true);
+  };
+
+  const confirmDeletePlaylist = async () => {
+    if (!playlistToDelete) return;
+    const res = await fetch(`/api/admin/music-playlists?id=${playlistToDelete}`, { method: 'DELETE' });
     const json = await res.json();
-    if (!res.ok) return toast.error(json.error || 'Delete fail');
+    if (!res.ok) {
+      toast.error(json.error || 'Delete fail');
+      return;
+    }
     toast.success('Playlist deleted.');
     await load();
+    setPlaylistToDelete(null);
   };
 
   const deleteSong = async (id: string) => {
@@ -502,6 +514,15 @@ export function RestLibraryAdmin() {
           ))}
         </div>
       )}
+      <ConfirmDialog
+        open={showDeleteConfirm}
+        onOpenChange={setShowDeleteConfirm}
+        title="Delete playlist?"
+        description="This will also delete all tracks in the playlist."
+        confirmText="Delete"
+        variant="destructive"
+        onConfirm={confirmDeletePlaylist}
+      />
     </div>
   );
 }

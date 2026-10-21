@@ -9,6 +9,7 @@ import { ChatAttachmentButton } from '@/components/ui/ChatAttachmentButton';
 import { ChatAttachmentBubble } from '@/components/ui/ChatAttachmentBubble';
 import { cn } from '@/lib/utils/cn';
 import { toast } from 'sonner';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 
 interface Message {
   id: string;
@@ -43,6 +44,7 @@ export function DirectMessageThread({
   const [messages, setMessages] = useState<Message[]>([]);
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -96,7 +98,6 @@ export function DirectMessageThread({
   };
 
   const deleteChat = async () => {
-    if (!window.confirm('Delete this chat? This removes every message and cannot be undone.')) return;
     try {
       const res = await fetch(`/api/messages/${conversationId}`, { method: 'DELETE' });
       if (!res.ok) throw new Error();
@@ -111,7 +112,7 @@ export function DirectMessageThread({
     <div className="border-border overflow-hidden rounded-xl border">
       <div className="border-border bg-muted/30 flex items-center justify-end border-b px-3 py-1.5">
         <button
-          onClick={deleteChat}
+          onClick={() => setShowDeleteConfirm(true)}
           aria-label="Delete chat"
           title="Delete chat"
           className="text-muted-foreground hover:text-destructive"
@@ -157,6 +158,15 @@ export function DirectMessageThread({
           <Send className="h-4 w-4" />
         </Button>
       </div>
+      <ConfirmDialog
+        open={showDeleteConfirm}
+        onOpenChange={setShowDeleteConfirm}
+        title="Delete chat?"
+        description="This removes every message and cannot be undone."
+        confirmText="Delete"
+        variant="destructive"
+        onConfirm={deleteChat}
+      />
     </div>
   );
 }

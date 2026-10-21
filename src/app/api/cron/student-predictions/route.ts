@@ -6,7 +6,8 @@ import { aiDecisionFeaturesEnabled } from '@/lib/compliance/ai-decision-features
 export const runtime = 'nodejs';
 
 export async function GET(req: NextRequest) {
-  if (req.headers.get('authorization') !== `Bearer ${process.env.CRON_SECRET}`) {
+  const cronSecret = process.env.CRON_SECRET;
+  if (!cronSecret || req.headers.get('authorization') !== `Bearer ${cronSecret}`) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
   if (!aiDecisionFeaturesEnabled()) {

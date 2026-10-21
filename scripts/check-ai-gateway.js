@@ -71,6 +71,13 @@ async function main() {
     messages: [{ role: 'user', content: 'Reply with exactly OK' }],
   };
 
+  // Readiness is reported before the chat call so a missing Cloudflare image
+  // token shows up without spending any of the free daily neurons.
+  const ready = await fetch(`${gatewayUrl}/ready`).then((res) => res.json()).catch(() => null);
+  if (ready?.providers) {
+    console.log(`Image generation (/image): ${ready.providers.cloudflareImage ? 'configured' : 'NOT configured'}`);
+  }
+
   const configured = await postJson(`${gatewayUrl}/chat`, payload, gatewaySecret);
   if (configured.status === 200) {
     console.log('Chat auth: OK');

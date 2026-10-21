@@ -23,43 +23,16 @@ type MistakeInput = {
   explanation?: string | null;
 };
 
-function statusFromScore(score: number, attempts: number) {
-  if (attempts <= 0) return 'not_started';
-  if (score >= 85) return 'mastered';
-  if (score >= 55) return 'practiced';
-  if (score >= 30) return 'learning';
-  return 'needs_revision';
-}
-
 export async function updateChapterMastery(db: DbClient, signal: MasterySignal) {
   if (!signal.chapterId) return;
-  const { data: previous } = await db
-    .from('chapter_mastery')
-    .select('attempts, correct_count, incorrect_count')
-    .eq('student_id', signal.studentId)
-    .eq('chapter_id', signal.chapterId)
-    .maybeSingle();
-
-  const attempts = Number(previous?.attempts || 0) + 1;
-  const correctCount = Number(previous?.correct_count || 0) + Math.max(0, signal.correct);
-  const incorrectCount = Number(previous?.incorrect_count || 0) + Math.max(0, signal.incorrect);
-  const total = Math.max(1, correctCount + incorrectCount);
-  const mastery = Math.round((correctCount / total) * 100);
-
-  await db.from('chapter_mastery').upsert(
-    {
-      student_id: signal.studentId,
-      chapter_id: signal.chapterId,
-      mastery,
-      attempts,
-      correct_count: correctCount,
-      incorrect_count: incorrectCount,
-      status: statusFromScore(mastery, attempts),
-      source_signals: { lastSource: signal.source, lastConceptId: signal.conceptId || null },
-      last_attempt_at: new Date().toISOString(),
-    },
-    { onConflict: 'student_id,chapter_id' }
-  );
+  await db.rpc('upsert_chapter_mastery', {
+    p_student_id: signal.studentId,
+    p_chapter_id: signal.chapterId,
+    p_correct: Math.max(0, signal.correct),
+    p_incorrect: Math.max(0, signal.incorrect),
+    p_source: signal.source,
+    p_concept_id: signal.conceptId || null,
+  });
 }
 
 export async function recordMistakeWithRevision(db: DbClient, input: MistakeInput) {

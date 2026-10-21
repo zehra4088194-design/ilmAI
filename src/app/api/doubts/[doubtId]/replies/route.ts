@@ -23,7 +23,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ dou
   const db = supabase as any;
   const { data: doubt } = await db
     .from('doubts')
-    .select('id, student_id, peer_reply_count, moderation_warning_count, moderation_last_checked_count, moderation_blocked_until')
+    .select(
+      'id, student_id, peer_reply_count, moderation_warning_count, moderation_last_checked_count, moderation_blocked_until'
+    )
     .eq('id', doubtId)
     .maybeSingle();
   if (!doubt) return NextResponse.json({ status: 'error', error: 'Question not found.' }, { status: 404 });
@@ -51,11 +53,11 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ dou
     .single();
   if (error) return NextResponse.json({ status: 'error', error: 'The answer could not be posted.' }, { status: 500 });
 
-  const nextCount = Number(doubt.peer_reply_count || 0) + 1;
   const admin = createServiceClient() as any;
-  await admin.from('doubts').update({ peer_reply_count: nextCount }).eq('id', doubtId);
+  const { data: nextCount } = await admin.rpc('increment_peer_reply_count', { p_doubt_id: doubtId });
+  const replyCount = Number(nextCount ?? (doubt.peer_reply_count || 0) + 1);
 
-  const moderation = await moderatePeerRepliesIfNeeded(admin, { ...doubt, peer_reply_count: nextCount });
+  const moderation = await moderatePeerRepliesIfNeeded(admin, { ...doubt, peer_reply_count: replyCount });
 
   return NextResponse.json({ status: 'success', data: reply, moderation });
 }

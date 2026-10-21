@@ -66,43 +66,67 @@ async function fetchAllLibraryResourceRows(supabase: ReturnType<typeof createSer
       .select('subject_id, chapter_id, book_title, resource_type, subjects(slug), chapters(slug)')
       .not('subject_id', 'is', null)
       .order('created_at', { ascending: true })
+      .order('id') // created_at alone isn't unique; ties could shift a row across a page boundary
       .range(from, to)
   );
 }
 
 async function getAcademicEntries(baseUrl: string): Promise<MetadataRoute.Sitemap> {
   const supabase = createServiceClient();
-  const [{ data: topicRows }, { data: publicResources }, { data: questions }, { data: papers }, { data: universityLinks }] = await Promise.all([
-    supabase
-      .from('chapters')
-      .select('id,slug,subject_id,subjects!inner(slug)')
-      .eq('is_active', true)
-      .not('slug', 'is', null),
-    (supabase.from('library_resources') as any)
-      .select('chapter_id')
-      .eq('importer_status', 'approved')
-      .not('chapter_id', 'is', null),
-    (supabase.from('questions') as any)
-      .select('chapter_id')
-      .eq('is_verified', true)
-      .not('correct_answer', 'is', null)
-      .not('chapter_id', 'is', null),
-    (supabase.from('past_papers') as any)
-      .select('id,year,subject_id,chapter_id,created_at,subjects(slug),chapters(slug)')
-      .eq('is_verified', true)
-      .eq('extraction_status', 'approved')
-      .not('subject_id', 'is', null),
-    (supabase.from('university_program_year_subjects') as any)
-      .select('program_year_id,subject_id')
-      .order('sort_order'),
+  // PostgREST caps one response at 1000 rows and a bare `.select()` here discarded `{ error }`, so
+  // a bigger table (or a failed query) looked exactly like "no content" in the sitemap. Every read
+  // is paginated now, which needs a tie-free ORDER BY — hence the trailing `.order('id')` on the
+  // queries that had none. A throw bubbles up to the `.catch()` at the bottom of this file.
+  const [topicRows, publicResources, questions, papers, universityLinks] = await Promise.all([
+    fetchAllRows<{ id: string; slug: string | null }>((from, to) =>
+      (supabase.from('chapters') as any)
+        .select('id,slug,subject_id,subjects!inner(slug)')
+        .eq('is_active', true)
+        .not('slug', 'is', null)
+        .order('id')
+        .range(from, to)
+    ),
+    fetchAllRows<{ chapter_id: string | null }>((from, to) =>
+      (supabase.from('library_resources') as any)
+        .select('chapter_id')
+        .eq('importer_status', 'approved')
+        .not('chapter_id', 'is', null)
+        .order('id')
+        .range(from, to)
+    ),
+    fetchAllRows<{ chapter_id: string | null }>((from, to) =>
+      (supabase.from('questions') as any)
+        .select('chapter_id')
+        .eq('is_verified', true)
+        .not('correct_answer', 'is', null)
+        .not('chapter_id', 'is', null)
+        .order('id')
+        .range(from, to)
+    ),
+    fetchAllRows<{ id: string; created_at: string | null }>((from, to) =>
+      (supabase.from('past_papers') as any)
+        .select('id,year,subject_id,chapter_id,created_at,subjects(slug),chapters(slug)')
+        .eq('is_verified', true)
+        .eq('extraction_status', 'approved')
+        .not('subject_id', 'is', null)
+        .order('id')
+        .range(from, to)
+    ),
+    fetchAllRows<{ program_year_id: string; subject_id: string }>((from, to) =>
+      (supabase.from('university_program_year_subjects') as any)
+        .select('program_year_id,subject_id')
+        .order('sort_order')
+        .order('id')
+        .range(from, to)
+    ),
   ]);
 
   const supportedChapterIds = new Set<string>([
-    ...(publicResources || []).map((row: { chapter_id: string | null }) => row.chapter_id).filter(Boolean) as string[],
-    ...(questions || []).map((row: { chapter_id: string | null }) => row.chapter_id).filter(Boolean) as string[],
+    ...(publicResources.map((row: { chapter_id: string | null }) => row.chapter_id).filter(Boolean) as string[]),
+    ...(questions.map((row: { chapter_id: string | null }) => row.chapter_id).filter(Boolean) as string[]),
   ]);
   const topics: MetadataRoute.Sitemap = [];
-  for (const row of topicRows || []) {
+  for (const row of topicRows) {
     const subjectRelation = (row as any).subjects;
     const subjectSlug = Array.isArray(subjectRelation) ? subjectRelation[0]?.slug : subjectRelation?.slug;
     if (!subjectSlug || !row.slug || !supportedChapterIds.has(row.id)) continue;
@@ -118,23 +142,42 @@ async function getAcademicEntries(baseUrl: string): Promise<MetadataRoute.Sitema
   // University topic URLs are built from scalar IDs first, then resolved to the
   // semantic program slug. This avoids assuming nested PostgREST relation names.
   const universityTopicEntries: MetadataRoute.Sitemap = [];
-  if (universityLinks?.length) {
+  if (universityLinks.length) {
     const yearIds = [...new Set(universityLinks.map((row: { program_year_id: string }) => row.program_year_id))];
     const subjectIds = [...new Set(universityLinks.map((row: { subject_id: string }) => row.subject_id))];
-    const [{ data: universityYears }, { data: universitySubjects }] = await Promise.all([
-      (supabase.from('university_program_years') as any).select('id,program_id').in('id', yearIds),
-      (supabase.from('university_subjects') as any).select('id,is_active').in('id', subjectIds).eq('is_active', true),
+    const [universityYears, universitySubjects] = await Promise.all([
+      fetchAllRows<any>((from, to) =>
+        (supabase.from('university_program_years') as any)
+          .select('id,program_id')
+          .in('id', yearIds)
+          .order('id')
+          .range(from, to)
+      ),
+      fetchAllRows<any>((from, to) =>
+        (supabase.from('university_subjects') as any)
+          .select('id,is_active')
+          .in('id', subjectIds)
+          .eq('is_active', true)
+          .order('id')
+          .range(from, to)
+      ),
     ]);
-    const programIds = [...new Set((universityYears || []).map((row: { program_id: string }) => row.program_id))];
-    const { data: universityPrograms } = await (supabase.from('university_degree_programs') as any)
-      .select('id,slug,is_active')
-      .in('id', programIds)
-      .eq('is_active', true);
-    const validSubjects = new Set((universitySubjects || []).map((row: { id: string }) => row.id));
-    const programSlugById = new Map((universityPrograms || []).map((row: { id: string; slug: string }) => [row.id, row.slug]));
-    const programIdByYearId = new Map((universityYears || []).map((row: { id: string; program_id: string }) => [row.id, row.program_id]));
+    const programIds = [...new Set(universityYears.map((row: { program_id: string }) => row.program_id))];
+    const universityPrograms = await fetchAllRows<any>((from, to) =>
+      (supabase.from('university_degree_programs') as any)
+        .select('id,slug,is_active')
+        .in('id', programIds)
+        .eq('is_active', true)
+        .order('id')
+        .range(from, to)
+    );
+    const validSubjects = new Set(universitySubjects.map((row: { id: string }) => row.id));
+    const programSlugById = new Map(universityPrograms.map((row: { id: string; slug: string }) => [row.id, row.slug]));
+    const programIdByYearId = new Map(
+      universityYears.map((row: { id: string; program_id: string }) => [row.id, row.program_id])
+    );
     const seen = new Set<string>();
-    for (const link of universityLinks || []) {
+    for (const link of universityLinks) {
       if (!validSubjects.has(link.subject_id)) continue;
       const programId = programIdByYearId.get(link.program_year_id);
       const programSlug = programId ? programSlugById.get(programId) : null;
@@ -149,11 +192,15 @@ async function getAcademicEntries(baseUrl: string): Promise<MetadataRoute.Sitema
       });
     }
   }
-  for (const paper of papers || []) {
+  for (const paper of papers) {
     const paperSubjectRelation = (paper as any).subjects;
     const paperChapterRelation = (paper as any).chapters;
-    const subjectSlug = Array.isArray(paperSubjectRelation) ? paperSubjectRelation[0]?.slug : paperSubjectRelation?.slug;
-    const chapterSlug = Array.isArray(paperChapterRelation) ? paperChapterRelation[0]?.slug : paperChapterRelation?.slug;
+    const subjectSlug = Array.isArray(paperSubjectRelation)
+      ? paperSubjectRelation[0]?.slug
+      : paperSubjectRelation?.slug;
+    const chapterSlug = Array.isArray(paperChapterRelation)
+      ? paperChapterRelation[0]?.slug
+      : paperChapterRelation?.slug;
     if (!subjectSlug) continue;
     paperEntries.push({
       url: `${baseUrl}/past-papers/${subjectSlug}/${chapterSlug || 'full-syllabus'}/${paper.id}`,
@@ -168,10 +215,11 @@ async function getAcademicEntries(baseUrl: string): Promise<MetadataRoute.Sitema
 
 async function getLibraryEntries(baseUrl: string): Promise<MetadataRoute.Sitemap> {
   const supabase = createServiceClient();
-  const [{ data: subjects }, resources] = await Promise.all([
+  const [{ data: subjects, error: subjectsError }, resources] = await Promise.all([
     supabase.from('subjects').select('slug').not('slug', 'is', null),
     fetchAllLibraryResourceRows(supabase),
   ]);
+  if (subjectsError) throw subjectsError;
 
   const subjectEntries: MetadataRoute.Sitemap = (subjects || []).map((subject: { slug: string }) => ({
     url: `${baseUrl}/library/${subject.slug}`,

@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 
 export type AdCategory = { id: string; name: string };
 
@@ -19,6 +20,8 @@ export function AdCategoriesCard({ onChange }: { onChange?: (categories: AdCateg
   const [loading, setLoading] = useState(true);
   const [name, setName] = useState('');
   const [adding, setAdding] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [categoryToDelete, setCategoryToDelete] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -64,16 +67,23 @@ export function AdCategoriesCard({ onChange }: { onChange?: (categories: AdCateg
   }
 
   async function removeCategory(category: AdCategory) {
-    if (!confirm(`Remove "${category.name}"? Banners already tagged with it keep the tag.`)) return;
+    setCategoryToDelete(category.id);
+    setShowDeleteConfirm(true);
+  }
+
+  async function confirmDeleteCategory() {
+    if (!categoryToDelete) return;
     try {
-      const response = await fetch(`/api/admin/ads/categories?id=${encodeURIComponent(category.id)}`, { method: 'DELETE' });
+      const response = await fetch(`/api/admin/ads/categories?id=${encodeURIComponent(categoryToDelete)}`, { method: 'DELETE' });
       if (!response.ok) throw new Error();
-      const next = categories.filter((c) => c.id !== category.id);
+      const next = categories.filter((c) => c.id !== categoryToDelete);
       setCategories(next);
       onChange?.(next);
       toast.success('Category removed.');
     } catch {
       toast.error('Category could not be removed.');
+    } finally {
+      setCategoryToDelete(null);
     }
   }
 
@@ -118,6 +128,15 @@ export function AdCategoriesCard({ onChange }: { onChange?: (categories: AdCateg
           </div>
         )}
       </CardContent>
+      <ConfirmDialog
+        open={showDeleteConfirm}
+        onOpenChange={setShowDeleteConfirm}
+        title="Remove category?"
+        description="Banners already tagged with it will keep the tag."
+        confirmText="Remove"
+        variant="destructive"
+        onConfirm={confirmDeleteCategory}
+      />
     </Card>
   );
 }

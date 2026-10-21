@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import type {
   CancelSubscriptionParams,
   CheckoutSession,
@@ -10,7 +11,10 @@ import type {
 const PAYPRO_CHECKOUT_URL = process.env.PAYPRO_CHECKOUT_URL;
 const PAYPRO_WEBHOOK_SECRET = process.env.PAYPRO_WEBHOOK_SECRET;
 
-const PAYPRO_PLAN_IDS: Record<Exclude<CreateCheckoutParams['tier'], 'FREE'>, Record<CreateCheckoutParams['billingCycle'], string | undefined>> = {
+const PAYPRO_PLAN_IDS: Record<
+  Exclude<CreateCheckoutParams['tier'], 'FREE'>,
+  Record<CreateCheckoutParams['billingCycle'], string | undefined>
+> = {
   PRO: {
     monthly: process.env.PAYPRO_PLAN_ID_PRO_MONTHLY,
     annual: process.env.PAYPRO_PLAN_ID_PRO_ANNUAL,
@@ -66,7 +70,15 @@ export const payproProvider: PaymentProvider = {
   },
 
   async verifyWebhook(rawBody: string, signatureHeader: string | null): Promise<WebhookVerificationResult> {
-    if (!PAYPRO_WEBHOOK_SECRET || signatureHeader !== PAYPRO_WEBHOOK_SECRET) {
+    if (!PAYPRO_WEBHOOK_SECRET || !signatureHeader) {
+      return { valid: false };
+    }
+
+    // Static shared secret: compare in constant time (same shape as the Paddle HMAC check) so
+    // response timing cannot leak the secret one byte at a time.
+    const received = Buffer.from(signatureHeader, 'utf8');
+    const expected = Buffer.from(PAYPRO_WEBHOOK_SECRET, 'utf8');
+    if (received.length !== expected.length || !crypto.timingSafeEqual(received, expected)) {
       return { valid: false };
     }
 

@@ -25,7 +25,10 @@ type EmailProfile = {
 };
 
 function htmlEscape(value: string) {
-  return value.replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[char]!));
+  return value.replace(
+    /[&<>"']/g,
+    (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' })[char]!
+  );
 }
 
 function todayStartIso() {
@@ -97,13 +100,16 @@ async function sendStudyEmail(params: { to: string; subject: string; html: strin
   await sendEmail({
     to: params.to,
     subject: params.subject,
-    html: params.preview ? `<span style="display:none!important">${htmlEscape(params.preview)}</span>${params.html}` : params.html,
+    html: params.preview
+      ? `<span style="display:none!important">${htmlEscape(params.preview)}</span>${params.html}`
+      : params.html,
   });
 }
 
 export async function GET(req: NextRequest) {
+  const cronSecret = process.env.CRON_SECRET;
   const authHeader = req.headers.get('authorization');
-  if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
+  if (!cronSecret || authHeader !== `Bearer ${cronSecret}`) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
@@ -118,7 +124,9 @@ export async function GET(req: NextRequest) {
   const supabase = await createAdminClient();
   const todayStart = todayStartIso();
   const { data: profiles, error } = await (supabase.from('profiles') as any)
-    .select('id, email, full_name, board, grade_level, education_level, university_program, university_semester, university_courses, subscription_tier, xp, streak, study_email_last_sent_at')
+    .select(
+      'id, email, full_name, board, grade_level, education_level, university_program, university_semester, university_courses, subscription_tier, xp, streak, study_email_last_sent_at'
+    )
     .eq('study_email_consent', true)
     .is('study_email_unsubscribed_at', null)
     .or(`study_email_last_sent_at.is.null,study_email_last_sent_at.lt.${todayStart}`)

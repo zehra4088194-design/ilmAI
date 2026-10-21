@@ -21,7 +21,15 @@ export async function getActiveColleges(supabase: SupabaseClient, search?: strin
   let query = db.from('colleges').select(PUBLIC_COLUMNS).eq('is_active', true).order('name');
 
   if (search && search.trim()) {
-    const term = search.trim().replace(/[%_]/g, '');
+    // `.or()` splits its argument list on commas and nests groups in parentheses, so those (plus
+    // `[`/`]`, the array-containment syntax) have to be neutralised before the term is interpolated.
+    // This runs on the public /colleges page with `?q=` straight from the URL: left as `[%_]` only,
+    // an anonymous visitor could append conditions on columns outside PUBLIC_COLUMNS and read the
+    // yes/no answer off the result count. Same intent as the `/api/curriculum/search` escape.
+    const term = search
+      .trim()
+      .replace(/[%_]/g, '')
+      .replace(/[(),[\]]/g, ' ');
     query = query.or(`name.ilike.%${term}%,city.ilike.%${term}%`);
   }
 
