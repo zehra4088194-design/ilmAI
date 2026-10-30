@@ -8,6 +8,8 @@
     "next-env.d.ts",
     "src/lib/school-erp/**/*.ts",
     "src/components/features/school-erp/**/*.tsx",
+    "src/components/features/institution-admin/**/*.ts",
+    "src/components/features/institution-admin/**/*.tsx",
     "src/app/school/**/*.ts",
     "src/app/school/**/*.tsx",
     "src/app/school-admin/**/*.ts",

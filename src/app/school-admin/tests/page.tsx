@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
-import { SchoolPageHeader } from '@/components/features/school-erp/SchoolPageHeader';
+import { AdminPageHeader } from '@/components/features/institution-admin/AdminPageHeader';
 import { TeacherTestStudio } from '@/components/features/teacher/TeacherTestStudio';
 import { requireSchoolContext } from '@/lib/school-erp/access';
 
@@ -31,7 +31,7 @@ export default async function SchoolAdminTestsPage() {
 
   return (
     <div className="space-y-6">
-      <SchoolPageHeader
+      <AdminPageHeader
         title="Test Studio"
         description="Build an AI-generated test paper from the chapter question bank, branded with your school's name, then print or save it as a PDF."
       />

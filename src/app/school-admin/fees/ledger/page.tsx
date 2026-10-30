@@ -5,7 +5,7 @@ import { requireSchoolContext, hasSchoolPermission } from '@/lib/school-erp/acce
 import { getSchoolLedger } from '@/lib/school-erp/queries';
 import { createSchoolExpense } from '@/lib/school-erp/actions';
 import { SchoolActionForm } from '@/components/features/school-erp/SchoolActionForm';
-import { SchoolPageHeader } from '@/components/features/school-erp/SchoolPageHeader';
+import { AdminPageHeader } from '@/components/features/institution-admin/AdminPageHeader';
 import { FeesSubNav } from '@/components/features/institution-payments/FeesSubNav';
 import { LedgerSummary } from '@/components/features/institution-payments/LedgerSummary';
 
@@ -19,7 +19,7 @@ export default async function SchoolLedgerPage() {
 
   return (
     <div className="space-y-6">
-      <SchoolPageHeader title="Ledger & accounting" description="Fees collected vs expenses, and a simple running-costs log." />
+      <AdminPageHeader title="Ledger & accounting" description="Fees collected vs expenses, and a simple running-costs log." />
       <FeesSubNav basePath="/school-admin/fees" active="ledger" />
       {canManage && (
         <Card>

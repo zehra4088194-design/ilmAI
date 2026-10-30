@@ -3,7 +3,7 @@ import { Download, ShieldAlert, Sparkles } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { PrincipalAiSummary } from '@/components/features/school-erp/PrincipalAiSummary';
-import { SchoolPageHeader } from '@/components/features/school-erp/SchoolPageHeader';
+import { AdminPageHeader } from '@/components/features/institution-admin/AdminPageHeader';
 import { SchoolReportsDashboard } from '@/components/features/school-erp/SchoolReportsDashboard';
 import { ReportCardActions } from '@/components/features/school-erp/ReportCardActions';
 import { hasSchoolPermission, requireSchoolContext } from '@/lib/school-erp/access';
@@ -23,7 +23,7 @@ export default async function SchoolReportsPage() {
 
   return (
     <div className="space-y-6">
-      <SchoolPageHeader
+      <AdminPageHeader
         title="Reports & analytics"
         description="Attendance, finance, admissions, academic performance, and auditable operations."
         action={

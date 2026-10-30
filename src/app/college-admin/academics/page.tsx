@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation';
+import { AdminPageHeader } from '@/components/features/institution-admin/AdminPageHeader';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -31,10 +32,10 @@ export default async function CollegeAcademicsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">Academics</h1>
-        <p className="text-muted-foreground mt-1 text-sm">Assignments, timetable, lesson planning, courses, and academic calendar.</p>
-      </div>
+      <AdminPageHeader
+        title="Academics"
+        description="Assignments, timetable, lesson planning, courses, and academic calendar."
+      />
       {canManage && (
         <div className="grid gap-5 lg:grid-cols-2 xl:grid-cols-4">
           <Card>

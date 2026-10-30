@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation';
+import { AdminPageHeader } from '@/components/features/institution-admin/AdminPageHeader';
 import { requireCollegeContext } from '@/lib/college-erp/access';
 import { getCollegeDefaulters } from '@/lib/college-erp/queries';
 import { FeesSubNav } from '@/components/features/institution-payments/FeesSubNav';
@@ -27,16 +28,16 @@ export default async function CollegeDefaultersPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold">Fee defaulters</h1>
-          <p className="text-muted-foreground mt-1 text-sm">Students with overdue or partially paid vouchers, sortable by amount or days overdue.</p>
-        </div>
-        <div className="border-border bg-card rounded-lg border px-4 py-2 text-right">
-          <p className="text-muted-foreground text-[11px]">Total overdue</p>
-          <p className="text-destructive font-bold">{context.organization.currency} {totalOverdue.toLocaleString()}</p>
-        </div>
-      </div>
+      <AdminPageHeader
+        title="Fee defaulters"
+        description="Students with overdue or partially paid vouchers, sortable by amount or days overdue."
+        action={
+          <div className="border-border bg-card rounded-lg border px-4 py-2 text-right">
+            <p className="text-muted-foreground text-[11px]">Total overdue</p>
+            <p className="text-destructive font-bold">{context.organization.currency} {totalOverdue.toLocaleString()}</p>
+          </div>
+        }
+      />
       <FeesSubNav basePath="/college-admin/fees" active="defaulters" />
       <DefaultersList rows={rows} currency={context.organization.currency} />
     </div>

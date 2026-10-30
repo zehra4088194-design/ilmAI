@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { SchoolPageHeader } from '@/components/features/school-erp/SchoolPageHeader';
+import { AdminPageHeader } from '@/components/features/institution-admin/AdminPageHeader';
 import { requireSchoolContext } from '@/lib/school-erp/access';
 import { getSchoolAcademicSetup, getSchoolOverview } from '@/lib/school-erp/queries';
 import { cn } from '@/lib/utils/cn';
@@ -97,13 +97,13 @@ export default async function SchoolLaunchpadPage() {
     },
   ];
   const completed = setupItems.filter((item) => item.done).length;
-  const attendanceRate = overview.counts.students
-    ? Math.max(0, Math.round(((overview.counts.students - overview.counts.absentToday) / overview.counts.students) * 100))
+  const attendanceRate = overview.counts.markedToday
+    ? Math.max(0, Math.round((overview.counts.presentToday / overview.counts.markedToday) * 100))
     : 0;
 
   return (
     <div className="space-y-6">
-      <SchoolPageHeader
+      <AdminPageHeader
         title="School launchpad"
         description="A simple setup and daily operations dashboard for school admins."
         action={<Badge variant="outline">{completed} of {setupItems.length} ready</Badge>}

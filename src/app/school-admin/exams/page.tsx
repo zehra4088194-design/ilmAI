@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { ExamMarksRegister } from '@/components/features/school-erp/ExamMarksRegister';
 import { DateSheetWizard } from '@/components/features/school-erp/DateSheetWizard';
 import { SchoolActionForm } from '@/components/features/school-erp/SchoolActionForm';
-import { SchoolPageHeader } from '@/components/features/school-erp/SchoolPageHeader';
+import { AdminPageHeader } from '@/components/features/institution-admin/AdminPageHeader';
 import { createExam, createExamSchedule, publishExamResults } from '@/lib/school-erp/actions';
 import { generateReportCardRemarks } from '@/lib/school-erp/ai-insights';
 import { hasSchoolPermission, requireSchoolContext } from '@/lib/school-erp/access';
@@ -23,7 +23,7 @@ export default async function SchoolExamsPage() {
 
   return (
     <div className="space-y-6">
-      <SchoolPageHeader
+      <AdminPageHeader
         title="Exams & results"
         description="Exam setup, date sheets, marks entry, GPA, positions, and published report cards."
       />

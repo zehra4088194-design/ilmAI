@@ -1,6 +1,7 @@
 'use client';
 
-import { useActionState, useCallback, useMemo, useState } from 'react';
+import { useActionState, useCallback, useEffect, useMemo, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { CheckCircle2, CircleAlert, Save, WifiOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { PersonSearchInput } from './PersonSearchInput';
@@ -69,6 +70,7 @@ export function AttendanceRegister({
    * they're the incharge/homeroom teacher of. */
   editableSectionIds?: string[] | null;
 }) {
+  const router = useRouter();
   const [sectionId, setSectionId] = useState(String(sections[0]?.id || ''));
   const [attendanceDate, setAttendanceDate] = useState(date);
   const canEditThisSection =
@@ -78,6 +80,10 @@ export function AttendanceRegister({
     [records]
   );
   const [answers, setAnswers] = useState<Record<string, string>>(initial);
+  useEffect(() => setAttendanceDate(date), [date]);
+  // The server refetches records whenever the date changes — reset local marks so a stale
+  // status from the previous date can never be submitted for the new one.
+  useEffect(() => setAnswers(initial), [initial]);
   const [state, action, pending] = useActionState(saveAttendance, INITIAL_SCHOOL_ACTION_STATE);
   const [offlineSaved, setOfflineSaved] = useState(false);
   const students = enrollments.filter((enrollment) => enrollment.section_id === sectionId);
@@ -115,7 +121,11 @@ export function AttendanceRegister({
           <input
             type="date"
             value={attendanceDate}
-            onChange={(event) => setAttendanceDate(event.target.value)}
+            onChange={(event) => {
+              const next = event.target.value;
+              setAttendanceDate(next);
+              if (next) router.push(`/school-admin/attendance?date=${next}`);
+            }}
             className="border-input bg-background h-10 w-full rounded-lg border px-3 text-sm"
           />
         </label>

@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation';
 import { requireSchoolContext } from '@/lib/school-erp/access';
 import { getSchoolFees } from '@/lib/school-erp/queries';
 import { recordBulkFeePayment } from '@/lib/school-erp/actions';
-import { SchoolPageHeader } from '@/components/features/school-erp/SchoolPageHeader';
+import { AdminPageHeader } from '@/components/features/institution-admin/AdminPageHeader';
 import { FeesSubNav } from '@/components/features/institution-payments/FeesSubNav';
 import { QuickFeeCollection } from '@/components/features/institution-payments/QuickFeeCollection';
 
@@ -41,7 +41,7 @@ export default async function SchoolQuickFeeCollectionPage() {
 
   return (
     <div className="space-y-6">
-      <SchoolPageHeader
+      <AdminPageHeader
         title="Quick fee collection"
         description="Pick a student, see every pending fee head, and collect one or more in a single receipt."
       />

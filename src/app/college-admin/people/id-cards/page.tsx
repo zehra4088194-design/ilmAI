@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation';
+import { AdminPageHeader } from '@/components/features/institution-admin/AdminPageHeader';
 import { requireCollegeContext } from '@/lib/college-erp/access';
 import { getCollegeIdCardRoster } from '@/lib/college-erp/queries';
 import { StudentIdCardGenerator } from '@/components/features/id-cards/StudentIdCardGenerator';
@@ -10,10 +11,10 @@ export default async function CollegeIdCardsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">Student ID cards</h1>
-        <p className="text-muted-foreground mt-1 text-sm">Pick a class/section or search a student, tick who needs a card, and print or save as PDF.</p>
-      </div>
+      <AdminPageHeader
+        title="Student ID cards"
+        description="Pick a section or search a student, tick who needs a card, and print or save as PDF."
+      />
       <StudentIdCardGenerator
         students={students}
         sections={sections}

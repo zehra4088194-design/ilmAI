@@ -3,6 +3,7 @@ import { notFound, redirect } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { PrintReportButton } from '@/components/features/school-erp/PrintReportButton';
+import { AdminPageHeader } from '@/components/features/institution-admin/AdminPageHeader';
 import { requireSchoolContext } from '@/lib/school-erp/access';
 import { getExamReportCards } from '@/lib/school-erp/queries';
 import { REPORT_CARD_TEMPLATES, resolveReportCardTemplate, type ReportCardData } from '@/components/features/school-erp/report-card-templates';
@@ -51,22 +52,22 @@ export default async function ExamReportCardsPage({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
-        <Button asChild variant="ghost">
-          <Link href="/school-admin/exams">
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            Exams
-          </Link>
-        </Button>
-        <PrintReportButton />
-      </div>
-
       <div className="print:hidden">
-        <h1 className="text-lg font-bold">{exam.name} — report cards</h1>
-        <p className="text-muted-foreground text-sm">
-          {cardData.length} published report card{cardData.length === 1 ? '' : 's'}. Pick a design, then print or save as
-          PDF — every card below renders in the chosen template.
-        </p>
+        <AdminPageHeader
+          title={`${exam.name} — report cards`}
+          description={`${cardData.length} published report card${cardData.length === 1 ? '' : 's'}. Pick a design, then print or save as PDF — every card below renders in the chosen template.`}
+          action={
+            <>
+              <Button asChild variant="ghost">
+                <Link href="/school-admin/exams">
+                  <ArrowLeft className="mr-2 h-4 w-4" />
+                  Exams
+                </Link>
+              </Button>
+              <PrintReportButton />
+            </>
+          }
+        />
         <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {REPORT_CARD_TEMPLATES.map((option) => (
             <Link

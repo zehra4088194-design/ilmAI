@@ -1,9 +1,10 @@
 import { redirect } from 'next/navigation';
-import { SchoolAdminSidebar } from '@/components/features/school-erp/SchoolAdminSidebar';
+import { AdminShell } from '@/components/features/institution-admin/AdminShell';
+import { buildSchoolAdminNav } from '@/components/features/institution-admin/nav';
 import { getSchoolContexts, requireSchoolContext, schoolAdminHomeForRole } from '@/lib/school-erp/access';
+import { switchSchoolOrganization } from '@/lib/school-erp/context-actions';
 import { getCallIdentity } from '@/lib/calling/identity';
 import { CallProvider } from '@/components/features/calling/CallProvider';
-import { DashboardFooter } from '@/components/layout/DashboardFooter';
 
 export default async function SchoolAdminLayout({ children }: { children: React.ReactNode }) {
   const { user, supabase, context } = await requireSchoolContext('dashboard.read');
@@ -12,34 +13,36 @@ export default async function SchoolAdminLayout({ children }: { children: React.
   if (context.membership.member_role === 'student' || context.membership.member_role === 'parent') {
     redirect(schoolAdminHomeForRole(context.membership.member_role));
   }
-  const organizations = (await getSchoolContexts(supabase, user.id)).map((item) => ({
-    id: item.organization.id,
-    name: item.organization.name,
-    role: item.membership.member_role,
-    operations: !['student', 'parent'].includes(item.membership.member_role),
-  }));
+  const organizations = (await getSchoolContexts(supabase, user.id))
+    .filter((item) => !['student', 'parent'].includes(item.membership.member_role))
+    .map((item) => ({
+      id: item.organization.id,
+      name: item.organization.name,
+      role: item.membership.member_role,
+    }));
 
   const callIdentity = await getCallIdentity(supabase, user.id);
+  const navGroups = buildSchoolAdminNav({
+    permissions: context.permissions,
+    enabledModules: context.enabledModules,
+  });
 
   return (
     <CallProvider identity={callIdentity}>
-      <div className="bg-background min-h-screen">
-        <SchoolAdminSidebar
-          organizationName={context.organization.name}
-          organizationId={context.organization.id}
-          organizationLogoUrl={context.organization.logo_url}
-          organizations={organizations}
-          role={context.membership.member_role}
-          permissions={context.permissions}
-          enabledModules={context.enabledModules}
-        />
-        <main className="min-w-0 p-4 pt-18 sm:p-6 sm:pt-18 lg:ml-64 lg:p-8">
-          <div className="mx-auto max-w-7xl">{children}</div>
-        </main>
-        <div className="lg:ml-64">
-          <DashboardFooter />
-        </div>
-      </div>
+      <AdminShell
+        institution="school"
+        organizationName={context.organization.name}
+        organizationLogoUrl={context.organization.logo_url}
+        roleLabel={context.membership.designation || context.membership.member_role.replace('_', ' ')}
+        campusName={context.campus?.name}
+        navGroups={navGroups}
+        organizations={organizations}
+        organizationId={context.organization.id}
+        switchAction={switchSchoolOrganization}
+        memberPortalHref="/school"
+      >
+        {children}
+      </AdminShell>
     </CallProvider>
   );
 }

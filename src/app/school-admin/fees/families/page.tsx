@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation';
 import { requireSchoolContext } from '@/lib/school-erp/access';
 import { getSchoolFamilyAccounts } from '@/lib/school-erp/queries';
 import { recordBulkFeePayment } from '@/lib/school-erp/actions';
-import { SchoolPageHeader } from '@/components/features/school-erp/SchoolPageHeader';
+import { AdminPageHeader } from '@/components/features/institution-admin/AdminPageHeader';
 import { FeesSubNav } from '@/components/features/institution-payments/FeesSubNav';
 import { FamilyAccountsList, type Family } from '@/components/features/institution-payments/FamilyAccountsList';
 
@@ -37,7 +37,7 @@ export default async function SchoolFamilyAccountsPage() {
 
   return (
     <div className="space-y-6">
-      <SchoolPageHeader
+      <AdminPageHeader
         title="Family accounts"
         description="Guardians with more than one linked child, their combined pending total, and one receipt to pay across children."
       />

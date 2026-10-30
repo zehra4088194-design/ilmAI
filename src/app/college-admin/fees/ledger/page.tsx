@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation';
+import { AdminPageHeader } from '@/components/features/institution-admin/AdminPageHeader';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { requireCollegeContext, hasCollegePermission } from '@/lib/college-erp/access';
@@ -18,10 +19,10 @@ export default async function CollegeLedgerPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">Ledger & accounting</h1>
-        <p className="text-muted-foreground mt-1 text-sm">Fees collected vs expenses, and a simple running-costs log.</p>
-      </div>
+      <AdminPageHeader
+        title="Ledger & accounting"
+        description="Fees collected vs expenses, and a simple running-costs log."
+      />
       <FeesSubNav basePath="/college-admin/fees" active="ledger" />
       {canManage && (
         <Card>

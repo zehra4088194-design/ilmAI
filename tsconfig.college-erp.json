@@ -23,6 +23,8 @@
     "src/app/(admin)/admin/colleges/**/*.tsx",
     "src/components/college/**/*.tsx",
     "src/components/features/college-erp/**/*.tsx",
+    "src/components/features/institution-admin/**/*.ts",
+    "src/components/features/institution-admin/**/*.tsx",
     "src/components/features/school-erp/**/*.tsx",
     "src/lib/school-erp/**/*.ts",
     "src/lib/hooks/**/*.ts",

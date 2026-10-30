@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
+import { AdminPageHeader } from '@/components/features/institution-admin/AdminPageHeader';
 import { CollegeImportWizard } from '@/components/features/college-erp/CollegeImportWizard';
 import { hasCollegePermission, requireCollegeContext } from '@/lib/college-erp/access';
 import { getCollegeAcademicSetup } from '@/lib/college-erp/queries';
@@ -21,21 +22,19 @@ export default async function CollegePeopleImportPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold">Bulk import</h1>
-          <p className="text-muted-foreground mt-1 text-sm">
-            Upload the student and staff lists you already have. Accounts, enrollments, and guardian links are created in one pass.
-          </p>
-        </div>
-        <Link
-          href="/college-admin/people"
-          className="border-border hover:bg-muted inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Back to People
-        </Link>
-      </div>
+      <AdminPageHeader
+        title="Bulk import"
+        description="Upload the student and staff lists you already have. Accounts, enrollments, and guardian links are created in one pass."
+        action={
+          <Link
+            href="/college-admin/people"
+            className="border-border hover:bg-muted inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Back to People
+          </Link>
+        }
+      />
 
       {!setup.years?.length || !sections.length ? (
         <div className="border-border bg-card rounded-lg border p-6 text-sm">

@@ -1,8 +1,10 @@
 import { redirect } from 'next/navigation';
+import { AdminPageHeader } from '@/components/features/institution-admin/AdminPageHeader';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { CollegeAttendanceRegister } from '@/components/features/college-erp/CollegeAttendanceRegister';
 import { CollegeAttendanceScanUploader } from '@/components/features/college-erp/CollegeAttendanceScanUploader';
+import { CollegeStaffAttendanceRegister } from '@/components/features/college-erp/CollegeStaffAttendanceRegister';
 import { CollegeActionForm } from '@/components/features/college-erp/CollegeActionForm';
 import { reviewCollegeLeaveRequest } from '@/lib/college-erp/actions';
 import { hasCollegePermission, requireCollegeContext } from '@/lib/college-erp/access';
@@ -29,10 +31,10 @@ export default async function CollegeAttendancePage({ searchParams }: { searchPa
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">Attendance</h1>
-        <p className="text-muted-foreground mt-1 text-sm">Daily student attendance, late arrivals, absences, and leave decisions.</p>
-      </div>
+      <AdminPageHeader
+        title="Attendance & leave"
+        description="Daily student and staff attendance, late arrivals, absences, biometric devices and leave decisions."
+      />
       {canManage && (
         <Card>
           <CardHeader><CardTitle className="text-base">Scan a handwritten register</CardTitle></CardHeader>
@@ -49,11 +51,11 @@ export default async function CollegeAttendancePage({ searchParams }: { searchPa
       </Card>
       {canManageStaff && (
         <Card>
-          <CardHeader><CardTitle className="text-base">Staff attendance</CardTitle></CardHeader>
-          <CardContent className="text-muted-foreground text-sm">
-            {data.staffMembers.length} active staff. Manual staff attendance marking UI wasn&apos;t ported for
-            college yet (school&apos;s StaffAttendanceRegister is school-specific) — flagged as a follow-up.
-            The ZKTeco biometric sync below writes to college_staff_attendance directly either way.
+          <CardHeader>
+            <CardTitle className="text-base">Staff attendance</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <CollegeStaffAttendanceRegister members={data.staffMembers} records={data.staffRecords} date={date} />
           </CardContent>
         </Card>
       )}

@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useMemo, useState } from 'react';
+import { useActionState, useEffect, useMemo, useState } from 'react';
 import { Save } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { saveStaffAttendance } from '@/lib/school-erp/actions';
@@ -22,6 +22,7 @@ export function StaffAttendanceRegister({
     [records],
   );
   const [statuses, setStatuses] = useState<Record<string, string>>(initial);
+  useEffect(() => setStatuses(initial), [initial]);
   const [state, action, pending] = useActionState(saveStaffAttendance, INITIAL_SCHOOL_ACTION_STATE);
   const entries = members.map((member) => ({
     membershipId: member.id,

@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server';
+import { AdminPageHeader } from '@/components/features/institution-admin/AdminPageHeader';
 import { getCollegeAdminContext } from '@/lib/college/access';
 import { CollegeSettingsForm } from '@/components/college/settings/CollegeSettingsForm';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -47,7 +48,10 @@ export default async function CollegeAdminSettingsPage() {
     const callingSettings = await getCallingSettings(supabase, 'college', newContext.organization.id);
     return (
       <div className="space-y-6">
-        <h1 className="text-xl font-bold">Organization setup</h1>
+        <AdminPageHeader
+          title="Organization setup"
+          description="Institution profile, academic structure, calling, and plan billing."
+        />
         <Card>
           <CardHeader><CardTitle className="text-base">Organization profile</CardTitle></CardHeader>
           <CardContent>
@@ -238,7 +242,10 @@ export default async function CollegeAdminSettingsPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-xl font-bold">Settings</h1>
+      <AdminPageHeader
+        title="Settings"
+        description="Manage the college profile and branding for the legacy portal."
+      />
       <CollegeSettingsForm college={legacyContext.college} />
     </div>
   );

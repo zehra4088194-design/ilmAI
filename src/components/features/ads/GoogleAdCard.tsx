@@ -1,7 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { logger } from '@/lib/logger';
 import { readCookieConsent, type CookieConsentPreferences } from '@/lib/utils/cookieConsent';
+import { ADSENSE_CLIENT, ADSENSE_SCRIPT_SRC } from '@/lib/ads/constants';
 
 interface GoogleAdCardProps {
   adSlot: string;
@@ -11,9 +13,24 @@ interface GoogleAdCardProps {
   layoutKey?: string;
 }
 
+function ensureAdSenseScript() {
+  if (document.querySelector('script[src*="adsbygoogle.js"]')) return;
+  const script = document.createElement('script');
+  script.id = 'adsense-loader';
+  script.src = ADSENSE_SCRIPT_SRC;
+  script.async = true;
+  script.crossOrigin = 'anonymous';
+  document.head.appendChild(script);
+}
+
+function marketingDisabled(preferences: CookieConsentPreferences | null) {
+  return preferences !== null && !preferences.marketing;
+}
+
 /**
- * Google AdSense ad card — only renders for FREE tier users with marketing consent.
- * Uses the standard async AdSense loader and <ins> tag pattern.
+ * Google AdSense ad card. The unit is server-rendered so the ad code is
+ * always present on public pages, and it is removed when a visitor has
+ * explicitly turned advertising off in Cookie Settings.
  */
 export function GoogleAdCard({
   adSlot,
@@ -21,64 +38,50 @@ export function GoogleAdCard({
   className = '',
   layoutKey = '-fb+5w+4e-db+86',
 }: GoogleAdCardProps) {
-  const [consentGiven, setConsentGiven] = useState(false);
-  const [scriptLoaded, setScriptLoaded] = useState(false);
+  const adRef = useRef<HTMLModElement>(null);
+  const pushedElementRef = useRef<HTMLModElement | null>(null);
+  const [adsDisabled, setAdsDisabled] = useState(false);
 
   useEffect(() => {
-    const prefs = readCookieConsent();
-    setConsentGiven(!!prefs?.marketing);
+    if (marketingDisabled(readCookieConsent())) {
+      setAdsDisabled(true);
+      return;
+    }
+    ensureAdSenseScript();
 
+    const ad = adRef.current;
+    if (!ad || pushedElementRef.current === ad) return;
+    pushedElementRef.current = ad;
+
+    try {
+      const target = window as unknown as { adsbygoogle?: unknown[] };
+      target.adsbygoogle ??= [];
+      target.adsbygoogle.push({});
+    } catch (error) {
+      logger.warn('AdSense push failed', error);
+    }
+  }, [adSlot, adsDisabled]);
+
+  useEffect(() => {
     const handleConsentChange = (event: Event) => {
-      const detail = (event as CustomEvent<CookieConsentPreferences>).detail || readCookieConsent();
-      setConsentGiven(!!detail?.marketing);
+      const detail = (event as CustomEvent<CookieConsentPreferences>).detail ?? readCookieConsent();
+      setAdsDisabled(marketingDisabled(detail));
     };
 
     window.addEventListener('ilm-ai-cookie-consent-change', handleConsentChange);
     return () => window.removeEventListener('ilm-ai-cookie-consent-change', handleConsentChange);
   }, []);
 
-  // Load AdSense script once per session if consent is given
-  useEffect(() => {
-    if (!consentGiven || typeof window === 'undefined') return;
-
-    const existingScript = document.querySelector('script[src*="googlesyndication.com"]');
-    if (existingScript) {
-      setScriptLoaded(true);
-      return;
-    }
-
-    const script = document.createElement('script');
-    script.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4877865173601332';
-    script.async = true;
-    script.crossOrigin = 'anonymous';
-    script.onload = () => setScriptLoaded(true);
-    document.head.appendChild(script);
-
-    return () => {
-      // Don't remove script on cleanup — it's shared across all ad instances
-    };
-  }, [consentGiven]);
-
-  // Push ad after script loads
-  useEffect(() => {
-    if (!consentGiven || !scriptLoaded || typeof window === 'undefined') return;
-
-    try {
-      ((window as any).adsbygoogle = (window as any).adsbygoogle || []).push({});
-    } catch (error) {
-      console.warn('AdSense push failed:', error);
-    }
-  }, [consentGiven, scriptLoaded, adSlot]);
-
-  if (!consentGiven) return null;
+  if (adsDisabled) return null;
 
   return (
     <div className={`bg-card rounded-lg border p-4 ${className}`}>
-      <p className="text-[10px] text-muted-foreground mb-2 select-none">Advertisement</p>
+      <p className="text-muted-foreground mb-2 text-[10px] select-none">Advertisement</p>
       <ins
+        ref={adRef}
         className="adsbygoogle"
         style={{ display: 'block' }}
-        data-ad-client="ca-pub-4877865173601332"
+        data-ad-client={ADSENSE_CLIENT}
         data-ad-slot={adSlot}
         data-ad-format={adFormat}
         {...(adFormat === 'fluid' && { 'data-ad-layout-key': layoutKey })}

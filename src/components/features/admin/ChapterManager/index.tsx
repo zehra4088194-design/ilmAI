@@ -51,7 +51,7 @@ export function ChapterManager({ subjectId, subjectBoards, subjectGradeLevels, i
   const [editName, setEditName] = useState('');
   const [editBoards, setEditBoards] = useState<string[]>([]);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
-  const [itemToDelete, setItemToDelete] = useState<{ type: 'chapter' | 'topic'; id: string } | null>(null);
+  const [itemToDelete, setItemToDelete] = useState<{ type: 'chapter' | 'topic'; id: string; chapterId?: string } | null>(null);
   const [editGradeLevels, setEditGradeLevels] = useState<string[]>([]);
   const [expandedChapterId, setExpandedChapterId] = useState<string | null>(null);
   const [topicsByChapter, setTopicsByChapter] = useState<Record<string, Topic[]>>({});
@@ -99,8 +99,8 @@ export function ChapterManager({ subjectId, subjectBoards, subjectGradeLevels, i
     setShowDeleteConfirm(true);
   };
 
-  const handleDeleteTopic = async (topicId: string) => {
-    setItemToDelete({ type: 'topic', id: topicId });
+  const handleDeleteTopic = async (topicId: string, chapterId: string) => {
+    setItemToDelete({ type: 'topic', id: topicId, chapterId });
     setShowDeleteConfirm(true);
   };
 
@@ -115,12 +115,13 @@ export function ChapterManager({ subjectId, subjectBoards, subjectGradeLevels, i
       } else {
         const res = await fetch(`/api/admin/topics/${itemToDelete.id}`, { method: 'DELETE' });
         if (!res.ok) throw new Error((await res.json()).error);
-        setChapters((prev) =>
-          prev.map((c) => ({
-            ...c,
-            topics: c.topics.filter((t) => t.id !== itemToDelete.id),
-          }))
-        );
+        const chapterId = itemToDelete.chapterId;
+        if (chapterId) {
+          setTopicsByChapter((prev) => ({
+            ...prev,
+            [chapterId]: (prev[chapterId] || []).filter((topic) => topic.id !== itemToDelete.id),
+          }));
+        }
         toast.success('Topic deleted.');
       }
     } catch (err) {
@@ -272,7 +273,7 @@ export function ChapterManager({ subjectId, subjectBoards, subjectGradeLevels, i
   };
 
   const deleteTopic = async (chapterId: string, topicId: string) => {
-    handleDeleteTopic(topicId);
+    handleDeleteTopic(topicId, chapterId);
   };
 
   return (

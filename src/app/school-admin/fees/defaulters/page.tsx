@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import { requireSchoolContext } from '@/lib/school-erp/access';
 import { getSchoolDefaulters } from '@/lib/school-erp/queries';
-import { SchoolPageHeader } from '@/components/features/school-erp/SchoolPageHeader';
+import { AdminPageHeader } from '@/components/features/institution-admin/AdminPageHeader';
 import { FeesSubNav } from '@/components/features/institution-payments/FeesSubNav';
 import { DefaultersList, type DefaulterRow } from '@/components/features/institution-payments/DefaultersList';
 
@@ -28,7 +28,7 @@ export default async function SchoolDefaultersPage() {
 
   return (
     <div className="space-y-6">
-      <SchoolPageHeader
+      <AdminPageHeader
         title="Fee defaulters"
         description="Students with overdue or partially paid vouchers, sortable by amount or days overdue."
         action={

@@ -16,6 +16,9 @@ export async function getSchoolOverview(supabase: SupabaseClient, context: Schoo
   const db = supabase as any;
   const organizationId = context.organization.id;
   const today = new Date().toISOString().slice(0, 10);
+  const monthStart = new Date();
+  monthStart.setUTCDate(1);
+  monthStart.setUTCHours(0, 0, 0, 0);
   const [
     { count: students },
     { count: staff },
@@ -25,8 +28,18 @@ export async function getSchoolOverview(supabase: SupabaseClient, context: Schoo
     { count: homeworkDueSoon },
     { count: ptmPending },
     { count: ptmUpcoming },
+    { count: presentToday },
+    { count: lateToday },
+    { count: markedToday },
+    { count: classCount },
+    { count: sectionCount },
     announcements,
     events,
+    pendingAdmissionRows,
+    overdueInvoiceRows,
+    recentPaymentRows,
+    openInvoiceTotals,
+    monthPaymentTotals,
   ] = await Promise.all([
     db
       .from('school_enrollments')
@@ -73,6 +86,33 @@ export async function getSchoolOverview(supabase: SupabaseClient, context: Schoo
       .in('status', ['approved', 'scheduled'])
       .gte('starts_at', new Date().toISOString()),
     db
+      .from('school_attendance_records')
+      .select('id', { count: 'exact', head: true })
+      .eq('organization_id', organizationId)
+      .eq('attendance_date', today)
+      .eq('status', 'present'),
+    db
+      .from('school_attendance_records')
+      .select('id', { count: 'exact', head: true })
+      .eq('organization_id', organizationId)
+      .eq('attendance_date', today)
+      .eq('status', 'late'),
+    db
+      .from('school_attendance_records')
+      .select('id', { count: 'exact', head: true })
+      .eq('organization_id', organizationId)
+      .eq('attendance_date', today),
+    db
+      .from('school_classes')
+      .select('id', { count: 'exact', head: true })
+      .eq('organization_id', organizationId)
+      .eq('is_active', true),
+    db
+      .from('school_sections')
+      .select('id', { count: 'exact', head: true })
+      .eq('organization_id', organizationId)
+      .eq('is_active', true),
+    db
       .from('school_announcements')
       .select('id, title, priority, published_at')
       .eq('organization_id', organizationId)
@@ -86,7 +126,99 @@ export async function getSchoolOverview(supabase: SupabaseClient, context: Schoo
       .gte('starts_at', new Date().toISOString())
       .order('starts_at')
       .limit(5),
+    db
+      .from('school_admissions')
+      .select('id, application_number, applicant_name, applying_for_class, status, submitted_at')
+      .eq('organization_id', organizationId)
+      .in('status', ['submitted', 'under_review', 'waitlisted'])
+      .order('submitted_at', { ascending: true })
+      .limit(5),
+    db
+      .from('school_fee_invoices')
+      .select(
+        'id, voucher_number, total_amount, paid_amount, due_date, status, profiles!school_fee_invoices_student_id_fkey(full_name)'
+      )
+      .eq('organization_id', organizationId)
+      .in('status', ['overdue', 'partial'])
+      .order('due_date', { ascending: true })
+      .limit(5),
+    db
+      .from('school_fee_payments')
+      .select(
+        'id, amount, paid_at, school_fee_invoices!school_fee_payments_invoice_id_fkey(voucher_number, profiles!school_fee_invoices_student_id_fkey(full_name))'
+      )
+      .eq('organization_id', organizationId)
+      .order('paid_at', { ascending: false })
+      .limit(5),
+    db
+      .from('school_fee_invoices')
+      .select('total_amount, paid_amount')
+      .eq('organization_id', organizationId)
+      .in('status', ['overdue', 'partial'])
+      .limit(5000),
+    db
+      .from('school_fee_payments')
+      .select('amount')
+      .eq('organization_id', organizationId)
+      .gte('paid_at', monthStart.toISOString())
+      .limit(5000),
   ]);
+
+  const trendDays = Array.from({ length: 7 }, (_, index) => {
+    const day = new Date();
+    day.setUTCDate(day.getUTCDate() - (6 - index));
+    return day.toISOString().slice(0, 10);
+  });
+  const trendStart = new Date(`${trendDays[0]}T00:00:00.000Z`);
+  const [attendanceTrendCounts, collectionTrendRows] = await Promise.all([
+    Promise.all(
+      trendDays.map(async (date) => {
+        if (date === today) {
+          return { date, present: presentToday || 0, marked: markedToday || 0 };
+        }
+        const [dayPresent, dayMarked] = await Promise.all([
+          db
+            .from('school_attendance_records')
+            .select('id', { count: 'exact', head: true })
+            .eq('organization_id', organizationId)
+            .eq('attendance_date', date)
+            .eq('status', 'present'),
+          db
+            .from('school_attendance_records')
+            .select('id', { count: 'exact', head: true })
+            .eq('organization_id', organizationId)
+            .eq('attendance_date', date),
+        ]);
+        return { date, present: dayPresent.count || 0, marked: dayMarked.count || 0 };
+      })
+    ),
+    db
+      .from('school_fee_payments')
+      .select('amount, paid_at')
+      .eq('organization_id', organizationId)
+      .gte('paid_at', trendStart.toISOString())
+      .limit(5000),
+  ]);
+  const collectionByDay = new Map<string, number>();
+  for (const payment of collectionTrendRows.data || []) {
+    const key = String(payment.paid_at).slice(0, 10);
+    collectionByDay.set(key, (collectionByDay.get(key) || 0) + Number(payment.amount || 0));
+  }
+  const attendanceTrend = attendanceTrendCounts.map((day) => ({
+    ...day,
+    rate: day.marked > 0 ? Math.round((day.present / day.marked) * 100) : null,
+  }));
+  const collectionsTrend = trendDays.map((date) => ({ date, amount: collectionByDay.get(date) || 0 }));
+
+  const outstandingAmount = (openInvoiceTotals.data || []).reduce(
+    (sum: number, invoice: any) => sum + Math.max(0, Number(invoice.total_amount || 0) - Number(invoice.paid_amount || 0)),
+    0
+  );
+  const collectedThisMonth = (monthPaymentTotals.data || []).reduce(
+    (sum: number, payment: any) => sum + Number(payment.amount || 0),
+    0
+  );
+
   return {
     counts: {
       students: students || 0,
@@ -97,9 +229,21 @@ export async function getSchoolOverview(supabase: SupabaseClient, context: Schoo
       homeworkDueSoon: homeworkDueSoon || 0,
       ptmPending: ptmPending || 0,
       ptmUpcoming: ptmUpcoming || 0,
+      presentToday: presentToday || 0,
+      lateToday: lateToday || 0,
+      markedToday: markedToday || 0,
+      classCount: classCount || 0,
+      sectionCount: sectionCount || 0,
+      outstandingAmount,
+      collectedThisMonth,
     },
+    pendingAdmissionsList: pendingAdmissionRows.data || [],
+    overdueInvoiceList: overdueInvoiceRows.data || [],
+    recentPayments: recentPaymentRows.data || [],
     announcements: announcements.data || [],
     events: events.data || [],
+    attendanceTrend,
+    collectionsTrend,
   };
 }
 
@@ -226,17 +370,6 @@ export async function getSchoolPtm(supabase: SupabaseClient, context: SchoolCont
   ]);
 
   return { requests, slots, teachers, students, role };
-}
-
-export async function getSchoolPtmNotes(supabase: SupabaseClient, requestId: string) {
-  const db = supabase as any;
-  return rows(
-    db
-      .from('school_ptm_notes')
-      .select('*, author:profiles!school_ptm_notes_author_id_fkey(full_name)')
-      .eq('request_id', requestId)
-      .order('created_at', { ascending: false })
-  );
 }
 
 export async function getSchoolAcademicSetup(supabase: SupabaseClient, context: SchoolContext) {

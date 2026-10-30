@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { requireSchoolContext } from '@/lib/school-erp/access';
 import { getPendingSchoolJoinRequests, getPendingStudentAdditions } from '@/lib/school-erp/queries';
-import { SchoolPageHeader } from '@/components/features/school-erp/SchoolPageHeader';
+import { AdminPageHeader } from '@/components/features/institution-admin/AdminPageHeader';
 import { SchoolJoinRequestList } from '@/components/features/school-erp/requests/SchoolJoinRequestList';
 import { PendingStudentAdditionsList } from '@/components/features/school-erp/requests/PendingStudentAdditionsList';
 
@@ -19,7 +19,7 @@ export default async function SchoolAdminRequestsPage() {
 
   return (
     <div className="space-y-6">
-      <SchoolPageHeader
+      <AdminPageHeader
         title="Join requests"
         description="Students and teachers who signed up asking to join your institution. Approving a request adds them as an active member; assign students to a class from People afterward."
       />

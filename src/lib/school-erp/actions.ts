@@ -375,6 +375,12 @@ export async function addSchoolMember(_state: SchoolActionState, formData: FormD
       throw new Error('A valid registered email and role are required.');
     }
     const { db, context } = await mutationContext('people.manage', 'member', 'people');
+    if (
+      ['admin', 'coordinator'].includes(role) &&
+      !['owner', 'admin'].includes(context.membership.member_role)
+    ) {
+      throw new Error('Only institution owners and administrators can assign admin or coordinator roles.');
+    }
     const profile = await inviteOrFindProfileId(email, { profileRole: mapInstitutionRoleToProfileRole(role) });
     const { data, error } = await db
       .from('school_memberships')

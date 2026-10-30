@@ -1,6 +1,5 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import { useAuthStore } from '@/store/auth.store';
 import { HouseAdBanner } from './HouseAdBanner';
 import { GoogleAdCard } from './GoogleAdCard';
@@ -18,11 +17,9 @@ interface SmartAdCardProps {
 
 /**
  * Smart ad card that automatically chooses between:
- * - Google AdSense for FREE tier users (with marketing consent)
- * - House ads (ilmai.store products) as fallback when Google Ads aren't available
+ * - Google AdSense for FREE tier users
+ * - House ads (ilmai.store products) when no Google slot is configured
  * - Nothing for PRO/ELITE users
- *
- * This ensures free users see ads while premium users get an ad-free experience.
  */
 export function SmartAdCard({
   slot,
@@ -31,39 +28,12 @@ export function SmartAdCard({
   googleAdSlot,
   fluidFormat = true,
 }: SmartAdCardProps) {
-  const { profile } = useAuthStore();
-  const [showGoogleAds, setShowGoogleAds] = useState(false);
-  const [hasHouseAds, setHasHouseAds] = useState<boolean | null>(null);
+  const user = useAuthStore((state) => state.user);
+  const isFreeTier = !user?.subscriptionTier || user.subscriptionTier === 'FREE';
 
-  // Determine if user is FREE tier (not PRO/ELITE)
-  const isFreeTier = !profile?.subscription_tier || profile.subscription_tier === 'FREE';
-
-  // Check if house ads are available for this slot
-  useEffect(() => {
-    if (!isFreeTier) return;
-
-    const params = new URLSearchParams({ slot });
-    if (categoryContext) params.set('category', categoryContext);
-
-    fetch(`/api/ads/banners?${params.toString()}`)
-      .then((res) => (res.ok ? res.json() : { banners: [] }))
-      .then((json) => {
-        setHasHouseAds(Array.isArray(json.banners) && json.banners.length > 0);
-      })
-      .catch(() => setHasHouseAds(false));
-  }, [slot, categoryContext, isFreeTier]);
-
-  // Decide whether to show Google Ads
-  useEffect(() => {
-    // Only show Google Ads for FREE tier users who have them configured
-    setShowGoogleAds(isFreeTier && !!googleAdSlot);
-  }, [isFreeTier, googleAdSlot]);
-
-  // PRO/ELITE users see nothing
   if (!isFreeTier) return null;
 
-  // For FREE users: prefer Google Ads if configured, fall back to house ads
-  if (showGoogleAds && googleAdSlot) {
+  if (googleAdSlot) {
     return (
       <GoogleAdCard
         adSlot={googleAdSlot}
@@ -74,6 +44,5 @@ export function SmartAdCard({
     );
   }
 
-  // Fall back to house ads (ilmai.store products)
   return <HouseAdBanner slot={slot} className={className} categoryContext={categoryContext} />;
 }

@@ -1,11 +1,12 @@
 # College ERP Implementation
 
-> **Status: schema plan only (Phase 1 of `CLAUDE_CODE_MASTER_PROMPT.md`).** The migration below has been
-> written and reviewed but not applied to any live database, and no application code
-> (`src/lib/college-erp/*`, UI routes, RLS-consuming server actions) exists yet. This document mirrors the
-> structure of `docs/SCHOOL_ERP_IMPLEMENTATION.md` so the two stay comparable as college's own phases
-> (mirroring school's Phase 3 build-out) land. See `docs/SCHOOL_COLLEGE_SEPARATION_TODO.md` for the audit
-> this plan was built from and the open decisions it depends on.
+> **Status: implemented.** The core migration (`college_erp_core.sql`), access layer
+> (`src/lib/college-erp/*`), server actions, queries, and `/college-admin/**` routes are live in the
+> application. The legacy `colleges`/`college_admins` portal (`src/lib/college/*`, `/college`) still serves
+> institutions provisioned under the old schema; `/college-admin` detects which schema a user belongs to and
+> renders the matching navigation. See §6 for the compatibility exception. This document mirrors the
+> structure of `docs/SCHOOL_ERP_IMPLEMENTATION.md` so the two stay comparable. See
+> `docs/SCHOOL_COLLEGE_SEPARATION_TODO.md` for the original audit and open decisions.
 
 ## 1. Context — why a new schema instead of extending the existing one
 
@@ -97,25 +98,43 @@ Broad org-wide tables → visible to any member, mutable by `owner|admin`. Relat
 (attendance, marks, invoices) → `college_can_view_student(...)`. `college_memberships` itself has the same
 owner-only mutation guard as `school_memberships` (admins cannot create/update/delete owner rows).
 
-## 4. What is NOT done yet (explicitly out of Phase 1 scope)
+## 4. Application layer (implemented)
 
-- No `src/lib/college-erp/*` access layer, actions, queries, or types — this phase is schema-only. The
-  existing `src/lib/college/*` (built against the old shallow schema) is untouched and still serves
-  `/college-admin`/`/college` as before; it does not yet read from any of the new `college_*` ERP tables.
-- No UI routes read/write the new tables yet. `/college-admin`, `/college`, `/colleges` continue to run
-  against the legacy schema until a later phase wires them up (or replaces them — see the TODO doc §4's
-  open decision on migrate-vs-parallel-run).
-- No `getCollegeContext()` login-resolution function — `college_memberships` exists but nothing in
-  `post-login-destination` reads it yet (Phase 2 scope, see TODO doc §5).
-- No `tsconfig.college-erp.json` — nothing to scope a typecheck against until Phase 5 adds
-  `src/lib/college-erp`/`src/components/features/college-erp` source files.
-- Migration has not been applied to any database (local or remote) and `database.types.ts` has not been
-  regenerated against it.
-- `institution_plan_tiers`' seeded `college_*` rows (from
-  `20260806110000_institution_limits_payroll_resources.sql`) are not yet wired to
-  `college_organizations` — still dead/unused, same as before this phase (see TODO doc §2).
+- `src/lib/college-erp/access.ts` — `CollegeRole` → `CollegePermission` matrix with membership overrides,
+  module gating (`src/lib/college-erp/modules.ts`, fail-open when no plan row exists),
+  `getCollegeContext`, `requireCollegeContext`, and active-organization cookie switching
+  (`ilm_active_college`).
+- `src/lib/college-erp/queries.ts` — read models for the dashboard, people, admissions, attendance
+  (student + staff), exams, fees, academics, communication, reports, growth and portal data.
+- `src/lib/college-erp/actions.ts` — server actions for every workflow, audited into `college_audit_logs`
+  with tenant-scoped upserts. Staff attendance marking is implemented (`saveCollegeStaffAttendance`) and
+  uses the same `college_staff_attendance` rows the ZKTeco biometric sync writes.
+- `/college-admin/**` — admissions, people/import/ID cards, academics, attendance & leave, exams &
+  results, fees (overview, collect, defaulters, families, ledger), communication, reports, growth,
+  settings, requests and applications.
+- The dashboard is backed entirely by real tenant-scoped queries: enrollment/staff counts, today's
+  attendance breakdown, open fee balance, collections this month, a 7-day attendance trend, a 7-day
+  collections chart, admissions queue, fee follow-ups, absences, announcements and calendar.
 
-## 5. Migration instructions (when a later phase is ready to apply this)
+Still intentionally not ported: payroll and PTM (their school migrations were never mirrored for college —
+see `docs/SCHOOL_COLLEGE_SEPARATION_TODO.md`). There is no college PTM/payroll navigation entry.
+
+## 5. Legacy compatibility exception
+
+The old college portal (`colleges`, `college_admins`, `college_departments`, `college_lectures`,
+`college_resources`, `college_join_requests`, …) is still used by institutions provisioned before the ERP
+schema and by `/college` (the member-facing portal). Those data rows and the `src/lib/college/*` access
+layer are preserved.
+
+`/college-admin` resolves a new `CollegeContext` first. If one exists, only the ERP navigation and pages
+render. Otherwise it falls back to the legacy `getCollegeAdminContext` and renders the same
+`AdminShell` with a reduced legacy navigation (dashboard, students, join requests, lectures, resources,
+settings). The legacy-only routes (`/college-admin/students`, `/lectures`, `/resources`) now redirect
+new-context users to the ERP equivalent (`/college-admin/people` or `/college-admin`) instead of rendering
+an empty page. This is the single documented compatibility exception; there is one maintained
+`/college-admin` shell with two data modes, not two competing admin UIs.
+
+## 6. Migration instructions
 
 1. Back up the target database and apply in staging first: `supabase db push` (or the project's normal
    migration-apply command) with `20260812090000_college_erp_core.sql` included.
@@ -123,7 +142,26 @@ owner-only mutation guard as `school_memberships` (admins cannot create/update/d
 3. Verify RLS with two colleges and every role (owner/admin/admissions/teacher/staff/accountant/parent/
    student) before any production UI reads/writes the new tables — same staging checklist the school ERP
    doc used in its §15.
-4. Do **not** point `/college-admin`/`/college` at the new tables until the corresponding phase (mirroring
-   school's Phase 3) actually builds `src/lib/college-erp/*` against them — applying the migration alone is
-   safe (additive, empty tables) but wiring routes to it prematurely would leave the legacy portal and the
-   new ERP schema both partially live.
+4. `/college-admin` already reads the new tables, but only for users that have a `college_memberships` row;
+   everyone else still resolves through the legacy context described in §5. Applying this migration to an
+   existing database is additive and safe, and it does not change the legacy portal until memberships are
+   created for those institutions.
+
+## 7. Verification (local)
+
+- `npx tsc --noEmit -p tsconfig.school-erp.json --pretty false` — exit 0.
+- `npx tsc --noEmit -p tsconfig.college-erp.json --pretty false` — exit 0.
+- `npx vitest run tests/unit/school-erp.test.ts tests/unit/college-erp.test.ts` — 11/11 passed
+  (`college-erp.test.ts` covers the public admission schema/file rules, RLS on all 30 tables, composite
+  tenant FKs, the owner-escalation guard, and that `src/lib/college-erp/**` never imports the legacy
+  `src/lib/college/*` layer).
+- `next lint` over both admin trees — 0 errors.
+- Connected Supabase project checked read-only on 2026-10-29: auth health 200; all 30 core college
+  tables and the 8 ERP RPCs are present; every table referenced by `src/lib/{school,college}-erp` (77)
+  resolves; latest migrations applied (`college_lecture_annotations.chapter_id`,
+  `college_notification_deliveries` reminder columns, `college_leave_requests.notified_at`,
+  `college_organization_plan_settings`). The anon key returns 0 rows from populated school tables, so
+  RLS filtering is active. `college_*` tables are empty — a college still has to be provisioned from
+  `/admin/colleges` (new-system section) before `/college-admin` has ERP data to show.
+- Authenticated browser verification was not possible in this environment (no test credentials); route
+  smoke tests confirm both admin panels redirect unauthenticated visitors to `/login`.

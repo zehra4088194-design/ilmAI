@@ -163,8 +163,14 @@ Staging checks should cover each role, cross-tenant negative tests, admission up
 Verified:
 
 - Scoped ERP TypeScript check: passed.
-- ERP unit/security tests: 5/5 passed.
+- ERP unit/security tests: 5/5 passed (plus 6/6 college ERP tests).
+- Connected Supabase project (read-only, 2026-10-29): all 77 tables referenced by the ERP data layers and
+  all 8 ERP RPCs resolve; anon-key reads return 0 rows from populated school tables (RLS active). It holds
+  12 school organizations, 16 memberships, 2 enrollments and 2 admissions, but no attendance or fee rows
+  yet — the dashboard trend charts correctly show their empty states.
 - Next dev middleware/route compilation: passed.
+- Dev server CSS check: the served `layout.css` contains the previously missing `bg-sidebar-accent`,
+  `border-sidebar-border`, `bg-popover` and `text-destructive-foreground` utilities.
 - `/school-admin` without a session: `307` to login.
 - Malformed public admission request: `400`.
 
@@ -180,3 +186,35 @@ No production deployment or remote database migration was performed because no d
 - Cron execution and configured external providers.
 - Report exports and print-to-PDF report cards.
 - Existing FREE plan AI/game/download limits remain unchanged.
+
+## 16. Admin experience redesign (2026-10)
+
+Both `/school-admin/**` and `/college-admin/**` now share one presentation layer under
+`src/components/features/institution-admin/`:
+
+- `AdminShell` — grouped, collapsible sidebar; organization/campus identity; permission- and
+  module-aware items; active-organization switcher; breadcrumbs; role badge; member-portal link; mobile
+  drawer. School uses emerald accents, college indigo.
+- `AdminPageHeader`, `AdminSectionHeader`, `AdminMetricCard`, `AdminEmptyState`, `AdminStatusBadge`,
+  `AdminRouteLoading` — consistent headings, typography, spacing, status colors and empty states.
+- `AdminDashboardCharts` — recharts area/bar charts (existing `--chart-*` tokens) for a real 7-day
+  attendance trend and 7-day fee collections; `PercentRingCard` was already available for donut stats.
+- Dashboards are backed by real, permission-gated, tenant-scoped queries only. No fabricated trends:
+  the charts render honest empty states when there is no attendance or collection data.
+- Attendance registers (student and staff) reset local marks when the selected date changes, so marks
+  from one day can never be submitted for another. College staff attendance marking is now implemented.
+- Member-role escalation guard: only owners/admins can assign `admin` or `coordinator` through the
+  people forms.
+- Superseded duplicate admin sidebars (`SchoolAdminSidebar`, `CollegeAdminSidebar`) and the unused
+  `RecentFeePaymentsList` were removed. Legacy college portal components remain only where the legacy
+  member portal and legacy-schema admin pages still require them (documented in
+  `docs/COLLEGE_ERP_IMPLEMENTATION.md` §5).
+- Polish pass: nested exam result-sheet/report-card pages now use `AdminPageHeader`; metric cards gained
+  gradient surfaces and hover lift; chart cards have icon headers, ARIA labels and icon empty states; the
+  top bar carries a thin institution-accent rule and the sidebar brand mark is a gradient tile.
+- Fixed missing theme aliases in `src/styles/globals.css` (`--color-sidebar-accent`,
+  `--color-sidebar-accent-foreground`, `--color-sidebar-border`, `--color-sidebar-ring`,
+  `--color-popover`, `--color-popover-foreground`, `--color-destructive-foreground`). Tailwind v4 was
+  emitting no `bg-sidebar-accent`/`bg-popover`/`border-sidebar-border` rules without them, so shell
+  active/hover states and popovers (dropdowns, chart tooltips) rendered transparent. Confirmed in a local
+  Tailwind compile.

@@ -35,7 +35,7 @@ export default function CookiesPage() {
           bullets: [
             'Necessary: authentication, security, selected locale, theme, and basic session continuity.',
             'Analytics: optional product-usage measurement used to understand and improve the platform.',
-            'Marketing and advertising: optional in-house promotional banners for ilmai.study\'s own products, with first-party click and view counts used only to measure those promotions.',
+            'Advertising: cookies set by Google AdSense and its partners on free pages, plus first-party click and view counts for ilmai.store promotions. Turning advertising off in Cookie Settings stops these ad units from loading.',
             'Study emails: an optional preference that allows learning reminders; it does not enable advertising cookies.',
           ],
         },
@@ -51,10 +51,21 @@ export default function CookiesPage() {
           ],
         },
         {
+          title: 'Advertising cookies (Google AdSense)',
+          paragraphs: [
+            'Free pages on ilm AI are supported by Google AdSense. Google and its partners may set advertising cookies and similar identifiers to measure ad performance, limit how often you see the same ad, and serve ads based on your prior visits to this and other websites. Where consent is required, Google only serves personalized ads after consent is collected through its consent tools.',
+            'You can opt out of personalized advertising at Google Ads Settings or www.aboutads.info, and you can turn advertising off completely in ilm AI Cookie Settings.',
+          ],
+          links: [
+            { href: 'https://policies.google.com/technologies/partner-sites', label: 'How Google uses information from sites that use its services', external: true },
+            { href: 'https://www.google.com/settings/ads', label: 'Google Ads Settings', external: true },
+          ],
+        },
+        {
           title: 'In-house promotional banners',
           paragraphs: [
-            'ilm AI no longer uses Google AdSense. Promotional banners shown on free content pages link to ilmai.store, ilm AI\'s own e-commerce site, and are served entirely from ilm AI\'s own systems — no third-party advertising network or advertising cookie is involved.',
-            'A click on a banner is logged with an unguessable reference id so a resulting purchase can be attributed back to that click; this reference (and, if you are logged in, your account id) may be shared with ilmai.store for that purpose. Visitors can decline marketing cookies in ilm AI Cookie Settings to stop these banners from loading.',
+            'Promotional banners for ilmai.store, ilm AI\'s own e-commerce site, are served from ilm AI\'s own systems and appear in the same free placements as ads.',
+            'A click on a banner is logged with an unguessable reference id so a resulting purchase can be attributed back to that click; this reference (and, if you are logged in, your account id) may be shared with ilmai.store for that purpose. These banners follow the same advertising preference as Google ads and are not loaded when advertising is turned off.',
           ],
         },
         {

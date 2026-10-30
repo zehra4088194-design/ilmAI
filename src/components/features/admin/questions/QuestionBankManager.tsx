@@ -231,6 +231,15 @@ export function QuestionBankManager() {
           ))
         )}
       </div>
+      <ConfirmDialog
+        open={showDeleteConfirm}
+        onOpenChange={setShowDeleteConfirm}
+        title="Delete question?"
+        description="This action cannot be undone."
+        confirmText="Delete"
+        variant="destructive"
+        onConfirm={confirmDeleteQuestion}
+      />
     </div>
   );
 }
@@ -246,13 +255,3 @@ function Select({ label, value, onChange, options, placeholder }: { label: strin
     </label>
   );
 }
-
-<ConfirmDialog
-        open={showDeleteConfirm}
-        onOpenChange={setShowDeleteConfirm}
-        title="Delete question?"
-        description="This action cannot be undone."
-        confirmText="Delete"
-        variant="destructive"
-        onConfirm={confirmDeleteQuestion}
-      />

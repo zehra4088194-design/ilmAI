@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation';
+import { AdminPageHeader } from '@/components/features/institution-admin/AdminPageHeader';
 import { requireCollegeContext } from '@/lib/college-erp/access';
 import { getCollegeFamilyAccounts } from '@/lib/college-erp/queries';
 import { recordBulkCollegeFeePayment } from '@/lib/college-erp/actions';
@@ -36,10 +37,10 @@ export default async function CollegeFamilyAccountsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">Family accounts</h1>
-        <p className="text-muted-foreground mt-1 text-sm">Guardians with more than one linked child, their combined pending total, and one receipt to pay across children.</p>
-      </div>
+      <AdminPageHeader
+        title="Family accounts"
+        description="Guardians with more than one linked child, their combined pending total, and one receipt to pay across children."
+      />
       <FeesSubNav basePath="/college-admin/fees" active="families" />
       <FamilyAccountsList
         families={rows}

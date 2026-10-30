@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { SchoolActionForm } from '@/components/features/school-erp/SchoolActionForm';
-import { SchoolPageHeader } from '@/components/features/school-erp/SchoolPageHeader';
+import { AdminPageHeader } from '@/components/features/institution-admin/AdminPageHeader';
 import {
   createAcademicYear,
   createCampus,
@@ -48,7 +48,7 @@ export default async function SchoolSettingsPage() {
 
   return (
     <div className="space-y-6">
-      <SchoolPageHeader
+      <AdminPageHeader
         title="Organization setup"
         description="Campuses, sessions, classes, sections, and subject ownership."
       />

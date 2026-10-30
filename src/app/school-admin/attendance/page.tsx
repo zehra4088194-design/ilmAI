@@ -7,7 +7,7 @@ import { AttendanceRegister } from '@/components/features/school-erp/AttendanceR
 import { AttendanceScanUploader } from '@/components/features/school-erp/AttendanceScanUploader';
 import { StaffAttendanceRegister } from '@/components/features/school-erp/StaffAttendanceRegister';
 import { SchoolActionForm } from '@/components/features/school-erp/SchoolActionForm';
-import { SchoolPageHeader } from '@/components/features/school-erp/SchoolPageHeader';
+import { AdminPageHeader } from '@/components/features/institution-admin/AdminPageHeader';
 import { reviewLeaveRequest } from '@/lib/school-erp/actions';
 import { hasSchoolPermission, requireSchoolContext } from '@/lib/school-erp/access';
 import { getSchoolAttendance, getSubstituteSuggestions } from '@/lib/school-erp/queries';
@@ -40,7 +40,7 @@ export default async function SchoolAttendancePage({
 
   return (
     <div className="space-y-6">
-      <SchoolPageHeader title="Attendance" description="Daily student attendance, late arrivals, absences, and leave decisions." />
+      <AdminPageHeader title="Attendance" description="Daily student attendance, late arrivals, absences, and leave decisions." />
       {canManage && (
         <Card>
           <CardHeader><CardTitle className="text-base">Scan a handwritten register</CardTitle></CardHeader>

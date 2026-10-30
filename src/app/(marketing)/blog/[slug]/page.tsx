@@ -71,7 +71,12 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
   const nonce = (await headers()).get('x-nonce') || undefined;
 
   const canonicalUrl = `${getSiteUrl()}/blog/${post.slug}`;
-  const relatedPosts = BLOG_POSTS.filter((item) => item.slug !== post.slug).slice(0, 3);
+  const byRecency = (a: (typeof BLOG_POSTS)[number], b: (typeof BLOG_POSTS)[number]) =>
+    b.publishedAt.localeCompare(a.publishedAt);
+  const relatedPosts = [
+    ...BLOG_POSTS.filter((item) => item.slug !== post.slug && item.category === post.category).sort(byRecency),
+    ...BLOG_POSTS.filter((item) => item.slug !== post.slug && item.category !== post.category).sort(byRecency),
+  ].slice(0, 3);
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [

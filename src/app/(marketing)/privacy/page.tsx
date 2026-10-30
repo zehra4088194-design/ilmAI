@@ -58,11 +58,17 @@ export default function PrivacyPage() {
           ],
         },
         {
-          title: 'In-house promotional banners',
+          title: 'Advertising and third-party vendors',
           paragraphs: [
-            'ilm AI does not use Google AdSense or any third-party advertising network. Free, content-based pages may show promotional banners for ilmai.store, ilm AI\'s own e-commerce site, served and hosted entirely on ilm AI\'s own systems.',
-            'When a banner is clicked, we log an unguessable reference id (and, if you are logged in, your account id) so a resulting purchase can be attributed back to that click. That reference id, and whether it led to a purchase, is shared with ilmai.store for attribution — no browsing history or advertising cookie is shared with any outside party.',
-            'These banners are not loaded until the visitor allows marketing cookies in Cookie Settings.',
+            'Free pages on ilm AI, including the public study guides, blog, and parts of the student dashboard, are supported by advertising. We use Google AdSense, a third-party advertising service operated by Google, to display ads on these pages.',
+            'Third-party vendors, including Google, use cookies to serve ads based on your prior visits to this website or other websites. Google\'s use of advertising cookies enables it and its partners to serve ads to you based on your visits to this site and/or other sites on the internet.',
+            'You can opt out of personalized advertising by visiting Google Ads Settings or www.aboutads.info. You can also turn advertising off entirely in ilm AI Cookie Settings; when advertising is off, Google ad units are not loaded on your device.',
+            'Our own promotional banners for ilmai.store follow the same rule and are not loaded unless advertising is allowed. We do not sell your personal data, and your study activity, notes, and AI conversations are never shared with advertising partners.',
+          ],
+          links: [
+            { href: 'https://policies.google.com/technologies/partner-sites', label: 'How Google uses information from sites that use its services', external: true },
+            { href: 'https://www.google.com/settings/ads', label: 'Google Ads Settings (opt out of personalized ads)', external: true },
+            { href: 'https://www.aboutads.info/choices/', label: 'Digital Advertising Alliance opt-out', external: true },
           ],
         },
         {

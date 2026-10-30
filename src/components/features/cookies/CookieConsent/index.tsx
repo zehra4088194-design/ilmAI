@@ -73,8 +73,9 @@ export function CookieConsent() {
                 )}
               </div>
               <p className="text-muted-foreground mt-1 text-sm leading-5">
-                Necessary cookies support login and preferences. Analytics, ads, and daily study emails are used only
-                with your permission.
+                Necessary cookies support login and preferences. Analytics and daily study emails are used only with
+                your permission. Free pages show ads from Google AdSense and ilmai.store unless you turn advertising
+                off.
               </p>
               <p className="text-muted-foreground mt-2 text-xs">
                 Read our{' '}
@@ -103,8 +104,8 @@ export function CookieConsent() {
                     onChange={(checked) => setPrefs((current) => ({ ...current, analytics: checked }))}
                   />
                   <PreferenceRow
-                    label="Marketing ads"
-                    description="In-house promotional banners for ilmai.study."
+                    label="Advertising"
+                    description="Google AdSense ads and ilmai.store promotions on free pages. Turn off to hide them."
                     checked={prefs.marketing}
                     onChange={(checked) => setPrefs((current) => ({ ...current, marketing: checked }))}
                   />

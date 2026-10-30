@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation';
+import { AdminPageHeader } from '@/components/features/institution-admin/AdminPageHeader';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { CollegeActionForm } from '@/components/features/college-erp/CollegeActionForm';
@@ -27,16 +28,16 @@ export default async function CollegeFeesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold">Fee management</h1>
-          <p className="text-muted-foreground mt-1 text-sm">Structures, vouchers, fines, discounts, scholarships, and receipts.</p>
-        </div>
-        <div className="border-border bg-card rounded-lg border px-4 py-2 text-right">
-          <p className="text-muted-foreground text-[11px]">Outstanding</p>
-          <p className="font-bold">{context.organization.currency} {outstanding.toLocaleString()}</p>
-        </div>
-      </div>
+      <AdminPageHeader
+        title="Fee management"
+        description="Structures, vouchers, fines, discounts, scholarships, and receipts."
+        action={
+          <div className="border-border bg-card rounded-lg border px-4 py-2 text-right">
+            <p className="text-muted-foreground text-[11px]">Outstanding</p>
+            <p className="font-bold">{context.organization.currency} {outstanding.toLocaleString()}</p>
+          </div>
+        }
+      />
       <FeesSubNav basePath="/college-admin/fees" active="overview" />
       {canManage && (
         <div className="grid gap-5 xl:grid-cols-3">

@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { SchoolActionForm } from '@/components/features/school-erp/SchoolActionForm';
-import { SchoolPageHeader } from '@/components/features/school-erp/SchoolPageHeader';
+import { AdminPageHeader } from '@/components/features/institution-admin/AdminPageHeader';
 import { PrincipalDirectoryMessenger } from '@/components/features/school-erp/PrincipalDirectoryMessenger';
 import { ParentTeacherMessenger } from '@/components/features/school-erp/ParentTeacherMessenger';
 import { TeacherPrincipalMessenger } from '@/components/features/school-erp/TeacherPrincipalMessenger';
@@ -40,7 +40,7 @@ export default async function SchoolCommunicationPage() {
 
   return (
     <div className="space-y-6">
-      <SchoolPageHeader title="Communication" description="Broadcast to a class/section or the whole school, with in-app, email, SMS, WhatsApp, and push delivery queues." />
+      <AdminPageHeader title="Communication" description="Broadcast to a class/section or the whole school, with in-app, email, SMS, WhatsApp, and push delivery queues." />
       {canManage && (
         <Card>
           <CardHeader><CardTitle className="text-base">Create announcement</CardTitle></CardHeader>

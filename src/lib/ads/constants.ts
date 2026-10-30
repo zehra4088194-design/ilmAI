@@ -1,3 +1,6 @@
+export const ADSENSE_CLIENT = 'ca-pub-4877865173601332';
+export const ADSENSE_SCRIPT_SRC = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`;
+
 // Shared between the admin banner form, the API routes, and <HouseAdBanner>,
 // so a placement typo can't silently produce a slot nothing ever fills.
 export const AD_PLACEMENTS = [

@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { SchoolActionForm } from '@/components/features/school-erp/SchoolActionForm';
-import { SchoolPageHeader } from '@/components/features/school-erp/SchoolPageHeader';
+import { AdminPageHeader } from '@/components/features/institution-admin/AdminPageHeader';
 import { createFeeInvoice, createFeeStructure, recordFeePayment } from '@/lib/school-erp/actions';
 import { hasSchoolPermission, requireSchoolContext } from '@/lib/school-erp/access';
 import { getSchoolFees } from '@/lib/school-erp/queries';
@@ -31,7 +31,7 @@ export default async function SchoolFeesPage() {
 
   return (
     <div className="space-y-6">
-      <SchoolPageHeader
+      <AdminPageHeader
         title="Fee management"
         description="Structures, monthly vouchers, fines, discounts, scholarships, receipts, and defaulter tracking."
         action={<div className="border-border bg-card rounded-lg border px-4 py-2 text-right"><p className="text-muted-foreground text-[11px]">Outstanding</p><p className="font-bold">{context.organization.currency} {outstanding.toLocaleString()}</p></div>}

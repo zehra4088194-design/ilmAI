@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation';
 import { GrowthDashboard } from '@/components/features/school-erp/GrowthDashboard';
 import { requireCollegeContext } from '@/lib/college-erp/access';
 import { getCollegeGrowthInsights } from '@/lib/college-erp/queries';
+import { AdminPageHeader } from '@/components/features/institution-admin/AdminPageHeader';
 
 export default async function CollegeGrowthPage() {
   const { supabase, context } = await requireCollegeContext('reports.read', 'reports');
@@ -10,12 +11,10 @@ export default async function CollegeGrowthPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">College Growth</h1>
-        <p className="text-muted-foreground mt-1 text-sm">
-          Admissions vs withdrawals, attendance, and fee recovery over the last 6 months — with concrete next steps.
-        </p>
-      </div>
+      <AdminPageHeader
+        title="College growth"
+        description="Admissions vs withdrawals, attendance, and fee recovery over the last 6 months — with concrete next steps."
+      />
       <GrowthDashboard data={data} studentNoun="student" />
     </div>
   );

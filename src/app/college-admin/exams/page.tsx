@@ -10,6 +10,7 @@ import { CollegeActionForm } from '@/components/features/college-erp/CollegeActi
 import { createCollegeExam, createCollegeExamSchedule, publishCollegeExamResults } from '@/lib/college-erp/actions';
 import { hasCollegePermission, requireCollegeContext } from '@/lib/college-erp/access';
 import { getCollegeExams } from '@/lib/college-erp/queries';
+import { AdminPageHeader } from '@/components/features/institution-admin/AdminPageHeader';
 
 const selectClass = 'border-input bg-background h-10 w-full rounded-lg border px-3 text-sm';
 
@@ -21,10 +22,10 @@ export default async function CollegeExamsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">Exams & results</h1>
-        <p className="text-muted-foreground mt-1 text-sm">Exam setup, date sheets, marks entry, GPA, positions, and published report cards.</p>
-      </div>
+      <AdminPageHeader
+        title="Exams & results"
+        description="Exam setup, date sheets, marks entry, GPA, positions and published report cards."
+      />
       {canManage && (
         <div className="grid gap-5 xl:grid-cols-2">
           <Card>

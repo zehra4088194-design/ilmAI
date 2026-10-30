@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { GraduationCap, Upload, UserPlus, Users } from 'lucide-react';
+import { AdminPageHeader } from '@/components/features/institution-admin/AdminPageHeader';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { CollegeActionForm } from '@/components/features/college-erp/CollegeActionForm';
@@ -21,24 +22,24 @@ export default async function CollegePeoplePage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold">People</h1>
-          <p className="text-muted-foreground mt-1 text-sm">Students, teachers, staff, parents, enrollment and guardian relationships.</p>
-        </div>
-        <div className="flex items-center gap-3">
-          {canManage && (
-            <Link href="/college-admin/people/import" className="border-border hover:bg-muted inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium">
-              <Upload className="h-3.5 w-3.5" />
-              Bulk import
-            </Link>
-          )}
-          <div className="border-border bg-card rounded-lg border px-4 py-2 text-right">
-            <p className="text-muted-foreground text-[11px]">Student plan usage</p>
-            <p className="font-bold">{data.activeStudentCount.toLocaleString()} / {maxStudents.toLocaleString()}</p>
+      <AdminPageHeader
+        title="People"
+        description="Students, teachers, staff, parents, enrollment and guardian relationships."
+        action={
+          <div className="flex items-center gap-3">
+            {canManage && (
+              <Link href="/college-admin/people/import" className="border-border hover:bg-muted inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium">
+                <Upload className="h-3.5 w-3.5" />
+                Bulk import
+              </Link>
+            )}
+            <div className="border-border bg-card rounded-lg border px-4 py-2 text-right">
+              <p className="text-muted-foreground text-[11px]">Student plan usage</p>
+              <p className="font-bold">{data.activeStudentCount.toLocaleString()} / {maxStudents.toLocaleString()}</p>
+            </div>
           </div>
-        </div>
-      </div>
+        }
+      />
       {(canManage || canEnroll) && (
         <div className="grid gap-5 xl:grid-cols-3">
           {canManage && (

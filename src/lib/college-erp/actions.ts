@@ -381,6 +381,12 @@ export async function addCollegeMember(_state: CollegeActionState, formData: For
       throw new Error('A valid registered email and role are required.');
     }
     const { db, context } = await mutationContext('people.manage', 'member', 'people');
+    if (
+      ['admin', 'coordinator'].includes(role) &&
+      !['owner', 'admin'].includes(context.membership.member_role)
+    ) {
+      throw new Error('Only institution owners and administrators can assign admin or coordinator roles.');
+    }
     const profile = await inviteOrFindProfileId(email, { profileRole: mapInstitutionRoleToProfileRole(role) });
     const { data, error } = await db
       .from('college_memberships')
@@ -691,6 +697,40 @@ export async function saveCollegeAttendance(_state: CollegeActionState, formData
     }
 
     return done('/college-admin/attendance', `${records.length} attendance records saved.`);
+  } catch (error) {
+    return failure(error);
+  }
+}
+
+export async function saveCollegeStaffAttendance(
+  _state: CollegeActionState,
+  formData: FormData
+): Promise<CollegeActionState> {
+  try {
+    const attendanceDate = dateValue(formData, 'attendance_date');
+    const entries = JSON.parse(text(formData, 'entries') || '[]') as Array<{ membershipId?: string; status?: string }>;
+    if (!attendanceDate || !entries.length) throw new Error('Date and staff attendance entries are required.');
+    const { db, context, user } = await mutationContext('attendance.manage', 'staff-attendance', 'attendance');
+    if (!['owner', 'admin'].includes(context.membership.member_role)) {
+      throw new Error('Only college owners and administrators can mark staff attendance.');
+    }
+    const allowed = new Set(['present', 'absent', 'late', 'remote', 'leave']);
+    const records = entries
+      .filter((entry) => entry.membershipId && allowed.has(entry.status || ''))
+      .map((entry) => ({
+        organization_id: context.organization.id,
+        membership_id: entry.membershipId,
+        attendance_date: attendanceDate,
+        status: entry.status,
+        marked_by: user.id,
+      }));
+    if (!records.length) throw new Error('No valid staff attendance entries were provided.');
+    const { error } = await db
+      .from('college_staff_attendance')
+      .upsert(records, { onConflict: 'membership_id,attendance_date' });
+    if (error) throw new Error(error.message);
+    await audit(db, context, 'bulk_upsert', 'staff_attendance', null, { attendanceDate, count: records.length });
+    return done('/college-admin/attendance', `${records.length} staff attendance records saved.`);
   } catch (error) {
     return failure(error);
   }

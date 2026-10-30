@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { SchoolActionForm } from '@/components/features/school-erp/SchoolActionForm';
 import { SchoolMetric } from '@/components/features/school-erp/SchoolMetric';
-import { SchoolPageHeader } from '@/components/features/school-erp/SchoolPageHeader';
+import { AdminPageHeader } from '@/components/features/institution-admin/AdminPageHeader';
 import { closePtmSlot, createPtmSlot, requestPtm, respondPtmRequest, updatePtmOutcome } from '@/lib/school-erp/actions';
 import { hasSchoolPermission, requireSchoolContext } from '@/lib/school-erp/access';
 import { getSchoolPtm } from '@/lib/school-erp/queries';
@@ -112,7 +112,7 @@ export default async function SchoolPtmPage() {
 
   return (
     <div className="space-y-6">
-      <SchoolPageHeader
+      <AdminPageHeader
         title="Online PTM"
         description="Parent-teacher meeting requests, teacher availability, and scheduled sessions."
       />

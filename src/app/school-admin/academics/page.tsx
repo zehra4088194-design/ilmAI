@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { SchoolActionForm } from '@/components/features/school-erp/SchoolActionForm';
-import { SchoolPageHeader } from '@/components/features/school-erp/SchoolPageHeader';
+import { AdminPageHeader } from '@/components/features/institution-admin/AdminPageHeader';
 import { createCalendarEvent, createHomework, createLessonPlan, createTimetableEntry } from '@/lib/school-erp/actions';
 import { hasSchoolPermission, requireSchoolContext } from '@/lib/school-erp/access';
 import { getSchoolAcademics } from '@/lib/school-erp/queries';
@@ -34,7 +34,7 @@ export default async function SchoolAcademicsPage() {
 
   return (
     <div className="space-y-6">
-      <SchoolPageHeader title="Academics" description="Homework, timetable, lesson planning, subjects, and academic calendar." />
+      <AdminPageHeader title="Academics" description="Homework, timetable, lesson planning, subjects, and academic calendar." />
       {canManage && (
         <div className="grid gap-5 lg:grid-cols-2 xl:grid-cols-4">
           <Card>

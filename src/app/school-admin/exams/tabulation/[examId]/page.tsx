@@ -3,6 +3,7 @@ import { notFound, redirect } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { PrintReportButton } from '@/components/features/school-erp/PrintReportButton';
+import { AdminPageHeader } from '@/components/features/institution-admin/AdminPageHeader';
 import { requireSchoolContext } from '@/lib/school-erp/access';
 import { getExamTabulation } from '@/lib/school-erp/queries';
 import { ResultTabulationTable } from '@/components/features/exams/ResultTabulationTable';
@@ -29,18 +30,19 @@ export default async function SchoolExamTabulationPage({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
-        <Button asChild variant="ghost">
-          <Link href="/school-admin/exams"><ArrowLeft className="mr-2 h-4 w-4" />Exams</Link>
-        </Button>
-        <PrintReportButton />
-      </div>
-
       <div className="print:hidden">
-        <h1 className="text-lg font-bold">{data.exam.name} — result sheet</h1>
-        <p className="text-muted-foreground text-sm">
-          {rows.length} student{rows.length === 1 ? '' : 's'}. Toggle between the full result sheet (tabulation) and the ranked merit list.
-        </p>
+        <AdminPageHeader
+          title={`${data.exam.name} — result sheet`}
+          description={`${rows.length} student${rows.length === 1 ? '' : 's'}. Toggle between the full result sheet (tabulation) and the ranked merit list.`}
+          action={
+            <>
+              <Button asChild variant="ghost">
+                <Link href="/school-admin/exams"><ArrowLeft className="mr-2 h-4 w-4" />Exams</Link>
+              </Button>
+              <PrintReportButton />
+            </>
+          }
+        />
         <div className="mt-4 flex flex-wrap items-center gap-2">
           {(['sheet', 'merit'] as const).map((option) => (
             <Link

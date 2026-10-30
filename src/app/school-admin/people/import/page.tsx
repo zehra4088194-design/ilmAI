@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import { SchoolImportWizard } from '@/components/features/school-erp/SchoolImportWizard';
-import { SchoolPageHeader } from '@/components/features/school-erp/SchoolPageHeader';
+import { AdminPageHeader } from '@/components/features/institution-admin/AdminPageHeader';
 import { hasSchoolPermission, requireSchoolContext } from '@/lib/school-erp/access';
 import { getSchoolAcademicSetup } from '@/lib/school-erp/queries';
 
@@ -23,7 +23,7 @@ export default async function SchoolPeopleImportPage() {
 
   return (
     <div className="space-y-6">
-      <SchoolPageHeader
+      <AdminPageHeader
         title="Bulk import"
         description="Upload the student and staff lists you already have. Accounts, enrollments, and guardian links are created in one pass."
         action={

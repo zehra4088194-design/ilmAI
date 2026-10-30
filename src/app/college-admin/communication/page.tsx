@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation';
+import { AdminPageHeader } from '@/components/features/institution-admin/AdminPageHeader';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -30,10 +31,10 @@ export default async function CollegeCommunicationPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">Communication</h1>
-        <p className="text-muted-foreground mt-1 text-sm">Broadcast to a class/section or the whole college, with in-app, email, SMS, WhatsApp, and push delivery queues.</p>
-      </div>
+      <AdminPageHeader
+        title="Communication"
+        description="Broadcast to a semester, section or the whole college, with in-app, email, SMS, WhatsApp and push delivery queues."
+      />
       {canManage && (
         <Card>
           <CardHeader><CardTitle className="text-base">Create announcement</CardTitle></CardHeader>

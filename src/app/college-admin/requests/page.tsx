@@ -1,4 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { AdminPageHeader } from '@/components/features/institution-admin/AdminPageHeader';
 import { createClient } from '@/lib/supabase/server';
 import { getCollegeAdminContext } from '@/lib/college/access';
 import { getPendingJoinRequests } from '@/lib/college/queries';
@@ -15,7 +16,10 @@ export default async function CollegeAdminRequestsPage() {
     const pendingAdditions = await getPendingCollegeStudentAdditions(supabase, newContext.organization.id);
     return (
       <div className="space-y-6">
-        <h1 className="text-xl font-bold">Requests</h1>
+        <AdminPageHeader
+          title="Requests"
+          description="New students detected in attendance scans and pending additions to the roster."
+        />
         <Card>
           <CardHeader>
             <CardTitle className="text-base">New students detected in attendance scans</CardTitle>
@@ -44,7 +48,10 @@ export default async function CollegeAdminRequestsPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-xl font-bold">Join requests</h1>
+      <AdminPageHeader
+        title="Join requests"
+        description="Students requesting access to the legacy college portal."
+      />
       <JoinRequestList initialRequests={requests} />
     </div>
   );

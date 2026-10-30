@@ -106,7 +106,7 @@ export function HouseAdsManager() {
   const [sortKey, setSortKey] = useState<SortKey>('impressions');
   const [sortDesc, setSortDesc] = useState(true);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
-  const [bannerToDelete, setBannerToDelete] = useState<BannerStat['banner'] | null>(null);
+  const [bannerToDelete, setBannerToDelete] = useState<BannerStats['banner'] | null>(null);
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<AdBanner | null>(null);

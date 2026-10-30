@@ -1,6 +1,7 @@
 'use client';
 
-import { useActionState, useCallback, useMemo, useState } from 'react';
+import { useActionState, useCallback, useEffect, useMemo, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { CheckCircle2, CircleAlert, Save } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { PersonSearchInput } from '@/components/features/school-erp/PersonSearchInput';
@@ -41,12 +42,17 @@ export function CollegeAttendanceRegister({
    * teacher-portal split, mirrors school's AttendanceRegister. */
   editableSectionIds?: string[] | null;
 }) {
+  const router = useRouter();
   const [sectionId, setSectionId] = useState(String(sections[0]?.id || ''));
   const [attendanceDate, setAttendanceDate] = useState(date);
   const canEditThisSection =
     canManage && (editableSectionIds == null || editableSectionIds.includes(sectionId));
   const initial = useMemo(() => Object.fromEntries(records.map((record) => [record.student_id, record.status])), [records]);
   const [answers, setAnswers] = useState<Record<string, string>>(initial);
+  useEffect(() => setAttendanceDate(date), [date]);
+  // The server refetches records whenever the date changes — reset local marks so a stale
+  // status from the previous date can never be submitted for the new one.
+  useEffect(() => setAnswers(initial), [initial]);
   const [state, action, pending] = useActionState(saveCollegeAttendance, INITIAL_COLLEGE_ACTION_STATE);
   const students = enrollments.filter((enrollment) => enrollment.section_id === sectionId);
   const entries = students.map((student) => ({ studentId: student.student_id, status: answers[student.student_id] || 'present' }));
@@ -69,7 +75,16 @@ export function CollegeAttendanceRegister({
         </label>
         <label className="space-y-1 text-xs font-medium">
           Date
-          <input type="date" value={attendanceDate} onChange={(event) => setAttendanceDate(event.target.value)} className="border-input bg-background h-10 w-full rounded-lg border px-3 text-sm" />
+          <input
+            type="date"
+            value={attendanceDate}
+            onChange={(event) => {
+              const next = event.target.value;
+              setAttendanceDate(next);
+              if (next) router.push(`/college-admin/attendance?date=${next}`);
+            }}
+            className="border-input bg-background h-10 w-full rounded-lg border px-3 text-sm"
+          />
         </label>
       </div>
 

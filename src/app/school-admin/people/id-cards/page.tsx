@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import { requireSchoolContext } from '@/lib/school-erp/access';
 import { getSchoolIdCardRoster } from '@/lib/school-erp/queries';
-import { SchoolPageHeader } from '@/components/features/school-erp/SchoolPageHeader';
+import { AdminPageHeader } from '@/components/features/institution-admin/AdminPageHeader';
 import { StudentIdCardGenerator } from '@/components/features/id-cards/StudentIdCardGenerator';
 
 export default async function SchoolIdCardsPage() {
@@ -11,7 +11,7 @@ export default async function SchoolIdCardsPage() {
 
   return (
     <div className="space-y-6">
-      <SchoolPageHeader
+      <AdminPageHeader
         title="Student ID cards"
         description="Pick a class/section or search a student, tick who needs a card, and print or save as PDF."
       />

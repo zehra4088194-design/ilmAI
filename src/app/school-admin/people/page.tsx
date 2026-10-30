@@ -4,7 +4,7 @@ import { GraduationCap, Upload, UserPlus, Users } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { SchoolActionForm } from '@/components/features/school-erp/SchoolActionForm';
-import { SchoolPageHeader } from '@/components/features/school-erp/SchoolPageHeader';
+import { AdminPageHeader } from '@/components/features/institution-admin/AdminPageHeader';
 import { PeopleDirectoryTable } from '@/components/features/school-erp/PeopleDirectoryTable';
 import { addSchoolMember, enrollStudent, linkGuardian } from '@/lib/school-erp/actions';
 import { hasSchoolPermission, requireSchoolContext } from '@/lib/school-erp/access';
@@ -22,7 +22,7 @@ export default async function SchoolPeoplePage() {
 
   return (
     <div className="space-y-6">
-      <SchoolPageHeader
+      <AdminPageHeader
         title="People"
         description="Students, teachers, staff, parents, enrollment and guardian relationships."
         action={

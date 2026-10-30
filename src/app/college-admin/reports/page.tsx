@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { SchoolReportsDashboard } from '@/components/features/school-erp/SchoolReportsDashboard';
 import { hasCollegePermission, requireCollegeContext } from '@/lib/college-erp/access';
 import { getCollegeReports } from '@/lib/college-erp/queries';
+import { AdminPageHeader } from '@/components/features/institution-admin/AdminPageHeader';
 
 export default async function CollegeReportsPage() {
   const { supabase, context } = await requireCollegeContext('reports.read', 'reports');
@@ -12,13 +13,10 @@ export default async function CollegeReportsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">Reports & analytics</h1>
-        <p className="text-muted-foreground mt-1 text-sm">
-          Attendance, finance, admissions, and academic performance. CSV export and the AI monthly
-          summary weren&apos;t ported for college yet (school-only routes) — flagged as a follow-up.
-        </p>
-      </div>
+      <AdminPageHeader
+        title="Reports & analytics"
+        description="Attendance, finance, admissions and academic performance across departments and semesters."
+      />
       <SchoolReportsDashboard attendance={data.attendance} invoices={data.invoices} reportCards={data.reportCards} admissions={data.admissions} />
       {canReadAudit && (
         <Card>
