@@ -11,7 +11,6 @@ import { LiveVoiceCall } from '@/components/features/ai-tutor/LiveVoiceCall';
 import { MotivationCarousel } from '@/components/features/ai-tutor/MotivationCarousel';
 import { TeacherIdentityCard } from '@/components/features/teacher/TeacherIdentityCard';
 import { AIProviderSelector } from '@/components/features/ai-selector/AIProviderSelector';
-import { CreditBalancePill } from '@/components/features/ai-selector/CreditBalancePill';
 import { Menu, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/auth/useAuth';
@@ -169,9 +168,6 @@ export function ChatInterface() {
             <Menu className="h-4 w-4" />
           </Button>
           <TeacherIdentityCard subjectName={subject?.name} size="md" className="min-w-0 flex-1" />
-          <div className="hidden shrink-0 sm:block">
-            <CreditBalancePill />
-          </div>
           <div className="hidden shrink-0 md:block">
             <LiveVoiceCall subject={subject?.name} hasAccess={hasLiveVoiceAccess} userTier={userTier} />
           </div>
@@ -188,9 +184,6 @@ export function ChatInterface() {
               compact
             />
           </div>
-        </div>
-        <div className="border-border flex items-center justify-end border-b px-3 py-2 sm:hidden">
-          <CreditBalancePill />
         </div>
 
         {/* Messages */}
