@@ -240,6 +240,15 @@ export function ConversationSidebar({ onNavigate }: { onNavigate?: () => void } 
                 Video Builder
                 <span className="ml-auto text-[10px]">Soon</span>
               </div>
+              <div
+                aria-disabled="true"
+                title="A video-generation page is not currently present in this app."
+                className="flex min-h-8 items-center gap-2.5 rounded-lg px-3 py-2 text-xs text-muted-foreground/60"
+              >
+                <Video className="h-3.5 w-3.5" />
+                Video Builder
+                <span className="ml-auto text-[10px]">Soon</span>
+              </div>
             </div>
           )}
         </div>
