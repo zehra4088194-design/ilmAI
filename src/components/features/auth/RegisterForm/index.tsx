@@ -118,7 +118,7 @@ export function getSignupSteps(
 
 type SchoolSearchResult = { id: string; name: string; organization_type: string };
 
-export function RegisterForm() {
+export function RegisterForm({ institutionAccessEnabled = false }: { institutionAccessEnabled?: boolean }) {
   const [showPass, setShowPass] = useState(false);
   const [identity, setIdentity] = useState<SignupIdentity | null>(null);
   const [institutionalRole, setInstitutionalRole] = useState<InstitutionalRole>('student');
@@ -290,6 +290,10 @@ export function RegisterForm() {
 
   const onSubmit = async (data: FormData) => {
     const isInstitutional = identity === 'institutional';
+    if (isInstitutional && !institutionAccessEnabled) {
+      toast.error('Institution sign-up is currently unavailable.');
+      return;
+    }
     const studentEducation =
       identity === 'university'
         ? 'university'
@@ -485,7 +489,9 @@ export function RegisterForm() {
                 ['parent', 'Parent', 'Track a child’s learning.'],
                 ['kid', 'I’m a Kid 🎈', 'A simple flow for young learners.'],
                 ['institutional', 'Join an Institution', 'Join a school or college already on ilm AI.'],
-              ].map(([value, label, description]) => (
+              ]
+                .filter(([value]) => value !== 'institutional' || institutionAccessEnabled)
+                .map(([value, label, description]) => (
                 <button
                   key={value}
                   type="button"
