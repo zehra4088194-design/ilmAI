@@ -164,6 +164,9 @@ export type PlatformSettings = {
   // NOT gate the accompanying in-app notification, which is a separate, always-on
   // delivery â€” see that route's own comment for why the two are decoupled.
   dailyStudyEmailsEnabled: boolean;
+  // Controls whether institution sign-in and the "Join an Institution" signup option are visible
+  // on public auth screens. Disabled by default; it does not disable existing institution accounts.
+  institutionAccessEnabled: boolean;
   // "Order printed notes" (a library resource card button) prices a print-on-demand copy at
   // this many PKR per 2 pages of the resource's PDF â€” e.g. 50 (default) means a 10-page PDF
   // prices at ceil(10/2)*50 = Rs. 250. See /api/library/resources/[id]/order-notes.
@@ -175,6 +178,7 @@ export const SUBSCRIPTION_SETTINGS_KEY = 'subscription_plans';
 export const DEFAULT_PLATFORM_SETTINGS: PlatformSettings = {
   pdfThemeMode: 'dark',
   dailyStudyEmailsEnabled: false,
+  institutionAccessEnabled: false,
   notesOrderPricePerTwoPagesPkr: 50,
   // Default routing runs through OpenRouter for every text-only feature â€” the gateway's
   // 'advanced' provider already tries OpenRouter's own best-available free auto-router first
@@ -746,6 +750,10 @@ export function normalizePlatformSettings(input: unknown): PlatformSettings {
     dailyStudyEmailsEnabled: booleanOrFallback(
       source.dailyStudyEmailsEnabled,
       DEFAULT_PLATFORM_SETTINGS.dailyStudyEmailsEnabled
+    ),
+    institutionAccessEnabled: booleanOrFallback(
+      source.institutionAccessEnabled,
+      DEFAULT_PLATFORM_SETTINGS.institutionAccessEnabled
     ),
     notesOrderPricePerTwoPagesPkr: Math.max(
       1,
