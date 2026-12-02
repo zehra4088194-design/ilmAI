@@ -257,7 +257,6 @@ export function ConversationSidebar({ onNavigate }: { onNavigate?: () => void } 
               <span className="block truncate text-sm font-semibold text-foreground">
                 {user?.fullName || 'Account'}
               </span>
-              <span className="block truncate text-[10px] text-muted-foreground">Account</span>
             </span>
           </Link>
           <CreditBalancePill showRemaining className="shrink-0 !px-2 !py-1 !text-[10px]" />
