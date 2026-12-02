@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { BookOpenCheck, CreditCard, LifeBuoy, Mail, MessageCircle, MessageSquareWarning } from 'lucide-react';
+import { BookOpenCheck, CreditCard, LifeBuoy, Mail, MapPin, MessageCircle, MessageSquareWarning } from 'lucide-react';
 import { Navbar } from '@/components/features/landing/Navbar';
 import { LandingFooter } from '@/components/features/landing/Footer';
 import { ContactForm } from '@/components/features/marketing/ContactForm';
@@ -79,6 +79,13 @@ export default function ContactPage() {
                   <Mail className="h-4 w-4" />
                   support@ilmai.study
                 </a>
+                <div className="mt-4 flex items-start gap-2 text-sm text-muted-foreground">
+                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-violet-300" />
+                  <div>
+                    <p className="font-medium text-foreground">Address</p>
+                    <p className="mt-1 leading-6">Hanjrai Kalan, Pattoki, Punjab, Pakistan</p>
+                  </div>
+                </div>
                 {WHATSAPP_CONTACT_NUMBER && (
                   <a
                     href={`https://wa.me/${WHATSAPP_CONTACT_NUMBER}`}
