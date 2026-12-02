@@ -85,7 +85,7 @@ export function ConversationSidebar({ onNavigate }: { onNavigate?: () => void } 
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="shrink-0 px-3 pb-3 pt-4">
-        <div className="flex items-center gap-1.5" ref={newMenuRef}>
+        <div className="relative flex items-center gap-1.5" ref={newMenuRef}>
           <button
             type="button"
             onClick={startNewChat}
@@ -113,7 +113,7 @@ export function ConversationSidebar({ onNavigate }: { onNavigate?: () => void } 
             <div
               role="menu"
               aria-label="Create new"
-              className="absolute left-[17rem] top-4 z-50 w-56 rounded-xl border border-border bg-popover p-2 shadow-xl"
+              className="absolute left-full top-0 z-50 ml-2 w-56 rounded-xl border border-border bg-popover p-2 shadow-xl"
             >
               <button
                 type="button"
