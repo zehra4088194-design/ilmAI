@@ -14,7 +14,7 @@ type CreditStatus = {
   daily: { remaining: number; limit: number; reset: number } | null;
 };
 
-export function CreditBalancePill({ className }: { className?: string }) {
+export function CreditBalancePill({ className, showRemaining = false }: { className?: string; showRemaining?: boolean }) {
   const [status, setStatus] = useState<CreditStatus | null>(null);
 
   useEffect(() => {
@@ -58,7 +58,7 @@ export function CreditBalancePill({ className }: { className?: string }) {
     >
       <Coins className="h-3.5 w-3.5" />
       <span>{status.remaining.toLocaleString()}</span>
-      <span className="hidden lg:inline">credits</span>
+      <span className={cn("hidden lg:inline", showRemaining && "!inline")}>{showRemaining ? "credits remaining" : "credits"}</span>
       {status.daily && (
         <span className="hidden border-l border-amber-500/30 pl-1.5 xl:inline">
           {status.daily.remaining.toLocaleString()} today
