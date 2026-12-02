@@ -20,3 +20,14 @@ describe('PDF theme platform setting', () => {
     expect(resolvePdfThemeMode('light', true)).toBe('light');
   });
 });
+
+describe('institutional auth visibility setting', () => {
+  it('defaults to hidden for existing settings records', () => {
+    expect(normalizePlatformSettings({}).institutionAccessEnabled).toBe(false);
+  });
+
+  it('respects the admin-controlled visibility toggle', () => {
+    expect(normalizePlatformSettings({ institutionAccessEnabled: true }).institutionAccessEnabled).toBe(true);
+    expect(normalizePlatformSettings({ institutionAccessEnabled: false }).institutionAccessEnabled).toBe(false);
+  });
+});
