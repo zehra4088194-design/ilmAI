@@ -21,7 +21,7 @@ const schema = z.object({
 });
 type FormData = z.infer<typeof schema>;
 
-export function LoginForm() {
+export function LoginForm({ institutionAccessEnabled = false }: { institutionAccessEnabled?: boolean }) {
   const [showPass, setShowPass] = useState(false);
   const [emailLinkSent, setEmailLinkSent] = useState(false);
   const [showOtp, setShowOtp] = useState(false);
@@ -36,6 +36,7 @@ export function LoginForm() {
   const [mfaError, setMfaError] = useState<string | null>(null);
   const searchParams = useSearchParams();
   const redirect = searchParams.get('redirect') || '/dashboard';
+  const institutionalMode = institutionAccessEnabled && searchParams.get('institutional') === '1';
   const supabase = createClient();
   const t = useTranslations();
   const {
@@ -183,8 +184,14 @@ export function LoginForm() {
   return (
     <div>
       <div className="mb-8">
-        <h1 className="mb-1 text-2xl font-bold">{t('auth.login.title')}</h1>
-        <p className="text-muted-foreground">{t('auth.login.subtitle')}</p>
+        <h1 className="mb-1 text-2xl font-bold">
+          {institutionalMode ? 'School & College Login' : t('auth.login.title')}
+        </h1>
+        <p className="text-muted-foreground">
+          {institutionalMode
+            ? 'Sign in with your institution account. We’ll open the portal linked to your account.'
+            : t('auth.login.subtitle')}
+        </p>
       </div>
       {mfaChallenge ? (
         <form onSubmit={verifyMfaCode} className="space-y-4">
@@ -355,6 +362,21 @@ export function LoginForm() {
           {t('auth.login.registerLink')}
         </Link>
       </p>
+      {institutionAccessEnabled && (
+        <div className="mt-4">
+          <Button asChild type="button" variant="outline" className="w-full">
+            <Link
+              href={
+                institutionalMode
+                  ? `/login?redirect=${encodeURIComponent(redirect)}`
+                  : `/login?institutional=1&redirect=${encodeURIComponent(redirect)}`
+              }
+            >
+              {institutionalMode ? 'Regular student login' : 'School / College login'}
+            </Link>
+          </Button>
+        </div>
+      )}
     </div>
   );
 }
