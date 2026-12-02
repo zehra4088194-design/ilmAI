@@ -372,7 +372,7 @@ export function LoginForm({ institutionAccessEnabled = false }: { institutionAcc
                   : `/login?institutional=1&redirect=${encodeURIComponent(redirect)}`
               }
             >
-              {institutionalMode ? 'Regular student login' : 'School / College login'}
+              {institutionalMode ? 'General login' : 'School / College login'}
             </Link>
           </Button>
         </div>
