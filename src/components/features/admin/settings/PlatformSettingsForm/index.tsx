@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { BookOpenCheck, DollarSign, GraduationCap, Mail, Moon, Printer, Presentation, Save, ShieldCheck, Sun, UserRoundCog, Users } from 'lucide-react';
+import { BookOpenCheck, DollarSign, GraduationCap, Mail, Moon, Printer, Presentation, Save, School, ShieldCheck, Sun, UserRoundCog, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -445,6 +445,50 @@ export function PlatformSettingsForm({ initialSettings }: { initialSettings: Pla
               );
             })}
           </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-base">
+            <School className="h-4 w-4" /> Institutional sign-in &amp; sign-up
+          </CardTitle>
+          <CardDescription>
+            Show or hide school/college access options on the public login and registration forms.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <button
+            type="button"
+            aria-pressed={settings.institutionAccessEnabled}
+            onClick={() =>
+              setSettings((current) => ({
+                ...current,
+                institutionAccessEnabled: !current.institutionAccessEnabled,
+              }))
+            }
+            className={
+              settings.institutionAccessEnabled
+                ? 'border-primary bg-primary/10 ring-primary/20 flex w-full items-center justify-between rounded-xl border p-4 text-left ring-2'
+                : 'border-border bg-card/60 hover:border-primary/40 flex w-full items-center justify-between rounded-xl border p-4 text-left transition-colors'
+            }
+          >
+            <span>
+              <span className="text-sm font-semibold">
+                {settings.institutionAccessEnabled
+                  ? 'Enabled — institution options are visible'
+                  : 'Disabled — institution options are hidden'}
+              </span>
+              <span className="text-muted-foreground mt-1 block text-xs leading-5">
+                When enabled, visitors can choose School/College login and Join an Institution during sign-up.
+                When disabled, these entry options are hidden; existing institution accounts and their access are
+                not deleted or changed. Save platform settings to publish the selection.
+              </span>
+            </span>
+            <Badge variant={settings.institutionAccessEnabled ? 'default' : 'outline'}>
+              {settings.institutionAccessEnabled ? 'On' : 'Off'}
+            </Badge>
+          </button>
         </CardContent>
       </Card>
 
