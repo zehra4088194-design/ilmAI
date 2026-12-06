@@ -223,11 +223,14 @@ export async function GET(request: NextRequest) {
           onboarding_step: 0,
         };
         (insertPayload as any).preferred_language = metadataPreferredLanguage || 'en';
-        let { error: insertError } = await supabase.from('profiles').insert(insertPayload);
+        // Signup fallback includes server-managed role/tier/counter columns. Migration 015
+        // denies these to session clients; the OAuth code above has already authenticated this user.
+        const profileWriter = await createAdminClient();
+        let { error: insertError } = await profileWriter.from('profiles').insert(insertPayload);
         if (isMissingAcademicInstitutionColumn(insertError)) {
           delete insertPayload.academic_institution_name;
           delete insertPayload.academic_institution_type;
-          const fallback = await supabase.from('profiles').insert(insertPayload);
+          const fallback = await profileWriter.from('profiles').insert(insertPayload);
           insertError = fallback.error;
         }
         if (insertError) {
@@ -294,7 +297,14 @@ export async function GET(request: NextRequest) {
         }
 
         if (Object.keys(updates).length > 0) {
-          await supabase.from('profiles').update(updates).eq('id', data.user.id);
+          // Role is resolved from the non-admin allowlist above; only this authenticated user's
+          // row can be updated. Other profile fields keep their existing onboarding behavior.
+          const profileWriter = updates.role ? await createAdminClient() : supabase;
+          const { error: profileError } = await profileWriter.from('profiles').update(updates).eq('id', data.user.id);
+          if (profileError) {
+            console.error('[auth/callback] Profile update failed:', profileError);
+            return NextResponse.redirect(`${origin}/login?error=profile_setup_failed`);
+          }
         }
 
         if (metadataAcademicInstitutionName) {
