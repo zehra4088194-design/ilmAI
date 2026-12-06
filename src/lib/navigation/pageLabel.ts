@@ -3,6 +3,9 @@
 // can be scoped to where the person actually is instead of guessing from the message alone.
 const STATIC_PAGE_LABELS: Array<[prefix: string, label: string]> = [
   ['/dashboard', 'Dashboard'],
+  ['/projects/space-exploration', 'Space Exploration'],
+  ['/projects/plants', 'Plants'],
+  ['/projects', 'Projects'],
   ['/study', 'Subjects'],
   ['/lectures', 'Lectures'],
   ['/library', 'Library'],

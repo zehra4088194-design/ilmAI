@@ -4,7 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",
-    "build": "next build",
+    "build": "npm run build:projects && next build",
+    "build:projects": "node scripts/build-project-experiences.mjs",
+    "test:projects": "node scripts/smoke-project-experiences.mjs",
     "start": "next start",
     "lint": "next lint",
     "lint:fix": "next lint --fix",

@@ -16,6 +16,7 @@ export default defineConfig({
       '**/services/**',
       '**/.claude/**',
       'ilm-seo-fix/**',
+      'projects/**',
     ],
   },
   resolve: {

@@ -1,6 +1,10 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 
+/* Each embedded project owns its CSS build. */
+@source not '../../projects';
+@source not '../../public/project-experiences';
+
 @custom-variant dark (&:is(.light-dark *, .dark-dark *, .theme-pink-dark *, .theme-blue-dark *, .theme-paper-dark *, .theme-midnight-dark *, .theme-forest-dark *, .theme-sunset-dark *, .theme-copper-dark *, .theme-ice-dark *));
 
 :root {
