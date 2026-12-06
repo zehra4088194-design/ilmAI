@@ -380,3 +380,69 @@ test('image generation needs a token, an account id and stays behind the gateway
   });
   assert.equal(unauthenticated.status, 401);
 });
+
+for (const [provider, env, payload, expected] of [
+  ['groq', { GROQ_API_KEY: 'fixture' }, { model: 'actual-groq', usage: { prompt_tokens: 9, completion_tokens: 5, total_tokens: 14 } }, [9,5,14,null]],
+  ['gpt', { GPT_API_KEY: 'fixture' }, { model: 'actual-gpt', usage: { prompt_tokens: 9, completion_tokens: 5 } }, [9,5,14,null]],
+  ['deepseek', { DEEPSEEK_API_KEY: 'fixture' }, { model: 'actual-ds', usage: { prompt_tokens: 9, completion_tokens: 5 } }, [9,5,14,null]],
+  ['openrouter', { OPENROUTER_API_KEY: 'fixture' }, { model: 'actual/free-model', usage: { prompt_tokens: 9, completion_tokens: 5, cost: 0 } }, [9,5,14,0]],
+  ['openrouter', { OPENROUTER_API_KEY: 'fixture' }, { model: 'actual/paid-model', usage: { prompt_tokens: 9, completion_tokens: 5, cost: 0.0037 } }, [9,5,14,0.0037]],
+  ['openrouter', { OPENROUTER_API_KEY: 'fixture' }, { model: 'actual/unknown-cost', usage: { prompt_tokens: 9, completion_tokens: 5 } }, [9,5,14,null]],
+]) {
+  test(`${provider}: actual model and usage preserved through key rotation`, async () => {
+    const orig = globalThis.fetch;
+    globalThis.fetch = async () => Response.json({ choices: [{message:{content:'Metered response'}}], ...payload });
+    try {
+      const res = await gateway.fetch(chatRequest(provider), { GATEWAY_SECRET:'test-secret', ...env });
+      const body = await res.json();
+      assert.equal(res.status, 200);
+      assert.equal(body.modelUsed, payload.model);
+      const { promptTokens, completionTokens, totalTokens, costUsd } = body.usage;
+      assert.deepEqual([promptTokens, completionTokens, totalTokens, costUsd], expected);
+    } finally { globalThis.fetch = orig; }
+  });
+}
+
+test('Gemini usage includes thinking tokens and actual modelVersion', async () => {
+  const orig = globalThis.fetch;
+  globalThis.fetch = async () => Response.json({ modelVersion: 'gemini-actual', candidates: [{content:{parts:[{text:'OK'}]}}], usageMetadata:{promptTokenCount:17,candidatesTokenCount:5,thoughtsTokenCount:9,totalTokenCount:31} });
+  try {
+    const response = await gateway.fetch(chatRequest('gemini'), {GATEWAY_SECRET:'test-secret', GEMINI_API_KEY:'fixture'});
+    const body = await response.json();
+    assert.equal(body.modelUsed, 'gemini-actual');
+    assert.deepEqual([body.usage.promptTokens,body.usage.completionTokens,body.usage.totalTokens,body.usage.costUsd],[17,14,31,null]);
+  } finally { globalThis.fetch = orig; }
+});
+test('Anthropic usage includes cache tokens without losing raw breakdown', async () => {
+  const orig = globalThis.fetch;
+  globalThis.fetch = async () => Response.json({ model:'claude-actual',content:[{text:'OK'}],usage:{input_tokens:10,output_tokens:20,cache_creation_input_tokens:5,cache_read_input_tokens:7} });
+  try {
+    const response = await gateway.fetch(chatRequest('claude'), {GATEWAY_SECRET:'test-secret', CLAUDE_API_KEY:'fixture'});
+    const body = await response.json();
+    assert.equal(body.modelUsed, 'claude-actual');
+    assert.deepEqual([body.usage.promptTokens,body.usage.completionTokens,body.usage.totalTokens],[22,20,42]);
+    assert.equal(body.usage.raw.cache_read_input_tokens,7);
+  } finally { globalThis.fetch = orig; }
+});
+test('missing usage is null, not a fabricated zero-cost response', async () => {
+  const orig = globalThis.fetch;
+  globalThis.fetch = async () => Response.json({choices:[{message:{content:'OK'}}]});
+  try { const body = await (await gateway.fetch(chatRequest('groq'), {GATEWAY_SECRET:'test-secret',GROQ_API_KEY:'fixture'})).json(); assert.equal(body.usage,null); }
+  finally { globalThis.fetch = orig; }
+});
+test('fallback preserves the successful actual model and its own cost', async () => {
+  const orig = globalThis.fetch;
+  globalThis.fetch = async (_url,opts) => JSON.parse(opts.body).model === 'openrouter/free' ? new Response('retry', {status:503}) : Response.json({model:'actual-fallback',choices:[{message:{content:'OK'}}],usage:{prompt_tokens:2,completion_tokens:3,cost:0.001}});
+  try { const body = await (await gateway.fetch(chatRequest('openrouter'), {GATEWAY_SECRET:'test-secret',OPENROUTER_API_KEY:'fixture'})).json(); assert.equal(body.modelUsed,'actual-fallback'); assert.equal(body.usage.costUsd,0.001); }
+  finally { globalThis.fetch = orig; }
+});
+
+
+test('retired AI voice cannot mint provider tokens', async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => { throw new Error('Retired voice must not contact a provider'); };
+  try {
+    const response = await gateway.fetch(new Request('http://gateway/live/token', {method:'POST', headers:{Authorization:'Bearer test-secret'},body:'{}'}), {GATEWAY_SECRET:'test-secret',GEMINI_API_KEY:'test-key'});
+    assert.equal(response.status,410);
+  } finally { globalThis.fetch = originalFetch; }
+});

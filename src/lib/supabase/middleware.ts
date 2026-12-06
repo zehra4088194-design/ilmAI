@@ -1,6 +1,7 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 import type { Database } from './database.types';
+import { createServiceClient } from '@/lib/supabase/service';
 
 const ADMIN_EMAILS = (process.env.ADMIN_EMAILS || '')
   .split(',')
@@ -43,10 +44,17 @@ export async function updateSession(request: NextRequest, forwardedHeaders?: Hea
       .single();
 
     if (profile && (profile.subscription_tier !== 'ELITE' || profile.subscription_expires_at !== null)) {
-      await supabase
-        .from('profiles')
-        .update({ subscription_tier: 'ELITE', subscription_expires_at: null })
-        .eq('id', user.id);
+      // Must use the service-role client: migration 015 revokes client UPDATE on subscription_tier /
+      // subscription_expires_at so users cannot upgrade themselves. Only runs for ADMIN_EMAILS accounts.
+      try {
+        const { error } = await createServiceClient()
+          .from('profiles')
+          .update({ subscription_tier: 'ELITE', subscription_expires_at: null })
+          .eq('id', user.id);
+        if (error) throw error;
+      } catch (error) {
+        console.error('[middleware] admin tier self-heal failed:', error instanceof Error ? error.message : error);
+      }
     }
   }
 

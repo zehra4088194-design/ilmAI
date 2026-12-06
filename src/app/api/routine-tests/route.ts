@@ -1,3 +1,4 @@
+import { smartSyllabusEnabled, syllabusRequiredMessage } from '@/lib/syllabus/policy';
 import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient, createClient } from '@/lib/supabase/server';
 import { createNotificationIfEnabled } from '@/lib/notifications/preferences';
@@ -24,6 +25,7 @@ async function canAccessStudent(studentId: string, userId: string) {
 }
 
 export async function GET(req: NextRequest) {
+  if (smartSyllabusEnabled()) return NextResponse.json({error:syllabusRequiredMessage},{status:409});
   const user = await getUser();
   if (!user) return NextResponse.json({ error: 'Login required' }, { status: 401 });
 
@@ -44,6 +46,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  if (smartSyllabusEnabled()) return NextResponse.json({error:syllabusRequiredMessage},{status:409});
   const user = await getUser();
   if (!user) return NextResponse.json({ error: 'Login required' }, { status: 401 });
 

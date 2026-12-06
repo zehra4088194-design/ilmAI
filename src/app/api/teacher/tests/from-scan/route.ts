@@ -1,3 +1,4 @@
+import { smartSyllabusEnabled, syllabusRequiredMessage } from '@/lib/syllabus/policy';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { createServiceClient } from '@/lib/supabase/service';
@@ -9,6 +10,7 @@ function sanitizeQuestion(q: any) {
 }
 
 export async function POST(req: NextRequest) {
+  if (smartSyllabusEnabled()) return NextResponse.json({error:syllabusRequiredMessage},{status:409});
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: 'Login required.' }, { status: 401 });

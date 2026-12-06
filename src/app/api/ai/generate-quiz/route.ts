@@ -30,6 +30,7 @@ export async function POST(req: NextRequest) {
     const {
       subjectId,
       chapterId,
+      syllabusNodeId,
       count = 10,
       mcqCount: requestedMcqCount,
       shortCount: requestedShortCount,
@@ -62,6 +63,7 @@ export async function POST(req: NextRequest) {
     const paper = await generateChapterQuestionPaper({
       subjectId,
       chapterId,
+      syllabusNodeId:typeof syllabusNodeId==='string'?syllabusNodeId:undefined,
       mcqCount: finalCount,
       shortCount,
       longCount,

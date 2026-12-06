@@ -59,6 +59,7 @@ export default async function UpgradePlanPage({
   if (normalized !== 'PRO' && normalized !== 'ELITE') notFound();
   const family: RolePlanFamily | undefined =
     familyParam === 'parent' || familyParam === 'teacher' || familyParam === 'university' ? familyParam : undefined;
+  if (process.env.WALLET_CHARGING_ENABLED === 'true') redirect('/subscription');
   const settings = await getPlatformSettings();
   const requestHeaders = await headers();
   const supabase = await createClient();

@@ -37,10 +37,14 @@ export interface GatewayChatRequest {
   validateResponse?: (text: string) => boolean;
 }
 
+export type { ProviderUsage as GatewayUsage } from './provider-usage';
+import type { ProviderUsage as GatewayUsage } from './provider-usage';
+
 export interface GatewayChatResponse {
   text: string;
   providerUsed: AiProviderId;
   modelUsed: string;
+  usage?: GatewayUsage | null;
   fallbackTriggered?: boolean;
   originalProvider?: AiProviderId;
   error?: string;
@@ -118,7 +122,7 @@ const FALLBACK_PROVIDERS: Record<AiProviderId, AiProviderId[]> = {
  * that still pass strictProvider:true; the flag no longer disables the safety
  * fallback chain.
  */
-export async function gatewayChat({
+async function unmeteredGatewayChat({
   provider,
   tier,
   messages,
@@ -184,6 +188,18 @@ export async function gatewayChat({
   throw new GatewayError('AI gateway failed on all configured providers.', 502, lastError);
 }
 
+export async function gatewayChat(request: GatewayChatRequest): Promise<GatewayChatResponse> {
+  if (process.env.WALLET_TOKEN_METERING_ENABLED === 'true') {
+    const { currentWalletActor } = await import('@/lib/wallet/metering-context');
+    const actor = currentWalletActor();
+    if (actor) {
+      const { meteredTextChat } = await import('@/lib/wallet/text-metering');
+      return meteredTextChat(actor.userId, actor.feature, request, unmeteredGatewayChat);
+    }
+  }
+  return unmeteredGatewayChat(request);
+}
+
 export interface GatewayImageRequest {
   prompt: string;
   steps?: number;
@@ -201,7 +217,15 @@ export interface GatewayImageResponse {
  * token pool. The token never reaches the browser, and the caller sends no
  * provider name, so gatewayFetch skips the chat key-selection block. */
 export async function gatewayImage({ prompt, steps, seed }: GatewayImageRequest): Promise<GatewayImageResponse> {
-  return gatewayFetch('/image', { prompt, steps, seed }) as Promise<GatewayImageResponse>;
+  const generate = () => gatewayFetch('/image', { prompt, steps, seed }) as Promise<GatewayImageResponse>;
+  if (process.env.WALLET_TOKEN_METERING_ENABLED === 'true') {
+    const { meteredUnits } = await import('@/lib/wallet/text-metering');
+    return meteredUnits('image', 1, generate, result => {
+      if (!result.image) throw new GatewayError('No image was returned', 502);
+      return { units: 1, provider: result.providerUsed, model: result.modelUsed };
+    });
+  }
+  return generate();
 }
 
 export async function sendAiMessage(opts: {
@@ -359,16 +383,4 @@ export async function tagQuestionsWithConceptsViaGateway(params: {
     temperature: 0.1,
   });
   return result.text;
-}
-
-export interface LiveVoiceSession {
-  token: string;
-  expireTime: string;
-  newSessionExpireTime: string;
-  model: string;
-  wsUrl: string;
-}
-
-export async function mintLiveVoiceToken(subject?: string): Promise<LiveVoiceSession> {
-  return gatewayFetch('/live/token', { subject }) as Promise<LiveVoiceSession>;
 }

@@ -60,3 +60,8 @@ next-env.d.ts
 # local content-ops drafts (YouTube scripts / external-AI prompts - not part of the app)
 docs/content-ops/youtube-scripts/
 docs/content-ops/minister-report/
+
+/public/project-experiences/
+/projects/*/node_modules/
+/projects/*/.next/
+/projects/*/dist/

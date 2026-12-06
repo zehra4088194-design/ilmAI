@@ -1,3 +1,4 @@
+import { meteredRoute } from '@/lib/wallet/metering-context';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { createServiceClient } from '@/lib/supabase/service';
@@ -36,7 +37,7 @@ async function saveEssayHistory(
   if (error) throw error;
 }
 
-export async function POST(req: NextRequest) {
+async function post(req: NextRequest) {
   try {
     const supabase = await createClient();
     const {
@@ -98,3 +99,5 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ status: 'error', error: 'The essay could not be generated' }, { status: 500 });
   }
 }
+
+export const POST = meteredRoute('ai_essay-writer', post);

@@ -1,3 +1,4 @@
+import { smartSyllabusEnabled, syllabusRequiredMessage } from '@/lib/syllabus/policy';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { createServiceClient } from '@/lib/supabase/service';
@@ -21,6 +22,7 @@ async function readNode(db: ReturnType<typeof createServiceClient>, userId: stri
 }
 
 export async function POST(req: NextRequest) {
+  if (smartSyllabusEnabled()) return NextResponse.json({error:syllabusRequiredMessage},{status:409});
   if (!(await isCurriculumEnabled())) return NextResponse.json({ error: 'Curriculum tests are currently disabled.' }, { status: 404 });
 
   const auth = await createClient();

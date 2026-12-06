@@ -1,3 +1,4 @@
+import { meteredRoute } from '@/lib/wallet/metering-context';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { gatewayChat } from '@/lib/ai/gateway';
@@ -7,7 +8,7 @@ import { isTeacherAuthorized } from '@/lib/teacher/authorization';
 const OPS = new Set(['quiz','assignment','worksheet','weak_topics','report_comment']);
 const LABELS: Record<string,string> = { quiz:'Quiz', assignment:'Assignment', worksheet:'Worksheet', weak_topics:'Weak-topic analysis', report_comment:'Report-card comment' };
 
-export async function POST(req: NextRequest) {
+async function post(req: NextRequest) {
   try {
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
@@ -45,3 +46,5 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: error instanceof Error ? error.message : 'Teacher AI failed.' }, { status: 500 });
   }
 }
+
+export const POST = meteredRoute('teacher_ai', post);

@@ -1,3 +1,4 @@
+import { meteredRoute } from '@/lib/wallet/metering-context';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { gatewayChat } from '@/lib/ai/gateway';
@@ -10,7 +11,7 @@ import type { SubscriptionTier } from '@/types';
 export const runtime = 'nodejs';
 export const maxDuration = 30;
 
-export async function POST(req: NextRequest) {
+async function post(req: NextRequest) {
   try {
     const supabase = await createClient();
     const {
@@ -91,3 +92,5 @@ Return ONLY valid JSON, no extra text:
     return NextResponse.json({ status: 'error', error: 'The schedule could not be generated.' }, { status: 500 });
   }
 }
+
+export const POST = meteredRoute('ai_routine', post);

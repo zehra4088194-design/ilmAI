@@ -1,3 +1,6 @@
+import { smartSyllabusEnabled, syllabusRequiredMessage } from '@/lib/syllabus/policy';
+import { approvedResourcePool, resourceAnalysis } from '@/lib/syllabus/resource-bank';
+import { meteredRoute } from '@/lib/wallet/metering-context';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { gatewayChat } from '@/lib/ai/gateway';
@@ -15,7 +18,7 @@ export const maxDuration = 180;
 
 type Analysis = ResourceAnalysis;
 
-export async function POST(req: NextRequest) {
+async function post(req: NextRequest) {
   try {
     const supabase = await createClient();
     const {
@@ -33,6 +36,11 @@ export async function POST(req: NextRequest) {
         { status: 'error', error: 'File-based tests are available on Pro and Elite.' },
         { status: 403 }
       );
+    }
+    if (smartSyllabusEnabled()) {
+      const bank=await approvedResourcePool(kind,id);
+      if(!bank)return NextResponse.json({status:'error',error:syllabusRequiredMessage},{status:409});
+      return NextResponse.json({status:'success',data:resourceAnalysis(bank.questions),provider:'approved-syllabus',fallbackUsed:false,cached:false});
     }
     const context = await fetchResourceContext(resource);
     const artifactKey = createArtifactKey('resource-analysis', { prompt: 3, kind, id, title: resource.title, context });
@@ -113,3 +121,5 @@ export async function POST(req: NextRequest) {
     );
   }
 }
+
+export const POST = meteredRoute('ai_resource-test_analyze', post);

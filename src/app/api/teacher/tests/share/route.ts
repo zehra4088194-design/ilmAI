@@ -1,3 +1,5 @@
+import { approvedPaper } from '@/lib/syllabus/server';
+import { smartSyllabusEnabled, syllabusRequiredMessage } from '@/lib/syllabus/policy';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { createServiceClient } from '@/lib/supabase/service';
@@ -34,6 +36,7 @@ export async function POST(req: NextRequest) {
   );
   if (!studentIds.length) return NextResponse.json({ error: 'No enrolled students selected.' }, { status: 409 });
 
+  if (smartSyllabusEnabled() && !await approvedPaper(test.paper_snapshot)) return NextResponse.json({error:syllabusRequiredMessage},{status:409});
   const snapshot = test.paper_snapshot || {};
   const questions = [
     ...(snapshot.mcqs || []),

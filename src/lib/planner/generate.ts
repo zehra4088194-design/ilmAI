@@ -89,6 +89,10 @@ function fallbackSessions(input: GenerateStudyPlanInput, weakKeys: string[]) {
 }
 
 export async function generateStudyPlanSessions(db: PlannerDb, input: GenerateStudyPlanInput) {
+  const { withWalletActor } = await import('@/lib/wallet/metering-context');
+  return withWalletActor(input.studentId, 'study_planner', () => generateStudyPlanSessionsRaw(db, input));
+}
+async function generateStudyPlanSessionsRaw(db: PlannerDb, input: GenerateStudyPlanInput) {
   const { data: twin } = await db
     .from('student_digital_twin')
     .select('weaknesses, preferred_study_time')

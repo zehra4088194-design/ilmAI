@@ -1,3 +1,7 @@
+import { approvedResourcePool, resourceSelection } from '@/lib/syllabus/resource-bank';
+import { createApprovedAttempt } from '@/lib/syllabus/attempts';
+import { smartSyllabusEnabled, syllabusRequiredMessage } from '@/lib/syllabus/policy';
+import { meteredRoute } from '@/lib/wallet/metering-context';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { gatewayChat } from '@/lib/ai/gateway';
@@ -44,7 +48,7 @@ function selectRandomPaper(bank: FullTestPaper, counts: { mcq: number; short: nu
   };
 }
 
-export async function POST(req: NextRequest) {
+async function post(req: NextRequest) {
   try {
     const supabase = await createClient();
     const {
@@ -75,6 +79,15 @@ export async function POST(req: NextRequest) {
     const longCount = isMcqOnlySource ? 0 : count(body.counts?.long, 8);
     if (mcqCount + shortCount + longCount === 0) {
       return NextResponse.json({ status: 'error', error: 'Select at least one question.' }, { status: 400 });
+    }
+    if (smartSyllabusEnabled()) {
+      const bank=await approvedResourcePool(kind,body.id);
+      if(!bank)return NextResponse.json({status:'error',error:syllabusRequiredMessage},{status:409});
+      const {selected,shortages}=resourceSelection(bank.questions,{mcq:mcqCount,short:shortCount,long:longCount});
+      if(Object.keys(shortages).length)return NextResponse.json({status:'error',error:'Not enough approved questions. Skipped topics are excluded.',shortages},{status:409});
+      const limit=await checkFileTestLimit(user.id,resource.tier);if(!limit.success)return NextResponse.json({status:'error',error:'File-based test limit reached.'},{status:429});
+      const attempt=await createApprovedAttempt(user.id,bank.binding.book_id,selected,body.id);
+      return NextResponse.json({status:'success',data:{smartSyllabus:true,attemptId:attempt.attemptId,resourceTitle:resource.title,fallbackUsed:false},provider:'approved-syllabus'});
     }
     const context = await fetchResourceContext(resource);
     const artifactKey = createArtifactKey('resource-test', {
@@ -208,3 +221,5 @@ export async function POST(req: NextRequest) {
     );
   }
 }
+
+export const POST = meteredRoute('ai_resource-test_generate', post);

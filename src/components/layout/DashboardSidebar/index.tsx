@@ -71,6 +71,8 @@ const NAV_GROUPS = [
       { icon: CalendarClock, label: 'Smart Planner', href: '/planner/today', badge: 'AI' },
       { icon: BriefcaseBusiness, label: 'Career', href: '/career', badge: 'AI' },
       { icon: BookOpenText, label: 'Quran Class', href: '/quran' },
+      { icon: FlaskConical, label: 'Projects', href: '/projects' },
+      { icon: FileQuestion, label: 'Smart Syllabus', href: '/syllabus' },
       { icon: MessageCircle, label: 'Study Buddies', href: '/student-chat', badge: 'Pro' },
       { icon: MessageCircle, label: 'Messages', href: '/messages' },
       { icon: Phone, label: 'Calls', href: '/calls' },
@@ -167,6 +169,8 @@ const UNIVERSITY_NAV_GROUPS = [
       { icon: Camera, label: 'Scan & Solve', href: '/scan', badge: 'AI' },
       { icon: BriefcaseBusiness, label: 'Career', href: '/career', badge: 'AI' },
       { icon: BookOpenText, label: 'Quran Class', href: '/quran' },
+      { icon: FlaskConical, label: 'Projects', href: '/projects' },
+      { icon: FileQuestion, label: 'Smart Syllabus', href: '/syllabus' },
       { icon: MessageCircle, label: 'Study Buddies', href: '/student-chat', badge: 'Pro' },
       { icon: MessageCircle, label: 'Messages', href: '/messages' },
       { icon: Phone, label: 'Calls', href: '/calls' },
@@ -486,6 +490,30 @@ export function DashboardSidebar({
                 />
                 <span className="flex-1">Test Paper Studio</span>
                 {isActive('/teacher/tests') && <ChevronRight className="h-3 w-3 shrink-0 text-violet-400" />}
+              </Link>
+              <Link
+                href="/syllabus"
+                onClick={() => {
+                  rememberSidebarScroll();
+                  setMobileOpen(false);
+                }}
+                className={cn(
+                  'group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-200',
+                  isActive('/syllabus')
+                    ? 'bg-sidebar-accent text-sidebar-accent-foreground'
+                    : 'text-sidebar-foreground/60 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground'
+                )}
+              >
+                <FileQuestion
+                  className={cn(
+                    'h-4 w-4 shrink-0',
+                    isActive('/syllabus')
+                      ? 'text-violet-400'
+                      : 'text-sidebar-foreground/40 group-hover:text-sidebar-foreground/70'
+                  )}
+                />
+                <span className="flex-1">Smart Syllabus</span>
+                {isActive('/syllabus') && <ChevronRight className="h-3 w-3 shrink-0 text-violet-400" />}
               </Link>
               <Link
                 href="/library"

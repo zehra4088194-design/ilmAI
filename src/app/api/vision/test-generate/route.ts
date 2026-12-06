@@ -1,3 +1,5 @@
+import { smartSyllabusEnabled, syllabusRequiredMessage } from '@/lib/syllabus/policy';
+import { meteredRoute } from '@/lib/wallet/metering-context';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { gatewayChat } from '@/lib/ai/gateway';
@@ -71,7 +73,8 @@ function spread(total: number, weights: number[]) {
  * resource-test generator, gated on the shared AI credit pool. `text` is still accepted for callers
  * that hold the page text themselves.
  */
-export async function POST(req: NextRequest) {
+async function post(req: NextRequest) {
+  if (smartSyllabusEnabled()) return NextResponse.json({error:syllabusRequiredMessage},{status:409});
   try {
     const supabase = await createClient();
     const {
@@ -232,3 +235,5 @@ export async function POST(req: NextRequest) {
     );
   }
 }
+
+export const POST = meteredRoute('vision_test-generate', post);

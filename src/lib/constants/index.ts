@@ -126,7 +126,6 @@ export const SUBSCRIPTION_PLANS = {
     features: [
       '15 shared AI tool uses/day',
       'Offline mode',
-      'Live Voice Call coming soon',
       'Priority AI routing when capacity is available',
       'Printed scan: 1 shared AI credit',
       'Handwritten scan: 3 shared AI credits',

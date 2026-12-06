@@ -8,6 +8,7 @@ import {
 } from '@/lib/payments';
 import { createClient } from '@/lib/supabase/server';
 import { getSiteUrl } from '@/lib/utils/siteUrl';
+import { findCheckoutPlan, resolveCheckoutPlan, type CheckoutPlan } from '@/lib/wallet';
 
 export async function POST(req: NextRequest) {
   let checkoutContext: { tier?: string; billingCycle?: string; region?: PaymentRegion; planFamily?: string } = {};
@@ -29,7 +30,20 @@ export async function POST(req: NextRequest) {
       billingCycle?: 'monthly' | 'annual' | 'one_time';
       provider?: 'paddle' | 'paypro';
       planFamily?: 'parent' | 'teacher' | 'university';
+      /** Wallet plan id, e.g. from https://<study>/checkout?plan=student-pro-monthly (ilmai.online pricing page). */
+      planId?: string;
     };
+    let walletPlan: CheckoutPlan | null = null;
+    if (typeof body.planId === 'string' && body.planId) {
+      try {
+        walletPlan = await resolveCheckoutPlan(body.planId);
+      } catch (planError) {
+        return NextResponse.json({ status: 'error', error: planError instanceof Error ? planError.message : 'Invalid plan selected' }, { status: 400 });
+      }
+      body.tier = walletPlan.tier;
+      body.billingCycle = walletPlan.cycle;
+      body.planFamily = walletPlan.family === 'student' ? undefined : walletPlan.family;
+    }
     const { tier } = body;
     const planFamily = body.planFamily === 'parent' || body.planFamily === 'teacher' || body.planFamily === 'university'
       ? body.planFamily
@@ -67,6 +81,11 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // Wallet prices are authoritative during the shared-billing rollout. Only the explicit
+    // rollback flag allows old tier/cycle clients to use the legacy price settings.
+    if (!walletPlan && process.env.WALLET_BILLING_ENABLED !== 'false') {
+      walletPlan = await findCheckoutPlan({ family: planFamily ?? 'student', tier, cycle: billingCycle });
+    }
     const provider = getPaymentProvider(region);
     const appUrl = getSiteUrl();
     const session = await provider.createCheckout({
@@ -75,6 +94,8 @@ export async function POST(req: NextRequest) {
       tier,
       billingCycle,
       planFamily,
+      planId: walletPlan?.plan.id,
+      amountUsd: walletPlan?.price.amount,
       region,
       currency,
       successUrl: `${appUrl}/subscription?success=true`,

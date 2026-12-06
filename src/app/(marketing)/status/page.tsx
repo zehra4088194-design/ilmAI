@@ -35,7 +35,6 @@ export default function StatusPage() {
           title: 'Known failure patterns',
           bullets: [
             'Slow responses are usually caused by heavy AI load or an unstable network.',
-            'Voice session issues are often related to browser microphone permissions.',
             'Payment confirmation delays can sometimes be caused by payment-network synchronization.',
           ],
         },

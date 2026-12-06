@@ -1,0 +1,4 @@
+@import '../app/globals.css';
+@source "../src/features/life-zoom";
+:root { --lz-urdu-font: 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', serif; }
+#root { width: 100%; min-height: 100dvh; }

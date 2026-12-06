@@ -1,3 +1,5 @@
+import { smartSyllabusEnabled, syllabusRequiredMessage } from '@/lib/syllabus/policy';
+import { meteredRoute } from '@/lib/wallet/metering-context';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { createServiceClient } from '@/lib/supabase/service';
@@ -31,7 +33,8 @@ async function saveFullTestHistory(userId: string, title: string, paper: FullTes
   if (error) throw error;
 }
 
-export async function POST(req: NextRequest) {
+async function post(req: NextRequest) {
+  if (smartSyllabusEnabled()) return NextResponse.json({error:syllabusRequiredMessage},{status:409});
   try {
     const supabase = await createClient();
     const {
@@ -128,3 +131,5 @@ Return ONLY valid JSON, no markdown, no extra text:
     );
   }
 }
+
+export const POST = meteredRoute('ai_full-test', post);

@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { getSignupSteps } from './index';
 
 describe('signup step order', () => {
+  it('offers independent teacher signup without class or institution selection', () => {
+    expect(getSignupSteps('independent-teacher').map(step => step.id)).toEqual(['identity', 'account']);
+  });
   it('keeps school/college student signup to identity, account, and class only', () => {
     expect(getSignupSteps('school-college').map((step) => step.id)).toEqual([
       'identity',

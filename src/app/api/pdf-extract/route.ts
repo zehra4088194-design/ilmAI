@@ -1,3 +1,4 @@
+import { meteredRoute } from '@/lib/wallet/metering-context';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { checkOcrCredits, consumeOcrCredits } from '@/lib/rate-limit';
@@ -11,7 +12,7 @@ function isPdfFile(file: File) {
   return file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
 }
 
-export async function POST(req: NextRequest) {
+async function post(req: NextRequest) {
   try {
     const supabase = await createClient();
     const {
@@ -87,3 +88,5 @@ export async function POST(req: NextRequest) {
     );
   }
 }
+
+export const POST = meteredRoute('pdf-extract', post);

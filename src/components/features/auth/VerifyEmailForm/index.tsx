@@ -88,6 +88,7 @@ export function VerifyEmailForm() {
     const fallbackDestination =
       role === 'parent'
         ? '/parent'
+        : role === 'teacher' && !metadata.signup_institution_id ? '/teacher'
         : educationLevel === 'university'
           ? '/onboarding/complete-profile'
           : '/dashboard';

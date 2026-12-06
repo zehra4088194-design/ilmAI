@@ -1,3 +1,4 @@
+import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { Check, Crown, Sparkles, Users } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -15,6 +16,7 @@ export const metadata = { title: 'Parent Plans | ilm AI' };
  * system (profiles.subscription_tier on the PARENT's own row, gated independently).
  */
 export default async function ParentPricingPage() {
+  if (process.env.WALLET_CHARGING_ENABLED === 'true') redirect('/subscription');
   const settings = await getPlatformSettings();
   const { parentPlans } = settings;
   const paidPkr = convertUsdToPkr(parentPlans.paid.priceUsdMonthly, settings);

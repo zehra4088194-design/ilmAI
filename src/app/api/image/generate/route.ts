@@ -1,3 +1,4 @@
+import { meteredRoute } from '@/lib/wallet/metering-context';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { GatewayError, gatewayImage } from '@/lib/ai/gateway';
@@ -10,7 +11,7 @@ export const runtime = 'nodejs';
 // from the gateway rather than a bug in the student's prompt.
 const GATEWAY_MESSAGE = 'The image service is unavailable right now. Try again in a little while.';
 
-export async function POST(req: NextRequest) {
+async function post(req: NextRequest) {
   try {
     const supabase = await createClient();
     const {
@@ -47,3 +48,5 @@ export async function POST(req: NextRequest) {
     );
   }
 }
+
+export const POST = meteredRoute('image_generate', post);

@@ -1,7 +1,9 @@
+import { smartSyllabusEnabled, syllabusRequiredMessage } from '@/lib/syllabus/policy';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { createServiceClient } from '@/lib/supabase/service';
-import { getResourceForProcessing } from '@/lib/resources/server';
+import { approvedResourcePool } from '@/lib/syllabus/resource-bank';
+import { getResourceForProcessing, getProtectedResource } from '@/lib/resources/server';
 import type { ProtectedResourceKind } from '@/lib/resources/server';
 import { filterHighQualitySourceMcqs, shuffleSourceQuestions } from '@/lib/resources/source-fallback';
 import { queueResourceContextProcessing } from '@/lib/resources/processing';
@@ -54,6 +56,17 @@ export async function GET(req: NextRequest) {
   if (!KINDS.has(kind) || !id)
     return NextResponse.json({ status: 'error', error: 'The resource reference is invalid' }, { status: 400 });
 
+  if (smartSyllabusEnabled()) {
+    try {
+      const resource = await getProtectedResource(user.id, kind, id, 'light');
+      if (!resource) return NextResponse.json({status:'error',error:'The resource was not found.'},{status:404});
+      if (resource.tier === 'FREE') return NextResponse.json({status:'error',error:'Chapter MCQs are available on PRO and ELITE plans.'},{status:403});
+      const bank = await approvedResourcePool(kind,id);
+      if (!bank) return NextResponse.json({status:'error',error:syllabusRequiredMessage},{status:409});
+      const questions=shuffleSourceQuestions(bank.questions.filter(q=>q.question_type==='mcq').map(q=>({q:q.question_text,opts:q.options,correct:q.correct_index!,exp:q.explanation,syllabusQuestionId:q.id}))).slice(0,30);
+      return NextResponse.json({status:'success',data:{questions,approvedBank:true}});
+    } catch { return NextResponse.json({status:'error',error:'Approved questions could not be loaded.'},{status:503}); }
+  }
   const resource = await getResourceForProcessing(kind, id);
   if (!resource) return NextResponse.json({ status: 'error', error: 'The resource was not found.' }, { status: 404 });
   // resource_mcq_sets now lives in the standalone question-bank project (service-role

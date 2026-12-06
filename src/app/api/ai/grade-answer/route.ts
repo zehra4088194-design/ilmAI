@@ -1,3 +1,4 @@
+import { meteredRoute } from '@/lib/wallet/metering-context';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { gatewayChat, type AiProviderId } from '@/lib/ai/gateway';
@@ -7,7 +8,7 @@ import { getPlatformSettings } from '@/lib/platform-settings/server';
 import { getAdminAiProvider } from '@/lib/platform-settings/shared';
 
 export const runtime = 'nodejs';
-export async function POST(req: NextRequest) {
+async function post(req: NextRequest) {
   try {
     const supabase = await createClient();
     const {
@@ -75,3 +76,5 @@ Each "improvements" array item should be one concise sentence (plain text, no ma
     return NextResponse.json({ status: 'error', error: 'Grading failed' }, { status: 500 });
   }
 }
+
+export const POST = meteredRoute('ai_grade-answer', post);

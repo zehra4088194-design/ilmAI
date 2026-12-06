@@ -1,3 +1,4 @@
+import { meteredRoute } from '@/lib/wallet/metering-context';
 import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient, createClient } from '@/lib/supabase/server';
 import { createServiceClient } from '@/lib/supabase/service';
@@ -225,7 +226,7 @@ export async function GET(req: NextRequest) {
   return NextResponse.json({ messages });
 }
 
-export async function POST(req: NextRequest) {
+async function post(req: NextRequest) {
   const user = await getUser();
   if (!user) return NextResponse.json({ error: 'Login required' }, { status: 401 });
 
@@ -336,3 +337,5 @@ export async function PATCH(req: NextRequest) {
   if (error) return NextResponse.json({ error: 'The read status could not be updated.' }, { status: 500 });
   return NextResponse.json({ status: 'success' });
 }
+
+export const POST = meteredRoute('student-chat_messages', post);

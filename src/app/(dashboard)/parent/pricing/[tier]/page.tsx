@@ -1,4 +1,4 @@
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { getPlatformSettings } from '@/lib/platform-settings/server';
 import { convertUsdToPkr } from '@/lib/platform-settings/shared';
 import { calculateTransactionFee } from '@/lib/constants';
@@ -12,6 +12,7 @@ export default async function ParentPricingCheckoutPage({ params }: { params: Pr
   const { tier } = await params;
   if (tier !== 'paid' && tier !== 'elite') notFound();
 
+  if (process.env.WALLET_CHARGING_ENABLED === 'true') redirect('/subscription');
   const settings = await getPlatformSettings();
   const plan = settings.parentPlans[tier];
   const pkrPrice = convertUsdToPkr(plan.priceUsdMonthly, settings);

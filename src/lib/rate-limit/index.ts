@@ -1,6 +1,14 @@
 import type { SubscriptionTier } from '@/types';
+import { currentWalletActor, usageMeteringEnabled } from '@/lib/wallet/metering-context';
 import { createServiceClient } from '@/lib/supabase/service';
 import { getPlatformSettings } from '@/lib/platform-settings/server';
+import {
+  shouldUseWallet,
+  walletCheckStudyCredits,
+  walletChargeStudyCredits,
+  walletLegacyFallbackEnabled,
+  ensureWallet,
+} from '@/lib/wallet';
 import {
   DEFAULT_PLATFORM_SETTINGS,
   getPlanFromSettings,
@@ -349,6 +357,7 @@ export function getLimitExceededMessage(tier: SubscriptionTier, featureLabel = '
 }
 
 export async function getConfiguredLimitExceededMessage(tier: SubscriptionTier, featureLabel = 'AI tool') {
+  if (usageMeteringEnabled()) return `Your shared AI balance is insufficient for ${featureLabel}. Check your wallet or plan.`;
   const settings = await getPlatformSettings();
   const pro = getPlanFromSettings(settings, 'PRO');
   const elite = getPlanFromSettings(settings, 'ELITE');
@@ -413,14 +422,62 @@ function buildSharedAiWindows(userId: string, tier: SubscriptionTier, plan: Plat
   ];
 }
 
+// Wallet charging (shared credits wallet) sits in front of the legacy Redis windows.
+// WALLET_CHARGING_ENABLED=false (default) -> legacy behaviour unchanged. Institution-sponsored users always stay legacy.
+// If the wallet errors and WALLET_FALLBACK_TO_LEGACY is not 'false', the legacy limits are used instead of blocking users.
+async function walletOrLegacy<T>(userId: string, viaWallet: () => Promise<T>, viaLegacy: () => Promise<T>): Promise<T> {
+  let wallet = false;
+  try {
+    wallet = await shouldUseWallet(userId);
+  } catch (error) {
+    if (!walletLegacyFallbackEnabled()) throw error;
+    console.warn('[wallet] eligibility check failed, using legacy limits:', error instanceof Error ? error.message : error);
+  }
+  if (!wallet) return viaLegacy();
+  try {
+    return await viaWallet();
+  } catch (error) {
+    if (!walletLegacyFallbackEnabled()) throw error;
+    console.warn('[wallet] wallet path failed, using legacy limits:', error instanceof Error ? error.message : error);
+    return viaLegacy();
+  }
+}
+
 async function checkSharedAiLimit(userId: string, tier: SubscriptionTier, featureKey = 'general') {
-  const plan = await getConfiguredPlan(tier);
-  return inspectStoredWindows(buildSharedAiWindows(userId, tier, plan), getAiCreditCost(featureKey));
+  return walletOrLegacy<QuotaResult>(
+    userId,
+    async () => {
+      if (!usageMeteringEnabled()) return walletCheckStudyCredits(userId, getAiCreditCost(featureKey));
+      if (currentWalletActor()?.userId !== userId) throw new Error('Missing authenticated usage scope');
+      const b = await ensureWallet(userId);
+      return {success: !b.frozen && b.available > 0, remaining:b.available,reset:b.periodEnd ? Date.parse(b.periodEnd) : Date.now()+DAY_MS};
+    },
+    async () => {
+      const plan = await getConfiguredPlan(tier);
+      return inspectStoredWindows(buildSharedAiWindows(userId, tier, plan), getAiCreditCost(featureKey));
+    }
+  );
 }
 
 async function consumeSharedAiCredits(userId: string, tier: SubscriptionTier, featureKey = 'general') {
-  const plan = await getConfiguredPlan(tier);
-  return consumeStoredWindows(buildSharedAiWindows(userId, tier, plan), getAiCreditCost(featureKey));
+  return walletOrLegacy<QuotaResult>(
+    userId,
+    async () => {
+      if (usageMeteringEnabled()) {
+        if (currentWalletActor()?.userId !== userId) throw new Error('Missing authenticated usage scope');
+        const after = await ensureWallet(userId);
+        return {success:true, remaining:after.available,reset:after.periodEnd ? Date.parse(after.periodEnd) : Date.now()+DAY_MS};
+      }
+      const outcome = await walletChargeStudyCredits(userId, featureKey, getAiCreditCost(featureKey));
+      if (!outcome.charged) console.warn('[wallet] charge skipped:', outcome.reason, featureKey);
+      const after = await ensureWallet(userId);
+      return { success: outcome.charged, remaining: after.available, reset: after.periodEnd ? Date.parse(after.periodEnd) : Date.now() + DAY_MS };
+    },
+    async () => {
+      const plan = await getConfiguredPlan(tier);
+      return consumeStoredWindows(buildSharedAiWindows(userId, tier, plan), getAiCreditCost(featureKey));
+    }
+  );
 }
 
 export async function checkAiSideChatLimit(userId: string, tier: SubscriptionTier) {
@@ -456,6 +513,25 @@ export function summarizeAiCreditWindows(tier: SubscriptionTier, windows: RedisQ
 }
 
 export async function getAiCreditStatus(userId: string, tier: SubscriptionTier) {
+  try {
+    if (await shouldUseWallet(userId)) {
+      const balances = await ensureWallet(userId);
+      return {
+        tier,
+        period: tier === 'FREE' ? ('day' as const) : ('month' as const),
+        used: 0,
+        remaining: balances.available,
+        limit: balances.available,
+        reset: balances.periodEnd ? Date.parse(balances.periodEnd) : 0,
+        daily: null,
+        costs: usageMeteringEnabled() ? {} : AI_CREDIT_COSTS,
+        wallet: balances,
+      };
+    }
+  } catch (error) {
+    if (!walletLegacyFallbackEnabled()) throw error;
+    console.warn('[wallet] status failed, using legacy limits:', error instanceof Error ? error.message : error);
+  }
   const plan = await getConfiguredPlan(tier);
   const windows = buildSharedAiWindows(userId, tier, plan);
   const counts = await Promise.all(
@@ -489,7 +565,7 @@ export async function checkOcrCredits(
 ) {
   const featureKey = mode === 'handwritten' ? 'ocr_handwritten' : 'ocr_printed';
   const result = await checkAiToolLimit(userId, tier, featureKey);
-  return { ...result, creditCost: getAiCreditCost(featureKey) };
+  return { ...result, creditCost: currentWalletActor()?.chargedCredits ?? getAiCreditCost(featureKey) };
 }
 
 export async function consumeOcrCredits(
@@ -499,7 +575,7 @@ export async function consumeOcrCredits(
 ) {
   const featureKey = mode === 'handwritten' ? 'ocr_handwritten' : 'ocr_printed';
   const result = await consumeSharedAiCredits(userId, tier, featureKey);
-  return { ...result, creditCost: getAiCreditCost(featureKey) };
+  return { ...result, creditCost: currentWalletActor()?.chargedCredits ?? getAiCreditCost(featureKey) };
 }
 
 // Presentation Builder is fully credit-gated: the shared AI credit pool (checked

@@ -47,13 +47,19 @@ async function resolveCheckoutPricing(params: CreateCheckoutParams) {
   const family = params.planFamily || 'student';
   const productId = PRODUCT_IDS[family][params.tier];
   if (!productId) throw new Error(`Missing Paddle product id for ${family} ${params.tier}`);
-  const settings = await getPlatformSettings();
   const pricingCycle = params.billingCycle === 'one_time' ? 'monthly' : params.billingCycle;
-  const planAmountUsd = resolvePlanAmountUsd(settings, {
-    tier: params.tier,
-    billingCycle: pricingCycle,
-    planFamily: params.planFamily,
-  });
+  if (params.planId && (!Number.isFinite(params.amountUsd) || !(Number(params.amountUsd) > 0))) {
+    throw new Error('The selected wallet plan has no valid checkout price');
+  }
+  // Wallet plan price (set in Admin > Billing plans) wins; legacy platform_settings is the fallback.
+  const planAmountUsd =
+    typeof params.amountUsd === 'number' && params.amountUsd > 0
+      ? params.amountUsd
+      : resolvePlanAmountUsd(await getPlatformSettings(), {
+          tier: params.tier,
+          billingCycle: pricingCycle,
+          planFamily: params.planFamily,
+        });
   const amountUsd = planAmountUsd + calculateTransactionFee(planAmountUsd, 'USD');
   if (!(amountUsd > 0))
     throw new Error(`Invalid resolved amount for ${family} ${params.tier} (${params.billingCycle})`);
@@ -121,6 +127,7 @@ export const paddleProvider: PaymentProvider = {
             tier: params.tier,
             billing_cycle: params.billingCycle,
             plan_family: family,
+            plan_id: params.planId,
             region: params.region,
             currency: params.currency,
             success_url: params.successUrl,

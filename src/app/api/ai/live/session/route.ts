@@ -1,14 +1,6 @@
 import { NextResponse } from 'next/server';
 
-export const runtime = 'nodejs';
-export const maxDuration = 10;
-
+/** Retired: human-to-human LiveKit calling is separate. */
 export async function POST() {
-  return NextResponse.json(
-    {
-      status: 'error',
-      error: 'Live Voice Call is coming soon and will unlock here when the production flow is ready.',
-    },
-    { status: 503 },
-  );
+  return NextResponse.json({ error: 'AI live voice has been discontinued.' }, { status: 410 });
 }

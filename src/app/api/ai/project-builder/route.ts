@@ -1,3 +1,4 @@
+import { meteredRoute } from '@/lib/wallet/metering-context';
 import { NextRequest, NextResponse } from 'next/server';
 import { gatewayChat, GatewayError } from '@/lib/ai/gateway';
 import { createClient } from '@/lib/supabase/server';
@@ -54,7 +55,7 @@ function parseProjectContent(text: string): ProjectContent {
   return generated;
 }
 
-export async function POST(req: NextRequest) {
+async function post(req: NextRequest) {
   try {
     const supabase = await createClient();
     const {
@@ -154,3 +155,4 @@ Do not add markdown fences.`,
     return NextResponse.json({ status: 'error', error: 'The project could not be generated. Please try again.' }, { status: 500 });
   }
 }
+export const POST = meteredRoute('ai_project-builder', post);
