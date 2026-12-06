@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@/lib/supabase/server';
+import { createClient, createAdminClient } from '@/lib/supabase/server';
+import { newDeletionCode, deletionCodeHash } from '@/lib/auth/deletion-code';
+import { checkDailyLimit } from '@/lib/rate-limit';
 import { sendEmail } from '@/lib/email/send';
 
-// Generate a 6-digit OTP
-function generateOTP(): string {
-  return Math.floor(100000 + Math.random() * 900000).toString();
+function escapeHtml(value: string) {
+  const entities: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  return value.replace(/[&<>"']/g, (ch) => entities[ch] || ch);
 }
 
 // Send email via Brevo — same transport as every other transactional email in the app
@@ -34,7 +36,7 @@ async function sendDeletionEmail(email: string, otp: string, fullName: string): 
                 <h1>Account Deletion Request</h1>
               </div>
               <div class="content">
-                <p>Hi ${fullName},</p>
+                <p>Hi ${escapeHtml(fullName)},</p>
                 <p>We received a request to delete your ilm AI account. To confirm this action, please use the verification code below:</p>
 
                 <div class="otp-box">
@@ -79,16 +81,23 @@ The ilm AI Team
   });
 }
 
-export async function POST(request: NextRequest) {
+export async function POST(_request: NextRequest) {
   try {
     const supabase = await createClient();
     const {
-      data: { user },
+      data: { user }, error: authError,
     } = await supabase.auth.getUser();
 
-    if (!user) {
+    if (authError || !user) {
       return NextResponse.json({ status: 'error', error: 'Not authenticated' }, { status: 401 });
     }
+
+    if (!user.email || !user.email_confirmed_at) {
+      return NextResponse.json({ status: 'error', error: 'Verify your email address before requesting deletion.' }, { status: 400 });
+    }
+    const limit = await checkDailyLimit(user.id, 'ai_tool:account_deletion_request', 5);
+    if (!limit.success) return NextResponse.json({ status: 'error', error: 'Too many deletion requests. Please try again later.' }, { status: 429 });
+    const admin = await createAdminClient();
 
     // Get user profile for full name
     const { data: profile, error: profileError } = await supabase
@@ -105,16 +114,18 @@ export async function POST(request: NextRequest) {
     }
 
     // Generate OTP
-    const otp = generateOTP();
+    const otp = newDeletionCode();
     const expiresAt = new Date(Date.now() + 15 * 60 * 1000); // 15 minutes from now
 
-    // Store OTP in database (upsert - replace if already exists)
-    const { error: dbError } = await supabase
+    // Store only a server-keyed digest, using the service role after verifying the caller.
+    const digest = deletionCodeHash(user.id, otp, expiresAt.toISOString());
+    const { error: dbError } = await admin
       .from('account_deletion_requests')
       .upsert(
         {
           user_id: user.id,
-          otp,
+          otp: digest,
+          created_at: new Date().toISOString(),
           expires_at: expiresAt.toISOString(),
         },
         { onConflict: 'user_id' }
@@ -130,11 +141,11 @@ export async function POST(request: NextRequest) {
 
     // Send email
     try {
-      await sendDeletionEmail(user.email || '', otp, profile.full_name || 'User');
+      await sendDeletionEmail(user.email, otp, profile.full_name || 'User');
     } catch (emailError) {
       console.error('Email error:', emailError);
       // Clean up the database record if email fails
-      await supabase.from('account_deletion_requests').delete().eq('user_id', user.id);
+      await admin.from('account_deletion_requests').delete().eq('user_id', user.id).eq('otp', digest);
 
       return NextResponse.json(
         { status: 'error', error: 'Could not send confirmation email. Please try again.' },
