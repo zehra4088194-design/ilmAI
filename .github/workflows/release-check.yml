@@ -16,7 +16,7 @@ concurrency:
 jobs:
   validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     env:
       NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
       NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-anon-placeholder
@@ -53,3 +53,26 @@ jobs:
 
       - name: Run tests
         run: npm test -- --run
+
+      - name: Test AI gateway
+        run: npm run test:gateway
+
+      - name: Build project experiences and Study app
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
+        run: npm run build
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Smoke-test project experiences
+        run: npm run test:projects
+
+      - name: Verify Smart Syllabus SQL on disposable PostgreSQL
+        run: |
+          docker run -d --name syllabus-check -e POSTGRES_PASSWORD=ci-only postgres:17
+          trap 'docker rm -f syllabus-check >/dev/null 2>&1 || true' EXIT
+          for i in $(seq 1 60); do docker exec syllabus-check pg_isready -U postgres && break; sleep 1; done
+          docker exec -i syllabus-check psql -U postgres -v ON_ERROR_STOP=1 < database/migrations/verification/025_smart_syllabus_fixture.sql
+          docker exec -i syllabus-check psql -U postgres -v ON_ERROR_STOP=1 < database/migrations/025_smart_syllabus.sql
+          docker exec -i syllabus-check psql -U postgres -v ON_ERROR_STOP=1 < database/migrations/verification/025_smart_syllabus_assertions.sql
