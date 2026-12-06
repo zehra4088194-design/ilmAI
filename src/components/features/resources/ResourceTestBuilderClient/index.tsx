@@ -43,7 +43,7 @@ export function ResourceTestBuilderClient({ kind, resourceId }: { kind: Protecte
         if (cancelled) return;
         if (!response.ok || json.status === 'error') throw new Error(json.error || 'The file could not be analyzed.');
         setAnalysis(json.data);
-        setAnalysisLabel(json.fallbackUsed ? 'Source-grounded analysis' : 'Content analysis');
+        setAnalysisLabel(json.provider === 'approved-syllabus' ? 'Approved syllabus questions' : json.fallbackUsed ? 'Source-grounded analysis' : 'Content analysis');
         if (json.fallbackUsed) toast.info('The content analysis was completed using the available source material.');
         setCounts({
           mcq: Math.min(30, json.data.available.mcq),
@@ -75,6 +75,10 @@ export function ResourceTestBuilderClient({ kind, resourceId }: { kind: Protecte
       });
       const json = await response.json();
       if (!response.ok || json.status === 'error') throw new Error(json.error || 'The test could not be generated.');
+      if (json.data.smartSyllabus && typeof json.data.attemptId === 'string') {
+        router.push('/syllabus?attemptId=' + encodeURIComponent(json.data.attemptId));
+        return;
+      }
       window.sessionStorage.setItem('ilm-ai-resource-test', JSON.stringify(json.data));
       if (json.data.fallbackUsed) toast.info('Your test was completed using the available source content.');
       router.push('/full-test?source=resource');

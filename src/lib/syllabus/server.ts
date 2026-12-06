@@ -23,3 +23,9 @@ export async function approvedPaper(snapshot:any){
  if(error||data?.length!==new Set(ids).size)return false;const byId=new Map<string,any>(data.map((q:any)=>[q.id,q]));
  return items.every(q=>{const active=byId.get(q.syllabusQuestionId);return active&&active.question_text===q.q&&(active.question_type==='mcq'?JSON.stringify(active.options)===JSON.stringify(q.opts)&&active.correct_index===q.correct:active.model_answer===q.modelAnswer&&active.marks===q.marks);});
 }
+
+/** Display chapters and siblings in upload order, rather than lexical chapter-10 before chapter-2. */
+export function orderedSyllabusTree<T extends {id:string;parent_id:string|null;sort_order:number}>(rows:T[]):T[]{
+ const children=new Map<string|null,T[]>();for(const row of rows){const siblings=children.get(row.parent_id)??[];siblings.push(row);children.set(row.parent_id,siblings);}
+ const result:T[]=[],seen=new Set<string>();const visit=(parent:string|null)=>{for(const row of (children.get(parent)??[]).sort((a,b)=>a.sort_order-b.sort_order||a.id.localeCompare(b.id))){if(seen.has(row.id))continue;seen.add(row.id);result.push(row);visit(row.id);}};visit(null);return result;
+}

@@ -1,3 +1,5 @@
+import { smartSyllabusEnabled } from '@/lib/syllabus/policy';
+import { resourceBinding } from '@/lib/syllabus/resource-bank';
 import { createServiceClient } from '@/lib/supabase/service';
 import { fetchResourceContext, getResourceForProcessing, type ProtectedResourceKind } from '@/lib/resources/server';
 import { buildResourceSourceTest } from '@/lib/resources/source-fallback';
@@ -11,6 +13,7 @@ async function persistResourceMcqs(
   context: string,
   contentProfile: ContentProfile | null = null
 ) {
+  if (smartSyllabusEnabled() && await resourceBinding(kind,resourceId)) return; // Canonical bank replaces old derived questions.
   const paper = buildResourceSourceTest(title, context, { mcq: 100, short: 50, long: 20 });
   const questions = paper.mcqs.slice(0, 100);
   const shortQuestions = paper.shortQs.slice(0, 50);

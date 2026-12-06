@@ -1,3 +1,5 @@
+import { smartSyllabusEnabled, syllabusRequiredMessage } from '@/lib/syllabus/policy';
+import { approvedResourcePool, resourceAnalysis } from '@/lib/syllabus/resource-bank';
 import { meteredRoute } from '@/lib/wallet/metering-context';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
@@ -34,6 +36,11 @@ async function post(req: NextRequest) {
         { status: 'error', error: 'File-based tests are available on Pro and Elite.' },
         { status: 403 }
       );
+    }
+    if (smartSyllabusEnabled()) {
+      const bank=await approvedResourcePool(kind,id);
+      if(!bank)return NextResponse.json({status:'error',error:syllabusRequiredMessage},{status:409});
+      return NextResponse.json({status:'success',data:resourceAnalysis(bank.questions),provider:'approved-syllabus',fallbackUsed:false,cached:false});
     }
     const context = await fetchResourceContext(resource);
     const artifactKey = createArtifactKey('resource-analysis', { prompt: 3, kind, id, title: resource.title, context });
