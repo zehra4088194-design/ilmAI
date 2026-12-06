@@ -3,6 +3,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { enforceOnboarding } from '@/lib/supabase/enforceOnboarding';
 import { updateSession } from '@/lib/supabase/middleware';
 import { matchesRoutePrefix } from '@/lib/navigation/route-prefix';
+import { getProjectForDocument, PROJECT_DOCUMENT_CSP } from '@/lib/projects/catalog';
 import { resolveSchoolRole, schoolAdminHomeForRole } from '@/lib/school-erp/access';
 import { resolveCollegeRole, collegeAdminHomeForRole } from '@/lib/college-erp/access';
 import {
@@ -16,6 +17,7 @@ import { getRequestSiteUrl } from '@/lib/utils/siteUrl';
 const AUTH_ROUTES = ['/login', '/register', '/forgot-password'];
 const PROTECTED_PREFIXES = [
   '/dashboard',
+  '/projects',
   '/study',
   '/practice',
   '/ai-tutor',
@@ -112,12 +114,17 @@ function buildContentSecurityPolicy(nonce: string) {
 }
 
 export async function middleware(request: NextRequest) {
+  const projectDocument = getProjectForDocument(request.nextUrl.pathname);
   const nonce = crypto.randomUUID().replace(/-/g, '');
-  const contentSecurityPolicy = buildContentSecurityPolicy(nonce);
+  const contentSecurityPolicy = projectDocument ? PROJECT_DOCUMENT_CSP : buildContentSecurityPolicy(nonce);
   // Assigned once updateSession() runs; its response carries any freshly rotated session cookies.
   let sessionResponse: NextResponse | null = null;
   const secure = <T extends NextResponse>(response: T) => {
     response.headers.set('Content-Security-Policy', contentSecurityPolicy);
+    if (projectDocument) {
+      response.headers.set('X-Frame-Options', 'SAMEORIGIN');
+      response.headers.set('Cache-Control', 'private, no-store');
+    }
     // supabase-js rotates the access token partway through a session and the replacement
     // cookies exist only on the response updateSession() built. Each redirect branch below
     // constructs a new response, so without this copy the rotated token is dropped and the
@@ -176,6 +183,14 @@ export async function middleware(request: NextRequest) {
   else forwardedHeaders.delete(PLAY_CONSUMPTION_ONLY_HEADER);
   const { user, response, supabase } = await updateSession(request, forwardedHeaders);
   sessionResponse = response;
+
+  // Reuse the Study session for the exact two static documents. JS/CSS are public build assets.
+  if (projectDocument) {
+    if (!user) return secure(NextResponse.redirect(`${origin}/login?redirect=${encodeURIComponent(projectDocument.href)}`));
+    const onboardingRedirect = await enforceOnboarding(request, supabase);
+    if (onboardingRedirect) return secure(onboardingRedirect);
+    return secure(response);
+  }
 
   // Phone is optional during account creation and general app access.
   // Feature-specific flows can request it only when a dialable contact number is actually needed.

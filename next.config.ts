@@ -22,6 +22,7 @@ const withPWA = withPWAInit({
   // Registration is handled by the nonce-bearing beforeInteractive script in
   // src/app/layout.tsx because the plugin's injected script has no CSP nonce.
   register: false,
+  publicExcludes: ['!noprecache/**/*', '!project-experiences/**/*'],
   cacheOnFrontEndNav: true,
   reloadOnOnline: true,
   extendDefaultRuntimeCaching: true,
@@ -45,13 +46,13 @@ const withPWA = withPWAInit({
     cleanupOutdatedCaches: true,
     runtimeCaching: [
       {
-        urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/api/'),
+        urlPattern: ({ url, sameOrigin }) => sameOrigin && (url.pathname.startsWith('/api/') || url.pathname === '/projects' || url.pathname.startsWith('/projects/') || url.pathname.startsWith('/project-experiences/')),
         handler: 'NetworkOnly',
         method: 'GET',
         options: { cacheName: 'apis' },
       },
       {
-        urlPattern: ({ url, sameOrigin }) => sameOrigin && !url.pathname.startsWith('/api/'),
+        urlPattern: ({ url, sameOrigin }) => sameOrigin && !url.pathname.startsWith('/api/') && url.pathname !== '/projects' && !url.pathname.startsWith('/projects/') && !url.pathname.startsWith('/project-experiences/'),
         handler: 'NetworkFirst',
         options: {
           cacheName: 'pages',
@@ -108,6 +109,11 @@ const nextConfig: NextConfig = {
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           { key: 'Permissions-Policy', value: 'camera=(self), microphone=(self), geolocation=()' },
         ],
+      },
+      {
+        // Only these exact simulator documents may be framed by Study.
+        source: '/project-experiences/:slug(space-exploration|plants)/index.html',
+        headers: [{ key: 'X-Frame-Options', value: 'SAMEORIGIN' }, { key: 'Cache-Control', value: 'private, no-store' }],
       },
     ];
   },

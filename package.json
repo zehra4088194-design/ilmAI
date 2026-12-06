@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",
-    "build": "next build",
+    "build": "npm run build:projects && next build",
     "start": "next start",
     "lint": "next lint",
     "lint:fix": "next lint --fix",
@@ -31,7 +31,9 @@
     "whatsapp:install": "npm --prefix whatsapp-worker install",
     "whatsapp:start": "node whatsapp-worker/index.js",
     "whatsapp:pm2": "pm2 start ecosystem.config.js --only ilm-ai-whatsapp",
-    "prepare": "husky"
+    "prepare": "husky",
+    "build:projects": "node scripts/build-project-experiences.mjs",
+    "test:projects": "node scripts/smoke-project-experiences.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1090.0",

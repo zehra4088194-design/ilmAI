@@ -20,3 +20,10 @@ tests
 docs
 claude-resource
 prompt-claude.md
+
+projects/**/node_modules
+projects/**/.next
+projects/**/dist
+projects/**/verification
+projects/**/screenshots
+public/project-experiences

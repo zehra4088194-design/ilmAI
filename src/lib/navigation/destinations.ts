@@ -7,6 +7,7 @@ export type AppDestination = {
 export const APP_DESTINATIONS: AppDestination[] = [
   { label: 'Open Dashboard', href: '/dashboard', keywords: ['dashboard', 'home'] },
   { label: 'Open Subjects', href: '/study', keywords: ['subject', 'chapter', 'study', 'parhai'] },
+  { label: 'Open Projects', href: '/projects', keywords: ['projects', 'space', 'apsis', 'plants', 'life zoom', 'photosynthesis', 'simulation', 'astronomy'] },
   { label: 'Open Lectures', href: '/lectures', keywords: ['lecture', 'video', 'class'] },
   { label: 'Open Library', href: '/library', keywords: ['library', 'book', 'textbook', 'notes', 'kitab'] },
   { label: 'Open Past Papers', href: '/past-papers', keywords: ['past paper', 'paper'] },

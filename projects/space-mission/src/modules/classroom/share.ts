@@ -125,7 +125,8 @@ export function decodeClassCode(code: string): ClassBundle | null {
 }
 
 export function classUrl(code: string, base: { origin: string; pathname: string }): string {
-  return `${base.origin}${base.pathname}#cc=${encodeURIComponent(code)}`;
+  const pathname = base.pathname === "/project-experiences/space-exploration/index.html" ? "/projects/space-exploration" : base.pathname;
+  return `${base.origin}${pathname}#cc=${encodeURIComponent(code)}`;
 }
 
 /* ---------- progress export / import ---------- */
