@@ -33,7 +33,7 @@ async function post(req: NextRequest) {
     } = await supabase.auth.getUser();
     if (!user) return NextResponse.json({ status: 'error', error: 'Login required.' }, { status: 401 });
 
-    const { type, subjectId, chapterId, count } = await req.json();
+    const { type, subjectId, chapterId, count, syllabusNodeId } = await req.json();
     const VALID_TYPES: PracticeType[] = ['short', 'long', 'letter', 'vocab', 'grammar', 'numerical'];
     const questionType: PracticeType = VALID_TYPES.includes(type) ? type : 'short';
     if (!subjectId || !chapterId) {
@@ -58,7 +58,7 @@ async function post(req: NextRequest) {
     const counts = { mcqCount: 0, shortCount: 0, longCount: 0, letterCount: 0, vocabCount: 0, grammarCount: 0, numericalCount: 0 };
     const countKey = `${questionType}Count` as keyof typeof counts;
     counts[countKey] = finalCount;
-    const paper = await generateChapterQuestionPaper({ subjectId, chapterId, ...counts });
+    const paper = await generateChapterQuestionPaper({ subjectId, chapterId, syllabusNodeId:typeof syllabusNodeId==='string'?syllabusNodeId:undefined, ...counts });
     const questionsByType: Record<PracticeType, any[]> = {
       short: paper.shortQuestions,
       long: paper.longQuestions,

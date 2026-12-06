@@ -1,3 +1,4 @@
+import { smartSyllabusEnabled } from '@/lib/syllabus/policy';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { createServiceClient } from '@/lib/supabase/service';
@@ -83,6 +84,7 @@ export async function POST(req: NextRequest) {
     ) as PlanTier;
 
     const body = await req.json();
+    if(smartSyllabusEnabled() && Object.entries(body).some(([key,val])=>key.startsWith('manual')&&Array.isArray(val)&&val.length>0))return NextResponse.json({error:'Manual questions are disabled in Smart Syllabus mode. Use the approved question bank.'},{status:409});
     if (!body.gradeLevel || !body.subjectId || !body.chapterId) {
       return NextResponse.json({ error: 'Select a class, subject, and chapter.' }, { status: 400 });
     }
@@ -130,6 +132,8 @@ export async function POST(req: NextRequest) {
     const paper = await generateChapterQuestionPaper({
       subjectId: body.subjectId,
       chapterId: body.chapterId,
+      board: typeof body.board==='string'?body.board:undefined,
+      syllabusNodeId: typeof body.syllabusNodeId==='string'?body.syllabusNodeId:undefined,
       gradeLevel: String(body.gradeLevel).slice(0, 30),
       mcqCount,
       shortCount,

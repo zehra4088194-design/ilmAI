@@ -1,3 +1,4 @@
+import { smartSyllabusEnabled, syllabusRequiredMessage } from '@/lib/syllabus/policy';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { createServiceClient } from '@/lib/supabase/service';
@@ -13,6 +14,7 @@ function shuffle<T>(items: T[]) {
 const QUESTIONS_PER_SUBJECT = 5;
 
 export async function GET() {
+  if (smartSyllabusEnabled()) return NextResponse.json({error:syllabusRequiredMessage},{status:409});
   const supabase = await createClient();
   const {
     data: { user },
@@ -146,6 +148,7 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  if (smartSyllabusEnabled()) return NextResponse.json({error:syllabusRequiredMessage},{status:409});
   const supabase = await createClient();
   const {
     data: { user },

@@ -1,3 +1,4 @@
+import { smartSyllabusEnabled, syllabusRequiredMessage } from '@/lib/syllabus/policy';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { createServiceClient } from '@/lib/supabase/service';
@@ -10,6 +11,7 @@ import { selectEffectiveSubscription } from '@/lib/payments/subscription-access'
 const KINDS = new Set<ProtectedResourceKind>(['library', 'past-paper', 'college-resource', 'university-resource']);
 
 export async function GET(req: NextRequest) {
+  if (smartSyllabusEnabled()) return NextResponse.json({error:syllabusRequiredMessage},{status:409});
   const supabase = await createClient();
   const {
     data: { user },

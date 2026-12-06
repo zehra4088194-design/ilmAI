@@ -1,3 +1,4 @@
+import { smartSyllabusEnabled, syllabusRequiredMessage } from '@/lib/syllabus/policy';
 import { meteredRoute } from '@/lib/wallet/metering-context';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
@@ -33,6 +34,7 @@ async function saveGuessPaperHistory(userId: string, title: string, result: Gues
 }
 
 async function post(req: NextRequest) {
+  if (smartSyllabusEnabled()) return NextResponse.json({error:syllabusRequiredMessage},{status:409});
   try {
     const supabase = await createClient();
     const {

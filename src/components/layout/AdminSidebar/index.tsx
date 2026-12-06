@@ -21,6 +21,7 @@ const ADMIN_NAV = [
   { icon: Library, label: 'Resources', href: '/admin/resources' },
   { icon: Music2, label: 'Rest Library', href: '/admin/library' },
   { icon: FileQuestion, label: 'Questions', href: '/admin/questions' },
+  { icon: BookOpen, label: 'Smart Syllabus', href: '/admin/syllabus' },
   { icon: BarChart3, label: 'Analytics', href: '/admin/analytics' },
   { icon: Activity, label: 'Release Readiness', href: '/admin/release' },
   { icon: Shield, label: 'AI Usage', href: '/admin/ai-usage' },

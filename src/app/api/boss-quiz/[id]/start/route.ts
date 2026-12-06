@@ -1,3 +1,4 @@
+import { smartSyllabusEnabled, syllabusRequiredMessage } from '@/lib/syllabus/policy';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { getCurrentWeekStart } from '@/lib/gamification/week';
@@ -9,6 +10,7 @@ export const runtime = 'nodejs';
 // 20260710120500_boss_quizzes_avatars.sql) but nothing ever let a student actually take one; this
 // mirrors /api/competitions/[id]/start exactly (same template shape, same randomization).
 export async function POST(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  if (smartSyllabusEnabled()) return NextResponse.json({error:syllabusRequiredMessage},{status:409});
   const { id } = await params;
   const supabase = await createClient();
   const {

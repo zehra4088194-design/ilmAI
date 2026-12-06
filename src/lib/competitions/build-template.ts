@@ -1,3 +1,4 @@
+import {smartSyllabusEnabled} from '@/lib/syllabus/policy';
 // Builds a competition's fixed question set from the SAME source-grounded chapter question bank
 // every other quiz feature already uses (src/lib/tests/chapter-question-bank.ts), exactly the way
 // boss_quizzes already stores a fixed quiz_session_template (see 20260710120500_boss_quizzes_avatars.sql).
@@ -37,6 +38,7 @@ export async function pickRandomChapterWithBank(
   minQuestions = 10,
   subjectId?: string
 ): Promise<{ subjectId: string; chapterId: string } | null> {
+  if(smartSyllabusEnabled())return null; // Legacy cached resource questions are not an approved bank.
   const db = createServiceClient() as any;
   const { data: sets } = await db
     .from('resource_mcq_sets')

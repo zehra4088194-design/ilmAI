@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { ArrowLeft, BookOpen, FileCheck2, FileQuestion, Library, ListChecks } from 'lucide-react';
 import { createServiceClient } from '@/lib/supabase/service';
 
@@ -149,6 +149,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
 }
 
 export default async function AcademicTopicPage({ params }: { params: Promise<Params> }) {
+  if (process.env.SMART_SYLLABUS_ENABLED === 'true') redirect('/syllabus');
   const { subjectSlug, chapterSlug } = await params;
   const topic = await getTopic(subjectSlug, chapterSlug);
   if (!topic) notFound();

@@ -1,4 +1,5 @@
 'use server';
+import { smartSyllabusEnabled,syllabusRequiredMessage } from '@/lib/syllabus/policy';
 
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
@@ -107,6 +108,7 @@ export async function createClassQuizTemplate(formData: FormData) {
   const { data: klass } = await db.from('teacher_classes').select('subject_id').eq('id', classId).single();
   if (!klass?.subject_id) return { status: 'error', error: 'Class subject required' };
   const questionBank = createServiceClient() as any;
+  if (smartSyllabusEnabled()) throw new Error(syllabusRequiredMessage);
   const { data: questions } = await questionBank.from('questions').select('*').eq('subject_id', klass.subject_id).limit(count);
   if (!questions?.length) return { status: 'error', error: 'No question bank items found' };
   await supabase.from('quiz_sessions').insert({ user_id: user.id, subject_id: klass.subject_id, questions, current_index: 0, answers: {}, status: 'NOT_STARTED', mode: 'TEST', total_marks: questions.reduce((sum: number, q: any) => sum + (q.marks || 1), 0), class_id: classId } as any);
