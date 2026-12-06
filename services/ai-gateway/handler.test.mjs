@@ -436,3 +436,13 @@ test('fallback preserves the successful actual model and its own cost', async ()
   try { const body = await (await gateway.fetch(chatRequest('openrouter'), {GATEWAY_SECRET:'test-secret',OPENROUTER_API_KEY:'fixture'})).json(); assert.equal(body.modelUsed,'actual-fallback'); assert.equal(body.usage.costUsd,0.001); }
   finally { globalThis.fetch = orig; }
 });
+
+
+test('retired AI voice cannot mint provider tokens', async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => { throw new Error('Retired voice must not contact a provider'); };
+  try {
+    const response = await gateway.fetch(new Request('http://gateway/live/token', {method:'POST', headers:{Authorization:'Bearer test-secret'},body:'{}'}), {GATEWAY_SECRET:'test-secret',GEMINI_API_KEY:'test-key'});
+    assert.equal(response.status,410);
+  } finally { globalThis.fetch = originalFetch; }
+});

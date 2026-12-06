@@ -7,14 +7,12 @@ import { TypingIndicator } from '@/components/features/ai-tutor/TypingIndicator'
 import { SuggestionChips } from '@/components/features/ai-tutor/SuggestionChips';
 import { ConversationSidebar } from '@/components/features/ai-tutor/ConversationSidebar';
 import { SubjectPicker } from '@/components/features/ai-tutor/SubjectPicker';
-import { LiveVoiceCall } from '@/components/features/ai-tutor/LiveVoiceCall';
 import { MotivationCarousel } from '@/components/features/ai-tutor/MotivationCarousel';
 import { TeacherIdentityCard } from '@/components/features/teacher/TeacherIdentityCard';
 import { AIProviderSelector } from '@/components/features/ai-selector/AIProviderSelector';
 import { Menu, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/auth/useAuth';
-import { usePlatformSettings } from '@/hooks/usePlatformSettings';
 import type { AiProviderId, ModelTier } from '@/lib/ai/gateway';
 import { toast } from 'sonner';
 import { createClient } from '@/lib/supabase/client';
@@ -39,10 +37,7 @@ export function ChatInterface() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const { user } = useAuth();
-  const settings = usePlatformSettings();
-  const userTier = user?.subscriptionTier || 'FREE';
   const isFreeTier = !user || user.subscriptionTier === 'FREE';
-  const hasLiveVoiceAccess = !!user && settings.subscriptionPlans[userTier].access.liveVoice;
 
   const activeConversation = conversations.find((c) => c.id === activeConversationId);
   const messages = activeConversation?.messages || [];
@@ -168,9 +163,6 @@ export function ChatInterface() {
             <Menu className="h-4 w-4" />
           </Button>
           <TeacherIdentityCard subjectName={subject?.name} size="md" className="min-w-0 flex-1" />
-          <div className="hidden shrink-0 md:block">
-            <LiveVoiceCall subject={subject?.name} hasAccess={hasLiveVoiceAccess} userTier={userTier} />
-          </div>
           <div className="shrink-0">
             <AIProviderSelector
               provider={provider}
@@ -205,7 +197,7 @@ export function ChatInterface() {
               />
               <h2 className="mb-2 text-xl font-bold">Ask AI Tutor</h2>
               <p className="text-muted-foreground mb-6 max-w-sm text-sm">
-                Ask anything about Physics, Chemistry, Math, or another subject. Scan a photo or start a voice call.
+                Ask anything about Physics, Chemistry, Math, or another subject. Scan a photo or type your question.
               </p>
               <SuggestionChips
                 subjectName={subject?.name}

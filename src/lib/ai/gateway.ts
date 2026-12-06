@@ -364,15 +364,3 @@ export async function tagQuestionsWithConceptsViaGateway(params: {
   });
   return result.text;
 }
-
-export interface LiveVoiceSession {
-  token: string;
-  expireTime: string;
-  newSessionExpireTime: string;
-  model: string;
-  wsUrl: string;
-}
-
-export async function mintLiveVoiceToken(subject?: string): Promise<LiveVoiceSession> {
-  return gatewayFetch('/live/token', { subject }) as Promise<LiveVoiceSession>;
-}

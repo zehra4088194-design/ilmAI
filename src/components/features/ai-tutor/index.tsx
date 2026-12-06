@@ -7,13 +7,11 @@ import { TypingIndicator } from '@/components/features/ai-tutor/TypingIndicator'
 import { SuggestionChips } from '@/components/features/ai-tutor/SuggestionChips';
 import { ConversationSidebar } from '@/components/features/ai-tutor/ConversationSidebar';
 import { SubjectPicker } from '@/components/features/ai-tutor/SubjectPicker';
-import { LiveVoiceCall, type VoiceSessionTranscript } from '@/components/features/ai-tutor/LiveVoiceCall';
 import { TeacherIdentityCard } from '@/components/features/teacher/TeacherIdentityCard';
 import { AIProviderSelector } from '@/components/features/ai-selector/AIProviderSelector';
 import { Menu } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/auth/useAuth';
-import { usePlatformSettings } from '@/hooks/usePlatformSettings';
 import type { AiProviderId, ModelTier } from '@/lib/ai/gateway';
 import { toast } from 'sonner';
 import { createClient } from '@/lib/supabase/client';
@@ -28,13 +26,7 @@ export function ChatInterface() {
   const [subjectPicked, setSubjectPicked] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const { user } = useAuth();
-  const settings = usePlatformSettings();
-  const userTier = user?.subscriptionTier || 'FREE';
   const isFreeTier = !user || user.subscriptionTier === 'FREE';
-  // Live Voice Call is Elite-only (a stricter gate than the FREE/paid split
-  // used everywhere else in this file for provider selection etc.) — see
-  // /api/ai/live/session for the server-side enforcement of this.
-  const canUseLiveVoice = !!user && settings.subscriptionPlans[userTier].access.liveVoice;
 
   const activeConversation = conversations.find(c => c.id === activeConversationId);
   const messages = activeConversation?.messages || [];
@@ -94,29 +86,6 @@ export function ChatInterface() {
     }
   };
 
-  // Voice Lesson Magic Notes: fired by LiveVoiceCall once a call ends with a
-  // substantial transcript. Best-effort — a failure here should never
-  // interrupt the student's flow, so errors just show a soft toast.
-  const handleVoiceSessionEnd = async (transcript: VoiceSessionTranscript) => {
-    try {
-      const res = await fetch('/api/voice/session-end', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ transcript: transcript.text, subjectId: subject?.id, subjectName: subject?.name }),
-      });
-      const json = await res.json();
-      if (json.status === 'error') {
-        console.error('Voice session-end error:', json.error);
-        return;
-      }
-      if (json.data?.noteId || json.data?.deckId) {
-        toast.success('Voice lesson notes and flashcards were created. View them in Notes or Flashcards.');
-      }
-    } catch (error) {
-      console.error('Voice session-end request failed:', error);
-    }
-  };
-
   const showSubjectPicker = !subjectPicked && messages.length === 0 && subjects.length > 0;
 
   return (
@@ -130,7 +99,7 @@ export function ChatInterface() {
         <div className="flex items-center gap-3 p-4 border-b border-border">
           <Button variant="ghost" size="icon-sm" className="lg:hidden" onClick={() => setSidebarOpen(true)}><Menu className="w-4 h-4" /></Button>
           <TeacherIdentityCard subjectName={subject?.name} size="md" className="flex-1" />
-          <LiveVoiceCall subject={subject?.name} hasAccess={canUseLiveVoice} userTier={userTier} onSessionEnd={handleVoiceSessionEnd} />
+
           <AIProviderSelector provider={provider} tier={tier} onChange={(p, t) => { setProvider(p); setTier(t); }} isFreeTier={isFreeTier} compact />
         </div>
 
@@ -145,7 +114,7 @@ export function ChatInterface() {
             <div className="h-full flex flex-col items-center justify-center text-center px-4">
               <TeacherIdentityCard subjectName={subject?.name} size="lg" className="flex-col text-center mb-4 [&>div:last-child]:mt-2" />
               <h2 className="text-xl font-bold mb-2">Ask AI Tutor</h2>
-              <p className="text-muted-foreground text-sm mb-6 max-w-sm">Ask anything about Physics, Chemistry, Math, or another subject. Scan a photo or start a voice call.</p>
+              <p className="text-muted-foreground text-sm mb-6 max-w-sm">Ask anything about Physics, Chemistry, Math, or another subject. Scan a photo or type your question.</p>
               <SuggestionChips onSelect={handleSend} />
             </div>
           ) : (

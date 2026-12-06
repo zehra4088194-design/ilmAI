@@ -64,14 +64,12 @@ export async function POST() {
   if (!user) return NextResponse.json({ error: 'Authentication is required' }, { status: 401 });
 
   const metadata = user.user_metadata || {};
-  const role =
+  let role =
     metadata.role === 'parent'
       ? 'parent'
       : metadata.role === 'teacher'
         ? 'teacher'
-        : metadata.role === 'principal'
-          ? 'principal'
-          : 'student';
+        : 'student';
   const signupInstitutionId =
     typeof metadata.signup_institution_id === 'string' ? metadata.signup_institution_id : null;
   const signupRoleRequested =
@@ -96,7 +94,7 @@ export async function POST() {
   const academicInstitutionType = EDUCATION_LEVELS.some((level) => level.value === metadata.academic_institution_type)
     ? metadata.academic_institution_type
     : educationLevel;
-  const onboardingCompleted =
+  let onboardingCompleted =
     role !== 'student' ||
     (educationLevel === 'university' ? Boolean(universityProgram && universitySemester) : Boolean(gradeLevel));
   const dateOfBirth =
@@ -106,9 +104,14 @@ export async function POST() {
   const admin = (await createAdminClient()) as any;
   const { data: existing } = await admin
     .from('profiles')
-    .select('id, username, gender, grade_level, board, date_of_birth, phone')
+    .select('id, role, username, gender, grade_level, board, date_of_birth, phone')
     .eq('id', user.id)
     .maybeSingle();
+
+  if (existing) {
+    role = existing.role;
+    onboardingCompleted = role !== 'student' || (educationLevel === 'university' ? Boolean(universityProgram && universitySemester) : Boolean(gradeLevel));
+  }
 
   if (!existing) {
     const insertPayload: Record<string, unknown> = {

@@ -1012,11 +1012,11 @@ export default {
       if (url.pathname === '/document-scan' && req.method === 'POST') return await handleDocumentScan(req, env);
       if (url.pathname === '/ocr-space' && req.method === 'POST') return await handleOcrSpace(req, env);
       if (url.pathname === '/image' && req.method === 'POST') return await handleImageGenerate(req, env);
-      if (url.pathname === '/live/token' && req.method === 'POST') return await handleLiveToken(req, env);
+      if (url.pathname === '/live/token' && req.method === 'POST') return json({ error: 'AI live voice has been discontinued.' }, 410);
       if (url.pathname === '/key-health' && req.method === 'GET') {
         return json({ status: 'success', data: getKeyHealth(env), generatedAt: new Date().toISOString() });
       }
-      return json({ error: 'Not found. Use /chat, /image, /document-scan, /ocr-space, /live/token, /key-health, /health, or /ready' }, 404);
+      return json({ error: 'Not found. Use /chat, /image, /document-scan, /ocr-space, /key-health, /health, or /ready' }, 404);
     } catch (err) {
       return json({ error: `Gateway error: ${err.message}` }, 500);
     }

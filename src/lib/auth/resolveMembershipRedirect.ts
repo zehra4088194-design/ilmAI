@@ -54,6 +54,12 @@ export async function resolveMembershipRedirect(
     return { destination: requestedRedirect!, institutionType: null };
   }
 
+  const { data: profile } = await supabase.from('profiles').select('role').eq('id', userId).maybeSingle();
+  if (profile?.role === 'teacher') {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user?.user_metadata?.signup_institution_id) return { destination: '/teacher', institutionType: null };
+  }
+
   // No institution membership and no specific deep link (or just the generic
   // /dashboard fallback most login flows default to) — check whether this is a
   // young-child account (under 8, via profiles.date_of_birth, or a school

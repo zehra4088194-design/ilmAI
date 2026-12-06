@@ -45,7 +45,6 @@ export default async function HelpPage() {
             'AI Tutor, Guess Paper, Full Test, document scanning, and Essay Writer use secure processing services.',
             'If a response is slow, wait a few seconds and try again.',
             'For unclear scan results, use a sharp image, good lighting, and a straight camera angle.',
-            'For voice tutor issues, check microphone permission and use a stable internet connection.',
           ],
         },
         {

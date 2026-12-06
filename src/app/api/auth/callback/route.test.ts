@@ -34,12 +34,11 @@ describe('OAuth callback profile writes after column privilege lockdown', () => 
     await GET(new NextRequest('https://ilmai.study/api/auth/callback?code=valid&role=admin'));
     expect(mocks.adminInsert).toHaveBeenCalledWith(expect.objectContaining({ role: 'student' }));
   });
-  it('uses the admin writer for a validated non-admin role update on the authenticated user only', async () => {
+  it('does not elevate an existing role using editable signup metadata', async () => {
     mocks.profile.mockResolvedValue({ data: { id: 'u1', role: 'student', onboarding_completed: true }, error: null });
     mocks.exchange.mockResolvedValue({ data: { user: { ...user, user_metadata: { role: 'teacher' } }, session: null }, error: null });
     await GET(new NextRequest('https://ilmai.study/api/auth/callback?code=valid'));
-    expect(mocks.adminUpdate).toHaveBeenCalledWith({ role: 'teacher' });
-    expect(mocks.adminEq).toHaveBeenCalledWith('id', 'u1');
+    expect(mocks.adminUpdate).not.toHaveBeenCalledWith(expect.objectContaining({ role: 'teacher' }));
     expect(mocks.sessionUpdate).not.toHaveBeenCalled();
   });
   it('does not write a profile if code exchange fails', async () => {

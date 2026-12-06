@@ -30,7 +30,7 @@ function resolveGradeLevel(value: unknown): GradeLevel | null {
 // login. /api/auth/ensure-profile already omits it for the same reason — admins are provisioned
 // directly on the profiles row, never declared at signup.
 function resolveRole(value: unknown): Database['public']['Enums']['user_role'] | null {
-  return value === 'parent' || value === 'teacher' || value === 'principal' || value === 'student' ? value : null;
+  return value === 'parent' || value === 'teacher' || value === 'student' ? value : null;
 }
 
 function resolveEducationLevel(value: unknown): EducationLevel | null {
@@ -163,7 +163,7 @@ export async function GET(request: NextRequest) {
           ? userMetadata.signup_role_requested
           : null;
 
-      const resolvedRole = metadataRole ?? existingProfile?.role ?? 'student';
+      const resolvedRole = existingProfile?.role ?? metadataRole ?? 'student';
       // A young child (RegisterForm's isYoungChild shortcut, including the dedicated "I'm a Kid"
       // identity) is never asked gender/board/grade/education, so onboarding_completed stays false
       // for them here too — consistent with how /api/auth/ensure-profile (the immediate-session
@@ -377,7 +377,7 @@ export async function GET(request: NextRequest) {
               ? '/onboarding/class'
               : resolvedRole === 'parent'
                 ? '/parent'
-                : redirectTo;
+                : membershipRedirect?.destination === '/teacher' ? '/teacher' : redirectTo;
 
       // The "Enable 2-step verification after signup" checkbox on RegisterForm can't enroll MFA
       // directly — that needs an authenticated session, which doesn't exist during the wizard

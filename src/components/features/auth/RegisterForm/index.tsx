@@ -52,7 +52,7 @@ const schema = formSchema.refine((data) => data.password === data.confirmPasswor
 
 type FormData = z.infer<typeof schema>;
 type InstitutionalRole = 'student' | 'teacher' | 'principal';
-type SignupIdentity = 'parent' | 'university' | 'school-college' | 'institutional' | 'kid';
+type SignupIdentity = 'parent' | 'university' | 'school-college' | 'institutional' | 'kid' | 'independent-teacher';
 type SignupStepId = 'identity' | 'role' | 'account' | 'study' | 'school';
 
 type SignupStep = {
@@ -101,7 +101,7 @@ export function getSignupSteps(
   identity: SignupIdentity,
   institutionalRole?: InstitutionalRole
 ): SignupStep[] {
-  if (identity === 'parent') return [IDENTITY_STEP, ACCOUNT_STEP];
+  if (identity === 'parent' || identity === 'independent-teacher') return [IDENTITY_STEP, ACCOUNT_STEP];
   if (identity === 'kid') return [IDENTITY_STEP, ACCOUNT_STEP];
   if (identity === 'university') return [IDENTITY_STEP, ACCOUNT_STEP, STUDY_STEP];
   if (identity === 'school-college') return [IDENTITY_STEP, ACCOUNT_STEP, STUDY_STEP];
@@ -143,7 +143,7 @@ export function RegisterForm({ institutionAccessEnabled = false }: { institution
       ? 'parent'
       : identity === 'institutional'
         ? institutionalRole
-        : 'student';
+        : identity === 'independent-teacher' ? 'teacher' : 'student';
 
   const {
     register,
@@ -349,7 +349,7 @@ export function RegisterForm({ institutionAccessEnabled = false }: { institution
     }
 
     const callbackUrl = new URL('/api/auth/callback', window.location.origin);
-    callbackUrl.searchParams.set('redirect', redirect);
+    callbackUrl.searchParams.set('redirect', identity === 'independent-teacher' ? '/teacher' : redirect);
 
     const metadata: Record<string, unknown> = {
       full_name: data.fullName.trim(),
@@ -411,6 +411,7 @@ export function RegisterForm({ institutionAccessEnabled = false }: { institution
       const normalDestination =
         effectiveRole === 'parent'
           ? '/parent'
+          : identity === 'independent-teacher' ? '/teacher'
           : isYoungChild
             ? '/kids'
             : '/dashboard';
@@ -452,7 +453,7 @@ export function RegisterForm({ institutionAccessEnabled = false }: { institution
         </div>
       </div>
 
-      {currentStep.id === 'account' && identity !== 'institutional' && identity !== 'kid' && (
+      {currentStep.id === 'account' && identity !== 'institutional' && identity !== 'kid' && identity !== 'independent-teacher' && (
         <div className="mb-5">
           <OAuthButtons
             action="Register"
@@ -487,6 +488,7 @@ export function RegisterForm({ institutionAccessEnabled = false }: { institution
                 ['school-college', 'School/College Student', 'Start with your class-based learning tools.'],
                 ['university', 'University Student', 'Start with University Hub and university resources.'],
                 ['parent', 'Parent', 'Track a child’s learning.'],
+                ['independent-teacher', 'Independent Teacher', 'Create classes and tests without joining an institution.'],
                 ['kid', 'I’m a Kid 🎈', 'A simple flow for young learners.'],
                 ['institutional', 'Join an Institution', 'Join a school or college already on ilm AI.'],
               ]

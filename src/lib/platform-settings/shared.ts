@@ -704,7 +704,7 @@ export function normalizePlatformSettings(input: unknown): PlatformSettings {
           aiCreditsMonthly: numberOrFallback(incomingLimits.aiCreditsMonthly, fallback.limits.aiCreditsMonthly),
           premiumAiMonthly: -1,
           quizDaily: numberOrFallback(incomingLimits.quizDaily, fallback.limits.quizDaily),
-          liveVoiceDaily: numberOrFallback(incomingLimits.liveVoiceDaily, fallback.limits.liveVoiceDaily),
+          liveVoiceDaily: 0,
           flashcardsTotal: numberOrFallback(incomingLimits.flashcardsTotal, fallback.limits.flashcardsTotal),
           gameMinutesDaily: numberOrFallback(incomingLimits.gameMinutesDaily, fallback.limits.gameMinutesDaily),
           parentGuardiansMax: numberOrFallback(incomingLimits.parentGuardiansMax, fallback.limits.parentGuardiansMax),
