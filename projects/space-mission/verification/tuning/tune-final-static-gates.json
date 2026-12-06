@@ -1,0 +1,20 @@
+[
+  {
+    "name": "test",
+    "exit_code": 0,
+    "seconds": 25.306,
+    "log": "tune-test-final.log"
+  },
+  {
+    "name": "typecheck",
+    "exit_code": 0,
+    "seconds": 17.679,
+    "log": "tune-typecheck-final.log"
+  },
+  {
+    "name": "build",
+    "exit_code": 0,
+    "seconds": 6.588,
+    "log": "tune-build-final.log"
+  }
+]

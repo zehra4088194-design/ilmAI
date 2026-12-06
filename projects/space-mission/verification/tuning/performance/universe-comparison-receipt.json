@@ -1,0 +1,19 @@
+{
+  "status": "complete",
+  "exit_code": 0,
+  "previous_archive": "apsis-updated.zip",
+  "previous_archive_sha256": "d54824ed59d66bbb900074d14b07d6e244c172837e9236988019d43539f833be",
+  "current_runtime_source_sha256": "8fd2d0253fb25b5c211ceb95d5d59b8c0221e11d63a38517740404146b3bb7f7",
+  "baseline_build_log": "performance/universe-comparison-baseline-build.log",
+  "baseline_build_exit_code": 0,
+  "reports": [
+    "performance/universe-comparison.json",
+    "performance/universe-comparison-reverse.json"
+  ],
+  "comparison_exit_codes": [
+    0,
+    0
+  ],
+  "script": "performance/probe-universe-comparison.mjs",
+  "settings": "Fresh browser per build; clean mode; identical settled camera and 780\u00d71688 buffer at 390\u00d7844 CSS pixels; DPR 2; CPU 4\u00d7; 5-second warmup; three 3-second samples; both execution orders."
+}

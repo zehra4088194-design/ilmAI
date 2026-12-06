@@ -1,0 +1,25 @@
+Checking production build: handoffs
+ok   [desktop] orbit:earth-orbit: full scene owns its hooks after the old world unmounts 
+ok   [desktop] orbit:earth-orbit: Exit preserves the new world camera and scroll handler {"before":{"value":15000,"z":0,"registered":true},"after":{"value":16818.007731093487,"z":0,"registered":true}}
+ok   [desktop] solar:scene: full scene owns its hooks after the old world unmounts 
+ok   [desktop] solar:scene: Exit preserves the new world camera and scroll handler {"before":{"value":0.20978064516129033,"z":1,"registered":true},"after":{"value":0.19059341425996815,"z":1,"registered":true}}
+ok   [desktop] local:scene: full scene owns its hooks after the old world unmounts 
+ok   [desktop] local:scene: Exit preserves the new world camera and scroll handler {"before":{"value":2.5,"z":2,"registered":true},"after":{"value":2.54165752670416,"z":2,"registered":true}}
+ok   [desktop] galaxy:milky-way: full scene owns its hooks after the old world unmounts 
+ok   [desktop] galaxy:milky-way: Exit preserves the new world camera and scroll handler {"before":{"value":0.005451851851851852,"z":3,"registered":true},"after":{"value":0.004953207469092632,"z":3,"registered":true}}
+ok   [desktop] cosmos:universe: full scene owns its hooks after the old world unmounts 
+ok   [desktop] cosmos:universe: Exit preserves the new world camera and scroll handler {"before":{"value":0.5938311366309212,"z":4,"registered":true},"after":{"value":0.6437175180321223,"z":4,"registered":true}}
+ok   [desktop] same-scene handoffs have no page errors 
+ok   [mobile] orbit:earth-orbit: full scene owns its hooks after the old world unmounts 
+ok   [mobile] orbit:earth-orbit: Exit preserves the new world camera and scroll handler {"before":{"value":15000,"z":0,"registered":true},"after":{"value":16818.007731093487,"z":0,"registered":true}}
+ok   [mobile] solar:scene: full scene owns its hooks after the old world unmounts 
+ok   [mobile] solar:scene: Exit preserves the new world camera and scroll handler {"before":{"value":0.11070967741935483,"z":1,"registered":true},"after":{"value":0.10058380454856235,"z":1,"registered":true}}
+ok   [mobile] local:scene: full scene owns its hooks after the old world unmounts 
+ok   [mobile] local:scene: Exit preserves the new world camera and scroll handler {"before":{"value":2.5,"z":2,"registered":true},"after":{"value":2.54165752670416,"z":2,"registered":true}}
+ok   [mobile] galaxy:milky-way: full scene owns its hooks after the old world unmounts 
+ok   [mobile] galaxy:milky-way: Exit preserves the new world camera and scroll handler {"before":{"value":0.002803125,"z":3,"registered":true},"after":{"value":0.002546741926247335,"z":3,"registered":true}}
+ok   [mobile] cosmos:universe: full scene owns its hooks after the old world unmounts 
+ok   [mobile] cosmos:universe: Exit preserves the new world camera and scroll handler {"before":{"value":0.6014352598247341,"z":4,"registered":true},"after":{"value":0.6437175180321223,"z":4,"registered":true}}
+ok   [mobile] same-scene handoffs have no page errors 
+
+22 passed, 0 failed

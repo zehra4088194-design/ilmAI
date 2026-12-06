@@ -1,0 +1,89 @@
+Checking production build: support
+ok [desktop] Campaign chapter disclosure works
+ok [desktop] Campaign chapter collapses
+ok [desktop] Campaign trophy filter All
+ok [desktop] Campaign trophy filter Sandbox
+ok [desktop] Campaign trophy filter Stars
+ok [desktop] Campaign trophy filter Missions
+ok [desktop] Campaign trophy filter Explorer
+ok [desktop] Campaign trophy filter Daily
+ok [desktop] Campaign trophy filter Meta
+ok [desktop] Campaign all statistic groups render
+ok [desktop] Campaign rejects malformed pasted JSON
+ok [desktop] Campaign file import loads mission records
+ok [desktop] Campaign download contains complete save
+ok [desktop] Campaign clipboard copy reports success
+ok [desktop] Campaign import updates the next mission immediately
+ok [desktop] Campaign reset cancel preserves save
+ok [desktop] Campaign confirmed reset clears missions
+ok [desktop] Campaign Welcome free sandbox opens above the side panel and navigates
+ok [desktop] Campaign Play prepares First Light and closes its panel
+ok [desktop] Campaign Pause holds mission time
+ok [desktop] Campaign Retry resets elapsed and increments attempts
+ok [desktop] Campaign Quit closes only mission HUD
+ok [desktop] Campaign Daily has streak and seven-day history
+ok [desktop] Campaign Daily launch and Retry keep daily identity
+ok [desktop] Campaign Daily Retry records another daily attempt
+ok [desktop] Classroom malformed optional name restores safely
+ok [desktop] Classroom Class 6-8 filter
+ok [desktop] Classroom Class 9-10 filter
+ok [desktop] Classroom Class 11-12 filter
+ok [desktop] Classroom All filter
+ok [desktop] Classroom student stage covers its setup panel
+ok [desktop] Classroom stage suspends covered base artwork
+ok [desktop] Classroom student quiz 1 gives feedback
+ok [desktop] Classroom student quiz 2 gives feedback
+ok [desktop] Classroom student quiz 3 gives feedback
+ok [desktop] Classroom student result records an attempt
+ok [desktop] Classroom retry resets quiz selection
+ok [desktop] Classroom Exit retains the setup panel and clears modal activity
+ok [desktop] Classroom presentation Pause changes to Play
+ok [desktop] Classroom presentation speed cycles
+ok [desktop] Classroom scenario One planet, one star
+ok [desktop] Classroom scenario One planet, one star slider endpoints
+ok [desktop] Classroom scenario An elliptical orbit
+ok [desktop] Classroom scenario An elliptical orbit slider endpoints
+ok [desktop] Classroom scenario Three planets, three periods
+ok [desktop] Classroom scenario A star and a giant pull on each other
+ok [desktop] Classroom scenario Rocket burn: reach the far planet
+ok [desktop] Classroom scenario Rocket burn: reach the far planet slider endpoints
+ok [desktop] Classroom scenario Speed and radius in circular motion
+ok [desktop] Classroom scenario Speed and radius in circular motion slider endpoints
+ok [desktop] Classroom scenario Escape velocity
+ok [desktop] Classroom scenario Escape velocity slider endpoints
+ok [desktop] Classroom scenario A small solar system
+ok [desktop] Classroom scenario Life of a Sun-like star
+ok [desktop] Classroom scenario Life of a massive star
+ok [desktop] Classroom scenario Stars of every colour
+ok [desktop] Classroom scenario A cluster of stars (galaxy stand-in)
+ok [desktop] Classroom scenario Two stars around a shared centre
+ok [desktop] Classroom scenario Orbiting a black hole
+ok [desktop] Classroom laser toggles
+ok [desktop] Classroom whiteboard draws a real stroke
+ok [desktop] Classroom eraser mode selects
+ok [desktop] Classroom whiteboard Undo removes the stroke
+ok [desktop] Classroom blank-screen cover dismisses
+ok [desktop] Classroom presenter Urdu uses RTL
+ok [desktop] Classroom scenario transfers to the sandbox
+ok [desktop] Classroom presentation Escape leaves the setup panel open
+ok [desktop] Classroom worksheet preview contains questions
+ok [desktop] Classroom key-only preview hides student section
+ok [desktop] Classroom worksheet downloads real RTL HTML
+ok [desktop] Classroom custom question is saved
+ok [desktop] Classroom custom-only quiz opens a nonempty worksheet
+ok [desktop] Classroom quiz builder emits a class code
+ok [desktop] Classroom malformed class code gives a readable error
+ok [desktop] Classroom custom class code joins with four playable options
+ok [desktop] Classroom joined custom quiz scores correctly
+ok [desktop] Classroom progress export/import keeps higher best and completion
+ok [desktop] Classroom roster CSV contains imported learner
+ok [desktop] Classroom clear roster removes only roster entries
+ok [desktop] Classroom reduced-motion setting applies
+ok [desktop] Classroom settings fit
+ok [desktop] Classroom settings fit: page width
+ok [desktop] Classroom settings survive reload
+ok [desktop] Classroom reset clears lesson progress only
+ok [desktop] Support flows have no page errors or missing local assets
+[desktop] optional external requests unavailable: fonts.googleapis.com, grok.com
+
+Support tuning: 85 passed, 0 failed

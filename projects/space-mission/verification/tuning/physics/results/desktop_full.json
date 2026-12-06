@@ -1,0 +1,6722 @@
+[
+  {
+    "vp": "desktop",
+    "current": "Relativity / Fabric: tools, objects, world, effects",
+    "ok": true,
+    "name": "GR strength (r_s of 1 M\u2609, LU): keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Fabric: tools, objects, world, effects",
+    "ok": true,
+    "name": "Dent exaggeration (drawing only): keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Fabric: tools, objects, world, effects",
+    "ok": true,
+    "name": "Gravitational-wave ripple height (drawing only): keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Fabric: tools, objects, world, effects",
+    "ok": true,
+    "name": "Speed: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Fabric: tools, objects, world, effects",
+    "ok": true,
+    "name": "Spin a* of black holes (frame-dragging tracers): keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Fabric: tools, objects, world, effects",
+    "ok": true,
+    "name": "Star mass (M\u2609): keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Fabric: tools, objects, world, effects",
+    "ok": true,
+    "name": "Neutron star mass (M\u2609): keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Fabric: tools, objects, world, effects",
+    "ok": true,
+    "name": "Black hole mass (M\u2609): keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Fabric: tools, objects, world, effects",
+    "ok": true,
+    "name": "Learn dialog opens",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Fabric: tools, objects, world, effects",
+    "ok": true,
+    "name": "Relativity / Fabric: tools, objects, world, effects: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Fabric: tools, objects, world, effects",
+    "ok": true,
+    "name": "Relativity / Fabric: tools, objects, world, effects: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Fabric: tools, objects, world, effects",
+    "ok": true,
+    "name": "Relativity / Fabric: tools, objects, world, effects: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Fabric: tools, objects, world, effects",
+    "ok": true,
+    "name": "Relativity / Fabric: tools, objects, world, effects: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Lensing: presets and stable distance bounds",
+    "ok": true,
+    "name": "galaxy source range does not shrink after drag",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Lensing: presets and stable distance bounds",
+    "ok": true,
+    "name": "source can return to galaxy distance",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Lensing: presets and stable distance bounds",
+    "ok": true,
+    "name": "Star: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Lensing: presets and stable distance bounds",
+    "ok": true,
+    "name": "Star: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Lensing: presets and stable distance bounds",
+    "ok": true,
+    "name": "Star: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Lensing: presets and stable distance bounds",
+    "ok": true,
+    "name": "Star: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Lensing: presets and stable distance bounds",
+    "ok": true,
+    "name": "10 M\u2609 black hole: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Lensing: presets and stable distance bounds",
+    "ok": true,
+    "name": "10 M\u2609 black hole: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Lensing: presets and stable distance bounds",
+    "ok": true,
+    "name": "10 M\u2609 black hole: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Lensing: presets and stable distance bounds",
+    "ok": true,
+    "name": "10 M\u2609 black hole: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Lensing: presets and stable distance bounds",
+    "ok": true,
+    "name": "Galaxy: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Lensing: presets and stable distance bounds",
+    "ok": true,
+    "name": "Galaxy: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Lensing: presets and stable distance bounds",
+    "ok": true,
+    "name": "Galaxy: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Lensing: presets and stable distance bounds",
+    "ok": true,
+    "name": "Galaxy: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Lensing: presets and stable distance bounds",
+    "ok": true,
+    "name": "Source offset u (\u03b8_E units): keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Lensing: presets and stable distance bounds",
+    "ok": true,
+    "name": "Lens mass (log\u2081\u2080 M\u2609): keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Lensing: presets and stable distance bounds",
+    "ok": true,
+    "name": "Distance to lens (kpc): keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Lensing: presets and stable distance bounds",
+    "ok": true,
+    "name": "Distance to source (kpc): keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Lensing: presets and stable distance bounds",
+    "ok": true,
+    "name": "perfect alignment shows Einstein ring",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Lensing: presets and stable distance bounds",
+    "ok": true,
+    "name": "Starlight passes the Sun at b (solar radii): keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Lensing: presets and stable distance bounds",
+    "ok": true,
+    "name": "Sun test calculator is visible",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Lensing: presets and stable distance bounds",
+    "ok": true,
+    "name": "Relativity / Lensing: presets and stable distance bounds: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Lensing: presets and stable distance bounds",
+    "ok": true,
+    "name": "Relativity / Lensing: presets and stable distance bounds: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Lensing: presets and stable distance bounds",
+    "ok": true,
+    "name": "Relativity / Lensing: presets and stable distance bounds: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Lensing: presets and stable distance bounds",
+    "ok": true,
+    "name": "Relativity / Lensing: presets and stable distance bounds: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Black hole: image, numbers, clock, spin",
+    "ok": true,
+    "name": "Viewing angle from the disc axis: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Black hole: image, numbers, clock, spin",
+    "ok": true,
+    "name": "Image: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Black hole: image, numbers, clock, spin",
+    "ok": true,
+    "name": "Image: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Black hole: image, numbers, clock, spin",
+    "ok": true,
+    "name": "Image: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Black hole: image, numbers, clock, spin",
+    "ok": true,
+    "name": "Image: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Black hole: image, numbers, clock, spin",
+    "ok": true,
+    "name": "Black-hole mass: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Black hole: image, numbers, clock, spin",
+    "ok": true,
+    "name": "Numbers: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Black hole: image, numbers, clock, spin",
+    "ok": true,
+    "name": "Numbers: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Black hole: image, numbers, clock, spin",
+    "ok": true,
+    "name": "Numbers: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Black hole: image, numbers, clock, spin",
+    "ok": true,
+    "name": "Numbers: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Black hole: image, numbers, clock, spin",
+    "ok": true,
+    "name": "Distance from the centre (r / r_s): keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Black hole: image, numbers, clock, spin",
+    "ok": true,
+    "name": "Clock: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Black hole: image, numbers, clock, spin",
+    "ok": true,
+    "name": "Clock: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Black hole: image, numbers, clock, spin",
+    "ok": true,
+    "name": "Clock: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Black hole: image, numbers, clock, spin",
+    "ok": true,
+    "name": "Clock: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Black hole: image, numbers, clock, spin",
+    "ok": true,
+    "name": "Spin a* = Jc/GM\u00b2: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Black hole: image, numbers, clock, spin",
+    "ok": true,
+    "name": "Spin: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Black hole: image, numbers, clock, spin",
+    "ok": true,
+    "name": "Spin: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Black hole: image, numbers, clock, spin",
+    "ok": true,
+    "name": "Spin: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Black hole: image, numbers, clock, spin",
+    "ok": true,
+    "name": "Spin: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Black hole: image, numbers, clock, spin",
+    "ok": true,
+    "name": "Relativity / Black hole: image, numbers, clock, spin: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Black hole: image, numbers, clock, spin",
+    "ok": true,
+    "name": "Relativity / Black hole: image, numbers, clock, spin: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Black hole: image, numbers, clock, spin",
+    "ok": true,
+    "name": "Relativity / Black hole: image, numbers, clock, spin: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Black hole: image, numbers, clock, spin",
+    "ok": true,
+    "name": "Relativity / Black hole: image, numbers, clock, spin: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Special: clocks, velocity, twins, light time",
+    "ok": true,
+    "name": "ship clock cannot rewind when speed changes",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Special: clocks, velocity, twins, light time",
+    "ok": true,
+    "name": "Speed v/c: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Special: clocks, velocity, twins, light time",
+    "ok": true,
+    "name": "Ship speed relative to us: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Special: clocks, velocity, twins, light time",
+    "ok": true,
+    "name": "Probe speed relative to the ship: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Special: clocks, velocity, twins, light time",
+    "ok": true,
+    "name": "Distance to the turnaround star: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Special: clocks, velocity, twins, light time",
+    "ok": true,
+    "name": "Cruise speed: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Special: clocks, velocity, twins, light time",
+    "ok": true,
+    "name": "Acceleration (g): keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Special: clocks, velocity, twins, light time",
+    "ok": true,
+    "name": "running twin launch cannot restart accidentally",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Special: clocks, velocity, twins, light time",
+    "ok": true,
+    "name": "twin reset restores zero ages",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Special: clocks, velocity, twins, light time",
+    "ok": true,
+    "name": "light-time preset Moon selects its distance",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Special: clocks, velocity, twins, light time",
+    "ok": true,
+    "name": "light-time preset Sun \u2192 Earth selects its distance",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Special: clocks, velocity, twins, light time",
+    "ok": true,
+    "name": "light-time preset Mars selects its distance",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Special: clocks, velocity, twins, light time",
+    "ok": true,
+    "name": "light-time preset Mars selects its distance",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Special: clocks, velocity, twins, light time",
+    "ok": true,
+    "name": "light-time preset Jupiter selects its distance",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Special: clocks, velocity, twins, light time",
+    "ok": true,
+    "name": "light-time preset Neptune selects its distance",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Special: clocks, velocity, twins, light time",
+    "ok": true,
+    "name": "light-time preset Voyager 1 selects its distance",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Special: clocks, velocity, twins, light time",
+    "ok": true,
+    "name": "light-time preset Proxima Centauri selects its distance",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Special: clocks, velocity, twins, light time",
+    "ok": true,
+    "name": "Relativity / Special: clocks, velocity, twins, light time: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Special: clocks, velocity, twins, light time",
+    "ok": true,
+    "name": "Relativity / Special: clocks, velocity, twins, light time: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Special: clocks, velocity, twins, light time",
+    "ok": true,
+    "name": "Relativity / Special: clocks, velocity, twins, light time: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Mission dialog",
+    "ok": true,
+    "name": "all six mission cards open",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Mission dialog",
+    "ok": true,
+    "name": "six mission starts available",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Mission dialog",
+    "ok": true,
+    "name": "mission setup opens: Drop Earth into the Sun's well",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Mission dialog",
+    "ok": true,
+    "name": "mission setup opens: Make Mercury precess",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Mission dialog",
+    "ok": true,
+    "name": "mission setup opens: Bend a star's light",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Mission dialog",
+    "ok": true,
+    "name": "mission setup opens: Orbit just outside a black hole",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Mission dialog",
+    "ok": true,
+    "name": "mission setup opens: Twin paradox",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Mission dialog",
+    "ok": true,
+    "name": "mission setup opens: Create a gravitational wave",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Mission dialog",
+    "ok": true,
+    "name": "Relativity / Mission dialog: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Mission dialog",
+    "ok": true,
+    "name": "Relativity / Mission dialog: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Mission dialog",
+    "ok": true,
+    "name": "Relativity / Mission dialog: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Relativity / Mission dialog",
+    "ok": true,
+    "name": "Relativity / Mission dialog: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Kepler conics, launch angle, areas, pause",
+    "ok": true,
+    "name": "v / v_circ: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Kepler conics, launch angle, areas, pause",
+    "ok": true,
+    "name": "launch angle from horizontal: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Kepler conics, launch angle, areas, pause",
+    "ok": true,
+    "name": "sim speed: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Kepler conics, launch angle, areas, pause",
+    "ok": true,
+    "name": "Circle clears launch tilt and produces circular conic",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Kepler conics, launch angle, areas, pause",
+    "ok": true,
+    "name": "Ellipse: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Kepler conics, launch angle, areas, pause",
+    "ok": true,
+    "name": "Ellipse: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Kepler conics, launch angle, areas, pause",
+    "ok": true,
+    "name": "Ellipse: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Kepler conics, launch angle, areas, pause",
+    "ok": true,
+    "name": "Ellipse: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Kepler conics, launch angle, areas, pause",
+    "ok": true,
+    "name": "Parabola: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Kepler conics, launch angle, areas, pause",
+    "ok": true,
+    "name": "Parabola: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Kepler conics, launch angle, areas, pause",
+    "ok": true,
+    "name": "Parabola: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Kepler conics, launch angle, areas, pause",
+    "ok": true,
+    "name": "Parabola: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Kepler conics, launch angle, areas, pause",
+    "ok": true,
+    "name": "Hyperbola: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Kepler conics, launch angle, areas, pause",
+    "ok": true,
+    "name": "Hyperbola: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Kepler conics, launch angle, areas, pause",
+    "ok": true,
+    "name": "Hyperbola: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Kepler conics, launch angle, areas, pause",
+    "ok": true,
+    "name": "Hyperbola: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Kepler conics, launch angle, areas, pause",
+    "ok": true,
+    "name": "Circle: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Kepler conics, launch angle, areas, pause",
+    "ok": true,
+    "name": "Circle: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Kepler conics, launch angle, areas, pause",
+    "ok": true,
+    "name": "Circle: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Kepler conics, launch angle, areas, pause",
+    "ok": true,
+    "name": "Circle: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Kepler conics, launch angle, areas, pause",
+    "ok": true,
+    "name": "complete area pair stays finite",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Kepler conics, launch angle, areas, pause",
+    "ok": true,
+    "name": "Orbital / Kepler conics, launch angle, areas, pause: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Kepler conics, launch angle, areas, pause",
+    "ok": true,
+    "name": "Orbital / Kepler conics, launch angle, areas, pause: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Kepler conics, launch angle, areas, pause",
+    "ok": true,
+    "name": "Orbital / Kepler conics, launch angle, areas, pause: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Kepler conics, launch angle, areas, pause",
+    "ok": true,
+    "name": "Orbital / Kepler conics, launch angle, areas, pause: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Transfers: all six calculators",
+    "ok": true,
+    "name": "r\u2082 / r\u2081: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Transfers: all six calculators",
+    "ok": true,
+    "name": "Hohmann: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Transfers: all six calculators",
+    "ok": true,
+    "name": "Hohmann: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Transfers: all six calculators",
+    "ok": true,
+    "name": "Hohmann: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Transfers: all six calculators",
+    "ok": true,
+    "name": "Hohmann: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Transfers: all six calculators",
+    "ok": true,
+    "name": "r\u2082 / r\u2081: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Transfers: all six calculators",
+    "ok": true,
+    "name": "apoapsis / r\u2082: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Transfers: all six calculators",
+    "ok": true,
+    "name": "Bi-elliptic: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Transfers: all six calculators",
+    "ok": true,
+    "name": "Bi-elliptic: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Transfers: all six calculators",
+    "ok": true,
+    "name": "Bi-elliptic: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Transfers: all six calculators",
+    "ok": true,
+    "name": "Bi-elliptic: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Transfers: all six calculators",
+    "ok": true,
+    "name": "inclination change \u0394i: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Transfers: all six calculators",
+    "ok": true,
+    "name": "Plane change: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Transfers: all six calculators",
+    "ok": true,
+    "name": "Plane change: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Transfers: all six calculators",
+    "ok": true,
+    "name": "Plane change: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Transfers: all six calculators",
+    "ok": true,
+    "name": "periapsis radius (Jupiter radii): keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Transfers: all six calculators",
+    "ok": true,
+    "name": "burn \u0394v: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Transfers: all six calculators",
+    "ok": true,
+    "name": "Oberth: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Transfers: all six calculators",
+    "ok": true,
+    "name": "Oberth: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Transfers: all six calculators",
+    "ok": true,
+    "name": "Oberth: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Transfers: all six calculators",
+    "ok": true,
+    "name": "payload: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Transfers: all six calculators",
+    "ok": true,
+    "name": "Stage 1 mass: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Transfers: all six calculators",
+    "ok": true,
+    "name": "propellant share: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Transfers: all six calculators",
+    "ok": true,
+    "name": "Isp: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Transfers: all six calculators",
+    "ok": true,
+    "name": "Stage 2 mass: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Transfers: all six calculators",
+    "ok": true,
+    "name": "propellant share: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Transfers: all six calculators",
+    "ok": true,
+    "name": "Isp: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Transfers: all six calculators",
+    "ok": true,
+    "name": "Rocket eq.: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Transfers: all six calculators",
+    "ok": true,
+    "name": "Rocket eq.: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Transfers: all six calculators",
+    "ok": true,
+    "name": "Rocket eq.: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Transfers: all six calculators",
+    "ok": true,
+    "name": "periapsis (Jupiter radii): keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Transfers: all six calculators",
+    "ok": true,
+    "name": "spacecraft speed (Sun frame, inbound): keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Transfers: all six calculators",
+    "ok": true,
+    "name": "Slingshot: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Transfers: all six calculators",
+    "ok": true,
+    "name": "Slingshot: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Transfers: all six calculators",
+    "ok": true,
+    "name": "Slingshot: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Transfers: all six calculators",
+    "ok": true,
+    "name": "Slingshot: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Transfers: all six calculators",
+    "ok": true,
+    "name": "Orbital / Transfers: all six calculators: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Transfers: all six calculators",
+    "ok": true,
+    "name": "Orbital / Transfers: all six calculators: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Transfers: all six calculators",
+    "ok": true,
+    "name": "Orbital / Transfers: all six calculators: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Transfers: all six calculators",
+    "ok": true,
+    "name": "Orbital / Transfers: all six calculators: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Lagrange: maps, Roche, Trojans, Lyapunov",
+    "ok": true,
+    "name": "mass ratio \u03bc = m\u2082/(m\u2081+m\u2082) (log): keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Lagrange: maps, Roche, Trojans, Lyapunov",
+    "ok": true,
+    "name": "zoom on the small body: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Lagrange: maps, Roche, Trojans, Lyapunov",
+    "ok": true,
+    "name": "sim speed: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Lagrange: maps, Roche, Trojans, Lyapunov",
+    "ok": true,
+    "name": "select option 0",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Lagrange: maps, Roche, Trojans, Lyapunov",
+    "ok": true,
+    "name": "select option 1",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Lagrange: maps, Roche, Trojans, Lyapunov",
+    "ok": true,
+    "name": "select option 2",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Lagrange: maps, Roche, Trojans, Lyapunov",
+    "ok": true,
+    "name": "select option 3",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Lagrange: maps, Roche, Trojans, Lyapunov",
+    "ok": true,
+    "name": "select option 4",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Lagrange: maps, Roche, Trojans, Lyapunov",
+    "ok": true,
+    "name": "Stability map: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Lagrange: maps, Roche, Trojans, Lyapunov",
+    "ok": true,
+    "name": "Stability map: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Lagrange: maps, Roche, Trojans, Lyapunov",
+    "ok": true,
+    "name": "Stability map: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Lagrange: maps, Roche, Trojans, Lyapunov",
+    "ok": true,
+    "name": "Stability map: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Lagrange: maps, Roche, Trojans, Lyapunov",
+    "ok": true,
+    "name": "mass ratio \u03bc = m\u2082/(m\u2081+m\u2082) (log): keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Lagrange: maps, Roche, Trojans, Lyapunov",
+    "ok": true,
+    "name": "zoom on the small body: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Lagrange: maps, Roche, Trojans, Lyapunov",
+    "ok": true,
+    "name": "sim speed: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Lagrange: maps, Roche, Trojans, Lyapunov",
+    "ok": true,
+    "name": "select option 0",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Lagrange: maps, Roche, Trojans, Lyapunov",
+    "ok": true,
+    "name": "select option 1",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Lagrange: maps, Roche, Trojans, Lyapunov",
+    "ok": true,
+    "name": "select option 2",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Lagrange: maps, Roche, Trojans, Lyapunov",
+    "ok": true,
+    "name": "select option 3",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Lagrange: maps, Roche, Trojans, Lyapunov",
+    "ok": true,
+    "name": "select option 4",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Lagrange: maps, Roche, Trojans, Lyapunov",
+    "ok": true,
+    "name": "Roche lobes: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Lagrange: maps, Roche, Trojans, Lyapunov",
+    "ok": true,
+    "name": "Roche lobes: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Lagrange: maps, Roche, Trojans, Lyapunov",
+    "ok": true,
+    "name": "Roche lobes: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Lagrange: maps, Roche, Trojans, Lyapunov",
+    "ok": true,
+    "name": "Roche lobes: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Lagrange: maps, Roche, Trojans, Lyapunov",
+    "ok": true,
+    "name": "mass ratio \u03bc = m\u2082/(m\u2081+m\u2082) (log): keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Lagrange: maps, Roche, Trojans, Lyapunov",
+    "ok": true,
+    "name": "zoom on the small body: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Lagrange: maps, Roche, Trojans, Lyapunov",
+    "ok": true,
+    "name": "sim speed: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Lagrange: maps, Roche, Trojans, Lyapunov",
+    "ok": true,
+    "name": "select option 0",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Lagrange: maps, Roche, Trojans, Lyapunov",
+    "ok": true,
+    "name": "select option 1",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Lagrange: maps, Roche, Trojans, Lyapunov",
+    "ok": true,
+    "name": "select option 2",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Lagrange: maps, Roche, Trojans, Lyapunov",
+    "ok": true,
+    "name": "select option 3",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Lagrange: maps, Roche, Trojans, Lyapunov",
+    "ok": true,
+    "name": "select option 4",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Lagrange: maps, Roche, Trojans, Lyapunov",
+    "ok": true,
+    "name": "Trojans: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Lagrange: maps, Roche, Trojans, Lyapunov",
+    "ok": true,
+    "name": "Trojans: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Lagrange: maps, Roche, Trojans, Lyapunov",
+    "ok": true,
+    "name": "Trojans: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Lagrange: maps, Roche, Trojans, Lyapunov",
+    "ok": true,
+    "name": "Trojans: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Lagrange: maps, Roche, Trojans, Lyapunov",
+    "ok": true,
+    "name": "mass ratio \u03bc = m\u2082/(m\u2081+m\u2082) (log): keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Lagrange: maps, Roche, Trojans, Lyapunov",
+    "ok": true,
+    "name": "zoom on the small body: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Lagrange: maps, Roche, Trojans, Lyapunov",
+    "ok": true,
+    "name": "sim speed: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Lagrange: maps, Roche, Trojans, Lyapunov",
+    "ok": true,
+    "name": "amplitude: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Lagrange: maps, Roche, Trojans, Lyapunov",
+    "ok": true,
+    "name": "select option 0",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Lagrange: maps, Roche, Trojans, Lyapunov",
+    "ok": true,
+    "name": "select option 1",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Lagrange: maps, Roche, Trojans, Lyapunov",
+    "ok": true,
+    "name": "select option 2",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Lagrange: maps, Roche, Trojans, Lyapunov",
+    "ok": true,
+    "name": "select option 3",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Lagrange: maps, Roche, Trojans, Lyapunov",
+    "ok": true,
+    "name": "select option 4",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Lagrange: maps, Roche, Trojans, Lyapunov",
+    "ok": true,
+    "name": "Lyapunov / halo: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Lagrange: maps, Roche, Trojans, Lyapunov",
+    "ok": true,
+    "name": "Lyapunov / halo: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Lagrange: maps, Roche, Trojans, Lyapunov",
+    "ok": true,
+    "name": "Lyapunov / halo: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Lagrange: maps, Roche, Trojans, Lyapunov",
+    "ok": true,
+    "name": "Lyapunov / halo: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Lagrange: maps, Roche, Trojans, Lyapunov",
+    "ok": true,
+    "name": "Orbital / Lagrange: maps, Roche, Trojans, Lyapunov: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Lagrange: maps, Roche, Trojans, Lyapunov",
+    "ok": true,
+    "name": "Orbital / Lagrange: maps, Roche, Trojans, Lyapunov: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Lagrange: maps, Roche, Trojans, Lyapunov",
+    "ok": true,
+    "name": "Orbital / Lagrange: maps, Roche, Trojans, Lyapunov: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Lagrange: maps, Roche, Trojans, Lyapunov",
+    "ok": true,
+    "name": "Orbital / Lagrange: maps, Roche, Trojans, Lyapunov: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Tides, J2, GR and Kozai calculators",
+    "ok": true,
+    "name": "orbital eccentricity e (forced by the Laplace resonance): keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Tides, J2, GR and Kozai calculators",
+    "ok": true,
+    "name": "k\u2082 / Q (tidal response): keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Tides, J2, GR and Kozai calculators",
+    "ok": true,
+    "name": "altitude: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Tides, J2, GR and Kozai calculators",
+    "ok": true,
+    "name": "inclination: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Tides, J2, GR and Kozai calculators",
+    "ok": true,
+    "name": "initial inclination to the perturber: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Tides, J2, GR and Kozai calculators",
+    "ok": true,
+    "name": "initial eccentricity: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Tides, J2, GR and Kozai calculators",
+    "ok": true,
+    "name": "Orbital / Tides, J2, GR and Kozai calculators: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Tides, J2, GR and Kozai calculators",
+    "ok": true,
+    "name": "Orbital / Tides, J2, GR and Kozai calculators: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Tides, J2, GR and Kozai calculators",
+    "ok": true,
+    "name": "Orbital / Tides, J2, GR and Kozai calculators: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Tides, J2, GR and Kozai calculators",
+    "ok": true,
+    "name": "Orbital / Tides, J2, GR and Kozai calculators: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Resonances: Laplace, Kirkwood, Pluto and rings",
+    "ok": true,
+    "name": "sim speed: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Resonances: Laplace, Kirkwood, Pluto and rings",
+    "ok": true,
+    "name": "Laplace (Io\u2013Europa\u2013Ganymede): readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Resonances: Laplace, Kirkwood, Pluto and rings",
+    "ok": true,
+    "name": "Laplace (Io\u2013Europa\u2013Ganymede): layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Resonances: Laplace, Kirkwood, Pluto and rings",
+    "ok": true,
+    "name": "Laplace (Io\u2013Europa\u2013Ganymede): existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Resonances: Laplace, Kirkwood, Pluto and rings",
+    "ok": true,
+    "name": "Laplace (Io\u2013Europa\u2013Ganymede): canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Resonances: Laplace, Kirkwood, Pluto and rings",
+    "ok": true,
+    "name": "eccentricity: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Resonances: Laplace, Kirkwood, Pluto and rings",
+    "ok": true,
+    "name": "perihelion direction: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Resonances: Laplace, Kirkwood, Pluto and rings",
+    "ok": true,
+    "name": "detune semi-major axis: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Resonances: Laplace, Kirkwood, Pluto and rings",
+    "ok": true,
+    "name": "Kirkwood gaps: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Resonances: Laplace, Kirkwood, Pluto and rings",
+    "ok": true,
+    "name": "Kirkwood gaps: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Resonances: Laplace, Kirkwood, Pluto and rings",
+    "ok": true,
+    "name": "Kirkwood gaps: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Resonances: Laplace, Kirkwood, Pluto and rings",
+    "ok": true,
+    "name": "Kirkwood gaps: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Resonances: Laplace, Kirkwood, Pluto and rings",
+    "ok": true,
+    "name": "resonant angle \u03c6 = 3\u03bb_P \u2212 2\u03bb_N \u2212 \u03d6: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Resonances: Laplace, Kirkwood, Pluto and rings",
+    "ok": true,
+    "name": "sim speed: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Resonances: Laplace, Kirkwood, Pluto and rings",
+    "ok": true,
+    "name": "Neptune\u2013Pluto 3:2: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Resonances: Laplace, Kirkwood, Pluto and rings",
+    "ok": true,
+    "name": "Neptune\u2013Pluto 3:2: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Resonances: Laplace, Kirkwood, Pluto and rings",
+    "ok": true,
+    "name": "Neptune\u2013Pluto 3:2: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Resonances: Laplace, Kirkwood, Pluto and rings",
+    "ok": true,
+    "name": "Neptune\u2013Pluto 3:2: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Resonances: Laplace, Kirkwood, Pluto and rings",
+    "ok": true,
+    "name": "Saturn ring gaps: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Resonances: Laplace, Kirkwood, Pluto and rings",
+    "ok": true,
+    "name": "Saturn ring gaps: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Resonances: Laplace, Kirkwood, Pluto and rings",
+    "ok": true,
+    "name": "Saturn ring gaps: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Resonances: Laplace, Kirkwood, Pluto and rings",
+    "ok": true,
+    "name": "Saturn ring gaps: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Resonances: Laplace, Kirkwood, Pluto and rings",
+    "ok": true,
+    "name": "Orbital / Resonances: Laplace, Kirkwood, Pluto and rings: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Resonances: Laplace, Kirkwood, Pluto and rings",
+    "ok": true,
+    "name": "Orbital / Resonances: Laplace, Kirkwood, Pluto and rings: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Resonances: Laplace, Kirkwood, Pluto and rings",
+    "ok": true,
+    "name": "Orbital / Resonances: Laplace, Kirkwood, Pluto and rings: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Resonances: Laplace, Kirkwood, Pluto and rings",
+    "ok": true,
+    "name": "Orbital / Resonances: Laplace, Kirkwood, Pluto and rings: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Chaos: both systems and integrators",
+    "ok": true,
+    "name": "initial difference (log\u2081\u2080): keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Chaos: both systems and integrators",
+    "ok": true,
+    "name": "sim speed: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Chaos: both systems and integrators",
+    "ok": true,
+    "name": "initial difference (log\u2081\u2080): keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Chaos: both systems and integrators",
+    "ok": true,
+    "name": "sim speed: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Chaos: both systems and integrators",
+    "ok": true,
+    "name": "time step h (orbit period \u2248 3.42): keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Chaos: both systems and integrators",
+    "ok": true,
+    "name": "sim speed: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Chaos: both systems and integrators",
+    "ok": true,
+    "name": "Orbital / Chaos: both systems and integrators: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Chaos: both systems and integrators",
+    "ok": true,
+    "name": "Orbital / Chaos: both systems and integrators: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Chaos: both systems and integrators",
+    "ok": true,
+    "name": "Orbital / Chaos: both systems and integrators: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Chaos: both systems and integrators",
+    "ok": true,
+    "name": "Orbital / Chaos: both systems and integrators: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Missions: burn, thrust, kick and trim",
+    "ok": true,
+    "name": "excess speed relative to Earth (prograde): keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Missions: burn, thrust, kick and trim",
+    "ok": true,
+    "name": "burn is single-use until reset",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Missions: burn, thrust, kick and trim",
+    "ok": true,
+    "name": "Hohmann to Mars: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Missions: burn, thrust, kick and trim",
+    "ok": true,
+    "name": "Hohmann to Mars: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Missions: burn, thrust, kick and trim",
+    "ok": true,
+    "name": "Hohmann to Mars: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Missions: burn, thrust, kick and trim",
+    "ok": true,
+    "name": "Hohmann to Mars: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Missions: burn, thrust, kick and trim",
+    "ok": true,
+    "name": "sim speed: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Missions: burn, thrust, kick and trim",
+    "ok": true,
+    "name": "thrust consumes delta-v",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Missions: burn, thrust, kick and trim",
+    "ok": true,
+    "name": "Park at L2: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Missions: burn, thrust, kick and trim",
+    "ok": true,
+    "name": "Park at L2: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Missions: burn, thrust, kick and trim",
+    "ok": true,
+    "name": "Park at L2: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Missions: burn, thrust, kick and trim",
+    "ok": true,
+    "name": "Park at L2: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Missions: burn, thrust, kick and trim",
+    "ok": true,
+    "name": "kick size (semi-major axis change): keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Missions: burn, thrust, kick and trim",
+    "ok": true,
+    "name": "Break the 3:2 resonance: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Missions: burn, thrust, kick and trim",
+    "ok": true,
+    "name": "Break the 3:2 resonance: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Missions: burn, thrust, kick and trim",
+    "ok": true,
+    "name": "Break the 3:2 resonance: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Missions: burn, thrust, kick and trim",
+    "ok": true,
+    "name": "Break the 3:2 resonance: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Missions: burn, thrust, kick and trim",
+    "ok": true,
+    "name": "trim on body 1's velocity: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Missions: burn, thrust, kick and trim",
+    "ok": true,
+    "name": "Balance the figure-eight: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Missions: burn, thrust, kick and trim",
+    "ok": true,
+    "name": "Balance the figure-eight: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Missions: burn, thrust, kick and trim",
+    "ok": true,
+    "name": "Balance the figure-eight: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Missions: burn, thrust, kick and trim",
+    "ok": true,
+    "name": "Balance the figure-eight: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Missions: burn, thrust, kick and trim",
+    "ok": true,
+    "name": "Orbital / Missions: burn, thrust, kick and trim: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Missions: burn, thrust, kick and trim",
+    "ok": true,
+    "name": "Orbital / Missions: burn, thrust, kick and trim: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Missions: burn, thrust, kick and trim",
+    "ok": true,
+    "name": "Orbital / Missions: burn, thrust, kick and trim: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital / Missions: burn, thrust, kick and trim",
+    "ok": true,
+    "name": "Orbital / Missions: burn, thrust, kick and trim: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital formulas panel: body/altitude consistency",
+    "ok": true,
+    "name": "displayed altitude clamps when switching to smaller body",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital formulas panel: body/altitude consistency",
+    "ok": true,
+    "name": "altitude above the surface: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital formulas panel: body/altitude consistency",
+    "ok": true,
+    "name": "select option 0",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital formulas panel: body/altitude consistency",
+    "ok": true,
+    "name": "select option 1",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital formulas panel: body/altitude consistency",
+    "ok": true,
+    "name": "select option 2",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital formulas panel: body/altitude consistency",
+    "ok": true,
+    "name": "select option 3",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital formulas panel: body/altitude consistency",
+    "ok": true,
+    "name": "select option 4",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital formulas panel: body/altitude consistency",
+    "ok": true,
+    "name": "Orbital formulas panel: body/altitude consistency: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital formulas panel: body/altitude consistency",
+    "ok": true,
+    "name": "Orbital formulas panel: body/altitude consistency: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Orbital formulas panel: body/altitude consistency",
+    "ok": true,
+    "name": "Orbital formulas panel: body/altitude consistency: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / HR: classes, brown dwarf, age, explicit Play",
+    "ok": true,
+    "name": "HR O: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / HR: classes, brown dwarf, age, explicit Play",
+    "ok": true,
+    "name": "HR O: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / HR: classes, brown dwarf, age, explicit Play",
+    "ok": true,
+    "name": "HR O: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / HR: classes, brown dwarf, age, explicit Play",
+    "ok": true,
+    "name": "HR O: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / HR: classes, brown dwarf, age, explicit Play",
+    "ok": true,
+    "name": "HR B: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / HR: classes, brown dwarf, age, explicit Play",
+    "ok": true,
+    "name": "HR B: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / HR: classes, brown dwarf, age, explicit Play",
+    "ok": true,
+    "name": "HR B: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / HR: classes, brown dwarf, age, explicit Play",
+    "ok": true,
+    "name": "HR B: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / HR: classes, brown dwarf, age, explicit Play",
+    "ok": true,
+    "name": "HR A: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / HR: classes, brown dwarf, age, explicit Play",
+    "ok": true,
+    "name": "HR A: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / HR: classes, brown dwarf, age, explicit Play",
+    "ok": true,
+    "name": "HR A: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / HR: classes, brown dwarf, age, explicit Play",
+    "ok": true,
+    "name": "HR A: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / HR: classes, brown dwarf, age, explicit Play",
+    "ok": true,
+    "name": "HR F: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / HR: classes, brown dwarf, age, explicit Play",
+    "ok": true,
+    "name": "HR F: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / HR: classes, brown dwarf, age, explicit Play",
+    "ok": true,
+    "name": "HR F: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / HR: classes, brown dwarf, age, explicit Play",
+    "ok": true,
+    "name": "HR F: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / HR: classes, brown dwarf, age, explicit Play",
+    "ok": true,
+    "name": "HR G: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / HR: classes, brown dwarf, age, explicit Play",
+    "ok": true,
+    "name": "HR G: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / HR: classes, brown dwarf, age, explicit Play",
+    "ok": true,
+    "name": "HR G: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / HR: classes, brown dwarf, age, explicit Play",
+    "ok": true,
+    "name": "HR G: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / HR: classes, brown dwarf, age, explicit Play",
+    "ok": true,
+    "name": "HR K: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / HR: classes, brown dwarf, age, explicit Play",
+    "ok": true,
+    "name": "HR K: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / HR: classes, brown dwarf, age, explicit Play",
+    "ok": true,
+    "name": "HR K: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / HR: classes, brown dwarf, age, explicit Play",
+    "ok": true,
+    "name": "HR K: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / HR: classes, brown dwarf, age, explicit Play",
+    "ok": true,
+    "name": "HR M: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / HR: classes, brown dwarf, age, explicit Play",
+    "ok": true,
+    "name": "HR M: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / HR: classes, brown dwarf, age, explicit Play",
+    "ok": true,
+    "name": "HR M: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / HR: classes, brown dwarf, age, explicit Play",
+    "ok": true,
+    "name": "HR M: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / HR: classes, brown dwarf, age, explicit Play",
+    "ok": true,
+    "name": "HR brown: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / HR: classes, brown dwarf, age, explicit Play",
+    "ok": true,
+    "name": "HR brown: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / HR: classes, brown dwarf, age, explicit Play",
+    "ok": true,
+    "name": "HR brown: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / HR: classes, brown dwarf, age, explicit Play",
+    "ok": true,
+    "name": "HR brown: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / HR: classes, brown dwarf, age, explicit Play",
+    "ok": true,
+    "name": "brown-dwarf preset resets the live progress reference",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / HR: classes, brown dwarf, age, explicit Play",
+    "ok": true,
+    "name": "Initial mass: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / HR: classes, brown dwarf, age, explicit Play",
+    "ok": true,
+    "name": "Life progress: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / HR: classes, brown dwarf, age, explicit Play",
+    "ok": true,
+    "name": "explicit Play works with reduced motion",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / HR: classes, brown dwarf, age, explicit Play",
+    "ok": true,
+    "name": "Stars / HR: classes, brown dwarf, age, explicit Play: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / HR: classes, brown dwarf, age, explicit Play",
+    "ok": true,
+    "name": "Stars / HR: classes, brown dwarf, age, explicit Play: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / HR: classes, brown dwarf, age, explicit Play",
+    "ok": true,
+    "name": "Stars / HR: classes, brown dwarf, age, explicit Play: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / HR: classes, brown dwarf, age, explicit Play",
+    "ok": true,
+    "name": "Stars / HR: classes, brown dwarf, age, explicit Play: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Fusion: ignition, onion, elements and iron peak",
+    "ok": true,
+    "name": "Initial mass: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Fusion: ignition, onion, elements and iron peak",
+    "ok": true,
+    "name": "Onion star: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Fusion: ignition, onion, elements and iron peak",
+    "ok": true,
+    "name": "Onion star: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Fusion: ignition, onion, elements and iron peak",
+    "ok": true,
+    "name": "Onion star: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Fusion: ignition, onion, elements and iron peak",
+    "ok": true,
+    "name": "Onion star: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Fusion: ignition, onion, elements and iron peak",
+    "ok": true,
+    "name": "Where elements come from: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Fusion: ignition, onion, elements and iron peak",
+    "ok": true,
+    "name": "Where elements come from: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Fusion: ignition, onion, elements and iron peak",
+    "ok": true,
+    "name": "Where elements come from: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Fusion: ignition, onion, elements and iron peak",
+    "ok": true,
+    "name": "Iron peak: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Fusion: ignition, onion, elements and iron peak",
+    "ok": true,
+    "name": "Iron peak: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Fusion: ignition, onion, elements and iron peak",
+    "ok": true,
+    "name": "Iron peak: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Fusion: ignition, onion, elements and iron peak",
+    "ok": true,
+    "name": "Iron peak: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Fusion: ignition, onion, elements and iron peak",
+    "ok": true,
+    "name": "Stars / Fusion: ignition, onion, elements and iron peak: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Fusion: ignition, onion, elements and iron peak",
+    "ok": true,
+    "name": "Stars / Fusion: ignition, onion, elements and iron peak: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Fusion: ignition, onion, elements and iron peak",
+    "ok": true,
+    "name": "Stars / Fusion: ignition, onion, elements and iron peak: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Fusion: ignition, onion, elements and iron peak",
+    "ok": true,
+    "name": "Stars / Fusion: ignition, onion, elements and iron peak: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Limits: mass ruler, calculators, WD, neutrinos",
+    "ok": true,
+    "name": "Mass ruler: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Limits: mass ruler, calculators, WD, neutrinos",
+    "ok": true,
+    "name": "Mass ruler: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Limits: mass ruler, calculators, WD, neutrinos",
+    "ok": true,
+    "name": "Mass ruler: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Limits: mass ruler, calculators, WD, neutrinos",
+    "ok": true,
+    "name": "Mass ruler: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Limits: mass ruler, calculators, WD, neutrinos",
+    "ok": true,
+    "name": "Temperature: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Limits: mass ruler, calculators, WD, neutrinos",
+    "ok": true,
+    "name": "Number density: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Limits: mass ruler, calculators, WD, neutrinos",
+    "ok": true,
+    "name": "Stellar mass: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Limits: mass ruler, calculators, WD, neutrinos",
+    "ok": true,
+    "name": "Jeans & Eddington: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Limits: mass ruler, calculators, WD, neutrinos",
+    "ok": true,
+    "name": "Jeans & Eddington: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Limits: mass ruler, calculators, WD, neutrinos",
+    "ok": true,
+    "name": "Jeans & Eddington: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Limits: mass ruler, calculators, WD, neutrinos",
+    "ok": true,
+    "name": "white dwarf accretion reaches Type Ia ignition",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Limits: mass ruler, calculators, WD, neutrinos",
+    "ok": true,
+    "name": "white dwarf Reset restores mass",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Limits: mass ruler, calculators, WD, neutrinos",
+    "ok": true,
+    "name": "White-dwarf lab: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Limits: mass ruler, calculators, WD, neutrinos",
+    "ok": true,
+    "name": "White-dwarf lab: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Limits: mass ruler, calculators, WD, neutrinos",
+    "ok": true,
+    "name": "White-dwarf lab: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Limits: mass ruler, calculators, WD, neutrinos",
+    "ok": true,
+    "name": "White-dwarf lab: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Limits: mass ruler, calculators, WD, neutrinos",
+    "ok": true,
+    "name": "Distance to the supernova: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Limits: mass ruler, calculators, WD, neutrinos",
+    "ok": true,
+    "name": "Neutrino burst: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Limits: mass ruler, calculators, WD, neutrinos",
+    "ok": true,
+    "name": "Neutrino burst: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Limits: mass ruler, calculators, WD, neutrinos",
+    "ok": true,
+    "name": "Neutrino burst: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Limits: mass ruler, calculators, WD, neutrinos",
+    "ok": true,
+    "name": "Neutrino burst: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Limits: mass ruler, calculators, WD, neutrinos",
+    "ok": true,
+    "name": "core collapse becomes replayable",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Limits: mass ruler, calculators, WD, neutrinos",
+    "ok": true,
+    "name": "Stars / Limits: mass ruler, calculators, WD, neutrinos: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Limits: mass ruler, calculators, WD, neutrinos",
+    "ok": true,
+    "name": "Stars / Limits: mass ruler, calculators, WD, neutrinos: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Limits: mass ruler, calculators, WD, neutrinos",
+    "ok": true,
+    "name": "Stars / Limits: mass ruler, calculators, WD, neutrinos: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Limits: mass ruler, calculators, WD, neutrinos",
+    "ok": true,
+    "name": "Stars / Limits: mass ruler, calculators, WD, neutrinos: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Sun: all six views and CME reset",
+    "ok": true,
+    "name": "Interior: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Sun: all six views and CME reset",
+    "ok": true,
+    "name": "Interior: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Sun: all six views and CME reset",
+    "ok": true,
+    "name": "Interior: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Sun: all six views and CME reset",
+    "ok": true,
+    "name": "Interior: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Sun: all six views and CME reset",
+    "ok": true,
+    "name": "Cycle phase: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Sun: all six views and CME reset",
+    "ok": true,
+    "name": "Sunspot cycle: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Sun: all six views and CME reset",
+    "ok": true,
+    "name": "Sunspot cycle: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Sun: all six views and CME reset",
+    "ok": true,
+    "name": "Sunspot cycle: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Sun: all six views and CME reset",
+    "ok": true,
+    "name": "Sunspot cycle: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Sun: all six views and CME reset",
+    "ok": true,
+    "name": "Flares: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Sun: all six views and CME reset",
+    "ok": true,
+    "name": "Flares: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Sun: all six views and CME reset",
+    "ok": true,
+    "name": "Flares: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Sun: all six views and CME reset",
+    "ok": true,
+    "name": "Flares: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Sun: all six views and CME reset",
+    "ok": true,
+    "name": "all five flare forecasts are recorded",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Sun: all six views and CME reset",
+    "ok": true,
+    "name": "new day clears flare guesses",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Sun: all six views and CME reset",
+    "ok": true,
+    "name": "CME speed: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Sun: all six views and CME reset",
+    "ok": true,
+    "name": "CME: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Sun: all six views and CME reset",
+    "ok": true,
+    "name": "CME: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Sun: all six views and CME reset",
+    "ok": true,
+    "name": "CME: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Sun: all six views and CME reset",
+    "ok": true,
+    "name": "CME: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Sun: all six views and CME reset",
+    "ok": true,
+    "name": "Carrington preset updates transit estimate",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Sun: all six views and CME reset",
+    "ok": true,
+    "name": "Heliosphere: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Sun: all six views and CME reset",
+    "ok": true,
+    "name": "Heliosphere: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Sun: all six views and CME reset",
+    "ok": true,
+    "name": "Heliosphere: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Sun: all six views and CME reset",
+    "ok": true,
+    "name": "Heliosphere: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Sun: all six views and CME reset",
+    "ok": true,
+    "name": "Geomagnetic Kp index: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Sun: all six views and CME reset",
+    "ok": true,
+    "name": "Earth & aurora: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Sun: all six views and CME reset",
+    "ok": true,
+    "name": "Earth & aurora: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Sun: all six views and CME reset",
+    "ok": true,
+    "name": "Earth & aurora: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Sun: all six views and CME reset",
+    "ok": true,
+    "name": "Earth & aurora: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Sun: all six views and CME reset",
+    "ok": true,
+    "name": "Stars / Sun: all six views and CME reset: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Sun: all six views and CME reset",
+    "ok": true,
+    "name": "Stars / Sun: all six views and CME reset: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Sun: all six views and CME reset",
+    "ok": true,
+    "name": "Stars / Sun: all six views and CME reset: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Sun: all six views and CME reset",
+    "ok": true,
+    "name": "Stars / Sun: all six views and CME reset: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Birth: cloud stages and IMF sampling",
+    "ok": true,
+    "name": "Stage: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Birth: cloud stages and IMF sampling",
+    "ok": true,
+    "name": "cloud Play responds",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Birth: cloud stages and IMF sampling",
+    "ok": true,
+    "name": "cluster sampling produces its statistics",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Birth: cloud stages and IMF sampling",
+    "ok": true,
+    "name": "Stars / Birth: cloud stages and IMF sampling: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Birth: cloud stages and IMF sampling",
+    "ok": true,
+    "name": "Stars / Birth: cloud stages and IMF sampling: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Birth: cloud stages and IMF sampling",
+    "ok": true,
+    "name": "Stars / Birth: cloud stages and IMF sampling: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Birth: cloud stages and IMF sampling",
+    "ok": true,
+    "name": "Stars / Birth: cloud stages and IMF sampling: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Mission progress",
+    "ok": true,
+    "name": "mission progress remains accessible after view changes",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Mission progress",
+    "ok": true,
+    "name": "mission link opens HR diagram",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Mission progress",
+    "ok": true,
+    "name": "mission progress remains accessible after view changes",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Mission progress",
+    "ok": true,
+    "name": "mission link opens Fusion & elements",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Mission progress",
+    "ok": true,
+    "name": "mission progress remains accessible after view changes",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Mission progress",
+    "ok": true,
+    "name": "mission link opens Limits",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Mission progress",
+    "ok": true,
+    "name": "mission progress remains accessible after view changes",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Mission progress",
+    "ok": true,
+    "name": "mission link opens The Sun",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Mission progress",
+    "ok": true,
+    "name": "Stars / Mission progress: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Mission progress",
+    "ok": true,
+    "name": "Stars / Mission progress: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Mission progress",
+    "ok": true,
+    "name": "Stars / Mission progress: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Mission progress",
+    "ok": true,
+    "name": "Stars / Mission progress: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Codex search and expandable facts",
+    "ok": true,
+    "name": "search empty state",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Codex search and expandable facts",
+    "ok": true,
+    "name": "searched entry expands",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Codex search and expandable facts",
+    "ok": true,
+    "name": "Stars / Codex search and expandable facts: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Codex search and expandable facts",
+    "ok": true,
+    "name": "Stars / Codex search and expandable facts: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Stars / Codex search and expandable facts",
+    "ok": true,
+    "name": "Stars / Codex search and expandable facts: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme / Hawking: presets, clock and mission mass",
+    "ok": true,
+    "name": "Mountain preset matches its labelled mass",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme / Hawking: presets, clock and mission mass",
+    "ok": true,
+    "name": "CMB crossover: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme / Hawking: presets, clock and mission mass",
+    "ok": true,
+    "name": "CMB crossover: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme / Hawking: presets, clock and mission mass",
+    "ok": true,
+    "name": "CMB crossover: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme / Hawking: presets, clock and mission mass",
+    "ok": true,
+    "name": "CMB crossover: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme / Hawking: presets, clock and mission mass",
+    "ok": true,
+    "name": "1 M\u2609: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme / Hawking: presets, clock and mission mass",
+    "ok": true,
+    "name": "1 M\u2609: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme / Hawking: presets, clock and mission mass",
+    "ok": true,
+    "name": "1 M\u2609: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme / Hawking: presets, clock and mission mass",
+    "ok": true,
+    "name": "1 M\u2609: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme / Hawking: presets, clock and mission mass",
+    "ok": true,
+    "name": "Black-hole mass: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme / Hawking: presets, clock and mission mass",
+    "ok": true,
+    "name": "Time elapsed: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme / Hawking: presets, clock and mission mass",
+    "ok": true,
+    "name": "reduced-motion clock reaches end state",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme / Hawking: presets, clock and mission mass",
+    "ok": true,
+    "name": "clock Reset clears elapsed time",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme / Hawking: presets, clock and mission mass",
+    "ok": true,
+    "name": "mission reports physical rejection",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme / Hawking: presets, clock and mission mass",
+    "ok": true,
+    "name": "Extreme / Hawking: presets, clock and mission mass: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme / Hawking: presets, clock and mission mass",
+    "ok": true,
+    "name": "Extreme / Hawking: presets, clock and mission mass: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme / Hawking: presets, clock and mission mass",
+    "ok": true,
+    "name": "Extreme / Hawking: presets, clock and mission mass: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme / Hawking: presets, clock and mission mass",
+    "ok": true,
+    "name": "Extreme / Hawking: presets, clock and mission mass: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme / Wormhole: both geometries",
+    "ok": true,
+    "name": "View angle: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme / Wormhole: both geometries",
+    "ok": true,
+    "name": "View angle: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme / Wormhole: both geometries",
+    "ok": true,
+    "name": "Throat radius b: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme / Wormhole: both geometries",
+    "ok": true,
+    "name": "traversable calculator updates",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme / Wormhole: both geometries",
+    "ok": true,
+    "name": "Extreme / Wormhole: both geometries: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme / Wormhole: both geometries",
+    "ok": true,
+    "name": "Extreme / Wormhole: both geometries: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme / Wormhole: both geometries",
+    "ok": true,
+    "name": "Extreme / Wormhole: both geometries: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme / Wormhole: both geometries",
+    "ok": true,
+    "name": "Extreme / Wormhole: both geometries: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme / Warp controls",
+    "ok": true,
+    "name": "Ship speed (\u00d7 light, toy): keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme / Warp controls",
+    "ok": true,
+    "name": "Bubble radius: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme / Warp controls",
+    "ok": true,
+    "name": "Wall steepness \u03c3: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme / Warp controls",
+    "ok": true,
+    "name": "Extreme / Warp controls: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme / Warp controls",
+    "ok": true,
+    "name": "Extreme / Warp controls: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme / Warp controls",
+    "ok": true,
+    "name": "Extreme / Warp controls: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme / Warp controls",
+    "ok": true,
+    "name": "Extreme / Warp controls: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme / Kardashev, Dyson and probe calculators",
+    "ok": true,
+    "name": "Energy-use growth per year: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme / Kardashev, Dyson and probe calculators",
+    "ok": true,
+    "name": "Years from now: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme / Kardashev, Dyson and probe calculators",
+    "ok": true,
+    "name": "Shell radius: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme / Kardashev, Dyson and probe calculators",
+    "ok": true,
+    "name": "Probe speed: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme / Kardashev, Dyson and probe calculators",
+    "ok": true,
+    "name": "Hop distance: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme / Kardashev, Dyson and probe calculators",
+    "ok": true,
+    "name": "Pause to replicate: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme / Kardashev, Dyson and probe calculators",
+    "ok": true,
+    "name": "Extreme / Kardashev, Dyson and probe calculators: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme / Kardashev, Dyson and probe calculators",
+    "ok": true,
+    "name": "Extreme / Kardashev, Dyson and probe calculators: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme / Kardashev, Dyson and probe calculators",
+    "ok": true,
+    "name": "Extreme / Kardashev, Dyson and probe calculators: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme / Kardashev, Dyson and probe calculators",
+    "ok": true,
+    "name": "Extreme / Kardashev, Dyson and probe calculators: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme atlas / established calculators and entries",
+    "ok": true,
+    "name": "Black-hole spin: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme atlas / established calculators and entries",
+    "ok": true,
+    "name": "atlas entry expands",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme atlas / established calculators and entries",
+    "ok": true,
+    "name": "Extreme atlas / established calculators and entries: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme atlas / established calculators and entries",
+    "ok": true,
+    "name": "Extreme atlas / established calculators and entries: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme atlas / established calculators and entries",
+    "ok": true,
+    "name": "Extreme atlas / established calculators and entries: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme atlas / dark candidates",
+    "ok": true,
+    "name": "candidate comparison never exceeds three selections",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme atlas / dark candidates",
+    "ok": true,
+    "name": "candidate comparison never exceeds three selections",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme atlas / dark candidates",
+    "ok": true,
+    "name": "candidate comparison never exceeds three selections",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme atlas / dark candidates",
+    "ok": true,
+    "name": "candidate comparison never exceeds three selections",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme atlas / dark candidates",
+    "ok": true,
+    "name": "candidate comparison never exceeds three selections",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme atlas / dark candidates",
+    "ok": true,
+    "name": "Extreme atlas / dark candidates: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme atlas / dark candidates",
+    "ok": true,
+    "name": "Extreme atlas / dark candidates: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme atlas / dark candidates",
+    "ok": true,
+    "name": "Extreme atlas / dark candidates: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme atlas / speculative calculators",
+    "ok": true,
+    "name": "Dark energy equation of state w: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme atlas / speculative calculators",
+    "ok": true,
+    "name": "Extreme atlas / speculative calculators: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme atlas / speculative calculators",
+    "ok": true,
+    "name": "Extreme atlas / speculative calculators: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme atlas / speculative calculators",
+    "ok": true,
+    "name": "Extreme atlas / speculative calculators: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme atlas / both quizzes",
+    "ok": true,
+    "name": "dark-matter quiz completes all five scenarios",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme atlas / both quizzes",
+    "ok": true,
+    "name": "speculation quiz scores all claims",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme atlas / both quizzes",
+    "ok": true,
+    "name": "quiz Reset clears answers",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme atlas / both quizzes",
+    "ok": true,
+    "name": "Extreme atlas / both quizzes: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme atlas / both quizzes",
+    "ok": true,
+    "name": "Extreme atlas / both quizzes: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Extreme atlas / both quizzes",
+    "ok": true,
+    "name": "Extreme atlas / both quizzes: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Spectrum: bands and wavelength",
+    "ok": true,
+    "name": "wavelength control updates selected band",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Spectrum: bands and wavelength",
+    "ok": true,
+    "name": "Observe / Spectrum: bands and wavelength: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Spectrum: bands and wavelength",
+    "ok": true,
+    "name": "Observe / Spectrum: bands and wavelength: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Spectrum: bands and wavelength",
+    "ok": true,
+    "name": "Observe / Spectrum: bands and wavelength: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Spectrum: bands and wavelength",
+    "ok": true,
+    "name": "Observe / Spectrum: bands and wavelength: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "Sun: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "Sun: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "Sun: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "Sun: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "Proxima Cen: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "Proxima Cen: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "Proxima Cen: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "Proxima Cen: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "Betelgeuse: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "Betelgeuse: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "Betelgeuse: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "Betelgeuse: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "Sirius A: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "Sirius A: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "Sirius A: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "Sirius A: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "Rigel: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "Rigel: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "Rigel: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "Rigel: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "O star: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "O star: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "O star: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "O star: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "slider 2000..40000: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "slider -1..3.2: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "checkbox 1 toggles",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "Observe / Colour and heat: every stellar preset: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "Observe / Colour and heat: every stellar preset: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "Observe / Colour and heat: every stellar preset: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "Observe / Colour and heat: every stellar preset: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Spectral lines: all sources and identification",
+    "ok": true,
+    "name": "slider 3.4471580313422194..4.623249290397901: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Spectral lines: all sources and identification",
+    "ok": true,
+    "name": "slider -0.01..0.06: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Spectral lines: all sources and identification",
+    "ok": true,
+    "name": "Star (dark lines): readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Spectral lines: all sources and identification",
+    "ok": true,
+    "name": "Star (dark lines): layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Spectral lines: all sources and identification",
+    "ok": true,
+    "name": "Star (dark lines): existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Spectral lines: all sources and identification",
+    "ok": true,
+    "name": "Star (dark lines): canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Spectral lines: all sources and identification",
+    "ok": true,
+    "name": "slider -0.01..0.06: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Spectral lines: all sources and identification",
+    "ok": true,
+    "name": "Glowing gas (bright lines): readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Spectral lines: all sources and identification",
+    "ok": true,
+    "name": "Glowing gas (bright lines): layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Spectral lines: all sources and identification",
+    "ok": true,
+    "name": "Glowing gas (bright lines): existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Spectral lines: all sources and identification",
+    "ok": true,
+    "name": "Glowing gas (bright lines): canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Spectral lines: all sources and identification",
+    "ok": true,
+    "name": "Hot solid (smooth): readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Spectral lines: all sources and identification",
+    "ok": true,
+    "name": "Hot solid (smooth): layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Spectral lines: all sources and identification",
+    "ok": true,
+    "name": "Hot solid (smooth): existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Spectral lines: all sources and identification",
+    "ok": true,
+    "name": "Hot solid (smooth): canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Spectral lines: all sources and identification",
+    "ok": true,
+    "name": "Observe / Spectral lines: all sources and identification: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Spectral lines: all sources and identification",
+    "ok": true,
+    "name": "Observe / Spectral lines: all sources and identification: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Spectral lines: all sources and identification",
+    "ok": true,
+    "name": "Observe / Spectral lines: all sources and identification: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Spectral lines: all sources and identification",
+    "ok": true,
+    "name": "Observe / Spectral lines: all sources and identification: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Redshift: Doppler, cosmic, Hubble",
+    "ok": true,
+    "name": "slider -30000..30000: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Redshift: Doppler, cosmic, Hubble",
+    "ok": true,
+    "name": "Doppler: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Redshift: Doppler, cosmic, Hubble",
+    "ok": true,
+    "name": "Doppler: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Redshift: Doppler, cosmic, Hubble",
+    "ok": true,
+    "name": "Doppler: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Redshift: Doppler, cosmic, Hubble",
+    "ok": true,
+    "name": "Doppler: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Redshift: Doppler, cosmic, Hubble",
+    "ok": true,
+    "name": "Doppler: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Redshift: Doppler, cosmic, Hubble",
+    "ok": true,
+    "name": "slider 0..1.0413926851582251: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Redshift: Doppler, cosmic, Hubble",
+    "ok": true,
+    "name": "slider 60..80: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Redshift: Doppler, cosmic, Hubble",
+    "ok": true,
+    "name": "Cosmic redshift: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Redshift: Doppler, cosmic, Hubble",
+    "ok": true,
+    "name": "Cosmic redshift: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Redshift: Doppler, cosmic, Hubble",
+    "ok": true,
+    "name": "Cosmic redshift: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Redshift: Doppler, cosmic, Hubble",
+    "ok": true,
+    "name": "Cosmic redshift: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Redshift: Doppler, cosmic, Hubble",
+    "ok": true,
+    "name": "slider 50..90: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Redshift: Doppler, cosmic, Hubble",
+    "ok": true,
+    "name": "Hubble's law: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Redshift: Doppler, cosmic, Hubble",
+    "ok": true,
+    "name": "Hubble's law: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Redshift: Doppler, cosmic, Hubble",
+    "ok": true,
+    "name": "Hubble's law: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Redshift: Doppler, cosmic, Hubble",
+    "ok": true,
+    "name": "Hubble's law: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Redshift: Doppler, cosmic, Hubble",
+    "ok": true,
+    "name": "z=10 preset lies inside the slider bounds",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Redshift: Doppler, cosmic, Hubble",
+    "ok": true,
+    "name": "Observe / Redshift: Doppler, cosmic, Hubble: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Redshift: Doppler, cosmic, Hubble",
+    "ok": true,
+    "name": "Observe / Redshift: Doppler, cosmic, Hubble: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Redshift: Doppler, cosmic, Hubble",
+    "ok": true,
+    "name": "Observe / Redshift: Doppler, cosmic, Hubble: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Redshift: Doppler, cosmic, Hubble",
+    "ok": true,
+    "name": "Observe / Redshift: Doppler, cosmic, Hubble: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "numeric field 1 accepts an edit",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "numeric field 2 accepts an edit",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "Parallax: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "Parallax: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "Parallax: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "Parallax: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "Parallax: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "numeric field 1 accepts an edit",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "numeric field 2 accepts an edit",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "RR Lyrae: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "RR Lyrae: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "RR Lyrae: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "RR Lyrae: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "RR Lyrae: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "numeric field 1 accepts an edit",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "numeric field 2 accepts an edit",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "numeric field 3 accepts an edit",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "Cepheids: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "Cepheids: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "Cepheids: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "Cepheids: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "Cepheids: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "numeric field 1 accepts an edit",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "numeric field 2 accepts an edit",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "TRGB: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "TRGB: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "TRGB: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "TRGB: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "TRGB: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "numeric field 1 accepts an edit",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "numeric field 2 accepts an edit",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "Type Ia SN: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "Type Ia SN: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "Type Ia SN: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "Type Ia SN: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "Type Ia SN: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "numeric field 1 accepts an edit",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "numeric field 2 accepts an edit",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "Redshift: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "Redshift: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "Redshift: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "Redshift: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "Redshift: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "zero Cepheid period has a clean invalid state",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "negative H0 cannot invent a distance",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "Observe / Distances: all six rungs and invalid inputs: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "Observe / Distances: all six rungs and invalid inputs: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "Observe / Distances: all six rungs and invalid inputs: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "Observe / Distances: all six rungs and invalid inputs: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "Observe / Distances: all six rungs and invalid inputs: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "slider 0.5..15: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "slider 1..60: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Transit: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Transit: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Transit: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Transit: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Transit: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "slider 0.01..10: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "slider 1..300: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Radial velocity: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Radial velocity: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Radial velocity: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Radial velocity: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Radial velocity: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "slider 0.5..20: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "slider 0.5..10: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "slider 2..100: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Astrometric wobble: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Astrometric wobble: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Astrometric wobble: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Astrometric wobble: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Astrometric wobble: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "slider 0.02..1.2: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "slider 5..60: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Microlensing: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Microlensing: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Microlensing: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Microlensing: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Microlensing: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "slider 0.05..2: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "slider -10..-3: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Direct imaging: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Direct imaging: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Direct imaging: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Direct imaging: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Direct imaging: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "slider 0.01..20: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "slider 0.1..3: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Pulsar timing: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Pulsar timing: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Pulsar timing: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Pulsar timing: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Pulsar timing: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "detective reveals method and advances",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "new detective round clears guess",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Observe / Exoplanets: six detection methods and detective: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Observe / Exoplanets: six detection methods and detective: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Observe / Exoplanets: six detection methods and detective: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Observe / Exoplanets: six detection methods and detective: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Observe / Exoplanets: six detection methods and detective: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Instruments: filters, cards, resolution and sound cleanup",
+    "ok": true,
+    "name": "disclosure: Hubble Space Telescope \u00b7 Low Earth orbit",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Instruments: filters, cards, resolution and sound cleanup",
+    "ok": true,
+    "name": "disclosure: James Webb Space Telescope \u00b7 Sun-Earth L2, 1.5 million km away",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Instruments: filters, cards, resolution and sound cleanup",
+    "ok": true,
+    "name": "disclosure: Keck I and II \u00b7 Mauna Kea, Hawaii",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Instruments: filters, cards, resolution and sound cleanup",
+    "ok": true,
+    "name": "disclosure: Extremely Large Telescope \u00b7 Cerro Armazones, Chile (under construction)",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Instruments: filters, cards, resolution and sound cleanup",
+    "ok": true,
+    "name": "disclosure: FAST \u00b7 Guizhou, China",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Instruments: filters, cards, resolution and sound cleanup",
+    "ok": true,
+    "name": "disclosure: ALMA \u00b7 Atacama Desert, Chile",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Instruments: filters, cards, resolution and sound cleanup",
+    "ok": true,
+    "name": "disclosure: Event Horizon Telescope \u00b7 Telescopes across Earth",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Instruments: filters, cards, resolution and sound cleanup",
+    "ok": true,
+    "name": "disclosure: Chandra X-ray Observatory \u00b7 High elliptical Earth orbit",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Instruments: filters, cards, resolution and sound cleanup",
+    "ok": true,
+    "name": "disclosure: GALEX (retired 2013) \u00b7 Low Earth orbit",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Instruments: filters, cards, resolution and sound cleanup",
+    "ok": true,
+    "name": "disclosure: IceCube \u00b7 South Pole",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Instruments: filters, cards, resolution and sound cleanup",
+    "ok": true,
+    "name": "disclosure: Super-Kamiokande \u00b7 Mozumi mine, Japan",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Instruments: filters, cards, resolution and sound cleanup",
+    "ok": true,
+    "name": "disclosure: Pierre Auger Observatory \u00b7 Pampa Amarilla, Argentina",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Instruments: filters, cards, resolution and sound cleanup",
+    "ok": true,
+    "name": "disclosure: LIGO, Virgo, KAGRA \u00b7 USA (Hanford, Livingston), Italy, Japan",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Instruments: filters, cards, resolution and sound cleanup",
+    "ok": true,
+    "name": "disclosure: LISA (planned) \u00b7 Three spacecraft in solar orbit, 2.5 million km apart",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Instruments: filters, cards, resolution and sound cleanup",
+    "ok": true,
+    "name": "disclosure: Spectrograph \u00b7 Behind almost every telescope",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Instruments: filters, cards, resolution and sound cleanup",
+    "ok": true,
+    "name": "disclosure: Adaptive optics \u00b7 Keck, VLT, Gemini, ELT",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Instruments: filters, cards, resolution and sound cleanup",
+    "ok": true,
+    "name": "slider -9..0: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Instruments: filters, cards, resolution and sound cleanup",
+    "ok": true,
+    "name": "slider -3..7.2: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Instruments: filters, cards, resolution and sound cleanup",
+    "ok": true,
+    "name": "slider -6..3.3: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Instruments: filters, cards, resolution and sound cleanup",
+    "ok": true,
+    "name": "slider 5..80: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Instruments: filters, cards, resolution and sound cleanup",
+    "ok": true,
+    "name": "slider 5..80: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Instruments: filters, cards, resolution and sound cleanup",
+    "ok": true,
+    "name": "chirp audio starts from its button",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Instruments: filters, cards, resolution and sound cleanup",
+    "ok": false,
+    "name": "interaction stopped",
+    "detail": "page.waitForFunction: Timeout 20000ms exceeded."
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Four missions and input/check controls",
+    "ok": true,
+    "name": "Identify the star: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Four missions and input/check controls",
+    "ok": true,
+    "name": "Identify the star: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Four missions and input/check controls",
+    "ok": true,
+    "name": "Identify the star: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Four missions and input/check controls",
+    "ok": true,
+    "name": "Identify the star: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Four missions and input/check controls",
+    "ok": true,
+    "name": "numeric field 1 accepts an edit",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Four missions and input/check controls",
+    "ok": true,
+    "name": "numeric field 2 accepts an edit",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Four missions and input/check controls",
+    "ok": true,
+    "name": "mission hint expands",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Four missions and input/check controls",
+    "ok": true,
+    "name": "Measure a Cepheid: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Four missions and input/check controls",
+    "ok": true,
+    "name": "Measure a Cepheid: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Four missions and input/check controls",
+    "ok": true,
+    "name": "Measure a Cepheid: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Four missions and input/check controls",
+    "ok": true,
+    "name": "Measure a Cepheid: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Four missions and input/check controls",
+    "ok": true,
+    "name": "slider 1.5..9: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Four missions and input/check controls",
+    "ok": true,
+    "name": "slider 0..9: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Four missions and input/check controls",
+    "ok": true,
+    "name": "slider 0.0003..0.016: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Four missions and input/check controls",
+    "ok": true,
+    "name": "Detect a transit: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Four missions and input/check controls",
+    "ok": true,
+    "name": "Detect a transit: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Four missions and input/check controls",
+    "ok": true,
+    "name": "Detect a transit: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Four missions and input/check controls",
+    "ok": true,
+    "name": "Detect a transit: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Four missions and input/check controls",
+    "ok": true,
+    "name": "numeric field 1 accepts an edit",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Four missions and input/check controls",
+    "ok": true,
+    "name": "numeric field 2 accepts an edit",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Four missions and input/check controls",
+    "ok": true,
+    "name": "mission hint expands",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Four missions and input/check controls",
+    "ok": true,
+    "name": "Weigh a star: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Four missions and input/check controls",
+    "ok": true,
+    "name": "Weigh a star: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Four missions and input/check controls",
+    "ok": true,
+    "name": "Weigh a star: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Four missions and input/check controls",
+    "ok": true,
+    "name": "Weigh a star: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Four missions and input/check controls",
+    "ok": true,
+    "name": "Observe / Four missions and input/check controls: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Four missions and input/check controls",
+    "ok": true,
+    "name": "Observe / Four missions and input/check controls: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Four missions and input/check controls",
+    "ok": true,
+    "name": "Observe / Four missions and input/check controls: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Four missions and input/check controls",
+    "ok": true,
+    "name": "Observe / Four missions and input/check controls: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Quick calculator toolkit",
+    "ok": false,
+    "name": "Observe / Quick calculator toolkit: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Quick calculator toolkit",
+    "ok": false,
+    "name": "interaction stopped",
+    "detail": "Observe / Quick calculator toolkit: readable finite results"
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Worlds: cutaways, comparison, tilt, oceans",
+    "ok": true,
+    "name": "Cutaway: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Worlds: cutaways, comparison, tilt, oceans",
+    "ok": true,
+    "name": "Cutaway: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Worlds: cutaways, comparison, tilt, oceans",
+    "ok": true,
+    "name": "Cutaway: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Worlds: cutaways, comparison, tilt, oceans",
+    "ok": true,
+    "name": "Cutaway: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Worlds: cutaways, comparison, tilt, oceans",
+    "ok": true,
+    "name": "Gravity & escape: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Worlds: cutaways, comparison, tilt, oceans",
+    "ok": true,
+    "name": "Gravity & escape: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Worlds: cutaways, comparison, tilt, oceans",
+    "ok": true,
+    "name": "Gravity & escape: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Worlds: cutaways, comparison, tilt, oceans",
+    "ok": true,
+    "name": "Gravity & escape: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Worlds: cutaways, comparison, tilt, oceans",
+    "ok": true,
+    "name": "Latitude (north): keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Worlds: cutaways, comparison, tilt, oceans",
+    "ok": true,
+    "name": "What-if axial tilt: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Worlds: cutaways, comparison, tilt, oceans",
+    "ok": true,
+    "name": "Day, tilt, seasons: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Worlds: cutaways, comparison, tilt, oceans",
+    "ok": true,
+    "name": "Day, tilt, seasons: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Worlds: cutaways, comparison, tilt, oceans",
+    "ok": true,
+    "name": "Day, tilt, seasons: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Worlds: cutaways, comparison, tilt, oceans",
+    "ok": true,
+    "name": "Day, tilt, seasons: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Worlds: cutaways, comparison, tilt, oceans",
+    "ok": true,
+    "name": "Ocean worlds: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Worlds: cutaways, comparison, tilt, oceans",
+    "ok": true,
+    "name": "Ocean worlds: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Worlds: cutaways, comparison, tilt, oceans",
+    "ok": true,
+    "name": "Ocean worlds: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Worlds: cutaways, comparison, tilt, oceans",
+    "ok": true,
+    "name": "Ocean worlds: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Worlds: cutaways, comparison, tilt, oceans",
+    "ok": true,
+    "name": "Venus tilt fits the what-if control",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Worlds: cutaways, comparison, tilt, oceans",
+    "ok": true,
+    "name": "Planet Lab / Worlds: cutaways, comparison, tilt, oceans: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Worlds: cutaways, comparison, tilt, oceans",
+    "ok": true,
+    "name": "Planet Lab / Worlds: cutaways, comparison, tilt, oceans: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Worlds: cutaways, comparison, tilt, oceans",
+    "ok": true,
+    "name": "Planet Lab / Worlds: cutaways, comparison, tilt, oceans: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Worlds: cutaways, comparison, tilt, oceans",
+    "ok": true,
+    "name": "Planet Lab / Worlds: cutaways, comparison, tilt, oceans: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles",
+    "ok": true,
+    "name": "Speed: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles",
+    "ok": true,
+    "name": "Spreading ridge: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles",
+    "ok": true,
+    "name": "Spreading ridge: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles",
+    "ok": true,
+    "name": "Spreading ridge: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles",
+    "ok": true,
+    "name": "Spreading ridge: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles",
+    "ok": true,
+    "name": "Speed: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles",
+    "ok": true,
+    "name": "Subduction: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles",
+    "ok": true,
+    "name": "Subduction: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles",
+    "ok": true,
+    "name": "Subduction: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles",
+    "ok": true,
+    "name": "Subduction: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles",
+    "ok": true,
+    "name": "Speed: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles",
+    "ok": true,
+    "name": "Collision: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles",
+    "ok": true,
+    "name": "Collision: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles",
+    "ok": true,
+    "name": "Collision: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles",
+    "ok": true,
+    "name": "Collision: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles",
+    "ok": true,
+    "name": "Speed: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles",
+    "ok": true,
+    "name": "Hotspot: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles",
+    "ok": true,
+    "name": "Hotspot: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles",
+    "ok": true,
+    "name": "Hotspot: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles",
+    "ok": true,
+    "name": "Hotspot: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles",
+    "ok": true,
+    "name": "Altitude: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles",
+    "ok": true,
+    "name": "Atmosphere: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles",
+    "ok": true,
+    "name": "Atmosphere: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles",
+    "ok": true,
+    "name": "Atmosphere: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles",
+    "ok": true,
+    "name": "Atmosphere: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles",
+    "ok": true,
+    "name": "Tides: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles",
+    "ok": true,
+    "name": "Tides: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles",
+    "ok": true,
+    "name": "Tides: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles",
+    "ok": true,
+    "name": "Tides: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles",
+    "ok": true,
+    "name": "Time (thousand years from now): keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles",
+    "ok": true,
+    "name": "Milankovitch: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles",
+    "ok": true,
+    "name": "Milankovitch: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles",
+    "ok": true,
+    "name": "Milankovitch: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles",
+    "ok": true,
+    "name": "Milankovitch: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles",
+    "ok": true,
+    "name": "Milankovitch starts and stops at the selected date",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles",
+    "ok": true,
+    "name": "tides preserve the selected Moon age",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles",
+    "ok": true,
+    "name": "Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles",
+    "ok": true,
+    "name": "Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles",
+    "ok": true,
+    "name": "Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles",
+    "ok": true,
+    "name": "Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Climate: all models and live reset readouts",
+    "ok": true,
+    "name": "Albedo (reflectivity): keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Climate: all models and live reset readouts",
+    "ok": true,
+    "name": "Greenhouse strength (grey optical depth \u03c4): keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Climate: all models and live reset readouts",
+    "ok": true,
+    "name": "Greenhouse: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Climate: all models and live reset readouts",
+    "ok": true,
+    "name": "Greenhouse: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Climate: all models and live reset readouts",
+    "ok": true,
+    "name": "Greenhouse: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Climate: all models and live reset readouts",
+    "ok": true,
+    "name": "Greenhouse: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Climate: all models and live reset readouts",
+    "ok": true,
+    "name": "Sun's age (today 4.57 Gyr; young Sun was faint): keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Climate: all models and live reset readouts",
+    "ok": true,
+    "name": "Orbital distance: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Climate: all models and live reset readouts",
+    "ok": true,
+    "name": "Greenhouse strength \u03c4 (more CO2 \u2192 higher): keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Climate: all models and live reset readouts",
+    "ok": true,
+    "name": "Snowball & runaway: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Climate: all models and live reset readouts",
+    "ok": true,
+    "name": "Snowball & runaway: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Climate: all models and live reset readouts",
+    "ok": true,
+    "name": "Snowball & runaway: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Climate: all models and live reset readouts",
+    "ok": true,
+    "name": "Snowball & runaway: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Climate: all models and live reset readouts",
+    "ok": true,
+    "name": "Habitable zone: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Climate: all models and live reset readouts",
+    "ok": true,
+    "name": "Habitable zone: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Climate: all models and live reset readouts",
+    "ok": true,
+    "name": "Habitable zone: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Climate: all models and live reset readouts",
+    "ok": true,
+    "name": "Habitable zone: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Climate: all models and live reset readouts",
+    "ok": true,
+    "name": "Exobase temperature: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Climate: all models and live reset readouts",
+    "ok": true,
+    "name": "Time: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Climate: all models and live reset readouts",
+    "ok": true,
+    "name": "Losing air: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Climate: all models and live reset readouts",
+    "ok": true,
+    "name": "Losing air: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Climate: all models and live reset readouts",
+    "ok": true,
+    "name": "Losing air: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Climate: all models and live reset readouts",
+    "ok": true,
+    "name": "Losing air: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Climate: all models and live reset readouts",
+    "ok": true,
+    "name": "CO2 atmosphere (log scale): keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Climate: all models and live reset readouts",
+    "ok": true,
+    "name": "Super-greenhouse gases (PFC-type, ppm): keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Climate: all models and live reset readouts",
+    "ok": true,
+    "name": "Surface albedo (darkened ice/dust lowers it): keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Climate: all models and live reset readouts",
+    "ok": true,
+    "name": "Warm Mars: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Climate: all models and live reset readouts",
+    "ok": true,
+    "name": "Warm Mars: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Climate: all models and live reset readouts",
+    "ok": true,
+    "name": "Warm Mars: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Climate: all models and live reset readouts",
+    "ok": true,
+    "name": "Warm Mars: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Climate: all models and live reset readouts",
+    "ok": true,
+    "name": "freeze updates state immediately",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Climate: all models and live reset readouts",
+    "ok": true,
+    "name": "temperature reset updates state immediately",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Climate: all models and live reset readouts",
+    "ok": true,
+    "name": "Planet Lab / Climate: all models and live reset readouts: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Climate: all models and live reset readouts",
+    "ok": true,
+    "name": "Planet Lab / Climate: all models and live reset readouts: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Climate: all models and live reset readouts",
+    "ok": true,
+    "name": "Planet Lab / Climate: all models and live reset readouts: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Climate: all models and live reset readouts",
+    "ok": true,
+    "name": "Planet Lab / Climate: all models and live reset readouts: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Impacts: presets, material, Moon and reset",
+    "ok": true,
+    "name": "Diameter: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Impacts: presets, material, Moon and reset",
+    "ok": true,
+    "name": "Speed: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Impacts: presets, material, Moon and reset",
+    "ok": true,
+    "name": "Angle from horizontal: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Impacts: presets, material, Moon and reset",
+    "ok": true,
+    "name": "checkbox 1 toggles",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Impacts: presets, material, Moon and reset",
+    "ok": true,
+    "name": "Chicxulub: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Impacts: presets, material, Moon and reset",
+    "ok": true,
+    "name": "Chicxulub: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Impacts: presets, material, Moon and reset",
+    "ok": true,
+    "name": "Chicxulub: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Impacts: presets, material, Moon and reset",
+    "ok": true,
+    "name": "Chicxulub: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Impacts: presets, material, Moon and reset",
+    "ok": true,
+    "name": "Tunguska: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Impacts: presets, material, Moon and reset",
+    "ok": true,
+    "name": "Tunguska: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Impacts: presets, material, Moon and reset",
+    "ok": true,
+    "name": "Tunguska: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Impacts: presets, material, Moon and reset",
+    "ok": true,
+    "name": "Tunguska: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Impacts: presets, material, Moon and reset",
+    "ok": true,
+    "name": "Chelyabinsk: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Impacts: presets, material, Moon and reset",
+    "ok": true,
+    "name": "Chelyabinsk: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Impacts: presets, material, Moon and reset",
+    "ok": true,
+    "name": "Chelyabinsk: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Impacts: presets, material, Moon and reset",
+    "ok": true,
+    "name": "Chelyabinsk: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Impacts: presets, material, Moon and reset",
+    "ok": true,
+    "name": "Tycho: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Impacts: presets, material, Moon and reset",
+    "ok": true,
+    "name": "Tycho: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Impacts: presets, material, Moon and reset",
+    "ok": true,
+    "name": "Tycho: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Impacts: presets, material, Moon and reset",
+    "ok": true,
+    "name": "Tycho: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Impacts: presets, material, Moon and reset",
+    "ok": true,
+    "name": "impact reset restores 100 m projectile",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Impacts: presets, material, Moon and reset",
+    "ok": true,
+    "name": "Planet Lab / Impacts: presets, material, Moon and reset: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Impacts: presets, material, Moon and reset",
+    "ok": true,
+    "name": "Planet Lab / Impacts: presets, material, Moon and reset: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Impacts: presets, material, Moon and reset",
+    "ok": true,
+    "name": "Planet Lab / Impacts: presets, material, Moon and reset: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Impacts: presets, material, Moon and reset",
+    "ok": true,
+    "name": "Planet Lab / Impacts: presets, material, Moon and reset: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Defence: target lock, plan, launch and reset",
+    "ok": true,
+    "name": "mission target is locked",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Defence: target lock, plan, launch and reset",
+    "ok": true,
+    "name": "Kinetic impactors (DART-class craft): keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Defence: target lock, plan, launch and reset",
+    "ok": true,
+    "name": "Mass of each impactor: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Defence: target lock, plan, launch and reset",
+    "ok": true,
+    "name": "Impact speed: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Defence: target lock, plan, launch and reset",
+    "ok": true,
+    "name": "Gravity tractor mass (0 = none): keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Defence: target lock, plan, launch and reset",
+    "ok": true,
+    "name": "Tractor hover time: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Defence: target lock, plan, launch and reset",
+    "ok": true,
+    "name": "checkbox 1 toggles",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Defence: target lock, plan, launch and reset",
+    "ok": true,
+    "name": "deflection result describes achieved shift",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Defence: target lock, plan, launch and reset",
+    "ok": true,
+    "name": "defence reset clears previous result",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Defence: target lock, plan, launch and reset",
+    "ok": true,
+    "name": "Planet Lab / Defence: target lock, plan, launch and reset: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Defence: target lock, plan, launch and reset",
+    "ok": true,
+    "name": "Planet Lab / Defence: target lock, plan, launch and reset: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Defence: target lock, plan, launch and reset",
+    "ok": true,
+    "name": "Planet Lab / Defence: target lock, plan, launch and reset: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Defence: target lock, plan, launch and reset",
+    "ok": true,
+    "name": "Planet Lab / Defence: target lock, plan, launch and reset: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Moon: phase continuity, eclipses, recession and replay",
+    "ok": true,
+    "name": "Moon animation advances from the selected phase and pauses there",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Moon: phase continuity, eclipses, recession and replay",
+    "ok": true,
+    "name": "Eclipses & saros: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Moon: phase continuity, eclipses, recession and replay",
+    "ok": true,
+    "name": "Eclipses & saros: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Moon: phase continuity, eclipses, recession and replay",
+    "ok": true,
+    "name": "Eclipses & saros: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Moon: phase continuity, eclipses, recession and replay",
+    "ok": true,
+    "name": "Eclipses & saros: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Moon: phase continuity, eclipses, recession and replay",
+    "ok": true,
+    "name": "Time from now: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Moon: phase continuity, eclipses, recession and replay",
+    "ok": true,
+    "name": "Recession: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Moon: phase continuity, eclipses, recession and replay",
+    "ok": true,
+    "name": "Recession: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Moon: phase continuity, eclipses, recession and replay",
+    "ok": true,
+    "name": "Recession: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Moon: phase continuity, eclipses, recession and replay",
+    "ok": true,
+    "name": "Recession: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Moon: phase continuity, eclipses, recession and replay",
+    "ok": true,
+    "name": "Giant impact: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Moon: phase continuity, eclipses, recession and replay",
+    "ok": true,
+    "name": "Giant impact: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Moon: phase continuity, eclipses, recession and replay",
+    "ok": true,
+    "name": "Giant impact: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Moon: phase continuity, eclipses, recession and replay",
+    "ok": true,
+    "name": "Giant impact: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Moon: phase continuity, eclipses, recession and replay",
+    "ok": true,
+    "name": "Planet Lab / Moon: phase continuity, eclipses, recession and replay: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Moon: phase continuity, eclipses, recession and replay",
+    "ok": true,
+    "name": "Planet Lab / Moon: phase continuity, eclipses, recession and replay: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Moon: phase continuity, eclipses, recession and replay",
+    "ok": true,
+    "name": "Planet Lab / Moon: phase continuity, eclipses, recession and replay: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Moon: phase continuity, eclipses, recession and replay",
+    "ok": true,
+    "name": "Planet Lab / Moon: phase continuity, eclipses, recession and replay: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Sky and life: all four views",
+    "ok": true,
+    "name": "Comet tails: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Sky and life: all four views",
+    "ok": true,
+    "name": "Comet tails: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Sky and life: all four views",
+    "ok": true,
+    "name": "Comet tails: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Sky and life: all four views",
+    "ok": true,
+    "name": "Comet tails: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Sky and life: all four views",
+    "ok": true,
+    "name": "Day of year: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Sky and life: all four views",
+    "ok": true,
+    "name": "Meteor showers: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Sky and life: all four views",
+    "ok": true,
+    "name": "Meteor showers: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Sky and life: all four views",
+    "ok": true,
+    "name": "Meteor showers: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Sky and life: all four views",
+    "ok": true,
+    "name": "Meteor showers: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Sky and life: all four views",
+    "ok": true,
+    "name": "Meteorites: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Sky and life: all four views",
+    "ok": true,
+    "name": "Meteorites: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Sky and life: all four views",
+    "ok": true,
+    "name": "Meteorites: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Sky and life: all four views",
+    "ok": true,
+    "name": "Meteorites: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Sky and life: all four views",
+    "ok": true,
+    "name": "R*: new stars per year in the Galaxy: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Sky and life: all four views",
+    "ok": true,
+    "name": "fp: fraction of stars with planets: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Sky and life: all four views",
+    "ok": true,
+    "name": "n\u2091: habitable planets per system: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Sky and life: all four views",
+    "ok": true,
+    "name": "fl: fraction where life starts: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Sky and life: all four views",
+    "ok": true,
+    "name": "fi: fraction developing intelligence: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Sky and life: all four views",
+    "ok": true,
+    "name": "fc: fraction that communicate: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Sky and life: all four views",
+    "ok": true,
+    "name": "L: years a civilisation transmits: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Sky and life: all four views",
+    "ok": true,
+    "name": "Astrobiology & Drake: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Sky and life: all four views",
+    "ok": true,
+    "name": "Astrobiology & Drake: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Sky and life: all four views",
+    "ok": true,
+    "name": "Astrobiology & Drake: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Sky and life: all four views",
+    "ok": true,
+    "name": "Planet Lab / Sky and life: all four views: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Sky and life: all four views",
+    "ok": true,
+    "name": "Planet Lab / Sky and life: all four views: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Sky and life: all four views",
+    "ok": true,
+    "name": "Planet Lab / Sky and life: all four views: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Mission summary",
+    "ok": true,
+    "name": "all mission cards remain accessible",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Mission summary",
+    "ok": true,
+    "name": "mission link opens Defence",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Mission summary",
+    "ok": true,
+    "name": "all mission cards remain accessible",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Mission summary",
+    "ok": true,
+    "name": "mission link opens Climate",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Mission summary",
+    "ok": true,
+    "name": "all mission cards remain accessible",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Mission summary",
+    "ok": true,
+    "name": "mission link opens Moon",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Mission summary",
+    "ok": true,
+    "name": "all mission cards remain accessible",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Mission summary",
+    "ok": true,
+    "name": "mission link opens Climate",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Mission summary",
+    "ok": true,
+    "name": "mission progress reset clears the existing summary",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Mission summary",
+    "ok": true,
+    "name": "Planet Lab / Mission summary: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Mission summary",
+    "ok": true,
+    "name": "Planet Lab / Mission summary: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Mission summary",
+    "ok": true,
+    "name": "Planet Lab / Mission summary: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses",
+    "ok": true,
+    "name": "Diameter: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses",
+    "ok": true,
+    "name": "Speed: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses",
+    "ok": true,
+    "name": "Angle from horizontal: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses",
+    "ok": true,
+    "name": "checkbox 1 toggles",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses",
+    "ok": true,
+    "name": "Diameter: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses",
+    "ok": true,
+    "name": "Speed: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses",
+    "ok": true,
+    "name": "Angle from horizontal: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses",
+    "ok": true,
+    "name": "Energy: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses",
+    "ok": true,
+    "name": "Impact probability: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses",
+    "ok": true,
+    "name": "checkbox 1 toggles",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses",
+    "ok": true,
+    "name": "Torino scale opens",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses",
+    "ok": true,
+    "name": "Diameter: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses",
+    "ok": true,
+    "name": "Speed: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses",
+    "ok": true,
+    "name": "Angle from horizontal: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses",
+    "ok": true,
+    "name": "R*: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses",
+    "ok": true,
+    "name": "fp: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses",
+    "ok": true,
+    "name": "n\u2091: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses",
+    "ok": true,
+    "name": "fl: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses",
+    "ok": true,
+    "name": "fi: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses",
+    "ok": true,
+    "name": "fc: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses",
+    "ok": true,
+    "name": "L (years): keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses",
+    "ok": true,
+    "name": "checkbox 1 toggles",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses",
+    "ok": true,
+    "name": "Drake equation opens",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses",
+    "ok": true,
+    "name": "Diameter: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses",
+    "ok": true,
+    "name": "Speed: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses",
+    "ok": true,
+    "name": "Angle from horizontal: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses",
+    "ok": true,
+    "name": "checkbox 1 toggles",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses",
+    "ok": true,
+    "name": "Gravity and escape velocity opens",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses",
+    "ok": true,
+    "name": "Diameter: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses",
+    "ok": true,
+    "name": "Speed: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses",
+    "ok": true,
+    "name": "Angle from horizontal: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses",
+    "ok": true,
+    "name": "checkbox 1 toggles",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses",
+    "ok": true,
+    "name": "Upcoming eclipses opens",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses",
+    "ok": true,
+    "name": "Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses",
+    "ok": true,
+    "name": "Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses",
+    "ok": true,
+    "name": "Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses: existing controls meet 44 px targets",
+    "detail": ""
+  }
+]

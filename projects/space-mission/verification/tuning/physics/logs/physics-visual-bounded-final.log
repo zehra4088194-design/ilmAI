@@ -1,0 +1,48 @@
+Checking production build: physics
+ok [desktop] orbmech / selected visual checks: Orbital rocket calculator view: readable finite results
+ok [desktop] orbmech / selected visual checks: Orbital rocket calculator view: layout fits viewport
+ok [desktop] orbmech / selected visual checks: Orbital rocket calculator view: existing controls meet 44 px targets
+ok [desktop] orbmech / selected visual checks: Orbital rocket calculator view: tab labels fit their buttons
+ok [desktop] astro / selected visual checks: Stellar element table view: readable finite results
+ok [desktop] astro / selected visual checks: Stellar element table view: layout fits viewport
+ok [desktop] astro / selected visual checks: Stellar element table view: existing controls meet 44 px targets
+ok [desktop] astro / selected visual checks: Stellar element table view: tab labels fit their buttons
+ok [desktop] extreme / selected visual checks: Extreme warp view: readable finite results
+ok [desktop] extreme / selected visual checks: Extreme warp view: layout fits viewport
+ok [desktop] extreme / selected visual checks: Extreme warp view: existing controls meet 44 px targets
+ok [desktop] extreme / selected visual checks: Extreme warp view: tab labels fit their buttons
+ok [desktop] extreme / selected visual checks: Extreme warp view: canvas buffer matches layout
+ok [desktop] planetsci / selected visual checks: Planet Venus tilt view: readable finite results
+ok [desktop] planetsci / selected visual checks: Planet Venus tilt view: layout fits viewport
+ok [desktop] planetsci / selected visual checks: Planet Venus tilt view: existing controls meet 44 px targets
+ok [desktop] planetsci / selected visual checks: Planet Venus tilt view: tab labels fit their buttons
+ok [desktop] planetsci / selected visual checks: Planet Venus tilt view: canvas buffer matches layout
+ok [desktop] planetsci / selected visual checks: Planet Moon formation view: readable finite results
+ok [desktop] planetsci / selected visual checks: Planet Moon formation view: layout fits viewport
+ok [desktop] planetsci / selected visual checks: Planet Moon formation view: existing controls meet 44 px targets
+ok [desktop] planetsci / selected visual checks: Planet Moon formation view: tab labels fit their buttons
+ok [desktop] planetsci / selected visual checks: Planet Moon formation view: canvas buffer matches layout
+ok [mobile] orbmech / selected visual checks: Orbital rocket calculator view: readable finite results
+ok [mobile] orbmech / selected visual checks: Orbital rocket calculator view: layout fits viewport
+ok [mobile] orbmech / selected visual checks: Orbital rocket calculator view: existing controls meet 44 px targets
+ok [mobile] orbmech / selected visual checks: Orbital rocket calculator view: tab labels fit their buttons
+ok [mobile] astro / selected visual checks: Stellar element table view: readable finite results
+ok [mobile] astro / selected visual checks: Stellar element table view: layout fits viewport
+ok [mobile] astro / selected visual checks: Stellar element table view: existing controls meet 44 px targets
+ok [mobile] astro / selected visual checks: Stellar element table view: tab labels fit their buttons
+ok [mobile] extreme / selected visual checks: Extreme warp view: readable finite results
+ok [mobile] extreme / selected visual checks: Extreme warp view: layout fits viewport
+ok [mobile] extreme / selected visual checks: Extreme warp view: existing controls meet 44 px targets
+ok [mobile] extreme / selected visual checks: Extreme warp view: tab labels fit their buttons
+ok [mobile] extreme / selected visual checks: Extreme warp view: canvas buffer matches layout
+ok [mobile] planetsci / selected visual checks: Planet Venus tilt view: readable finite results
+ok [mobile] planetsci / selected visual checks: Planet Venus tilt view: layout fits viewport
+ok [mobile] planetsci / selected visual checks: Planet Venus tilt view: existing controls meet 44 px targets
+ok [mobile] planetsci / selected visual checks: Planet Venus tilt view: tab labels fit their buttons
+ok [mobile] planetsci / selected visual checks: Planet Venus tilt view: canvas buffer matches layout
+ok [mobile] planetsci / selected visual checks: Planet Moon formation view: readable finite results
+ok [mobile] planetsci / selected visual checks: Planet Moon formation view: layout fits viewport
+ok [mobile] planetsci / selected visual checks: Planet Moon formation view: existing controls meet 44 px targets
+ok [mobile] planetsci / selected visual checks: Planet Moon formation view: tab labels fit their buttons
+ok [mobile] planetsci / selected visual checks: Planet Moon formation view: canvas buffer matches layout
+Physics interaction suite: 46 passed; 0 failed.

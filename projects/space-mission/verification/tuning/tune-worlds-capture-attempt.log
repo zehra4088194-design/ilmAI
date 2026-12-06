@@ -1,0 +1,36 @@
+Checking production build: worlds
+PASS [desktop] solar footer labels retain their width in the scrolling row
+PASS [desktop] habitable zone toggle changes the simulation
+PASS [desktop] solar reset synchronizes the habitable-zone flag
+PASS [desktop] solar Clear removes all bodies
+PASS [desktop] catalogue Earth adds its required Sun
+PASS [desktop] Follow targets the selected world
+PASS [desktop] Fit all clears Follow consistently
+PASS [desktop] solar Pause holds its clock
+PASS [desktop] solar mission setup: Moon orbit
+PASS [desktop] solar mission setup: Capture a comet
+PASS [desktop] solar mission setup: Jupiter slingshot
+PASS [desktop] solar mission setup: Keep the Solar System stable for 60 s
+PASS [desktop] solar mission setup: Make Earth habitable-zone safe
+PASS [desktop] Retry preserves the currently displayed Solar mission
+PASS [desktop] solar mission and expanded body cards do not overlap
+PASS [desktop] solar expanded body details collapse and close
+PASS [desktop] leaving a solar mission restores the catalogue
+FAIL [desktop] Solar System: Error: desktop solar: Viewport capture exceeded 30 seconds
+    at shot (file:///workspace/scratch/bd02910250c4/apsis/scripts/tune-world-checks.mjs:74:15)
+    at async file:///workspace/scratch/bd02910250c4/apsis/scripts/tune-world-checks.mjs:248:7
+    at async section (file:///workspace/scratch/bd02910250c4/apsis/scripts/tune-world-checks.mjs:79:13)
+    at async run (file:///workspace/scratch/bd02910250c4/apsis/scripts/tune-world-checks.mjs:199:5)
+    at async file:///workspace/scratch/bd02910250c4/apsis/scripts/tune-world-checks.mjs:416:66
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+CaptureError: desktop solar: Viewport capture exceeded 30 seconds
+    at shot (file:///workspace/scratch/bd02910250c4/apsis/scripts/tune-world-checks.mjs:74:15)
+    at async file:///workspace/scratch/bd02910250c4/apsis/scripts/tune-world-checks.mjs:248:7
+    at async section (file:///workspace/scratch/bd02910250c4/apsis/scripts/tune-world-checks.mjs:79:13)
+    at async run (file:///workspace/scratch/bd02910250c4/apsis/scripts/tune-world-checks.mjs:199:5)
+    at async file:///workspace/scratch/bd02910250c4/apsis/scripts/tune-world-checks.mjs:416:66
+
+Node.js v24.22.3

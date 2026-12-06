@@ -1,0 +1,24 @@
+Checking production build: earth
+ok   [desktop] Earth date and instructions appear only with Scene controls 
+ok   [desktop] hidden sandbox simulation and artwork have no RAF frames {"base":{"active":false,"frames":0,"time":0},"polish":{"active":false,"frames":0}}
+ok   [desktop] campaign notifications expire while the sandbox stays suspended 
+ok   [desktop] Earth wheel zoom keeps its point under the cursor 0.0725 px
+ok   [desktop] Campaign Play reveals an advancing sandbox mission 
+ok   [desktop] sandbox simulation and artwork resume 
+ok   [desktop] returning to the zoom cancels both sandbox loops 
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.getAttribute: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('button', { name: 'Pause', exact: true })[22m
+
+    at /workspace/scratch/bd02910250c4/apsis/scripts/smoke-earth.mjs:121:83 {
+  log: [
+    "  - waiting for getByRole('button', { name: 'Pause', exact: true })"
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.3

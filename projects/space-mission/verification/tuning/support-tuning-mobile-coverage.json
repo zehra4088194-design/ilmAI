@@ -1,0 +1,1814 @@
+{
+  "viewport": "mobile",
+  "method": "complete functional pass plus final-build minimum-text/visual checks",
+  "unique_successful_assertion_names": 192,
+  "selected_successful_occurrences": 207,
+  "sources": [
+    {
+      "log": "support-mobile-final.log",
+      "selected_successful_occurrences": 196,
+      "scope": "Successful selected assertion lines only; full-attempt status is recorded in the source log."
+    },
+    {
+      "log": "support-visuals.log",
+      "selected_successful_occurrences": 11,
+      "scope": "Successful selected assertion lines only; full-attempt status is recorded in the source log."
+    }
+  ],
+  "assertions": [
+    {
+      "name": "Campaign: touch targets are at least 44 px",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 2
+        },
+        {
+          "log": "support-mobile-final.log",
+          "line": 27
+        },
+        {
+          "log": "support-mobile-final.log",
+          "line": 33
+        }
+      ]
+    },
+    {
+      "name": "Campaign chapter disclosure works",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 3
+        }
+      ]
+    },
+    {
+      "name": "Campaign chapter collapses",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 4
+        }
+      ]
+    },
+    {
+      "name": "Trophies: touch targets are at least 44 px",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 5
+        }
+      ]
+    },
+    {
+      "name": "Campaign trophy filter All",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 6
+        }
+      ]
+    },
+    {
+      "name": "Campaign trophy filter Sandbox",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 7
+        }
+      ]
+    },
+    {
+      "name": "Campaign trophy filter Stars",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 8
+        }
+      ]
+    },
+    {
+      "name": "Campaign trophy filter Missions",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 9
+        }
+      ]
+    },
+    {
+      "name": "Campaign trophy filter Explorer",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 10
+        }
+      ]
+    },
+    {
+      "name": "Campaign trophy filter Daily",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 11
+        }
+      ]
+    },
+    {
+      "name": "Campaign trophy filter Meta",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 12
+        }
+      ]
+    },
+    {
+      "name": "Stats: touch targets are at least 44 px",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 13
+        }
+      ]
+    },
+    {
+      "name": "Campaign all statistic groups render",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 14
+        }
+      ]
+    },
+    {
+      "name": "Save: touch targets are at least 44 px",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 15
+        },
+        {
+          "log": "support-mobile-final.log",
+          "line": 22
+        }
+      ]
+    },
+    {
+      "name": "Campaign rejects malformed pasted JSON",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 16
+        }
+      ]
+    },
+    {
+      "name": "Campaign file import loads mission records",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 17
+        }
+      ]
+    },
+    {
+      "name": "Campaign download contains complete save",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 18
+        }
+      ]
+    },
+    {
+      "name": "Campaign clipboard copy reports success",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 19
+        }
+      ]
+    },
+    {
+      "name": "Missions: touch targets are at least 44 px",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 20
+        }
+      ]
+    },
+    {
+      "name": "Campaign import updates the next mission immediately",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 21
+        }
+      ]
+    },
+    {
+      "name": "Campaign reset cancel preserves save",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 23
+        }
+      ]
+    },
+    {
+      "name": "Campaign confirmed reset clears missions",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 24
+        }
+      ]
+    },
+    {
+      "name": "Campaign Welcome: touch targets are at least 44 px",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 25
+        }
+      ]
+    },
+    {
+      "name": "Campaign Welcome free sandbox opens above the side panel and navigates",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 26
+        }
+      ]
+    },
+    {
+      "name": "Campaign mission HUD: touch targets are at least 44 px",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 28
+        }
+      ]
+    },
+    {
+      "name": "Campaign Play prepares First Light and closes its panel",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 29
+        }
+      ]
+    },
+    {
+      "name": "Campaign Pause holds mission time",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 30
+        }
+      ]
+    },
+    {
+      "name": "Campaign Retry resets elapsed and increments attempts",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 31
+        }
+      ]
+    },
+    {
+      "name": "Campaign Quit closes only mission HUD",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 32
+        }
+      ]
+    },
+    {
+      "name": "Daily: touch targets are at least 44 px",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 34
+        }
+      ]
+    },
+    {
+      "name": "Campaign Daily has streak and seven-day history",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 35
+        }
+      ]
+    },
+    {
+      "name": "Campaign Daily launch and Retry keep daily identity",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 36
+        }
+      ]
+    },
+    {
+      "name": "Campaign Daily Retry records another daily attempt",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 37
+        }
+      ]
+    },
+    {
+      "name": "Codex: touch targets are at least 44 px",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 38
+        }
+      ]
+    },
+    {
+      "name": "Codex locked filter conceals titles",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 39
+        }
+      ]
+    },
+    {
+      "name": "Codex locked detail explains discovery",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 40
+        }
+      ]
+    },
+    {
+      "name": "Codex alphabetical sort selectable",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 41
+        }
+      ]
+    },
+    {
+      "name": "Settings: touch targets are at least 44 px",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 42
+        },
+        {
+          "log": "support-mobile-final.log",
+          "line": 69
+        },
+        {
+          "log": "support-mobile-final.log",
+          "line": 74
+        },
+        {
+          "log": "support-mobile-final.log",
+          "line": 118
+        },
+        {
+          "log": "support-mobile-final.log",
+          "line": 189
+        },
+        {
+          "log": "support-mobile-final.log",
+          "line": 194
+        },
+        {
+          "log": "support-visuals.log",
+          "line": 10
+        }
+      ]
+    },
+    {
+      "name": "Entries: touch targets are at least 44 px",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 43
+        }
+      ]
+    },
+    {
+      "name": "Codex favourite toggles in detail",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 44
+        }
+      ]
+    },
+    {
+      "name": "Codex detail copy includes its title",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 45
+        }
+      ]
+    },
+    {
+      "name": "Codex share/copy path handles browser capability",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 46
+        }
+      ]
+    },
+    {
+      "name": "Codex favourites filter retains the saved entry",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 47
+        }
+      ]
+    },
+    {
+      "name": "Codex unmatched search has a readable empty state",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 48
+        }
+      ]
+    },
+    {
+      "name": "Timeline: touch targets are at least 44 px",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 49
+        }
+      ]
+    },
+    {
+      "name": "Codex timeline 1957 marker",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 50
+        }
+      ]
+    },
+    {
+      "name": "Codex timeline 1969 marker",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 51
+        }
+      ]
+    },
+    {
+      "name": "Codex timeline 1990 marker",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 52
+        }
+      ]
+    },
+    {
+      "name": "Codex timeline 2015 marker",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 53
+        }
+      ]
+    },
+    {
+      "name": "Codex timeline Now marker",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 54
+        }
+      ]
+    },
+    {
+      "name": "Codex timeline earlier history expands",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 55
+        }
+      ]
+    },
+    {
+      "name": "Quiz: touch targets are at least 44 px",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 56
+        }
+      ]
+    },
+    {
+      "name": "Codex quiz question 1 locks answer after feedback",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 57
+        }
+      ]
+    },
+    {
+      "name": "Codex quiz question 2 locks answer after feedback",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 58
+        }
+      ]
+    },
+    {
+      "name": "Codex quiz question 3 locks answer after feedback",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 59
+        }
+      ]
+    },
+    {
+      "name": "Codex quiz question 4 locks answer after feedback",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 60
+        }
+      ]
+    },
+    {
+      "name": "Codex quiz question 5 locks answer after feedback",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 61
+        }
+      ]
+    },
+    {
+      "name": "Codex quiz question 6 locks answer after feedback",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 62
+        }
+      ]
+    },
+    {
+      "name": "Codex quiz question 7 locks answer after feedback",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 63
+        }
+      ]
+    },
+    {
+      "name": "Codex quiz question 8 locks answer after feedback",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 64
+        }
+      ]
+    },
+    {
+      "name": "Codex quiz question 9 locks answer after feedback",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 65
+        }
+      ]
+    },
+    {
+      "name": "Codex quiz question 10 locks answer after feedback",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 66
+        }
+      ]
+    },
+    {
+      "name": "Codex quiz reaches result and persists play count",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 67
+        }
+      ]
+    },
+    {
+      "name": "Codex quiz replay starts at question one",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 68
+        }
+      ]
+    },
+    {
+      "name": "Codex reset cancel returns to its settings",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 70
+        }
+      ]
+    },
+    {
+      "name": "Codex reset preserves favourites and quiz scores",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 71
+        }
+      ]
+    },
+    {
+      "name": "Codex panel fits",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 72
+        }
+      ]
+    },
+    {
+      "name": "Codex panel fits: page width",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 73
+        }
+      ]
+    },
+    {
+      "name": "Look Nebula toggles",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 75
+        }
+      ]
+    },
+    {
+      "name": "Look Parallax stars toggles",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 76
+        }
+      ]
+    },
+    {
+      "name": "Look Twinkling toggles",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 77
+        }
+      ]
+    },
+    {
+      "name": "Look Star bloom toggles",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 78
+        }
+      ]
+    },
+    {
+      "name": "Look Film grain toggles",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 79
+        }
+      ]
+    },
+    {
+      "name": "Look Extra vignette toggles",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 80
+        }
+      ]
+    },
+    {
+      "name": "Look palette 1",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 81
+        }
+      ]
+    },
+    {
+      "name": "Look palette 2",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 82
+        }
+      ]
+    },
+    {
+      "name": "Look palette 3",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 83
+        }
+      ]
+    },
+    {
+      "name": "Look palette 4",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 84
+        }
+      ]
+    },
+    {
+      "name": "Look palette 5",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 85
+        }
+      ]
+    },
+    {
+      "name": "Look Classic trail selection",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 86
+        }
+      ]
+    },
+    {
+      "name": "Look Glow trail selection",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 87
+        }
+      ]
+    },
+    {
+      "name": "Look Comet trail selection",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 88
+        }
+      ]
+    },
+    {
+      "name": "Look Dotted trail selection",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 89
+        }
+      ]
+    },
+    {
+      "name": "Look Speed trail selection",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 90
+        }
+      ]
+    },
+    {
+      "name": "Sound: touch targets are at least 44 px",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 91
+        }
+      ]
+    },
+    {
+      "name": "Look master volume reaches zero",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 92
+        }
+      ]
+    },
+    {
+      "name": "Look master volume reaches full",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 93
+        }
+      ]
+    },
+    {
+      "name": "Look all existing sound previews execute without exceptions",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 94
+        }
+      ]
+    },
+    {
+      "name": "Access: touch targets are at least 44 px",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 95
+        },
+        {
+          "log": "support-visuals.log",
+          "line": 11
+        },
+        {
+          "log": "support-visuals.log",
+          "line": 16
+        }
+      ]
+    },
+    {
+      "name": "Look light theme applies to the live document",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 96
+        }
+      ]
+    },
+    {
+      "name": "Look High contrast applies",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 97
+        }
+      ]
+    },
+    {
+      "name": "Look Colour-blind safe applies",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 98
+        }
+      ]
+    },
+    {
+      "name": "Look Reduce motion applies",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 99
+        }
+      ]
+    },
+    {
+      "name": "Look reduced-motion override survives an OS setting change",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 100
+        }
+      ]
+    },
+    {
+      "name": "Look maximum text scale applies",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 101
+        }
+      ]
+    },
+    {
+      "name": "Settings at 140% text fits",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 102
+        }
+      ]
+    },
+    {
+      "name": "Settings at 140% text fits: page width",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 103
+        }
+      ]
+    },
+    {
+      "name": "Look text size restores to 100%",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 104
+        }
+      ]
+    },
+    {
+      "name": "Perf: touch targets are at least 44 px",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 105
+        }
+      ]
+    },
+    {
+      "name": "Look Low quality control updates",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 106
+        }
+      ]
+    },
+    {
+      "name": "Look Med quality control updates",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 107
+        }
+      ]
+    },
+    {
+      "name": "Look High quality control updates",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 108
+        }
+      ]
+    },
+    {
+      "name": "Look Auto quality control updates",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 109
+        }
+      ]
+    },
+    {
+      "name": "Look haptics preference toggles when browser supports it",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 110
+        }
+      ]
+    },
+    {
+      "name": "Help: touch targets are at least 44 px",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 111
+        }
+      ]
+    },
+    {
+      "name": "Controls dialog displays above Settings",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 112
+        }
+      ]
+    },
+    {
+      "name": "Controls dialog retains keyboard focus",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 113
+        }
+      ]
+    },
+    {
+      "name": "Controls Escape keeps the underlying Settings panel",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 114
+        }
+      ]
+    },
+    {
+      "name": "Look Reset restores defaults and preserves tutorial seen",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 115
+        }
+      ]
+    },
+    {
+      "name": "Look Replay tutorial opens the visible sandbox",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 116
+        }
+      ]
+    },
+    {
+      "name": "Tutorial all five existing steps complete",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 117
+        }
+      ]
+    },
+    {
+      "name": "Language, lite mode: touch targets are at least 44 px",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 119
+        }
+      ]
+    },
+    {
+      "name": "Settings Large text (all screens) applies",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 120
+        }
+      ]
+    },
+    {
+      "name": "Settings High contrast (all screens) applies",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 121
+        }
+      ]
+    },
+    {
+      "name": "Settings Lite mode: 30 fps cap, fewer particles (Classroom) applies",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 122
+        }
+      ]
+    },
+    {
+      "name": "About: touch targets are at least 44 px",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 123
+        }
+      ]
+    },
+    {
+      "name": "Settings About describes all five scales",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 124
+        }
+      ]
+    },
+    {
+      "name": "Classroom (teacher / student): touch targets are at least 44 px",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 125
+        },
+        {
+          "log": "support-mobile-final.log",
+          "line": 127
+        },
+        {
+          "log": "support-mobile-final.log",
+          "line": 193
+        }
+      ]
+    },
+    {
+      "name": "Settings Urdu reaches Classroom with RTL layout",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 126
+        }
+      ]
+    },
+    {
+      "name": "Classroom malformed optional name restores safely",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 128
+        }
+      ]
+    },
+    {
+      "name": "Classroom Class 6-8 filter",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 129
+        }
+      ]
+    },
+    {
+      "name": "Classroom Class 9-10 filter",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 130
+        }
+      ]
+    },
+    {
+      "name": "Classroom Class 11-12 filter",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 131
+        }
+      ]
+    },
+    {
+      "name": "Classroom All filter",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 132
+        }
+      ]
+    },
+    {
+      "name": "Classroom student stage: touch targets are at least 44 px",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 133
+        }
+      ]
+    },
+    {
+      "name": "Classroom student stage covers its setup panel",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 134
+        }
+      ]
+    },
+    {
+      "name": "Classroom stage suspends covered base artwork",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 135
+        }
+      ]
+    },
+    {
+      "name": "Classroom student quiz 1 gives feedback",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 136
+        }
+      ]
+    },
+    {
+      "name": "Classroom student quiz 2 gives feedback",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 137
+        }
+      ]
+    },
+    {
+      "name": "Classroom student quiz 3 gives feedback",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 138
+        }
+      ]
+    },
+    {
+      "name": "Classroom student result records an attempt",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 139
+        }
+      ]
+    },
+    {
+      "name": "Classroom retry resets quiz selection",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 140
+        }
+      ]
+    },
+    {
+      "name": "Classroom Exit retains the setup panel and clears modal activity",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 141
+        }
+      ]
+    },
+    {
+      "name": "Classroom presenter stage: touch targets are at least 44 px",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 142
+        }
+      ]
+    },
+    {
+      "name": "Classroom presentation Pause changes to Play",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 143
+        }
+      ]
+    },
+    {
+      "name": "Classroom presentation speed cycles",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 144
+        }
+      ]
+    },
+    {
+      "name": "Classroom scenario One planet, one star",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 145
+        }
+      ]
+    },
+    {
+      "name": "Classroom scenario One planet, one star slider endpoints",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 146
+        }
+      ]
+    },
+    {
+      "name": "Classroom scenario An elliptical orbit",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 147
+        }
+      ]
+    },
+    {
+      "name": "Classroom scenario An elliptical orbit slider endpoints",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 148
+        }
+      ]
+    },
+    {
+      "name": "Classroom scenario Three planets, three periods",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 149
+        }
+      ]
+    },
+    {
+      "name": "Classroom scenario A star and a giant pull on each other",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 150
+        }
+      ]
+    },
+    {
+      "name": "Classroom scenario Rocket burn: reach the far planet",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 151
+        }
+      ]
+    },
+    {
+      "name": "Classroom scenario Rocket burn: reach the far planet slider endpoints",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 152
+        }
+      ]
+    },
+    {
+      "name": "Classroom scenario Speed and radius in circular motion",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 153
+        }
+      ]
+    },
+    {
+      "name": "Classroom scenario Speed and radius in circular motion slider endpoints",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 154
+        }
+      ]
+    },
+    {
+      "name": "Classroom scenario Escape velocity",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 155
+        }
+      ]
+    },
+    {
+      "name": "Classroom scenario Escape velocity slider endpoints",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 156
+        }
+      ]
+    },
+    {
+      "name": "Classroom scenario A small solar system",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 157
+        }
+      ]
+    },
+    {
+      "name": "Classroom scenario Life of a Sun-like star",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 158
+        }
+      ]
+    },
+    {
+      "name": "Classroom scenario Life of a massive star",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 159
+        }
+      ]
+    },
+    {
+      "name": "Classroom scenario Stars of every colour",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 160
+        }
+      ]
+    },
+    {
+      "name": "Classroom scenario A cluster of stars (galaxy stand-in)",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 161
+        }
+      ]
+    },
+    {
+      "name": "Classroom scenario Two stars around a shared centre",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 162
+        }
+      ]
+    },
+    {
+      "name": "Classroom scenario Orbiting a black hole",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 163
+        }
+      ]
+    },
+    {
+      "name": "Classroom laser toggles",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 164
+        }
+      ]
+    },
+    {
+      "name": "Classroom whiteboard toolbar: touch targets are at least 44 px",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 165
+        }
+      ]
+    },
+    {
+      "name": "Classroom whiteboard draws a real stroke",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 166
+        }
+      ]
+    },
+    {
+      "name": "Classroom eraser mode selects",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 167
+        }
+      ]
+    },
+    {
+      "name": "Classroom whiteboard Undo removes the stroke",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 168
+        }
+      ]
+    },
+    {
+      "name": "Classroom blank-screen cover dismisses",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 169
+        }
+      ]
+    },
+    {
+      "name": "Classroom presenter Urdu uses RTL",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 170
+        }
+      ]
+    },
+    {
+      "name": "Classroom scenario transfers to the sandbox",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 171
+        }
+      ]
+    },
+    {
+      "name": "Classroom presentation Escape leaves the setup panel open",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 172
+        }
+      ]
+    },
+    {
+      "name": "Worksheets: touch targets are at least 44 px",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 173
+        }
+      ]
+    },
+    {
+      "name": "Classroom worksheet preview contains questions",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 174
+        }
+      ]
+    },
+    {
+      "name": "Classroom key-only preview hides student section",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 175
+        }
+      ]
+    },
+    {
+      "name": "Classroom worksheet downloads real RTL HTML",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 176
+        }
+      ]
+    },
+    {
+      "name": "Quiz builder: touch targets are at least 44 px",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 177
+        },
+        {
+          "log": "support-mobile-final.log",
+          "line": 180
+        }
+      ]
+    },
+    {
+      "name": "Classroom custom question is saved",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 178
+        }
+      ]
+    },
+    {
+      "name": "Classroom custom-only quiz opens a nonempty worksheet",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 179
+        }
+      ]
+    },
+    {
+      "name": "Classroom quiz builder emits a class code",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 181
+        }
+      ]
+    },
+    {
+      "name": "Classroom malformed class code gives a readable error",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 182
+        }
+      ]
+    },
+    {
+      "name": "Classroom custom class code joins with four playable options",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 183
+        }
+      ]
+    },
+    {
+      "name": "Classroom joined custom quiz scores correctly",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 184
+        }
+      ]
+    },
+    {
+      "name": "Progress: touch targets are at least 44 px",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 185
+        }
+      ]
+    },
+    {
+      "name": "Classroom progress export/import keeps higher best and completion",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 186
+        }
+      ]
+    },
+    {
+      "name": "Classroom roster CSV contains imported learner",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 187
+        }
+      ]
+    },
+    {
+      "name": "Classroom clear roster removes only roster entries",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 188
+        }
+      ]
+    },
+    {
+      "name": "Classroom reduced-motion setting applies",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 190
+        }
+      ]
+    },
+    {
+      "name": "Classroom settings fit",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 191
+        }
+      ]
+    },
+    {
+      "name": "Classroom settings fit: page width",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 192
+        }
+      ]
+    },
+    {
+      "name": "Classroom settings survive reload",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 195
+        }
+      ]
+    },
+    {
+      "name": "Classroom reset clears lesson progress only",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 196
+        }
+      ]
+    },
+    {
+      "name": "Support flows have no page errors or missing local assets",
+      "sources": [
+        {
+          "log": "support-mobile-final.log",
+          "line": 197
+        },
+        {
+          "log": "support-visuals.log",
+          "line": 20
+        }
+      ]
+    },
+    {
+      "name": "Minimum text size is 85%",
+      "sources": [
+        {
+          "log": "support-visuals.log",
+          "line": 12
+        }
+      ]
+    },
+    {
+      "name": "Settings at 85% text: touch targets are at least 44 px",
+      "sources": [
+        {
+          "log": "support-visuals.log",
+          "line": 13
+        }
+      ]
+    },
+    {
+      "name": "Sky: touch targets are at least 44 px",
+      "sources": [
+        {
+          "log": "support-visuals.log",
+          "line": 14
+        }
+      ]
+    },
+    {
+      "name": "Sky at 85% text: touch targets are at least 44 px",
+      "sources": [
+        {
+          "log": "support-visuals.log",
+          "line": 15
+        }
+      ]
+    },
+    {
+      "name": "Minimum-text check restores 100%",
+      "sources": [
+        {
+          "log": "support-visuals.log",
+          "line": 17
+        }
+      ]
+    },
+    {
+      "name": "Visual Settings at 140% text fits",
+      "sources": [
+        {
+          "log": "support-visuals.log",
+          "line": 18
+        }
+      ]
+    },
+    {
+      "name": "Visual Settings at 140% text fits: page width",
+      "sources": [
+        {
+          "log": "support-visuals.log",
+          "line": 19
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Failed overall attempts are not represented as passing full runs. Only the successful assertion lines named here are retained.",
+    "Desktop Campaign/Classroom and shared runtime checks passed in a clean bounded85/85 run; desktop Codex and Settings retain earlier successful group evidence.",
+    "Mobile full support functional run passed196/196; final-build minimum-text/visual suite passed18/18 across both viewports.",
+    "Native print sheets, physical sound output, gamepads/vibration and iOS/Windows device behavior are outside these browser assertions."
+  ]
+}

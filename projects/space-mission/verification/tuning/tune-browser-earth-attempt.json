@@ -1,0 +1,15 @@
+[
+  {
+    "name": "earth",
+    "exit_code": 1,
+    "timed_out": false,
+    "seconds": 61.237,
+    "log": "tune-earth-selector-before.log",
+    "args": [
+      "--built",
+      "--suite",
+      "earth"
+    ],
+    "diagnosis": "The paused toolbar names its action Play. The old fixture queried Pause after a paused-state round trip; corrected to require Play with aria-pressed true, preserving the snapshot-equality assertion."
+  }
+]

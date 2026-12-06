@@ -1,0 +1,21 @@
+Checking production build: earth
+ok   [desktop] Earth date and instructions appear only with Scene controls 
+ok   [desktop] hidden sandbox simulation and artwork have no RAF frames {"base":{"active":false,"frames":0,"time":0},"polish":{"active":false,"frames":0}}
+ok   [desktop] campaign notifications expire while the sandbox stays suspended 
+ok   [desktop] Earth wheel zoom keeps its point under the cursor 0.0725 px
+ok   [desktop] Campaign Play reveals an advancing sandbox mission 
+ok   [desktop] sandbox simulation and artwork resume 
+ok   [desktop] returning to the zoom cancels both sandbox loops 
+ok   [desktop] sandbox bodies and user Pause survive the round trip 
+ok   [desktop] no horizontal overflow or page errors 
+ok   [mobile] Earth date and instructions appear only with Scene controls 
+ok   [mobile] hidden sandbox simulation and artwork have no RAF frames {"base":{"active":false,"frames":0,"time":0},"polish":{"active":false,"frames":0}}
+ok   [mobile] Earth wheel zoom keeps its point under the cursor 0.0277 px
+ok   [mobile] a real two-finger pinch is applied once 10633.5 km, expected 10633.5 km
+ok   [mobile] pinch stays anchored to the fingers 
+ok   [mobile] sandbox simulation and artwork resume 
+ok   [mobile] returning to the zoom cancels both sandbox loops 
+ok   [mobile] sandbox bodies and user Pause survive the round trip 
+ok   [mobile] no horizontal overflow or page errors 
+
+18 passed, 0 failed

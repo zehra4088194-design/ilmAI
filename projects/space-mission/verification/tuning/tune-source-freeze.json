@@ -1,0 +1,38 @@
+{
+  "unit_tests": {
+    "exit_code": 0,
+    "passed": 935,
+    "failed": 0,
+    "breakdown": {
+      "scripts": 200,
+      "auth": 59,
+      "modules": 664,
+      "registry": 12
+    }
+  },
+  "typecheck": {
+    "exit_code": 0
+  },
+  "runtime_source_sha256": "8fd2d0253fb25b5c211ceb95d5d59b8c0221e11d63a38517740404146b3bb7f7",
+  "final_static_gates": [
+    {
+      "name": "test",
+      "exit_code": 0,
+      "seconds": 25.306,
+      "log": "tune-test-final.log"
+    },
+    {
+      "name": "typecheck",
+      "exit_code": 0,
+      "seconds": 17.679,
+      "log": "tune-typecheck-final.log"
+    },
+    {
+      "name": "build",
+      "exit_code": 0,
+      "seconds": 6.588,
+      "log": "tune-build-final.log"
+    }
+  ],
+  "last_runtime_correction": "Welcome owns Escape for full scene and overlay; overlay preserves the underlying Campaign panel."
+}

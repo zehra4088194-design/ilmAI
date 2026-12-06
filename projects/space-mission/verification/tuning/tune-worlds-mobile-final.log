@@ -1,0 +1,109 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> check:browser
+> node scripts/run-browser-checks.mjs --built --suite worlds --vp mobile
+
+Checking production build: worlds
+PASS [mobile] Clear empties sandbox
+PASS [mobile] cancelled sandbox touch creates no body
+PASS [mobile] Pause holds sandbox physics
+PASS [mobile] sandbox pointer holds the selected body before blur
+PASS [mobile] blur releases a held sandbox body
+PASS [mobile] sandbox catalogue group: Small
+PASS [mobile] sandbox catalogue group: Planets
+PASS [mobile] sandbox catalogue group: Stars
+PASS [mobile] sandbox catalogue group: Systems
+PASS [mobile] sandbox slider boundaries: Time scale
+PASS [mobile] sandbox slider boundaries: Epoch time-lapse
+PASS [mobile] sandbox: no document overflow
+PASS [mobile] all four Earth camera presets respond
+PASS [mobile] Earth layers and density remain usable
+PASS [mobile] Kessler demo starts, triggers and resets
+PASS [mobile] A rotates the ship left on the top-down view
+PASS [mobile] D rotates the ship right on the top-down view
+PASS [mobile] releasing one thrust key preserves the other held key
+PASS [mobile] blur releases all flight controls
+PASS [mobile] reselecting Fly preserves the current flight
+PASS [mobile] manual flight planner opens
+PASS [mobile] existing flight planner: Circularize @ Ap
+PASS [mobile] existing flight planner: @ Pe
+PASS [mobile] existing flight planner: Hohmann → GEO
+PASS [mobile] existing flight planner: Trans-lunar
+PASS [mobile] manual docking practice opens
+PASS [mobile] all seven existing flight setup cards are listed
+PASS [mobile] Earth flight mission setup: Free flight
+PASS [mobile] Earth flight mission setup: Reach the Moon
+PASS [mobile] Earth flight mission setup: Dock with the ISS orbit
+PASS [mobile] Earth flight mission setup: Place a GEO satellite
+PASS [mobile] Earth flight mission setup: Hohmann to the Moon
+PASS [mobile] Earth flight mission setup: Clean up debris
+PASS [mobile] Earth flight mission setup: Slingshot past the Moon
+PASS [mobile] Earth launch resets to a configurable pad
+PASS [mobile] re-entry controls render finite readouts
+PASS [mobile] re-entry lift, chute and reset remain usable
+PASS [mobile] Earth orbit: no document overflow
+PASS [mobile] habitable zone toggle changes the simulation
+PASS [mobile] solar reset synchronizes the habitable-zone flag
+PASS [mobile] solar Clear removes all bodies
+PASS [mobile] catalogue Earth adds its required Sun
+PASS [mobile] Follow targets the selected world
+PASS [mobile] Fit all clears Follow consistently
+PASS [mobile] solar Pause holds its clock
+PASS [mobile] solar mission setup: Moon orbit
+PASS [mobile] solar mission setup: Capture a comet
+PASS [mobile] solar mission setup: Jupiter slingshot
+PASS [mobile] solar mission setup: Keep the Solar System stable for 60 s
+PASS [mobile] solar mission setup: Make Earth habitable-zone safe
+PASS [mobile] Retry preserves the currently displayed Solar mission
+PASS [mobile] solar mission and expanded body cards do not overlap
+PASS [mobile] solar expanded body details collapse and close
+PASS [mobile] leaving a solar mission restores the catalogue
+PASS [mobile] Solar System: no document overflow
+PASS [mobile] Local touch drag follows pointer coordinates
+PASS [mobile] Voyager marker opens its existing details
+PASS [mobile] Beyond planets: no document overflow
+PASS [mobile] galaxy layer: Dark matter
+PASS [mobile] galaxy layer: Region labels
+PASS [mobile] galaxy layer: Famous objects
+PASS [mobile] galaxy layer: Dust lanes
+PASS [mobile] galaxy layer: Clusters
+PASS [mobile] galaxy layer: Distance rings
+PASS [mobile] galaxy orientation sliders set the camera
+PASS [mobile] galaxy scale stays above the extra Fling controls
+PASS [mobile] galaxy touch fling launches a visible cluster and resumes its clock
+PASS [mobile] cancelled galaxy touch adds no cluster and leaves time paused
+PASS [mobile] all existing galaxy tools can be selected
+PASS [mobile] galactic-year demo can be paused
+FAIL [mobile] Milky Way: page.waitForFunction: Timeout 20000ms exceeded.
+    at /workspace/scratch/bd02910250c4/apsis/scripts/tune-world-checks.mjs:305:18
+    at async section (/workspace/scratch/bd02910250c4/apsis/scripts/tune-world-checks.mjs:79:13)
+    at async run (/workspace/scratch/bd02910250c4/apsis/scripts/tune-world-checks.mjs:258:5)
+    at async file:///workspace/scratch/bd02910250c4/apsis/scripts/tune-world-checks.mjs:396:66
+FAIL [mobile] Universe: page.waitForFunction: Timeout 20000ms exceeded.
+    at open (/workspace/scratch/bd02910250c4/apsis/scripts/tune-world-checks.mjs:39:20)
+    at async file:///workspace/scratch/bd02910250c4/apsis/scripts/tune-world-checks.mjs:321:7
+    at async section (/workspace/scratch/bd02910250c4/apsis/scripts/tune-world-checks.mjs:79:13)
+    at async run (/workspace/scratch/bd02910250c4/apsis/scripts/tune-world-checks.mjs:320:5)
+    at async file:///workspace/scratch/bd02910250c4/apsis/scripts/tune-world-checks.mjs:396:66
+PASS [mobile] timeline at 10^-40 seconds has no NaN
+PASS [mobile] timeline at 10^-32 seconds has no NaN
+PASS [mobile] timeline at 10^3 seconds has no NaN
+PASS [mobile] timeline at 10^13.1 seconds has no NaN
+PASS [mobile] timeline at 10^17.64 seconds has no NaN
+PASS [mobile] timeline at 10^30 seconds has no NaN
+PASS [mobile] timeline at 10^100 seconds has no NaN
+PASS [mobile] timeline at 10^108 seconds has no NaN
+FAIL [mobile] Cosmic Timeline: locator.click: Timeout 20000ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-scene="cosmos:timeline"]:not([data-world] *)').getByRole('button', { name: 'Expansion', exact: true })[22m
+[2m    - locator resolved to <button type="button" aria-pressed="true" title="Hubble expansion: space stretches, shown by the comoving grid">Expansion</button>[22m
+[2m  - attempting click action[22m
+[2m    - waiting for element to be visible, enabled and stable[22m
+
+    at click (/workspace/scratch/bd02910250c4/apsis/scripts/tune-world-checks.mjs:52:17)
+    at async file:///workspace/scratch/bd02910250c4/apsis/scripts/tune-world-checks.mjs:384:71
+    at async section (/workspace/scratch/bd02910250c4/apsis/scripts/tune-world-checks.mjs:79:13)
+    at async run (/workspace/scratch/bd02910250c4/apsis/scripts/tune-world-checks.mjs:377:5)
+    at async file:///workspace/scratch/bd02910250c4/apsis/scripts/tune-world-checks.mjs:396:66
+PASS [mobile] no JavaScript page errors
+{"suite":"world-tuning","passed":79,"failed":3}

@@ -1,0 +1,254 @@
+Checking production build: physics
+ok [desktop] Observe / Spectrum: bands and wavelength: wavelength control updates selected band
+ok [desktop] Observe / Spectrum: bands and wavelength: Observe / Spectrum: bands and wavelength: readable finite results
+ok [desktop] Observe / Spectrum: bands and wavelength: Observe / Spectrum: bands and wavelength: layout fits viewport
+ok [desktop] Observe / Spectrum: bands and wavelength: Observe / Spectrum: bands and wavelength: existing controls meet 44 px targets
+ok [desktop] Observe / Spectrum: bands and wavelength: Observe / Spectrum: bands and wavelength: canvas buffer matches layout
+ok [desktop] Observe / Colour and heat: every stellar preset: Sun keeps its active preset state
+ok [desktop] Observe / Colour and heat: every stellar preset: Sun: readable finite results
+ok [desktop] Observe / Colour and heat: every stellar preset: Sun: layout fits viewport
+ok [desktop] Observe / Colour and heat: every stellar preset: Sun: existing controls meet 44 px targets
+ok [desktop] Observe / Colour and heat: every stellar preset: Sun: canvas buffer matches layout
+ok [desktop] Observe / Colour and heat: every stellar preset: Proxima Cen keeps its active preset state
+ok [desktop] Observe / Colour and heat: every stellar preset: Proxima Cen: readable finite results
+ok [desktop] Observe / Colour and heat: every stellar preset: Proxima Cen: layout fits viewport
+ok [desktop] Observe / Colour and heat: every stellar preset: Proxima Cen: existing controls meet 44 px targets
+ok [desktop] Observe / Colour and heat: every stellar preset: Proxima Cen: canvas buffer matches layout
+ok [desktop] Observe / Colour and heat: every stellar preset: Betelgeuse keeps its active preset state
+ok [desktop] Observe / Colour and heat: every stellar preset: Betelgeuse: readable finite results
+ok [desktop] Observe / Colour and heat: every stellar preset: Betelgeuse: layout fits viewport
+ok [desktop] Observe / Colour and heat: every stellar preset: Betelgeuse: existing controls meet 44 px targets
+ok [desktop] Observe / Colour and heat: every stellar preset: Betelgeuse: canvas buffer matches layout
+ok [desktop] Observe / Colour and heat: every stellar preset: Sirius A keeps its active preset state
+ok [desktop] Observe / Colour and heat: every stellar preset: Sirius A: readable finite results
+ok [desktop] Observe / Colour and heat: every stellar preset: Sirius A: layout fits viewport
+ok [desktop] Observe / Colour and heat: every stellar preset: Sirius A: existing controls meet 44 px targets
+ok [desktop] Observe / Colour and heat: every stellar preset: Sirius A: canvas buffer matches layout
+ok [desktop] Observe / Colour and heat: every stellar preset: Rigel keeps its active preset state
+ok [desktop] Observe / Colour and heat: every stellar preset: Rigel: readable finite results
+ok [desktop] Observe / Colour and heat: every stellar preset: Rigel: layout fits viewport
+ok [desktop] Observe / Colour and heat: every stellar preset: Rigel: existing controls meet 44 px targets
+ok [desktop] Observe / Colour and heat: every stellar preset: Rigel: canvas buffer matches layout
+ok [desktop] Observe / Colour and heat: every stellar preset: O star keeps its active preset state
+ok [desktop] Observe / Colour and heat: every stellar preset: O star: readable finite results
+ok [desktop] Observe / Colour and heat: every stellar preset: O star: layout fits viewport
+ok [desktop] Observe / Colour and heat: every stellar preset: O star: existing controls meet 44 px targets
+ok [desktop] Observe / Colour and heat: every stellar preset: O star: canvas buffer matches layout
+ok [desktop] Observe / Colour and heat: every stellar preset: blackbody star glow is a valid rendered CSS shadow
+ok [desktop] Observe / Colour and heat: every stellar preset: slider 2000..40000: keyboard min/max stay valid
+ok [desktop] Observe / Colour and heat: every stellar preset: slider -1..3.2: keyboard min/max stay valid
+ok [desktop] Observe / Colour and heat: every stellar preset: checkbox 1 toggles
+ok [desktop] Observe / Colour and heat: every stellar preset: Observe / Colour and heat: every stellar preset: readable finite results
+ok [desktop] Observe / Colour and heat: every stellar preset: Observe / Colour and heat: every stellar preset: layout fits viewport
+ok [desktop] Observe / Colour and heat: every stellar preset: Observe / Colour and heat: every stellar preset: existing controls meet 44 px targets
+ok [desktop] Observe / Colour and heat: every stellar preset: Observe / Colour and heat: every stellar preset: canvas buffer matches layout
+ok [desktop] Observe / Spectral lines: all sources and identification: slider 3.4471580313422194..4.623249290397901: keyboard min/max stay valid
+ok [desktop] Observe / Spectral lines: all sources and identification: slider -0.01..0.06: keyboard min/max stay valid
+ok [desktop] Observe / Spectral lines: all sources and identification: Star (dark lines): readable finite results
+ok [desktop] Observe / Spectral lines: all sources and identification: Star (dark lines): layout fits viewport
+ok [desktop] Observe / Spectral lines: all sources and identification: Star (dark lines): existing controls meet 44 px targets
+ok [desktop] Observe / Spectral lines: all sources and identification: Star (dark lines): canvas buffer matches layout
+ok [desktop] Observe / Spectral lines: all sources and identification: slider -0.01..0.06: keyboard min/max stay valid
+ok [desktop] Observe / Spectral lines: all sources and identification: Glowing gas (bright lines): readable finite results
+ok [desktop] Observe / Spectral lines: all sources and identification: Glowing gas (bright lines): layout fits viewport
+ok [desktop] Observe / Spectral lines: all sources and identification: Glowing gas (bright lines): existing controls meet 44 px targets
+ok [desktop] Observe / Spectral lines: all sources and identification: Glowing gas (bright lines): canvas buffer matches layout
+ok [desktop] Observe / Spectral lines: all sources and identification: Hot solid (smooth): readable finite results
+ok [desktop] Observe / Spectral lines: all sources and identification: Hot solid (smooth): layout fits viewport
+ok [desktop] Observe / Spectral lines: all sources and identification: Hot solid (smooth): existing controls meet 44 px targets
+ok [desktop] Observe / Spectral lines: all sources and identification: Hot solid (smooth): canvas buffer matches layout
+ok [desktop] Observe / Spectral lines: all sources and identification: Observe / Spectral lines: all sources and identification: readable finite results
+ok [desktop] Observe / Spectral lines: all sources and identification: Observe / Spectral lines: all sources and identification: layout fits viewport
+ok [desktop] Observe / Spectral lines: all sources and identification: Observe / Spectral lines: all sources and identification: existing controls meet 44 px targets
+ok [desktop] Observe / Spectral lines: all sources and identification: Observe / Spectral lines: all sources and identification: canvas buffer matches layout
+ok [desktop] Observe / Redshift: Doppler, cosmic, Hubble: slider -30000..30000: keyboard min/max stay valid
+ok [desktop] Observe / Redshift: Doppler, cosmic, Hubble: Doppler: readable finite results
+ok [desktop] Observe / Redshift: Doppler, cosmic, Hubble: Doppler: layout fits viewport
+ok [desktop] Observe / Redshift: Doppler, cosmic, Hubble: Doppler: existing controls meet 44 px targets
+ok [desktop] Observe / Redshift: Doppler, cosmic, Hubble: Doppler: canvas buffer matches layout
+ok [desktop] Observe / Redshift: Doppler, cosmic, Hubble: Doppler: canvas buffer matches layout
+ok [desktop] Observe / Redshift: Doppler, cosmic, Hubble: slider 0..1.0413926851582251: keyboard min/max stay valid
+ok [desktop] Observe / Redshift: Doppler, cosmic, Hubble: slider 60..80: keyboard min/max stay valid
+ok [desktop] Observe / Redshift: Doppler, cosmic, Hubble: Cosmic redshift: readable finite results
+ok [desktop] Observe / Redshift: Doppler, cosmic, Hubble: Cosmic redshift: layout fits viewport
+ok [desktop] Observe / Redshift: Doppler, cosmic, Hubble: Cosmic redshift: existing controls meet 44 px targets
+ok [desktop] Observe / Redshift: Doppler, cosmic, Hubble: Cosmic redshift: canvas buffer matches layout
+ok [desktop] Observe / Redshift: Doppler, cosmic, Hubble: slider 50..90: keyboard min/max stay valid
+ok [desktop] Observe / Redshift: Doppler, cosmic, Hubble: Hubble's law: readable finite results
+ok [desktop] Observe / Redshift: Doppler, cosmic, Hubble: Hubble's law: layout fits viewport
+ok [desktop] Observe / Redshift: Doppler, cosmic, Hubble: Hubble's law: existing controls meet 44 px targets
+ok [desktop] Observe / Redshift: Doppler, cosmic, Hubble: Hubble's law: canvas buffer matches layout
+ok [desktop] Observe / Redshift: Doppler, cosmic, Hubble: z=10 preset lies inside the slider bounds
+ok [desktop] Observe / Redshift: Doppler, cosmic, Hubble: Observe / Redshift: Doppler, cosmic, Hubble: readable finite results
+ok [desktop] Observe / Redshift: Doppler, cosmic, Hubble: Observe / Redshift: Doppler, cosmic, Hubble: layout fits viewport
+ok [desktop] Observe / Redshift: Doppler, cosmic, Hubble: Observe / Redshift: Doppler, cosmic, Hubble: existing controls meet 44 px targets
+ok [desktop] Observe / Redshift: Doppler, cosmic, Hubble: Observe / Redshift: Doppler, cosmic, Hubble: canvas buffer matches layout
+ok [desktop] Observe / Distances: all six rungs and invalid inputs: numeric field 1 accepts an edit
+ok [desktop] Observe / Distances: all six rungs and invalid inputs: numeric field 2 accepts an edit
+ok [desktop] Observe / Distances: all six rungs and invalid inputs: Parallax: readable finite results
+ok [desktop] Observe / Distances: all six rungs and invalid inputs: Parallax: layout fits viewport
+ok [desktop] Observe / Distances: all six rungs and invalid inputs: Parallax: existing controls meet 44 px targets
+ok [desktop] Observe / Distances: all six rungs and invalid inputs: Parallax: canvas buffer matches layout
+ok [desktop] Observe / Distances: all six rungs and invalid inputs: Parallax: canvas buffer matches layout
+ok [desktop] Observe / Distances: all six rungs and invalid inputs: numeric field 1 accepts an edit
+ok [desktop] Observe / Distances: all six rungs and invalid inputs: numeric field 2 accepts an edit
+ok [desktop] Observe / Distances: all six rungs and invalid inputs: RR Lyrae: readable finite results
+ok [desktop] Observe / Distances: all six rungs and invalid inputs: RR Lyrae: layout fits viewport
+ok [desktop] Observe / Distances: all six rungs and invalid inputs: RR Lyrae: existing controls meet 44 px targets
+ok [desktop] Observe / Distances: all six rungs and invalid inputs: RR Lyrae: canvas buffer matches layout
+ok [desktop] Observe / Distances: all six rungs and invalid inputs: RR Lyrae: canvas buffer matches layout
+ok [desktop] Observe / Distances: all six rungs and invalid inputs: numeric field 1 accepts an edit
+ok [desktop] Observe / Distances: all six rungs and invalid inputs: numeric field 2 accepts an edit
+ok [desktop] Observe / Distances: all six rungs and invalid inputs: numeric field 3 accepts an edit
+ok [desktop] Observe / Distances: all six rungs and invalid inputs: Cepheids: readable finite results
+ok [desktop] Observe / Distances: all six rungs and invalid inputs: Cepheids: layout fits viewport
+ok [desktop] Observe / Distances: all six rungs and invalid inputs: Cepheids: existing controls meet 44 px targets
+ok [desktop] Observe / Distances: all six rungs and invalid inputs: Cepheids: canvas buffer matches layout
+ok [desktop] Observe / Distances: all six rungs and invalid inputs: Cepheids: canvas buffer matches layout
+ok [desktop] Observe / Distances: all six rungs and invalid inputs: numeric field 1 accepts an edit
+ok [desktop] Observe / Distances: all six rungs and invalid inputs: numeric field 2 accepts an edit
+ok [desktop] Observe / Distances: all six rungs and invalid inputs: TRGB: readable finite results
+ok [desktop] Observe / Distances: all six rungs and invalid inputs: TRGB: layout fits viewport
+ok [desktop] Observe / Distances: all six rungs and invalid inputs: TRGB: existing controls meet 44 px targets
+ok [desktop] Observe / Distances: all six rungs and invalid inputs: TRGB: canvas buffer matches layout
+ok [desktop] Observe / Distances: all six rungs and invalid inputs: TRGB: canvas buffer matches layout
+ok [desktop] Observe / Distances: all six rungs and invalid inputs: numeric field 1 accepts an edit
+ok [desktop] Observe / Distances: all six rungs and invalid inputs: numeric field 2 accepts an edit
+ok [desktop] Observe / Distances: all six rungs and invalid inputs: Type Ia SN: readable finite results
+ok [desktop] Observe / Distances: all six rungs and invalid inputs: Type Ia SN: layout fits viewport
+ok [desktop] Observe / Distances: all six rungs and invalid inputs: Type Ia SN: existing controls meet 44 px targets
+ok [desktop] Observe / Distances: all six rungs and invalid inputs: Type Ia SN: canvas buffer matches layout
+ok [desktop] Observe / Distances: all six rungs and invalid inputs: Type Ia SN: canvas buffer matches layout
+ok [desktop] Observe / Distances: all six rungs and invalid inputs: numeric field 1 accepts an edit
+ok [desktop] Observe / Distances: all six rungs and invalid inputs: numeric field 2 accepts an edit
+ok [desktop] Observe / Distances: all six rungs and invalid inputs: Redshift: readable finite results
+ok [desktop] Observe / Distances: all six rungs and invalid inputs: Redshift: layout fits viewport
+ok [desktop] Observe / Distances: all six rungs and invalid inputs: Redshift: existing controls meet 44 px targets
+ok [desktop] Observe / Distances: all six rungs and invalid inputs: Redshift: canvas buffer matches layout
+ok [desktop] Observe / Distances: all six rungs and invalid inputs: Redshift: canvas buffer matches layout
+ok [desktop] Observe / Distances: all six rungs and invalid inputs: zero Cepheid period has a clean invalid state
+ok [desktop] Observe / Distances: all six rungs and invalid inputs: negative H0 cannot invent a distance
+ok [desktop] Observe / Distances: all six rungs and invalid inputs: Observe / Distances: all six rungs and invalid inputs: readable finite results
+ok [desktop] Observe / Distances: all six rungs and invalid inputs: Observe / Distances: all six rungs and invalid inputs: layout fits viewport
+ok [desktop] Observe / Distances: all six rungs and invalid inputs: Observe / Distances: all six rungs and invalid inputs: existing controls meet 44 px targets
+ok [desktop] Observe / Distances: all six rungs and invalid inputs: Observe / Distances: all six rungs and invalid inputs: canvas buffer matches layout
+ok [desktop] Observe / Distances: all six rungs and invalid inputs: Observe / Distances: all six rungs and invalid inputs: canvas buffer matches layout
+ok [desktop] Observe / Exoplanets: six detection methods and detective: slider 0.5..15: keyboard min/max stay valid
+ok [desktop] Observe / Exoplanets: six detection methods and detective: slider 1..60: keyboard min/max stay valid
+ok [desktop] Observe / Exoplanets: six detection methods and detective: Transit: readable finite results
+ok [desktop] Observe / Exoplanets: six detection methods and detective: Transit: layout fits viewport
+ok [desktop] Observe / Exoplanets: six detection methods and detective: Transit: existing controls meet 44 px targets
+ok [desktop] Observe / Exoplanets: six detection methods and detective: Transit: canvas buffer matches layout
+ok [desktop] Observe / Exoplanets: six detection methods and detective: Transit: canvas buffer matches layout
+ok [desktop] Observe / Exoplanets: six detection methods and detective: slider 0.01..10: keyboard min/max stay valid
+ok [desktop] Observe / Exoplanets: six detection methods and detective: slider 1..300: keyboard min/max stay valid
+ok [desktop] Observe / Exoplanets: six detection methods and detective: Radial velocity: readable finite results
+ok [desktop] Observe / Exoplanets: six detection methods and detective: Radial velocity: layout fits viewport
+ok [desktop] Observe / Exoplanets: six detection methods and detective: Radial velocity: existing controls meet 44 px targets
+ok [desktop] Observe / Exoplanets: six detection methods and detective: Radial velocity: canvas buffer matches layout
+ok [desktop] Observe / Exoplanets: six detection methods and detective: Radial velocity: canvas buffer matches layout
+ok [desktop] Observe / Exoplanets: six detection methods and detective: slider 0.5..20: keyboard min/max stay valid
+ok [desktop] Observe / Exoplanets: six detection methods and detective: slider 0.5..10: keyboard min/max stay valid
+ok [desktop] Observe / Exoplanets: six detection methods and detective: slider 2..100: keyboard min/max stay valid
+ok [desktop] Observe / Exoplanets: six detection methods and detective: Astrometric wobble: readable finite results
+ok [desktop] Observe / Exoplanets: six detection methods and detective: Astrometric wobble: layout fits viewport
+ok [desktop] Observe / Exoplanets: six detection methods and detective: Astrometric wobble: existing controls meet 44 px targets
+ok [desktop] Observe / Exoplanets: six detection methods and detective: Astrometric wobble: canvas buffer matches layout
+ok [desktop] Observe / Exoplanets: six detection methods and detective: Astrometric wobble: canvas buffer matches layout
+ok [desktop] Observe / Exoplanets: six detection methods and detective: slider 0.02..1.2: keyboard min/max stay valid
+ok [desktop] Observe / Exoplanets: six detection methods and detective: slider 5..60: keyboard min/max stay valid
+ok [desktop] Observe / Exoplanets: six detection methods and detective: Microlensing: readable finite results
+ok [desktop] Observe / Exoplanets: six detection methods and detective: Microlensing: layout fits viewport
+ok [desktop] Observe / Exoplanets: six detection methods and detective: Microlensing: existing controls meet 44 px targets
+ok [desktop] Observe / Exoplanets: six detection methods and detective: Microlensing: canvas buffer matches layout
+ok [desktop] Observe / Exoplanets: six detection methods and detective: Microlensing: canvas buffer matches layout
+ok [desktop] Observe / Exoplanets: six detection methods and detective: slider 0.05..2: keyboard min/max stay valid
+ok [desktop] Observe / Exoplanets: six detection methods and detective: slider -10..-3: keyboard min/max stay valid
+ok [desktop] Observe / Exoplanets: six detection methods and detective: Direct imaging: readable finite results
+ok [desktop] Observe / Exoplanets: six detection methods and detective: Direct imaging: layout fits viewport
+ok [desktop] Observe / Exoplanets: six detection methods and detective: Direct imaging: existing controls meet 44 px targets
+ok [desktop] Observe / Exoplanets: six detection methods and detective: Direct imaging: canvas buffer matches layout
+ok [desktop] Observe / Exoplanets: six detection methods and detective: Direct imaging: canvas buffer matches layout
+ok [desktop] Observe / Exoplanets: six detection methods and detective: slider 0.01..20: keyboard min/max stay valid
+ok [desktop] Observe / Exoplanets: six detection methods and detective: slider 0.1..3: keyboard min/max stay valid
+ok [desktop] Observe / Exoplanets: six detection methods and detective: Pulsar timing: readable finite results
+ok [desktop] Observe / Exoplanets: six detection methods and detective: Pulsar timing: layout fits viewport
+ok [desktop] Observe / Exoplanets: six detection methods and detective: Pulsar timing: existing controls meet 44 px targets
+ok [desktop] Observe / Exoplanets: six detection methods and detective: Pulsar timing: canvas buffer matches layout
+ok [desktop] Observe / Exoplanets: six detection methods and detective: Pulsar timing: canvas buffer matches layout
+ok [desktop] Observe / Exoplanets: six detection methods and detective: detective reveals method and advances
+ok [desktop] Observe / Exoplanets: six detection methods and detective: new detective round clears guess
+ok [desktop] Observe / Exoplanets: six detection methods and detective: Observe / Exoplanets: six detection methods and detective: readable finite results
+ok [desktop] Observe / Exoplanets: six detection methods and detective: Observe / Exoplanets: six detection methods and detective: layout fits viewport
+ok [desktop] Observe / Exoplanets: six detection methods and detective: Observe / Exoplanets: six detection methods and detective: existing controls meet 44 px targets
+ok [desktop] Observe / Exoplanets: six detection methods and detective: Observe / Exoplanets: six detection methods and detective: canvas buffer matches layout
+ok [desktop] Observe / Exoplanets: six detection methods and detective: Observe / Exoplanets: six detection methods and detective: canvas buffer matches layout
+ok [desktop] Observe / Instruments: filters, cards, resolution and sound cleanup: disclosure: Hubble Space Telescope · Low Earth orbit
+ok [desktop] Observe / Instruments: filters, cards, resolution and sound cleanup: disclosure: James Webb Space Telescope · Sun-Earth L2, 1.5 million km away
+ok [desktop] Observe / Instruments: filters, cards, resolution and sound cleanup: disclosure: Keck I and II · Mauna Kea, Hawaii
+ok [desktop] Observe / Instruments: filters, cards, resolution and sound cleanup: disclosure: Extremely Large Telescope · Cerro Armazones, Chile (under construction)
+ok [desktop] Observe / Instruments: filters, cards, resolution and sound cleanup: disclosure: FAST · Guizhou, China
+ok [desktop] Observe / Instruments: filters, cards, resolution and sound cleanup: disclosure: ALMA · Atacama Desert, Chile
+ok [desktop] Observe / Instruments: filters, cards, resolution and sound cleanup: disclosure: Event Horizon Telescope · Telescopes across Earth
+ok [desktop] Observe / Instruments: filters, cards, resolution and sound cleanup: disclosure: Chandra X-ray Observatory · High elliptical Earth orbit
+ok [desktop] Observe / Instruments: filters, cards, resolution and sound cleanup: disclosure: GALEX (retired 2013) · Low Earth orbit
+ok [desktop] Observe / Instruments: filters, cards, resolution and sound cleanup: disclosure: IceCube · South Pole
+ok [desktop] Observe / Instruments: filters, cards, resolution and sound cleanup: disclosure: Super-Kamiokande · Mozumi mine, Japan
+ok [desktop] Observe / Instruments: filters, cards, resolution and sound cleanup: disclosure: Pierre Auger Observatory · Pampa Amarilla, Argentina
+ok [desktop] Observe / Instruments: filters, cards, resolution and sound cleanup: disclosure: LIGO, Virgo, KAGRA · USA (Hanford, Livingston), Italy, Japan
+ok [desktop] Observe / Instruments: filters, cards, resolution and sound cleanup: disclosure: LISA (planned) · Three spacecraft in solar orbit, 2.5 million km apart
+ok [desktop] Observe / Instruments: filters, cards, resolution and sound cleanup: disclosure: Spectrograph · Behind almost every telescope
+ok [desktop] Observe / Instruments: filters, cards, resolution and sound cleanup: disclosure: Adaptive optics · Keck, VLT, Gemini, ELT
+ok [desktop] Observe / Instruments: filters, cards, resolution and sound cleanup: slider -9..0: keyboard min/max stay valid
+ok [desktop] Observe / Instruments: filters, cards, resolution and sound cleanup: slider -3..7.2: keyboard min/max stay valid
+ok [desktop] Observe / Instruments: filters, cards, resolution and sound cleanup: slider -6..3.3: keyboard min/max stay valid
+ok [desktop] Observe / Instruments: filters, cards, resolution and sound cleanup: slider 5..80: keyboard min/max stay valid
+ok [desktop] Observe / Instruments: filters, cards, resolution and sound cleanup: slider 5..80: keyboard min/max stay valid
+ok [desktop] Observe / Instruments: filters, cards, resolution and sound cleanup: chirp audio starts from its button
+ok [desktop] Observe / Instruments: filters, cards, resolution and sound cleanup: chirp creates its own audio context
+ok [desktop] Observe / Instruments: filters, cards, resolution and sound cleanup: leaving Instruments closes its chirp audio context
+ok [desktop] Observe / Instruments: filters, cards, resolution and sound cleanup: Observe / Instruments: filters, cards, resolution and sound cleanup: readable finite results
+ok [desktop] Observe / Instruments: filters, cards, resolution and sound cleanup: Observe / Instruments: filters, cards, resolution and sound cleanup: layout fits viewport
+ok [desktop] Observe / Instruments: filters, cards, resolution and sound cleanup: Observe / Instruments: filters, cards, resolution and sound cleanup: existing controls meet 44 px targets
+ok [desktop] Observe / Instruments: filters, cards, resolution and sound cleanup: Observe / Instruments: filters, cards, resolution and sound cleanup: canvas buffer matches layout
+ok [desktop] Observe / Four missions and input/check controls: Identify the star: readable finite results
+ok [desktop] Observe / Four missions and input/check controls: Identify the star: layout fits viewport
+ok [desktop] Observe / Four missions and input/check controls: Identify the star: existing controls meet 44 px targets
+ok [desktop] Observe / Four missions and input/check controls: Identify the star: canvas buffer matches layout
+ok [desktop] Observe / Four missions and input/check controls: numeric field 1 accepts an edit
+ok [desktop] Observe / Four missions and input/check controls: numeric field 2 accepts an edit
+ok [desktop] Observe / Four missions and input/check controls: mission hint expands
+ok [desktop] Observe / Four missions and input/check controls: Measure a Cepheid: readable finite results
+ok [desktop] Observe / Four missions and input/check controls: Measure a Cepheid: layout fits viewport
+ok [desktop] Observe / Four missions and input/check controls: Measure a Cepheid: existing controls meet 44 px targets
+ok [desktop] Observe / Four missions and input/check controls: Measure a Cepheid: canvas buffer matches layout
+ok [desktop] Observe / Four missions and input/check controls: slider 1.5..9: keyboard min/max stay valid
+ok [desktop] Observe / Four missions and input/check controls: slider 0..9: keyboard min/max stay valid
+ok [desktop] Observe / Four missions and input/check controls: slider 0.0003..0.016: keyboard min/max stay valid
+ok [desktop] Observe / Four missions and input/check controls: Detect a transit: readable finite results
+ok [desktop] Observe / Four missions and input/check controls: Detect a transit: layout fits viewport
+ok [desktop] Observe / Four missions and input/check controls: Detect a transit: existing controls meet 44 px targets
+ok [desktop] Observe / Four missions and input/check controls: Detect a transit: canvas buffer matches layout
+ok [desktop] Observe / Four missions and input/check controls: numeric field 1 accepts an edit
+ok [desktop] Observe / Four missions and input/check controls: numeric field 2 accepts an edit
+ok [desktop] Observe / Four missions and input/check controls: mission hint expands
+ok [desktop] Observe / Four missions and input/check controls: Weigh a star: readable finite results
+ok [desktop] Observe / Four missions and input/check controls: Weigh a star: layout fits viewport
+ok [desktop] Observe / Four missions and input/check controls: Weigh a star: existing controls meet 44 px targets
+ok [desktop] Observe / Four missions and input/check controls: Weigh a star: canvas buffer matches layout
+ok [desktop] Observe / Four missions and input/check controls: Observe / Four missions and input/check controls: readable finite results
+ok [desktop] Observe / Four missions and input/check controls: Observe / Four missions and input/check controls: layout fits viewport
+ok [desktop] Observe / Four missions and input/check controls: Observe / Four missions and input/check controls: existing controls meet 44 px targets
+ok [desktop] Observe / Four missions and input/check controls: Observe / Four missions and input/check controls: canvas buffer matches layout
+ok [desktop] Observe / Quick calculator toolkit: numeric field 1 accepts an edit
+ok [desktop] Observe / Quick calculator toolkit: numeric field 2 accepts an edit
+ok [desktop] Observe / Quick calculator toolkit: numeric field 3 accepts an edit
+ok [desktop] Observe / Quick calculator toolkit: numeric field 4 accepts an edit
+ok [desktop] Observe / Quick calculator toolkit: numeric field 5 accepts an edit
+ok [desktop] Observe / Quick calculator toolkit: numeric field 6 accepts an edit
+ok [desktop] Observe / Quick calculator toolkit: numeric field 7 accepts an edit
+ok [desktop] Observe / Quick calculator toolkit: numeric field 8 accepts an edit
+ok [desktop] Observe / Quick calculator toolkit: Observe / Quick calculator toolkit: readable finite results
+ok [desktop] Observe / Quick calculator toolkit: Observe / Quick calculator toolkit: layout fits viewport
+ok [desktop] Observe / Quick calculator toolkit: Observe / Quick calculator toolkit: existing controls meet 44 px targets
+Physics interaction suite: 252 passed; 0 failed.

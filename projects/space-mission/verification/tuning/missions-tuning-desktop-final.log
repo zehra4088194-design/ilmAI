@@ -1,0 +1,115 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> check:browser
+> node scripts/run-browser-checks.mjs --built --suite missions --vp desktop --only deep-sandbox,launch
+
+Checking production build: missions
+ok   [desktop] Deep successful spawn reveals its eight-body sandbox result
+ok   [desktop] Deep additive spawn preserves existing bodies
+ok   [desktop] Simple launch selects Vostok 8K72K
+ok   [desktop] Simple launch selects Soyuz-FG / 2.1a
+ok   [desktop] Simple launch selects Saturn V
+ok   [desktop] Simple launch selects Space Shuttle
+ok   [desktop] Simple launch selects Falcon 9 Block 5
+ok   [desktop] Simple launch selects Falcon Heavy
+ok   [desktop] Simple launch selects Starship / Super Heavy (V2/V3-class)
+ok   [desktop] Simple launch selects SLS Block 1
+ok   [desktop] Simple launch selects Ariane 5 ECA
+ok   [desktop] Simple launch selects Ariane 64
+ok   [desktop] Simple launch selects Long March 2F
+ok   [desktop] Simple launch selects Long March 5
+ok   [desktop] Simple launch selects PSLV-XL
+ok   [desktop] Simple launch selects GSLV Mk II
+ok   [desktop] Simple launch selects H-IIA 202
+ok   [desktop] Simple launch selects H3-22
+ok   [desktop] Simple launch selects Electron
+ok   [desktop] Simple launch selects Vanguard TV3
+ok   [desktop] Simple mission locks the compatible spacecraft
+ok   [desktop] Simple launch ABORT enters the existing capsule escape
+ok   [desktop] Simple launch Pause freezes countdown
+ok   [desktop] New launch invalidates a previous pending Earth-orbit handoff
+ok   [desktop] Malformed launch saves cannot crash mission cards; valid progress remains
+ok   [desktop] Launch mission Reach orbit with a Falcon 9 retains its controls
+ok   [desktop] Launch mission Design a rocket that reaches LEO retains its controls
+ok   [desktop] Launch mission Fix the gravity turn retains its controls
+ok   [desktop] Launch mission Launch into the ISS plane retains its controls
+ok   [desktop] Launch mission Survive an abort retains its controls
+ok   [desktop] Launch mission Land the booster retains its controls
+ok   [desktop] Launch vehicle details Vostok 8K72K
+ok   [desktop] Launch vehicle details Soyuz-FG / 2.1a
+ok   [desktop] Launch vehicle details Saturn V
+ok   [desktop] Launch vehicle details Space Shuttle
+ok   [desktop] Launch vehicle details Falcon 9 Block 5
+ok   [desktop] Launch vehicle details Falcon Heavy
+ok   [desktop] Launch vehicle details Starship / Super Heavy (V2/V3-class)
+ok   [desktop] Launch vehicle details SLS Block 1
+ok   [desktop] Launch vehicle details Ariane 5 ECA
+ok   [desktop] Launch vehicle details Ariane 64
+ok   [desktop] Launch vehicle details Long March 2F
+ok   [desktop] Launch vehicle details Long March 5
+ok   [desktop] Launch vehicle details PSLV-XL
+ok   [desktop] Launch vehicle details GSLV Mk II
+ok   [desktop] Launch vehicle details H-IIA 202
+ok   [desktop] Launch vehicle details H3-22
+ok   [desktop] Launch vehicle details Electron
+ok   [desktop] Launch vehicle details Vanguard TV3
+ok   [desktop] Launch site Cape / KSC
+ok   [desktop] Launch site Vandenberg
+ok   [desktop] Launch site Baikonur
+ok   [desktop] Launch site Kourou
+ok   [desktop] Launch site Jiuquan
+ok   [desktop] Launch site Wenchang
+ok   [desktop] Launch site Sriharikota
+ok   [desktop] Launch site Tanegashima
+ok   [desktop] Launch site Starbase
+ok   [desktop] Launch site Mahia
+ok   [desktop] Site handoff clamps the launch azimuth into its allowed range
+ok   [desktop] Launch section changes start at the new heading
+ok   [desktop] Launch engine selectors have a concise accessible name
+ok   [desktop] Workshop engine merlin
+ok   [desktop] Workshop engine merlin-vac
+ok   [desktop] Workshop engine rutherford
+ok   [desktop] Workshop engine rs25
+ok   [desktop] Workshop engine rl10
+ok   [desktop] Workshop engine raptor
+ok   [desktop] Workshop engine hyper
+ok   [desktop] Workshop engine srm
+ok   [desktop] Workshop adds the existing third stage
+ok   [desktop] Workshop site selection updates the actual azimuth
+ok   [desktop] Workshop Test fly gives a finite verdict
+ok   [desktop] Custom rocket handoff keeps the vehicle name and payload visible
+ok   [desktop] Custom rocket preview completes
+ok   [desktop] Flight mute preference survives New launch and Advanced
+ok   [desktop] Launch camera Pad cam
+ok   [desktop] Launch camera Tracking
+ok   [desktop] Launch camera Onboard
+ok   [desktop] Launch camera Cutaway
+ok   [desktop] Launch camera Booster
+ok   [desktop] Launch camera Mission control
+ok   [desktop] Launch clock rate 1x
+ok   [desktop] Launch clock rate 2x
+ok   [desktop] Launch clock rate 5x
+ok   [desktop] Launch clock rate 10x
+ok   [desktop] Launch clock rate 0.5x
+ok   [desktop] Launch clock rate 0.25x
+ok   [desktop] Launch procedure explanation opens with current-step detail
+ok   [desktop] Weather scrub ends the current countdown
+ok   [desktop] Safety card Pad abort
+ok   [desktop] Safety card Launch-escape system (LES)
+ok   [desktop] Safety card Shuttle abort modes: RTLS, TAL, AOA, ATO
+ok   [desktop] Safety card Engine out
+ok   [desktop] Safety card Weather scrub
+ok   [desktop] Safety card Challenger (STS-51-L)
+ok   [desktop] Safety card Columbia (STS-107)
+ok   [desktop] Safety card Apollo 1 (AS-204)
+ok   [desktop] Safety card Apollo 13
+ok   [desktop] Safety card Soyuz MS-10 abort
+ok   [desktop] Safety card Vanguard TV3
+ok   [desktop] Advanced launch fits its viewport
+ok   [desktop] Rocket-equation mass inputs stay physically ordered
+ok   [desktop] Launch reference inputs remain finite at bounds
+ok   [desktop] Launch reference search finds matching entries
+ok   [desktop] Launch reference disclosure opens
+ok   [desktop] No runtime or local-asset errors in the exercised modules
+
+107 passed, 0 failed

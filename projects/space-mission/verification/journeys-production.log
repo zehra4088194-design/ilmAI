@@ -1,0 +1,43 @@
+Checking production build: journeys
+ok   [desktop] all seven destinations
+ok   [desktop] destination cards fit the viewport
+ok   [desktop] Moon best window is a three-star arrival
+ok   [desktop] Moon trip is about five days
+ok   [desktop] preparation buttons have 44 px tap targets
+ok   [desktop] Moon arrives successfully and saves three stars
+ok   [desktop] flight lasts 12–20 real seconds (16.1 s)
+ok   [desktop] Moon quest completed on arrival
+ok   [desktop] an unprepared Venus launch can miss
+ok   [desktop] missed trip awards no stars
+ok   [desktop] miss explains the distance and how to retry
+ok   [desktop] retry returns to a good launch window
+ok   [desktop] Mars transfer is about 259 days
+ok   [desktop] Mars arrives and completes its quest
+ok   [desktop] next destination opens Jupiter
+ok   [desktop] journeys have no horizontal overflow
+ok   [desktop] Escape returns to the zoom
+ok   [desktop] Moon and Mars stars survive reload
+ok   [desktop] Exit returns to the zoom
+ok   [desktop] no runtime or local asset errors
+ok   [mobile] all seven destinations
+ok   [mobile] destination cards fit the viewport
+ok   [mobile] Moon best window is a three-star arrival
+ok   [mobile] Moon trip is about five days
+ok   [mobile] preparation buttons have 44 px tap targets
+ok   [mobile] Moon arrives successfully and saves three stars
+ok   [mobile] flight lasts 12–20 real seconds (16.1 s)
+ok   [mobile] Moon quest completed on arrival
+ok   [mobile] an unprepared Venus launch can miss
+ok   [mobile] missed trip awards no stars
+ok   [mobile] miss explains the distance and how to retry
+ok   [mobile] retry returns to a good launch window
+ok   [mobile] Mars transfer is about 259 days
+ok   [mobile] Mars arrives and completes its quest
+ok   [mobile] next destination opens Jupiter
+ok   [mobile] journeys have no horizontal overflow
+ok   [mobile] Escape returns to the zoom
+ok   [mobile] Moon and Mars stars survive reload
+ok   [mobile] Exit returns to the zoom
+ok   [mobile] no runtime or local asset errors
+
+40 passed, 0 failed

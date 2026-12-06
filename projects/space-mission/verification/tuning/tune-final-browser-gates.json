@@ -1,0 +1,111 @@
+[
+  {
+    "name": "worlds-solar-galaxy-timeline",
+    "exit_code": 0,
+    "timed_out": false,
+    "seconds": 115.067,
+    "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+    "args": [
+      "--built",
+      "--suite",
+      "worlds",
+      "--only",
+      "Solar,Milky,Timeline",
+      "--shots",
+      "/workspace/screenshots/apsis-worlds-release"
+    ]
+  },
+  {
+    "name": "scene-entries",
+    "exit_code": 0,
+    "timed_out": false,
+    "seconds": 47.339,
+    "log": "tune-gate-scene-entries.log",
+    "args": [
+      "--built",
+      "--suite",
+      "scenes",
+      "--only",
+      "campaign:welcome,classroom:present,polish-look"
+    ]
+  },
+  {
+    "name": "ladder",
+    "exit_code": 0,
+    "timed_out": false,
+    "seconds": 222.928,
+    "log": "tune-gate-ladder.log",
+    "args": [
+      "--built",
+      "--suite",
+      "ladder"
+    ]
+  },
+  {
+    "name": "handoffs",
+    "exit_code": 0,
+    "timed_out": false,
+    "seconds": 87.545,
+    "log": "tune-gate-handoffs.log",
+    "args": [
+      "--built",
+      "--suite",
+      "handoffs"
+    ]
+  },
+  {
+    "name": "earth",
+    "exit_code": 0,
+    "timed_out": false,
+    "seconds": 57.781,
+    "log": "tune-gate-earth.log",
+    "args": [
+      "--built",
+      "--suite",
+      "earth"
+    ]
+  },
+  {
+    "name": "render-dev",
+    "exit_code": 0,
+    "timed_out": false,
+    "seconds": 14.243,
+    "log": "tune-gate-render-dev.log",
+    "args": [
+      "--suite",
+      "render",
+      "render/apsis-tuned-dev.png"
+    ]
+  },
+  {
+    "name": "render-built",
+    "exit_code": 0,
+    "timed_out": false,
+    "seconds": 12.003,
+    "log": "tune-gate-render-built.log",
+    "args": [
+      "--built",
+      "--suite",
+      "render",
+      "render/apsis-tuned-built.png",
+      "--baseline",
+      "render/apsis-tuned-dev.json"
+    ]
+  },
+  {
+    "name": "profile",
+    "exit_code": 0,
+    "timed_out": false,
+    "seconds": 55.67,
+    "log": "tune-gate-profile.log",
+    "args": [
+      "--built",
+      "--suite",
+      "profile",
+      "--cpu",
+      "4",
+      "--seconds",
+      "3"
+    ]
+  }
+]

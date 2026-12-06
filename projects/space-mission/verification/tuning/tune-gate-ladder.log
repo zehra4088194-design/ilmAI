@@ -1,0 +1,68 @@
+Checking production build: ladder
+ok   [desktop] starts on Earth only, controls hidden 
+ok   [desktop] Earth zooms toward the cursor 
+ok   [desktop] hidden sandbox stops drawing and simulating 
+ok   [desktop] Earth -> Solar System: two layers cross-fade mid-zoom [{"s":"orbit:earth-orbit","op":0.481},{"s":"solar:scene","op":0.519}]
+ok   [desktop] mid-zoom canvases are full resolution (no 1990 pixels) 
+ok   [desktop] leaving scene keeps its last frame during the crossfade 
+ok   [desktop] rests on the Solar System z=1
+ok   [desktop] Voyager & stars view 
+ok   [desktop] Voyager 1 distance is shown 173 AU from the Sun · 24 light-hours away · Dec 6, 2026
+ok   [desktop] Milky Way 
+ok   [desktop] Universe 
+ok   [desktop] keeps zooming out inside the Universe to its edge (10^4.72 Mly) 
+ok   [desktop] canvases crisp at the edge 
+ok   [desktop] Andromeda is on the map {"id":"m31","kind":"obj","x":848.2670696928157,"y":518.7568213656145,"r":14} ids=["lg","m31","mw","m33","lmc","smc","m110","ic1613","fnx-dw","n6822","ic10","m32"] cos={"l":0.5502506732188077,"ox":0,"oy":0}
+ok   [desktop] zooming at the cursor dives into Andromeda (stays under the cursor) l 0.55 -> -1.14; moved 39 px
+ok   [desktop] Andromeda grows as the camera approaches 
+ok   [desktop] canvases crisp while diving 
+ok   [desktop] zoom in again returns to Earth, smooth + crisp z=0
+ok   [desktop] inward zoom visits every scene 
+ok   [desktop] inward scene entries start at their wide limits {"galaxy":300000,"local":5.9,"solar":0.05}
+ok   [desktop] Starships picker 
+ok   [desktop] countdown is seconds, not days (T-00:09.8) T-00:09.8
+ok   [desktop] zoom missions tick off (5 complete) 
+ok   [desktop] fabric opens the sandbox 
+ok   [desktop] sandbox resumes when opened 
+ok   [desktop] Esc leaves the sandbox for the zoom 
+ok   [desktop] sandbox pauses again after exit 
+ok   [desktop] launch hands over to Earth orbit 
+ok   [desktop] browser session stayed intact (no document reload during the checks) 
+ok   [desktop] returning visitor hydrates with a dismissed zoom hint 
+ok   [desktop] no page errors 
+ok   [mobile] starts on Earth only, controls hidden 
+ok   [mobile] Earth zooms toward the cursor 
+ok   [mobile] hidden sandbox stops drawing and simulating 
+ok   [mobile] Earth -> Solar System: two layers cross-fade mid-zoom [{"s":"orbit:earth-orbit","op":0.672},{"s":"solar:scene","op":0.328}]
+ok   [mobile] mid-zoom canvases are full resolution (no 1990 pixels) 
+ok   [mobile] leaving scene keeps its last frame during the crossfade 
+ok   [mobile] rests on the Solar System z=1
+ok   [mobile] Voyager & stars view 
+ok   [mobile] Voyager 1 distance is shown 173 AU from the Sun · 24 light-hours away · Dec 6, 2026
+ok   [mobile] real touch pinch anchors to the fingers {"l":2.7428416101886595,"point":{"x":241.1118134471502,"y":447.3199906997937},"nativeMoves":0,"calls":32}
+ok   [mobile] pinch is handled once, without the scene's own pinch 
+ok   [mobile] pinch crosses from Voyager & stars into the Milky Way 
+ok   [mobile] Milky Way 
+ok   [mobile] Universe 
+ok   [mobile] keeps zooming out inside the Universe to its edge (10^4.72 Mly) 
+ok   [mobile] canvases crisp at the edge 
+ok   [mobile] Andromeda is on the map {"id":"m31","kind":"obj","x":301.8738910265765,"y":451.71930520072885,"r":14} ids=["lg","m31","mw","m33","lmc","smc","m110","ic1613","fnx-dw","n6822","ic10","m32"] cos={"l":0.5502506732188077,"ox":0,"oy":-0.015994706958939463}
+ok   [mobile] zooming at the cursor dives into Andromeda (stays under the cursor) l 0.55 -> -1.14; moved 55 px
+ok   [mobile] Andromeda grows as the camera approaches 
+ok   [mobile] canvases crisp while diving 
+ok   [mobile] zoom in again returns to Earth, smooth + crisp z=0
+ok   [mobile] inward zoom visits every scene 
+ok   [mobile] inward scene entries start at their wide limits {"galaxy":300000,"local":5.9,"solar":0.05}
+ok   [mobile] Starships picker 
+ok   [mobile] countdown is seconds, not days (T-00:09.8) T-00:09.8
+ok   [mobile] zoom missions tick off (5 complete) 
+ok   [mobile] fabric opens the sandbox 
+ok   [mobile] sandbox resumes when opened 
+ok   [mobile] Esc leaves the sandbox for the zoom 
+ok   [mobile] sandbox pauses again after exit 
+ok   [mobile] launch hands over to Earth orbit 
+ok   [mobile] browser session stayed intact (no document reload during the checks) 
+ok   [mobile] returning visitor hydrates with a dismissed zoom hint 
+ok   [mobile] no page errors 
+
+65 passed, 0 failed

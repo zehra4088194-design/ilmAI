@@ -1,0 +1,629 @@
+{
+  "project": "Life Zoom",
+  "version": "1.1.1",
+  "date": "2026-12-06",
+  "status": "passed",
+  "scope": "Maintenance of existing scenes, controls and content; dependencies unchanged.",
+  "build": {
+    "passed": true,
+    "typecheck": true,
+    "routes": [
+      "/",
+      "/explore/photosynthesis"
+    ]
+  },
+  "automated_suites": {
+    "state": "passed: persistence, validation, initial routes and host concurrency",
+    "engine": "passed: camera/history, context, transforms, picking, quality/FX, molecular builders, scene retry, nucleon depth and all 12 molecular overviews across six viewports",
+    "exploration": "passed: 14 levels, routes, 12 molecules and 13 neutral atoms",
+    "simulation": {
+      "passed": true,
+      "assertions": 3555,
+      "includes_five_lab_science_helpers": true
+    },
+    "missions": {
+      "passed": true,
+      "missions": 7,
+      "steps": 62,
+      "recap_selections": 21
+    },
+    "learning": {
+      "passed": true,
+      "playable_label_rounds": 135
+    },
+    "strict_content_contract": {
+      "passed": true,
+      "nodes": 178,
+      "missions": 7
+    },
+    "learning_content_contract": {
+      "passed": true,
+      "board_qa": 80,
+      "extra_mcq": 30,
+      "glossary_extras": 77,
+      "badges": 19
+    }
+  },
+  "browser": {
+    "engine": "Chromium; software WebGL; desktop and emulated phone viewports/touch",
+    "info_panel": {
+      "passed": true,
+      "tutorStaleSelection": true,
+      "tutorSupersededAnswer": true,
+      "optionalHostFailure": true,
+      "keyboardTabs": [
+        "English",
+        "Urdu"
+      ],
+      "pageErrors": []
+    },
+    "lab_practicals": {
+      "passed": true,
+      "checks": [
+        "sachs: experiment, observations/result, 5-answer viva, saved completion",
+        "Sachs: invalid ethanol stage blocked; action focus retained; reopen resets the experiment",
+        "ingenhousz: experiment, observations/result, 5-answer viva, saved completion",
+        "Ingenhousz: all 5 tap-water readings, 3 non-endpoint bicarbonate readings, zero dark bubbles, measurement lock, reopen reset",
+        "engelmann: experiment, observations/result, 5-answer viva, saved completion",
+        "Engelmann: colour bands receive real pointer clicks through cover slip; dark counting blocked; disabled keyboard control and reopen reset",
+        "chromatography: experiment, observations/result, 5-answer viva, saved completion",
+        "Chromatography: high-solvent error/recovery, normal-motion RAF termination, 4 pigment hit targets, strict Rf validation, editing invalidates result, measured baseline and reopen reset",
+        "Limiting factors: light branch, all readings in both runs, marker and correct conclusion",
+        "Limiting factors: co2 branch, all readings in both runs, marker and correct conclusion",
+        "Limiting factors: temp branch, all readings in both runs, marker and correct conclusion",
+        "limiting-factors: experiment, observations/result, 5-answer viva, saved completion",
+        "Limiting factors: water branch, all readings in both runs, marker and correct conclusion",
+        "All five lab completions survive browser reload; reopening experiments starts a fresh practical",
+        "Simulation: keyboard time adjustment pauses autoplay, minute rollover, CAM compare refresh and inactive chart freeze without losing chosen axis",
+        "Day/night ticker: one owner, owner handover, hidden-tab cancellation and visible-tab resume",
+        "Mission recap: Tab/Shift+Tab stay inside the dialog; Escape restores focus to visible menu fallback",
+        "Urdu mobile lab chooser: no page overflow, focus contained, no browser runtime errors"
+      ],
+      "errors": []
+    },
+    "scenes_and_navigation": {
+      "passed": true,
+      "levels": [
+        "L01",
+        "L02",
+        "L03",
+        "L04",
+        "L05",
+        "L06",
+        "L07",
+        "L08",
+        "L09",
+        "L10",
+        "L11",
+        "L12",
+        "L13",
+        "L14"
+      ],
+      "materials": [
+        "plant",
+        "animal",
+        "water",
+        "air",
+        "mineral",
+        "cellulose",
+        "protein",
+        "dna",
+        "lipid",
+        "sugar",
+        "pigment",
+        "plasma"
+      ],
+      "molecules": [
+        "water",
+        "oxygen",
+        "nitrogen",
+        "hydrogen",
+        "carbon-dioxide",
+        "glucose",
+        "cellulose",
+        "protein",
+        "dna",
+        "lipid",
+        "chlorophyll",
+        "silica"
+      ],
+      "atoms": [
+        "H",
+        "He",
+        "C",
+        "N",
+        "O",
+        "P",
+        "S",
+        "Mg",
+        "Si",
+        "K",
+        "Ca",
+        "Mn",
+        "Fe"
+      ],
+      "nuclei": [
+        "H",
+        "He",
+        "C",
+        "N",
+        "O",
+        "P",
+        "S",
+        "Mg",
+        "Si",
+        "K",
+        "Ca",
+        "Mn",
+        "Fe"
+      ],
+      "errors": [],
+      "electronFollow": true,
+      "molecularPresets": true,
+      "slicedLeafTargets": [
+        "L04.upper-epidermis",
+        "L04.light-absorption",
+        "L04.palisade-mesophyll",
+        "L04.xylem",
+        "L04.bundle-sheath",
+        "L04.chloroplasts",
+        "L04.spongy-mesophyll",
+        "L04.vein",
+        "L04.phloem",
+        "L04.air-space",
+        "L04.lower-epidermis",
+        "L04.stoma",
+        "L04.gas-exchange"
+      ],
+      "repeatedHistory": true,
+      "globalSearch": true,
+      "deepLink": true,
+      "branchDeepLink": true,
+      "narrowSceneMenus": [
+        "L03/390",
+        "L04/390",
+        "L05/390",
+        "L06/390",
+        "L07/390",
+        "L08/390",
+        "L09/390",
+        "L10/390",
+        "L03/320",
+        "L04/320",
+        "L05/320",
+        "L06/320",
+        "L07/320",
+        "L08/320",
+        "L09/320",
+        "L10/320"
+      ]
+    },
+    "menu": {
+      "passed": true,
+      "phase": "panels-and-responsive",
+      "cleanStart": true,
+      "simulationAndLearning": true,
+      "widths": [
+        1440,
+        390,
+        320
+      ],
+      "urdu": true,
+      "pageErrors": []
+    },
+    "gestures": {
+      "passed": true,
+      "wheel": {
+        "passed": true,
+        "events": 14,
+        "startDistance": 9,
+        "destination": "L13",
+        "element": "O"
+      },
+      "pan": {
+        "passed": true,
+        "before": [
+          0,
+          0,
+          0
+        ],
+        "after": [
+          -0.9661311792398878,
+          0.32987974320934926,
+          -0.05497995720155819
+        ],
+        "shift": 1.022376103091816
+      },
+      "pinch": {
+        "passed": true,
+        "beforeDistance": 9,
+        "afterDistance": 4.68,
+        "midpointErrorPixels": 3,
+        "raycasts": 20
+      },
+      "pageErrors": [],
+      "resize": {
+        "passed": true,
+        "width": 900,
+        "height": 780
+      }
+    },
+    "learning_tour_photo": {
+      "passed": true,
+      "checks": [
+        "Label game hides ordinary answers and dock; Menu Escape preserves active round",
+        "Rapid Photo layout/card/retake composition and actual Story/Wide PNG export",
+        "Changing same-level specimen ends stale label round",
+        "Exam deadline survives another tab and closed Learn, with one result commit and bounded elapsed time",
+        "Learning tabs, original Board coverage and contextual glossary Show in 3D",
+        "Every existing Grand Tour beat, 10-stage progress, pause/next/previous, complete/replay and exact exit restoration"
+      ],
+      "errors": []
+    },
+    "live_controls": {
+      "passed": true,
+      "checks": [
+        {
+          "name": "L05 kidney/dumb-bell and labels",
+          "labelCount": 14
+        },
+        {
+          "name": "L05 time-lapse stop and unmount restore",
+          "stoppedHour": 12.300000000000004,
+          "originallyOnPreserved": true,
+          "unmountRestoredOff": true
+        },
+        {
+          "name": "L08 active flow survives high/low quality",
+          "highMotion": {
+            "previous": "63.199999999999996,104.32678952189154",
+            "next": "63.199999999999996,84.500580418134"
+          },
+          "lowMotion": {
+            "previous": "87.09162904242359,80.47968325837302",
+            "next": "92.68468060697538,82.05060614214136"
+          }
+        },
+        {
+          "name": "L09 active photon reactions survive high/low quality",
+          "firstPhotons": 1,
+          "finalCounters": {
+            "atp": null,
+            "nadph": 0,
+            "oxygen": 0,
+            "photons": 2
+          }
+        },
+        {
+          "name": "L10 manual steps, ledger, collapse/reopen and restart"
+        },
+        {
+          "name": "Mission pause/resume, previous/next and exact simulation restore",
+          "pausedWidth": "12%",
+          "resumedWidth": "1%",
+          "original": {
+            "lightPct": 63,
+            "co2Ppm": 810,
+            "tempC": 31,
+            "waterPct": 47,
+            "hourOfDay": 21.5,
+            "wavelengthNm": 530,
+            "plantType": "cam",
+            "autoDayNight": false
+          },
+          "restored": {
+            "lightPct": 63,
+            "co2Ppm": 810,
+            "tempC": 31,
+            "waterPct": 47,
+            "hourOfDay": 21.5,
+            "wavelengthNm": 530,
+            "plantType": "cam",
+            "autoDayNight": false
+          }
+        }
+      ],
+      "quality_changes": [
+        {
+          "level": "L08",
+          "quality": "high",
+          "before": {
+            "atp": 0,
+            "nadph": 0,
+            "oxygen": 0,
+            "photons": null
+          },
+          "after": {
+            "atp": 0,
+            "nadph": 0,
+            "oxygen": 0,
+            "photons": null
+          },
+          "calls": 1,
+          "triangles": 1,
+          "geometries": 119
+        },
+        {
+          "level": "L08",
+          "quality": "low",
+          "before": {
+            "atp": 0,
+            "nadph": 0,
+            "oxygen": 0,
+            "photons": null
+          },
+          "after": {
+            "atp": 0,
+            "nadph": 0,
+            "oxygen": 0,
+            "photons": null
+          },
+          "calls": 137,
+          "triangles": 102468,
+          "geometries": 118
+        },
+        {
+          "level": "L09",
+          "quality": "high",
+          "before": {
+            "atp": null,
+            "nadph": 0,
+            "oxygen": 0,
+            "photons": 1
+          },
+          "after": {
+            "atp": null,
+            "nadph": 0,
+            "oxygen": 0,
+            "photons": 1
+          },
+          "calls": 1,
+          "triangles": 1,
+          "geometries": 75
+        },
+        {
+          "level": "L09",
+          "quality": "low",
+          "before": {
+            "atp": null,
+            "nadph": 0,
+            "oxygen": 0,
+            "photons": 1
+          },
+          "after": {
+            "atp": null,
+            "nadph": 0,
+            "oxygen": 0,
+            "photons": 1
+          },
+          "calls": 56,
+          "triangles": 123426,
+          "geometries": 74
+        }
+      ],
+      "errors": []
+    },
+    "visual_fixes": {
+      "passed": true,
+      "calvin_label_and_legend_separate": true,
+      "molecular_selector_and_resize": {
+        "passed": true,
+        "selectedDna": {
+          "level": "L12",
+          "focused": null,
+          "position": [
+            -0.006865789238186704,
+            2.807510445385288,
+            16.845062672311737
+          ],
+          "target": [
+            -0.006865789238186704,
+            0,
+            0
+          ],
+          "distance": 17.077419340610504,
+          "renderedLevel": "L12"
+        },
+        "selectedWater": {
+          "level": "L12",
+          "focused": null,
+          "position": [
+            0,
+            1.5208972356373403,
+            9.125383413824046
+          ],
+          "target": [
+            0,
+            0,
+            0
+          ],
+          "distance": 9.25125671736896,
+          "renderedLevel": "L12"
+        },
+        "preserved": {
+          "distance": 5,
+          "target": [
+            0.5,
+            0.2,
+            0.1
+          ]
+        }
+      },
+      "molecular_caption_cases": [
+        {
+          "molecule": "water",
+          "lang": "en",
+          "viewport": {
+            "width": 1200,
+            "height": 800
+          },
+          "camera_distance": 9
+        },
+        {
+          "molecule": "dna",
+          "lang": "en",
+          "viewport": {
+            "width": 1200,
+            "height": 800
+          },
+          "camera_distance": 9
+        },
+        {
+          "molecule": "water",
+          "lang": "ur",
+          "viewport": {
+            "width": 1200,
+            "height": 800
+          },
+          "camera_distance": 9
+        },
+        {
+          "molecule": "dna",
+          "lang": "ur",
+          "viewport": {
+            "width": 1200,
+            "height": 800
+          },
+          "camera_distance": 9
+        },
+        {
+          "molecule": "water",
+          "lang": "en",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "camera_distance": 9
+        },
+        {
+          "molecule": "dna",
+          "lang": "en",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "camera_distance": 15.809182472527027
+        },
+        {
+          "molecule": "water",
+          "lang": "ur",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "camera_distance": 9
+        },
+        {
+          "molecule": "dna",
+          "lang": "ur",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "camera_distance": 15.809182472527027
+        },
+        {
+          "molecule": "water",
+          "lang": "en",
+          "viewport": {
+            "width": 320,
+            "height": 740
+          },
+          "camera_distance": 9.25125671736896
+        },
+        {
+          "molecule": "dna",
+          "lang": "en",
+          "viewport": {
+            "width": 320,
+            "height": 740
+          },
+          "camera_distance": 17.077419340610504
+        },
+        {
+          "molecule": "water",
+          "lang": "ur",
+          "viewport": {
+            "width": 320,
+            "height": 740
+          },
+          "camera_distance": 9.25125671736896
+        },
+        {
+          "molecule": "dna",
+          "lang": "ur",
+          "viewport": {
+            "width": 320,
+            "height": 740
+          },
+          "camera_distance": 17.077419340610504
+        },
+        {
+          "molecule": "water",
+          "lang": "en",
+          "viewport": {
+            "width": 740,
+            "height": 390
+          },
+          "camera_distance": 9
+        },
+        {
+          "molecule": "dna",
+          "lang": "en",
+          "viewport": {
+            "width": 740,
+            "height": 390
+          },
+          "camera_distance": 11.095314290374517
+        },
+        {
+          "molecule": "water",
+          "lang": "ur",
+          "viewport": {
+            "width": 740,
+            "height": 390
+          },
+          "camera_distance": 9
+        },
+        {
+          "molecule": "dna",
+          "lang": "ur",
+          "viewport": {
+            "width": 740,
+            "height": 390
+          },
+          "camera_distance": 11.095314290374517
+        }
+      ],
+      "nucleus_views": [
+        {
+          "element": "O",
+          "view": "L14-O-default",
+          "visible_glyphs": 10
+        },
+        {
+          "element": "O",
+          "view": "L14-O-side",
+          "visible_glyphs": 8
+        },
+        {
+          "element": "Fe",
+          "view": "L14-Fe-default",
+          "visible_glyphs": 1
+        },
+        {
+          "element": "Fe",
+          "view": "L14-Fe-side",
+          "visible_glyphs": 1
+        }
+      ],
+      "errors": []
+    }
+  },
+  "limits": [
+    "Browser suites were run during the tuning pass; affected scenes were rechecked after the final source fixes.",
+    "Phone viewports and native touch events are emulated; physical phones and Safari were not exercised.",
+    "Host persistence/tutor and device API races use controlled mocks, not connected live services.",
+    "No physical-device FPS, native sharing, installed speech voice or OS launcher execution claim."
+  ]
+}

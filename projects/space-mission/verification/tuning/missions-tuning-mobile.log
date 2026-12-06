@@ -1,0 +1,280 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> check:browser
+> node scripts/run-browser-checks.mjs --built --suite missions --vp mobile
+
+Checking production build: missions
+ok   [mobile] Exoplanet Atlas selects 51 Pegasi
+ok   [mobile] Exoplanet Atlas selects TRAPPIST-1
+ok   [mobile] Exoplanet Atlas selects Proxima Centauri
+ok   [mobile] Exoplanet Atlas selects Kepler-452
+ok   [mobile] Exoplanet Atlas selects Kepler-186
+ok   [mobile] Exoplanet Atlas selects HD 209458
+ok   [mobile] Exoplanet Atlas selects WASP-12
+ok   [mobile] Exoplanet Atlas selects 55 Cancri
+ok   [mobile] Exoplanet Atlas selects TOI-700
+ok   [mobile] Exoplanet Atlas selects PSR B1257+12
+ok   [mobile] Exoplanet Atlas selects Kepler-16
+ok   [mobile] Exoplanet Atlas selects Rogue planets
+ok   [mobile] Exoplanet HZ toggle changes state
+ok   [mobile] Habitability explanation opens
+ok   [mobile] Exoplanet Play remains usable with reduced motion enabled
+ok   [mobile] Exoplanet Pause freezes all canvas animation
+ok   [mobile] Exoplanet Atlas fits viewport
+ok   [mobile] Formation preview follows changed starting orbit
+ok   [mobile] Formation computes an outcome from selected parameters
+ok   [mobile] Changed formation setup clears its old outcome
+ok   [mobile] Formation ring mass Neptune
+ok   [mobile] Formation ring mass Saturn
+ok   [mobile] Formation ring mass Jupiter
+ok   [mobile] Formation ring mass 3 Jupiters
+ok   [mobile] Running experiment locks its configuration
+ok   [mobile] Formation Reset restores a ready experiment
+ok   [mobile] Roche preset Dense planet, fluffy moon
+ok   [mobile] Roche preset Earth and Moon
+ok   [mobile] Roche preset Gas giant, icy moon
+ok   [mobile] Roche preset Rubble pile
+ok   [mobile] Roche preset Weak ice
+ok   [mobile] Roche preset Rock
+ok   [mobile] Roche preset Solid iron
+ok   [mobile] Custom Roche density clears the old preset highlight
+ok   [mobile] Roche play, pause, nudge and reset remain usable
+ok   [mobile] Tidal locking case Moon around Earth
+ok   [mobile] Tidal locking case Earth around the Sun
+ok   [mobile] Tidal locking case Proxima b
+ok   [mobile] Tidal locking case TRAPPIST-1 b
+ok   [mobile] Tidal locking case Mercury around the Sun
+ok   [mobile] Stellar Zoo WD 1856+534
+ok   [mobile] Stellar Zoo Sirius B
+ok   [mobile] Stellar Zoo Proxima Centauri
+ok   [mobile] Stellar Zoo Sun
+ok   [mobile] Stellar Zoo Tabby's Star (KIC 8462852)
+ok   [mobile] Stellar Zoo T Tauri
+ok   [mobile] Stellar Zoo Vega
+ok   [mobile] Stellar Zoo Sirius A
+ok   [mobile] Stellar Zoo Algol A
+ok   [mobile] Stellar Zoo Polaris
+ok   [mobile] Stellar Zoo Rigel
+ok   [mobile] Stellar Zoo Mira (o Ceti)
+ok   [mobile] Stellar Zoo Antares
+ok   [mobile] Stellar Zoo Betelgeuse
+ok   [mobile] Stellar Zoo Eta Carinae A
+ok   [mobile] Stellar Zoo R136a1
+ok   [mobile] Stellar Zoo UY Scuti
+ok   [mobile] Stellar Zoo VY Canis Majoris
+ok   [mobile] Stellar Zoo Orion Nebula (M42)
+ok   [mobile] Stellar Zoo Pillars of Creation (M16)
+ok   [mobile] Stellar Zoo Horsehead Nebula (Barnard 33)
+ok   [mobile] Stellar Zoo Crab Nebula (M1)
+ok   [mobile] Stellar Zoo Ring Nebula (M57)
+ok   [mobile] Stellar Zoo Helix Nebula (NGC 7293)
+ok   [mobile] Stellar Zoo Cat's Eye Nebula (NGC 6543)
+ok   [mobile] Stellar Zoo Merope Nebula (NGC 1435)
+ok   [mobile] Phenomenon Nova scrubs through its full range
+ok   [mobile] Phenomenon Kilonova scrubs through its full range
+ok   [mobile] Phenomenon Pulsar scrubs through its full range
+ok   [mobile] Phenomenon Magnetar flare scrubs through its full range
+ok   [mobile] Phenomenon Stellar flare and CME scrubs through its full range
+ok   [mobile] Phenomenon Solar cycle scrubs through its full range
+ok   [mobile] Phenomenon Wolf-Rayet winds scrubs through its full range
+ok   [mobile] Phenomenon X-ray binary scrubs through its full range
+ok   [mobile] Phenomenon Black hole merger scrubs through its full range
+ok   [mobile] Phenomenon Tidal disruption event scrubs through its full range
+ok   [mobile] Phenomenon Hypernova and GRB jet scrubs through its full range
+ok   [mobile] Phenomena Play and Pause control the scrubbed timeline
+ok   [mobile] All six TRAPPIST-1 ratio controls solve the existing mission
+ok   [mobile] TRAPPIST reset restores the unsolved chain
+ok   [mobile] Habitable-orbit control solves A Sun-like star
+ok   [mobile] Habitable-orbit control solves An orange K dwarf
+ok   [mobile] Habitable-orbit control solves A hot white F star
+ok   [mobile] Habitable-orbit control solves A red dwarf like Proxima
+ok   [mobile] Habitable-orbit control solves An ultracool dwarf like TRAPPIST-1
+ok   [mobile] Habitable mission records all five existing targets
+ok   [mobile] Drake preset Drake 1961
+ok   [mobile] Drake preset Optimist
+ok   [mobile] Drake preset Rare Earth
+ok   [mobile] All seven Drake inputs stay finite at their bounds
+ok   [mobile] Drake panel Fermi paradox tab
+ok   [mobile] Drake panel SETI & Wow! tab
+ok   [mobile] Drake panel Drake equation tab
+ok   [mobile] Deep successful spawn reveals its eight-body sandbox result
+ok   [mobile] Deep additive spawn preserves existing bodies
+ok   [mobile] Mission Map Play at the endpoint restarts the historical timeline
+ok   [mobile] Mission Map date jumps work during playback
+ok   [mobile] Mission Map timeline scrub works during playback
+ok   [mobile] Mission Map Pause holds the selected date
+ok   [mobile] Mission Map playback speed 1 mo/s
+ok   [mobile] Mission Map playback speed 1 yr/s
+ok   [mobile] Mission Map playback speed 5 yr/s
+ok   [mobile] Mission Map Now returns to the final date
+ok   [mobile] Mission Map search filters its craft list
+ok   [mobile] Far-side lander selection rotates the globe so the lander is actually painted
+ok   [mobile] Body selector can leave the selected lander's host
+ok   [mobile] Mission Map empty search gives a clear result
+ok   [mobile] Mission Map fits its viewport
+ok   [mobile] Spacecraft Atlas Agency filter: NASA
+ok   [mobile] Spacecraft Atlas Agency filter: USSR/Russia
+ok   [mobile] Spacecraft Atlas Agency filter: ESA
+ok   [mobile] Spacecraft Atlas Agency filter: China
+ok   [mobile] Spacecraft Atlas Agency filter: India
+ok   [mobile] Spacecraft Atlas Agency filter: Japan
+ok   [mobile] Spacecraft Atlas Agency filter: SpaceX
+ok   [mobile] Spacecraft Atlas Agency filter: Multinational
+ok   [mobile] Spacecraft Atlas Agency filter: Other
+ok   [mobile] Spacecraft Atlas Destination filter: Earth orbit
+ok   [mobile] Spacecraft Atlas Destination filter: Moon
+ok   [mobile] Spacecraft Atlas Destination filter: Sun
+ok   [mobile] Spacecraft Atlas Destination filter: Mercury
+ok   [mobile] Spacecraft Atlas Destination filter: Venus
+ok   [mobile] Spacecraft Atlas Destination filter: Mars
+ok   [mobile] Spacecraft Atlas Destination filter: Asteroids & comets
+ok   [mobile] Spacecraft Atlas Destination filter: Jupiter
+ok   [mobile] Spacecraft Atlas Destination filter: Saturn
+ok   [mobile] Spacecraft Atlas Destination filter: Outer system
+ok   [mobile] Spacecraft Atlas Destination filter: Deep space / L-points
+ok   [mobile] Spacecraft Atlas Decade filter: 1950s
+ok   [mobile] Spacecraft Atlas Decade filter: 1960s
+ok   [mobile] Spacecraft Atlas Decade filter: 1970s
+ok   [mobile] Spacecraft Atlas Decade filter: 1980s
+ok   [mobile] Spacecraft Atlas Decade filter: 1990s
+ok   [mobile] Spacecraft Atlas Decade filter: 2000s
+ok   [mobile] Spacecraft Atlas Decade filter: 2010s
+ok   [mobile] Spacecraft Atlas Decade filter: 2020s
+ok   [mobile] Spacecraft Atlas Status and crew filter: active
+ok   [mobile] Spacecraft Atlas Status and crew filter: dormant
+ok   [mobile] Spacecraft Atlas Status and crew filter: landed
+ok   [mobile] Spacecraft Atlas Status and crew filter: lost
+ok   [mobile] Spacecraft Atlas Status and crew filter: crashed
+ok   [mobile] Spacecraft Atlas Status and crew filter: burned up
+ok   [mobile] Spacecraft Atlas Status and crew filter: retired
+ok   [mobile] Spacecraft Atlas Status and crew filter: all
+ok   [mobile] Spacecraft Atlas Status and crew filter: crewed
+ok   [mobile] Spacecraft Atlas Status and crew filter: uncrewed
+ok   [mobile] Atlas details, distances and status render for a selected craft
+ok   [mobile] Atlas search has a readable empty state
+ok   [mobile] Atlas panel has no horizontal overflow
+ok   [mobile] Simple launch selects Vostok 8K72K
+ok   [mobile] Simple launch selects Soyuz-FG / 2.1a
+ok   [mobile] Simple launch selects Saturn V
+ok   [mobile] Simple launch selects Space Shuttle
+ok   [mobile] Simple launch selects Falcon 9 Block 5
+ok   [mobile] Simple launch selects Falcon Heavy
+ok   [mobile] Simple launch selects Starship / Super Heavy (V2/V3-class)
+ok   [mobile] Simple launch selects SLS Block 1
+ok   [mobile] Simple launch selects Ariane 5 ECA
+ok   [mobile] Simple launch selects Ariane 64
+ok   [mobile] Simple launch selects Long March 2F
+ok   [mobile] Simple launch selects Long March 5
+ok   [mobile] Simple launch selects PSLV-XL
+ok   [mobile] Simple launch selects GSLV Mk II
+ok   [mobile] Simple launch selects H-IIA 202
+ok   [mobile] Simple launch selects H3-22
+ok   [mobile] Simple launch selects Electron
+ok   [mobile] Simple launch selects Vanguard TV3
+ok   [mobile] Simple mission locks the compatible spacecraft
+ok   [mobile] Simple launch ABORT enters the existing capsule escape
+ok   [mobile] Simple launch Pause freezes countdown
+ok   [mobile] New launch invalidates a previous pending Earth-orbit handoff
+ok   [mobile] Malformed launch saves cannot crash mission cards; valid progress remains
+ok   [mobile] Launch mission Reach orbit with a Falcon 9 retains its controls
+ok   [mobile] Launch mission Design a rocket that reaches LEO retains its controls
+ok   [mobile] Launch mission Fix the gravity turn retains its controls
+ok   [mobile] Launch mission Launch into the ISS plane retains its controls
+ok   [mobile] Launch mission Survive an abort retains its controls
+ok   [mobile] Launch mission Land the booster retains its controls
+ok   [mobile] Launch vehicle details Vostok 8K72K
+ok   [mobile] Launch vehicle details Soyuz-FG / 2.1a
+ok   [mobile] Launch vehicle details Saturn V
+ok   [mobile] Launch vehicle details Space Shuttle
+ok   [mobile] Launch vehicle details Falcon 9 Block 5
+ok   [mobile] Launch vehicle details Falcon Heavy
+ok   [mobile] Launch vehicle details Starship / Super Heavy (V2/V3-class)
+ok   [mobile] Launch vehicle details SLS Block 1
+ok   [mobile] Launch vehicle details Ariane 5 ECA
+ok   [mobile] Launch vehicle details Ariane 64
+ok   [mobile] Launch vehicle details Long March 2F
+ok   [mobile] Launch vehicle details Long March 5
+ok   [mobile] Launch vehicle details PSLV-XL
+ok   [mobile] Launch vehicle details GSLV Mk II
+ok   [mobile] Launch vehicle details H-IIA 202
+ok   [mobile] Launch vehicle details H3-22
+ok   [mobile] Launch vehicle details Electron
+ok   [mobile] Launch vehicle details Vanguard TV3
+ok   [mobile] Launch site Cape / KSC
+ok   [mobile] Launch site Vandenberg
+ok   [mobile] Launch site Baikonur
+ok   [mobile] Launch site Kourou
+ok   [mobile] Launch site Jiuquan
+ok   [mobile] Launch site Wenchang
+ok   [mobile] Launch site Sriharikota
+ok   [mobile] Launch site Tanegashima
+ok   [mobile] Launch site Starbase
+ok   [mobile] Launch site Mahia
+ok   [mobile] Site handoff clamps the launch azimuth into its allowed range
+ok   [mobile] Launch section changes start at the new heading
+ok   [mobile] Launch engine selectors have a concise accessible name
+ok   [mobile] Workshop engine merlin
+ok   [mobile] Workshop engine merlin-vac
+ok   [mobile] Workshop engine rutherford
+ok   [mobile] Workshop engine rs25
+ok   [mobile] Workshop engine rl10
+ok   [mobile] Workshop engine raptor
+ok   [mobile] Workshop engine hyper
+ok   [mobile] Workshop engine srm
+ok   [mobile] Workshop adds the existing third stage
+ok   [mobile] Workshop site selection updates the actual azimuth
+ok   [mobile] Workshop Test fly gives a finite verdict
+ok   [mobile] Custom rocket handoff keeps the vehicle name and payload visible
+ok   [mobile] Custom rocket preview completes
+ok   [mobile] Flight mute preference survives New launch and Advanced
+ok   [mobile] Launch camera Pad cam
+ok   [mobile] Launch camera Tracking
+ok   [mobile] Launch camera Onboard
+ok   [mobile] Launch camera Cutaway
+ok   [mobile] Launch camera Booster
+ok   [mobile] Launch camera Mission control
+ok   [mobile] Launch clock rate 1x
+ok   [mobile] Launch clock rate 2x
+ok   [mobile] Launch clock rate 5x
+ok   [mobile] Launch clock rate 10x
+ok   [mobile] Launch clock rate 0.5x
+ok   [mobile] Launch clock rate 0.25x
+ok   [mobile] Launch procedure explanation opens with current-step detail
+ok   [mobile] Weather scrub ends the current countdown
+ok   [mobile] Safety card Pad abort
+ok   [mobile] Safety card Launch-escape system (LES)
+ok   [mobile] Safety card Shuttle abort modes: RTLS, TAL, AOA, ATO
+ok   [mobile] Safety card Engine out
+ok   [mobile] Safety card Weather scrub
+ok   [mobile] Safety card Challenger (STS-51-L)
+ok   [mobile] Safety card Columbia (STS-107)
+ok   [mobile] Safety card Apollo 1 (AS-204)
+ok   [mobile] Safety card Apollo 13
+ok   [mobile] Safety card Soyuz MS-10 abort
+ok   [mobile] Safety card Vanguard TV3
+ok   [mobile] Advanced launch fits its viewport
+ok   [mobile] Rocket-equation mass inputs stay physically ordered
+ok   [mobile] Launch reference inputs remain finite at bounds
+ok   [mobile] Launch reference search finds matching entries
+ok   [mobile] Launch reference disclosure opens
+ok   [mobile] Journey moon: finite transfer and repeatable green window
+ok   [mobile] Journey moon: existing model details expand
+ok   [mobile] Journey venus: finite transfer and repeatable green window
+ok   [mobile] Journey venus: existing model details expand
+ok   [mobile] Journey mars: finite transfer and repeatable green window
+ok   [mobile] Journey mars: existing model details expand
+ok   [mobile] Journey jupiter: finite transfer and repeatable green window
+ok   [mobile] Journey jupiter: existing model details expand
+ok   [mobile] Journey saturn: finite transfer and repeatable green window
+ok   [mobile] Journey saturn: existing model details expand
+ok   [mobile] Journey uranus: finite transfer and repeatable green window
+ok   [mobile] Journey uranus: existing model details expand
+ok   [mobile] Journey neptune: finite transfer and repeatable green window
+ok   [mobile] Journey neptune: existing model details expand
+ok   [mobile] Journey hidden time does not advance its visible-second timer
+ok   [mobile] Journey retains its 16 visible-second flight (16.6s with hide)
+ok   [mobile] Leaving an active Journey cancels its result and awards no stars
+ok   [mobile] Journeys fit their viewport
+ok   [mobile] No runtime or local-asset errors in the exercised modules
+
+272 passed, 0 failed

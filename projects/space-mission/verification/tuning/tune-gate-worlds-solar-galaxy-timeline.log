@@ -1,0 +1,98 @@
+Checking production build: worlds
+PASS [desktop] solar footer labels retain their width in the scrolling row
+PASS [desktop] habitable zone toggle changes the simulation
+PASS [desktop] solar reset synchronizes the habitable-zone flag
+PASS [desktop] solar Clear removes all bodies
+PASS [desktop] catalogue Earth adds its required Sun
+PASS [desktop] Follow targets the selected world
+PASS [desktop] Fit all clears Follow consistently
+PASS [desktop] solar Pause holds its clock
+PASS [desktop] solar mission setup: Moon orbit
+PASS [desktop] solar mission setup: Capture a comet
+PASS [desktop] solar mission setup: Jupiter slingshot
+PASS [desktop] solar mission setup: Keep the Solar System stable for 60 s
+PASS [desktop] solar mission setup: Make Earth habitable-zone safe
+PASS [desktop] Retry preserves the currently displayed Solar mission
+PASS [desktop] solar mission and expanded body cards do not overlap
+PASS [desktop] solar expanded body details collapse and close
+PASS [desktop] leaving a solar mission restores the catalogue
+PASS [desktop] Solar System: no document overflow
+PASS [desktop] galaxy layer: Dark matter
+PASS [desktop] galaxy layer: Region labels
+PASS [desktop] galaxy layer: Famous objects
+PASS [desktop] galaxy layer: Dust lanes
+PASS [desktop] galaxy layer: Clusters
+PASS [desktop] galaxy layer: Distance rings
+PASS [desktop] galaxy orientation sliders set the camera
+PASS [desktop] galaxy Fling hint stays above its cluster controls
+PASS [desktop] galaxy scale stays above the extra Fling controls
+PASS [desktop] galaxy touch fling launches a visible cluster and resumes its clock
+PASS [desktop] cancelled galaxy touch adds no cluster and leaves time paused
+PASS [desktop] all existing galaxy tools can be selected
+PASS [desktop] galactic-year demo can be paused
+PASS [desktop] Watch S2 opens and advances the existing stellar orbit
+PASS [desktop] galaxy Pause holds the visible S2 clock
+PASS [desktop] explicit Watch S2 resumes the paused stellar orbit
+PASS [desktop] galaxy mission hint and dismissal work with malformed saved progress
+PASS [desktop] Milky Way: no document overflow
+PASS [desktop] timeline at 10^-40 seconds has no NaN
+PASS [desktop] timeline at 10^-32 seconds has no NaN
+PASS [desktop] timeline at 10^3 seconds has no NaN
+PASS [desktop] timeline at 10^13.1 seconds has no NaN
+PASS [desktop] timeline at 10^17.64 seconds has no NaN
+PASS [desktop] timeline at 10^30 seconds has no NaN
+PASS [desktop] timeline at 10^100 seconds has no NaN
+PASS [desktop] timeline at 10^108 seconds has no NaN
+PASS [desktop] timeline CMB, heat-death and dark-matter actions save their existing missions
+PASS [desktop] timeline toggles, Today and tour controls respond
+PASS [desktop] Cosmic Timeline: no document overflow
+PASS [desktop] no JavaScript page errors
+PASS [mobile] solar footer labels retain their width in the scrolling row
+PASS [mobile] habitable zone toggle changes the simulation
+PASS [mobile] solar reset synchronizes the habitable-zone flag
+PASS [mobile] solar Clear removes all bodies
+PASS [mobile] catalogue Earth adds its required Sun
+PASS [mobile] Follow targets the selected world
+PASS [mobile] Fit all clears Follow consistently
+PASS [mobile] solar Pause holds its clock
+PASS [mobile] solar mission setup: Moon orbit
+PASS [mobile] solar mission setup: Capture a comet
+PASS [mobile] solar mission setup: Jupiter slingshot
+PASS [mobile] solar mission setup: Keep the Solar System stable for 60 s
+PASS [mobile] solar mission setup: Make Earth habitable-zone safe
+PASS [mobile] Retry preserves the currently displayed Solar mission
+PASS [mobile] solar mission and expanded body cards do not overlap
+PASS [mobile] solar expanded body details collapse and close
+PASS [mobile] leaving a solar mission restores the catalogue
+PASS [mobile] Solar System: no document overflow
+PASS [mobile] galaxy layer: Dark matter
+PASS [mobile] galaxy layer: Region labels
+PASS [mobile] galaxy layer: Famous objects
+PASS [mobile] galaxy layer: Dust lanes
+PASS [mobile] galaxy layer: Clusters
+PASS [mobile] galaxy layer: Distance rings
+PASS [mobile] galaxy orientation sliders set the camera
+PASS [mobile] galaxy Fling hint stays above its cluster controls
+PASS [mobile] galaxy scale stays above the extra Fling controls
+PASS [mobile] galaxy touch fling launches a visible cluster and resumes its clock
+PASS [mobile] cancelled galaxy touch adds no cluster and leaves time paused
+PASS [mobile] all existing galaxy tools can be selected
+PASS [mobile] galactic-year demo can be paused
+PASS [mobile] Watch S2 opens and advances the existing stellar orbit
+PASS [mobile] galaxy Pause holds the visible S2 clock
+PASS [mobile] explicit Watch S2 resumes the paused stellar orbit
+PASS [mobile] galaxy mission hint and dismissal work with malformed saved progress
+PASS [mobile] Milky Way: no document overflow
+PASS [mobile] timeline at 10^-40 seconds has no NaN
+PASS [mobile] timeline at 10^-32 seconds has no NaN
+PASS [mobile] timeline at 10^3 seconds has no NaN
+PASS [mobile] timeline at 10^13.1 seconds has no NaN
+PASS [mobile] timeline at 10^17.64 seconds has no NaN
+PASS [mobile] timeline at 10^30 seconds has no NaN
+PASS [mobile] timeline at 10^100 seconds has no NaN
+PASS [mobile] timeline at 10^108 seconds has no NaN
+PASS [mobile] timeline CMB, heat-death and dark-matter actions save their existing missions
+PASS [mobile] timeline toggles, Today and tour controls respond
+PASS [mobile] Cosmic Timeline: no document overflow
+PASS [mobile] no JavaScript page errors
+{"suite":"world-tuning","passed":96,"failed":0}

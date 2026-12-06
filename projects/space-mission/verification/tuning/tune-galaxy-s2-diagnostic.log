@@ -1,0 +1,26 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> check:browser
+> node scripts/run-browser-checks.mjs --built --suite worlds --vp mobile --only Milky
+
+Checking production build: worlds
+PASS [mobile] galaxy layer: Dark matter
+PASS [mobile] galaxy layer: Region labels
+PASS [mobile] galaxy layer: Famous objects
+PASS [mobile] galaxy layer: Dust lanes
+PASS [mobile] galaxy layer: Clusters
+PASS [mobile] galaxy layer: Distance rings
+PASS [mobile] galaxy orientation sliders set the camera
+PASS [mobile] galaxy scale stays above the extra Fling controls
+PASS [mobile] galaxy touch fling launches a visible cluster and resumes its clock
+PASS [mobile] cancelled galaxy touch adds no cluster and leaves time paused
+PASS [mobile] all existing galaxy tools can be selected
+PASS [mobile] galactic-year demo can be paused
+FAIL [mobile] Milky Way: page.waitForFunction: Timeout 20000ms exceeded.
+    at /workspace/scratch/bd02910250c4/apsis/scripts/tune-world-checks.mjs:314:18
+    at async section (/workspace/scratch/bd02910250c4/apsis/scripts/tune-world-checks.mjs:79:13)
+    at async run (/workspace/scratch/bd02910250c4/apsis/scripts/tune-world-checks.mjs:266:5)
+    at async file:///workspace/scratch/bd02910250c4/apsis/scripts/tune-world-checks.mjs:405:66
+DIAGNOSTIC {"scenes":[{"id":"galaxy:milky-way"}],"galaxy":{"k":1388.7838337824098,"x":-0.005174790880413436,"y":-0.003623427583124348,"rate":5,"s2Clock":0.3,"reduced":false,"flight":{"id":"galaxy:sgr-a-star","ox":0.0007221138967606897,"oy":0.0005056295939578231,"px":-0.005896904777174126,"py":-0.004129057177082171,"k":8668.121581594896,"yaw":0.01582886146379905,"tilt":0.008903734573386973,"lam":4.2,"done":false},"frameMs":7.768715988140568}}
+PASS [mobile] no JavaScript page errors
+{"suite":"world-tuning","passed":13,"failed":1}

@@ -1,0 +1,3 @@
+@import "tailwindcss";
+:root { --lz-teal: #2dd4bf; --lz-gold: #fbbf24; --lz-navy: #0b1220; }
+html, body { margin: 0; background: #020617; }

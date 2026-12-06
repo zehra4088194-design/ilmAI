@@ -121,10 +121,9 @@ see `docs/SCHOOL_COLLEGE_SEPARATION_TODO.md`). There is no college PTM/payroll n
 
 ## 5. Legacy compatibility exception
 
-The old college portal (`colleges`, `college_admins`, `college_departments`, `college_lectures`,
-`college_resources`, `college_join_requests`, …) is still used by institutions provisioned before the ERP
-schema and by `/college` (the member-facing portal). Those data rows and the `src/lib/college/*` access
-layer are preserved.
+The old college portal (`colleges`, `college_admins`, `college_lectures`, `college_resources`,
+`college_join_requests`) is still used by institutions provisioned before the ERP schema and by `/college`
+(the member-facing portal). Those data rows and the `src/lib/college/*` access layer are preserved.
 
 `/college-admin` resolves a new `CollegeContext` first. If one exists, only the ERP navigation and pages
 render. Otherwise it falls back to the legacy `getCollegeAdminContext` and renders the same
@@ -133,6 +132,32 @@ settings). The legacy-only routes (`/college-admin/students`, `/lectures`, `/res
 new-context users to the ERP equivalent (`/college-admin/people` or `/college-admin`) instead of rendering
 an empty page. This is the single documented compatibility exception; there is one maintained
 `/college-admin` shell with two data modes, not two competing admin UIs.
+
+### 5.1 `20260710121300_college_portal_base_and_expansion.sql` was never applied
+
+That file is a superseded draft, not a missing migration. It was written on 2026-07-10 and replaced the
+next day by `20260711130000_college_portal.sql`, which re-creates the same five base tables with a
+different column and policy design. Verified read-only against the connected project on 2026-10-31:
+
+- live `college_admins` exposes `profile_id` and has no `user_id` column, so the applied file is
+  `20260711130000`, not the draft;
+- live `colleges` allows anonymous `select` (`"Colleges are viewable by everyone" … using (true)`), which
+  only exists in `20260711130000`; the draft's `using (public.is_college_member(id))` policy is not in
+  effect;
+- the draft-only objects do not exist in production: `college_departments`, `college_faculty`,
+  `college_notices`, `college_discussions`, `college_discussion_replies`, `college_placements`,
+  `college_events`, `college_timetable_entries`, `profiles.college_department_id`, `is_college_admin()`,
+  `is_college_member()`;
+- no migration anywhere contains a `drop table` for them, and `src/app/college/**`, `src/lib/college/**`
+  and `src/lib/college-erp/**` never query them, so this is an abandoned design rather than drift.
+
+Do not apply this draft. Six of its eight tables duplicate ERP tables that are already live and correctly
+tenant-scoped: `college_academic_departments`, `college_announcements`, `college_calendar_events`,
+`college_timetable_slots`, plus staff modelled through `college_memberships` + `college_staff_attendance`.
+Applying it would reintroduce the parallel-ERP problem §5 exists to prevent. The only two concepts with no
+ERP equivalent are the student discussion forum and the placements cell; if those are wanted they should be
+added as ERP-native tables (`organization_id`/`campus_id`/semester scoping, permission keys, RLS), not by
+resurrecting the flat `college_id` model.
 
 ## 6. Migration instructions
 

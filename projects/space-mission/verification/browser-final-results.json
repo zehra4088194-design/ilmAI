@@ -1,0 +1,50 @@
+[
+  {
+    "suite": "earth",
+    "exit_code": 0,
+    "seconds": 55.21,
+    "log": "earth-production.log"
+  },
+  {
+    "suite": "journeys",
+    "exit_code": 0,
+    "seconds": 157.99,
+    "log": "journeys-production.log"
+  },
+  {
+    "suite": "ladder",
+    "exit_code": 0,
+    "seconds": 256.33,
+    "log": "ladder-production.log"
+  },
+  {
+    "suite": "handoffs",
+    "exit_code": 0,
+    "seconds": 108.8,
+    "log": "handoffs-production.log"
+  },
+  {
+    "suite": "scenes",
+    "exit_code": 0,
+    "seconds": 210.93,
+    "log": "scenes-production.log"
+  },
+  {
+    "suite": "render-dev",
+    "exit_code": 0,
+    "seconds": 29.25,
+    "log": "render-dev.log"
+  },
+  {
+    "suite": "render-built",
+    "exit_code": 0,
+    "seconds": 15.18,
+    "log": "render-built.log"
+  },
+  {
+    "suite": "profile",
+    "exit_code": 0,
+    "seconds": 87.8,
+    "log": "profile-production.log"
+  }
+]

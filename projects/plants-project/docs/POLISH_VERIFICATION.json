@@ -1,0 +1,2689 @@
+{
+  "release": "1.2.0",
+  "name": "Life Zoom — Polished Explorer Edition",
+  "date": "2026-12-06",
+  "timezone": "Asia/Karachi",
+  "passed": true,
+  "baseline": "Delivered Life Zoom 1.1.1",
+  "scope": "Existing model, input, loading, quality and bilingual polish, plus requested module search",
+  "dependencies_changed": false,
+  "commands": [
+    {
+      "command": "npm run typecheck",
+      "passed": true
+    },
+    {
+      "command": "npm run test:tuning",
+      "passed": true,
+      "suites": [
+        "state",
+        "engine",
+        "exploration",
+        "simulation",
+        "missions",
+        "learning"
+      ]
+    },
+    {
+      "command": "npm run verify -- --strict",
+      "passed": true,
+      "nodes": 178,
+      "missions": 7
+    },
+    {
+      "command": "npm run verify:learning",
+      "passed": true
+    },
+    {
+      "command": "npm run test:polish",
+      "passed": true,
+      "suites": [
+        "engine-polish",
+        "module-search",
+        "mesh-polish",
+        "bilingual"
+      ]
+    },
+    {
+      "command": "npm run test:engine",
+      "passed": true,
+      "note": "Repeated after the final mesh source changes"
+    },
+    {
+      "command": "node --import tsx scripts/test-bilingual.ts",
+      "passed": true,
+      "note": "Repeated after the final unmatched-parenthesis correction",
+      "direction_cases": 10,
+      "bilingual_values": 777
+    },
+    {
+      "command": "npm run build",
+      "passed": true,
+      "note": "Isolated output directory used for release verification; portable source configuration restored and typechecked afterwards"
+    }
+  ],
+  "unit_coverage": {
+    "simulation_assertions": 3555,
+    "mission_steps": 62,
+    "mission_recap_questions": 21,
+    "specimen_label_rounds": 135,
+    "search_targets": {
+      "total": 259,
+      "modules_practicals_missions": 30,
+      "worlds_materials_molecules_elements": 51,
+      "objects": 178
+    },
+    "molecular_bonds": 148,
+    "molecular_specimens": 12,
+    "cutaway_rim_raycasts": true,
+    "transformed_and_instanced_overview_bounds": true,
+    "overview_projection_cases": 12,
+    "auto_quality": [
+      "sustained recovery",
+      "device ceiling",
+      "manual guards",
+      "failed recovery rollback",
+      "increasing retry delay",
+      "actual quality-store subscription"
+    ],
+    "preload": [
+      "intent priority",
+      "concurrency",
+      "obsolete queued work cancellation",
+      "network and visibility policy",
+      "shared demand cache",
+      "failed import retry"
+    ],
+    "input": [
+      "frame-coalesced pinch anchors",
+      "overlapping held keys"
+    ]
+  },
+  "production_browser": {
+    "runtime": "Chromium with software GPU, local Next.js production server, desktop and emulated phone viewports",
+    "suites": [
+      {
+        "name": "production-scenes",
+        "passed": true,
+        "seconds": 144
+      },
+      {
+        "name": "production-gestures",
+        "passed": true,
+        "seconds": 26
+      },
+      {
+        "name": "production-entry",
+        "passed": true,
+        "seconds": 19
+      },
+      {
+        "name": "production-search",
+        "passed": true,
+        "seconds": 27
+      },
+      {
+        "name": "production-visuals",
+        "passed": true,
+        "seconds": 30
+      }
+    ],
+    "scenes": {
+      "passed": true,
+      "levels": [
+        "L01",
+        "L02",
+        "L03",
+        "L04",
+        "L05",
+        "L06",
+        "L07",
+        "L08",
+        "L09",
+        "L10",
+        "L11",
+        "L12",
+        "L13",
+        "L14"
+      ],
+      "materials": [
+        "plant",
+        "animal",
+        "water",
+        "air",
+        "mineral",
+        "cellulose",
+        "protein",
+        "dna",
+        "lipid",
+        "sugar",
+        "pigment",
+        "plasma"
+      ],
+      "molecules": [
+        "water",
+        "oxygen",
+        "nitrogen",
+        "hydrogen",
+        "carbon-dioxide",
+        "glucose",
+        "cellulose",
+        "protein",
+        "dna",
+        "lipid",
+        "chlorophyll",
+        "silica"
+      ],
+      "atoms": [
+        "H",
+        "He",
+        "C",
+        "N",
+        "O",
+        "P",
+        "S",
+        "Mg",
+        "Si",
+        "K",
+        "Ca",
+        "Mn",
+        "Fe"
+      ],
+      "nuclei": [
+        "H",
+        "He",
+        "C",
+        "N",
+        "O",
+        "P",
+        "S",
+        "Mg",
+        "Si",
+        "K",
+        "Ca",
+        "Mn",
+        "Fe"
+      ],
+      "errors": [],
+      "electronFollow": true,
+      "molecularPresets": true,
+      "slicedLeafTargets": [
+        "L04.upper-epidermis",
+        "L04.light-absorption",
+        "L04.palisade-mesophyll",
+        "L04.xylem",
+        "L04.bundle-sheath",
+        "L04.chloroplasts",
+        "L04.spongy-mesophyll",
+        "L04.vein",
+        "L04.phloem",
+        "L04.air-space",
+        "L04.lower-epidermis",
+        "L04.stoma",
+        "L04.gas-exchange"
+      ],
+      "repeatedHistory": true,
+      "globalSearch": true,
+      "deepLink": true,
+      "branchDeepLink": true,
+      "narrowSceneMenus": [
+        "L03/390",
+        "L04/390",
+        "L05/390",
+        "L06/390",
+        "L07/390",
+        "L08/390",
+        "L09/390",
+        "L10/390",
+        "L03/320",
+        "L04/320",
+        "L05/320",
+        "L06/320",
+        "L07/320",
+        "L08/320",
+        "L09/320",
+        "L10/320"
+      ]
+    },
+    "gestures": {
+      "passed": true,
+      "wheel": {
+        "passed": true,
+        "events": 14,
+        "startDistance": 9,
+        "destination": "L13",
+        "element": "O"
+      },
+      "pan": {
+        "passed": true,
+        "before": [
+          0,
+          0,
+          0
+        ],
+        "after": [
+          -0.9661311792398878,
+          0.32987974320934926,
+          -0.05497995720155819
+        ],
+        "shift": 1.022376103091816
+      },
+      "pinch": {
+        "passed": true,
+        "beforeDistance": 9,
+        "afterDistance": 4.679999999999999,
+        "midpointErrorPixels": 0,
+        "raycasts": 10
+      },
+      "pageErrors": [],
+      "heldKeys": {
+        "passed": true,
+        "opposingKeys": true,
+        "releasePreservesOtherAxis": true
+      },
+      "resize": {
+        "passed": true,
+        "width": 900,
+        "height": 780
+      }
+    },
+    "first_entry_and_return": {
+      "passed": true,
+      "errors": [],
+      "coldDnaSearch": {
+        "distance": 17.077419340610504,
+        "target": [
+          -0.006865789238186704,
+          0,
+          0
+        ],
+        "focused": null
+      },
+      "directL11": {
+        "distance": 15.687184081412852,
+        "target": [
+          -0.3003615989503321,
+          0,
+          0
+        ],
+        "focused": null
+      },
+      "restoredMolecule": {
+        "distance": 6.299999999999999,
+        "target": [
+          -0.3,
+          0.2,
+          0
+        ],
+        "focused": null
+      },
+      "restoredTissue": {
+        "distance": 7.2,
+        "target": [
+          0.4,
+          0.2,
+          0.1
+        ],
+        "focused": null
+      },
+      "directFocus": {
+        "distance": 2.8,
+        "target": [
+          -2.0678048780487805,
+          0.9746341463414634,
+          0.171219512195122
+        ],
+        "focused": "L12.phosphorus"
+      }
+    },
+    "module_search": {
+      "passed": true,
+      "groups": [
+        "Slash opens search; Enter opens the actual quiz module with modal focus handoff",
+        "Roman Urdu glossary shortcut and all five direct practical opens",
+        "Direct simulation tabs preserve the experiment clock/settings",
+        "Filters/pagination, arrow navigation, empty results and two-stage Escape",
+        "Search result to the already-open menu section restores heading focus",
+        "Roman Urdu molecule entry and global object context resolution into phosphorus",
+        "Desktop/390px/320px Urdu layouts and focus trapping"
+      ],
+      "errors": []
+    },
+    "visuals": {
+      "passed": true,
+      "l10": {
+        "viewport": {
+          "width": 1200,
+          "height": 800
+        },
+        "atp": {
+          "left": 358.0466613769531,
+          "top": 399.5612487792969,
+          "right": 469.5199890136719,
+          "bottom": 425.1113586425781,
+          "width": 111.47332763671875,
+          "height": 25.55010986328125
+        },
+        "legend": {
+          "left": 494.91351318359375,
+          "top": 321.19915771484375,
+          "right": 705.0864868164062,
+          "bottom": 453.75140380859375,
+          "width": 210.1729736328125,
+          "height": 132.55224609375
+        },
+        "plantType": "c3",
+        "camera": {
+          "level": "L10",
+          "focused": null,
+          "position": [
+            0,
+            1.479590885748215,
+            8.877545314489293
+          ],
+          "target": [
+            0,
+            0,
+            0
+          ],
+          "distance": 9,
+          "renderedLevel": "L10"
+        },
+        "screenshot": "visual-L10-c3-overview.png"
+      },
+      "l12": [
+        {
+          "name": "L12-water-en-1200x800",
+          "viewport": {
+            "width": 1200,
+            "height": 800
+          },
+          "lang": "en",
+          "molecule": "water",
+          "noteText": "Every atom shown · H–O–H ≈ 104.5°",
+          "hintText": "DOUBLE-CLICK AN ATOM TO GO INSIDE",
+          "direction": "ltr",
+          "footer": {
+            "left": 340,
+            "top": 654.15625,
+            "right": 860,
+            "bottom": 689.84375,
+            "width": 520,
+            "height": 35.6875
+          },
+          "hint": {
+            "left": 340,
+            "top": 672.84375,
+            "right": 860,
+            "bottom": 689.84375,
+            "width": 520,
+            "height": 17
+          },
+          "dock": {
+            "left": 457.5,
+            "top": 722,
+            "right": 742.5,
+            "bottom": 776,
+            "width": 285,
+            "height": 54
+          },
+          "noteLines": [
+            {
+              "left": 508.015625,
+              "top": 655.15625,
+              "right": 691.96875,
+              "bottom": 670.15625,
+              "width": 183.953125,
+              "height": 15
+            }
+          ],
+          "hintLines": [
+            {
+              "left": 496.9375,
+              "top": 673.84375,
+              "right": 703.0625,
+              "bottom": 687.84375,
+              "width": 206.125,
+              "height": 14
+            }
+          ],
+          "widths": {
+            "footer": [
+              520,
+              520
+            ],
+            "hint": [
+              520,
+              520
+            ]
+          },
+          "camera": {
+            "level": "L12",
+            "focused": null,
+            "position": [
+              0,
+              1.479590885748215,
+              8.877545314489293
+            ],
+            "target": [
+              0,
+              0,
+              0
+            ],
+            "distance": 9,
+            "renderedLevel": "L12"
+          },
+          "screenshot": "visual-L12-water-en-1200x800.png"
+        },
+        {
+          "name": "L12-dna-en-1200x800",
+          "viewport": {
+            "width": 1200,
+            "height": 800
+          },
+          "lang": "en",
+          "molecule": "dna",
+          "noteText": "Deoxyadenosine monophosphate · hydrogens omitted",
+          "hintText": "DOUBLE-CLICK AN ATOM TO GO INSIDE",
+          "direction": "ltr",
+          "footer": {
+            "left": 340,
+            "top": 654.15625,
+            "right": 860,
+            "bottom": 689.84375,
+            "width": 520,
+            "height": 35.6875
+          },
+          "hint": {
+            "left": 340,
+            "top": 672.84375,
+            "right": 860,
+            "bottom": 689.84375,
+            "width": 520,
+            "height": 17
+          },
+          "dock": {
+            "left": 457.5,
+            "top": 722,
+            "right": 742.5,
+            "bottom": 776,
+            "width": 285,
+            "height": 54
+          },
+          "noteLines": [
+            {
+              "left": 459.0625,
+              "top": 655.15625,
+              "right": 740.921875,
+              "bottom": 670.15625,
+              "width": 281.859375,
+              "height": 15
+            }
+          ],
+          "hintLines": [
+            {
+              "left": 496.9375,
+              "top": 673.84375,
+              "right": 703.0625,
+              "bottom": 687.84375,
+              "width": 206.125,
+              "height": 14
+            }
+          ],
+          "widths": {
+            "footer": [
+              520,
+              520
+            ],
+            "hint": [
+              520,
+              520
+            ]
+          },
+          "camera": {
+            "level": "L12",
+            "focused": null,
+            "position": [
+              0,
+              1.479590885748215,
+              8.877545314489293
+            ],
+            "target": [
+              0,
+              0,
+              0
+            ],
+            "distance": 9,
+            "renderedLevel": "L12"
+          },
+          "screenshot": "visual-L12-dna-en-1200x800.png"
+        },
+        {
+          "name": "L12-water-ur-1200x800",
+          "viewport": {
+            "width": 1200,
+            "height": 800
+          },
+          "lang": "ur",
+          "molecule": "water",
+          "noteText": "تمام ایٹم دکھائے گئے ہیں · H–O–H ≈ 104.5°",
+          "hintText": "اندر جانے کے لیے ایٹم پر دو بار کلک کریں",
+          "direction": "rtl",
+          "footer": {
+            "left": 340,
+            "top": 654.15625,
+            "right": 860,
+            "bottom": 689.84375,
+            "width": 520,
+            "height": 35.6875
+          },
+          "hint": {
+            "left": 340,
+            "top": 672.84375,
+            "right": 860,
+            "bottom": 689.84375,
+            "width": 520,
+            "height": 17
+          },
+          "dock": {
+            "left": 457.5,
+            "top": 722,
+            "right": 742.5,
+            "bottom": 776,
+            "width": 285,
+            "height": 54
+          },
+          "noteLines": [
+            {
+              "left": 502.203125,
+              "top": 655.15625,
+              "right": 582.6875,
+              "bottom": 670.15625,
+              "width": 80.484375,
+              "height": 15
+            },
+            {
+              "left": 582.6875,
+              "top": 655.15625,
+              "right": 697.796875,
+              "bottom": 670.15625,
+              "width": 115.109375,
+              "height": 15
+            }
+          ],
+          "hintLines": [
+            {
+              "left": 512.15625,
+              "top": 673.84375,
+              "right": 687.828125,
+              "bottom": 687.84375,
+              "width": 175.671875,
+              "height": 14
+            }
+          ],
+          "widths": {
+            "footer": [
+              520,
+              520
+            ],
+            "hint": [
+              520,
+              520
+            ]
+          },
+          "camera": {
+            "level": "L12",
+            "focused": null,
+            "position": [
+              0,
+              1.479590885748215,
+              8.877545314489293
+            ],
+            "target": [
+              0,
+              0,
+              0
+            ],
+            "distance": 9,
+            "renderedLevel": "L12"
+          },
+          "screenshot": "visual-L12-water-ur-1200x800.png"
+        },
+        {
+          "name": "L12-dna-ur-1200x800",
+          "viewport": {
+            "width": 1200,
+            "height": 800
+          },
+          "lang": "ur",
+          "molecule": "dna",
+          "noteText": "ڈی آکسی اڈینوسین مونو فاسفیٹ · ہائیڈروجن نہیں دکھائے گئے",
+          "hintText": "اندر جانے کے لیے ایٹم پر دو بار کلک کریں",
+          "direction": "rtl",
+          "footer": {
+            "left": 340,
+            "top": 654.15625,
+            "right": 860,
+            "bottom": 689.84375,
+            "width": 520,
+            "height": 35.6875
+          },
+          "hint": {
+            "left": 340,
+            "top": 672.84375,
+            "right": 860,
+            "bottom": 689.84375,
+            "width": 520,
+            "height": 17
+          },
+          "dock": {
+            "left": 457.5,
+            "top": 722,
+            "right": 742.5,
+            "bottom": 776,
+            "width": 285,
+            "height": 54
+          },
+          "noteLines": [
+            {
+              "left": 468.5,
+              "top": 655.15625,
+              "right": 731.484375,
+              "bottom": 670.15625,
+              "width": 262.984375,
+              "height": 15
+            }
+          ],
+          "hintLines": [
+            {
+              "left": 512.15625,
+              "top": 673.84375,
+              "right": 687.828125,
+              "bottom": 687.84375,
+              "width": 175.671875,
+              "height": 14
+            }
+          ],
+          "widths": {
+            "footer": [
+              520,
+              520
+            ],
+            "hint": [
+              520,
+              520
+            ]
+          },
+          "camera": {
+            "level": "L12",
+            "focused": null,
+            "position": [
+              0,
+              1.479590885748215,
+              8.877545314489293
+            ],
+            "target": [
+              0,
+              0,
+              0
+            ],
+            "distance": 9,
+            "renderedLevel": "L12"
+          },
+          "screenshot": "visual-L12-dna-ur-1200x800.png"
+        },
+        {
+          "name": "L12-water-en-390x844",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "lang": "en",
+          "molecule": "water",
+          "noteText": "Every atom shown · H–O–H ≈ 104.5°",
+          "hintText": "DOUBLE-CLICK AN ATOM TO GO INSIDE",
+          "direction": "ltr",
+          "footer": {
+            "left": 39,
+            "top": 698.15625,
+            "right": 351,
+            "bottom": 733.84375,
+            "width": 312,
+            "height": 35.6875
+          },
+          "hint": {
+            "left": 39,
+            "top": 716.84375,
+            "right": 351,
+            "bottom": 733.84375,
+            "width": 312,
+            "height": 17
+          },
+          "dock": {
+            "left": 52.5,
+            "top": 774,
+            "right": 337.5,
+            "bottom": 828,
+            "width": 285,
+            "height": 54
+          },
+          "noteLines": [
+            {
+              "left": 103.015625,
+              "top": 699.15625,
+              "right": 286.96875,
+              "bottom": 714.15625,
+              "width": 183.953125,
+              "height": 15
+            }
+          ],
+          "hintLines": [
+            {
+              "left": 91.9375,
+              "top": 717.84375,
+              "right": 298.0625,
+              "bottom": 731.84375,
+              "width": 206.125,
+              "height": 14
+            }
+          ],
+          "widths": {
+            "footer": [
+              312,
+              312
+            ],
+            "hint": [
+              312,
+              312
+            ]
+          },
+          "camera": {
+            "level": "L12",
+            "focused": null,
+            "position": [
+              0,
+              1.479590885748215,
+              8.877545314489293
+            ],
+            "target": [
+              0,
+              0,
+              0
+            ],
+            "distance": 9,
+            "renderedLevel": "L12"
+          },
+          "screenshot": "visual-L12-water-en-390x844.png"
+        },
+        {
+          "name": "L12-dna-en-390x844",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "lang": "en",
+          "molecule": "dna",
+          "noteText": "Deoxyadenosine monophosphate · hydrogens omitted",
+          "hintText": "DOUBLE-CLICK AN ATOM TO GO INSIDE",
+          "direction": "ltr",
+          "footer": {
+            "left": 39,
+            "top": 698.15625,
+            "right": 351,
+            "bottom": 733.84375,
+            "width": 312,
+            "height": 35.6875
+          },
+          "hint": {
+            "left": 39,
+            "top": 716.84375,
+            "right": 351,
+            "bottom": 733.84375,
+            "width": 312,
+            "height": 17
+          },
+          "dock": {
+            "left": 52.5,
+            "top": 774,
+            "right": 337.5,
+            "bottom": 828,
+            "width": 285,
+            "height": 54
+          },
+          "noteLines": [
+            {
+              "left": 54.0625,
+              "top": 699.15625,
+              "right": 335.921875,
+              "bottom": 714.15625,
+              "width": 281.859375,
+              "height": 15
+            }
+          ],
+          "hintLines": [
+            {
+              "left": 91.9375,
+              "top": 717.84375,
+              "right": 298.0625,
+              "bottom": 731.84375,
+              "width": 206.125,
+              "height": 14
+            }
+          ],
+          "widths": {
+            "footer": [
+              312,
+              312
+            ],
+            "hint": [
+              312,
+              312
+            ]
+          },
+          "camera": {
+            "level": "L12",
+            "focused": null,
+            "position": [
+              -0.007443361558831185,
+              2.5990135886090466,
+              15.594081531654286
+            ],
+            "target": [
+              -0.007443361558831185,
+              0,
+              0
+            ],
+            "distance": 15.809182472527027,
+            "renderedLevel": "L12"
+          },
+          "screenshot": "visual-L12-dna-en-390x844.png"
+        },
+        {
+          "name": "L12-water-ur-390x844",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "lang": "ur",
+          "molecule": "water",
+          "noteText": "تمام ایٹم دکھائے گئے ہیں · H–O–H ≈ 104.5°",
+          "hintText": "اندر جانے کے لیے ایٹم پر دو بار کلک کریں",
+          "direction": "rtl",
+          "footer": {
+            "left": 39,
+            "top": 698.15625,
+            "right": 351,
+            "bottom": 733.84375,
+            "width": 312,
+            "height": 35.6875
+          },
+          "hint": {
+            "left": 39,
+            "top": 716.84375,
+            "right": 351,
+            "bottom": 733.84375,
+            "width": 312,
+            "height": 17
+          },
+          "dock": {
+            "left": 52.5,
+            "top": 774,
+            "right": 337.5,
+            "bottom": 828,
+            "width": 285,
+            "height": 54
+          },
+          "noteLines": [
+            {
+              "left": 97.203125,
+              "top": 699.15625,
+              "right": 177.6875,
+              "bottom": 714.15625,
+              "width": 80.484375,
+              "height": 15
+            },
+            {
+              "left": 177.6875,
+              "top": 699.15625,
+              "right": 292.796875,
+              "bottom": 714.15625,
+              "width": 115.109375,
+              "height": 15
+            }
+          ],
+          "hintLines": [
+            {
+              "left": 107.15625,
+              "top": 717.84375,
+              "right": 282.828125,
+              "bottom": 731.84375,
+              "width": 175.671875,
+              "height": 14
+            }
+          ],
+          "widths": {
+            "footer": [
+              312,
+              312
+            ],
+            "hint": [
+              312,
+              312
+            ]
+          },
+          "camera": {
+            "level": "L12",
+            "focused": null,
+            "position": [
+              0,
+              1.479590885748215,
+              8.877545314489293
+            ],
+            "target": [
+              0,
+              0,
+              0
+            ],
+            "distance": 9,
+            "renderedLevel": "L12"
+          },
+          "screenshot": "visual-L12-water-ur-390x844.png"
+        },
+        {
+          "name": "L12-dna-ur-390x844",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "lang": "ur",
+          "molecule": "dna",
+          "noteText": "ڈی آکسی اڈینوسین مونو فاسفیٹ · ہائیڈروجن نہیں دکھائے گئے",
+          "hintText": "اندر جانے کے لیے ایٹم پر دو بار کلک کریں",
+          "direction": "rtl",
+          "footer": {
+            "left": 39,
+            "top": 698.15625,
+            "right": 351,
+            "bottom": 733.84375,
+            "width": 312,
+            "height": 35.6875
+          },
+          "hint": {
+            "left": 39,
+            "top": 716.84375,
+            "right": 351,
+            "bottom": 733.84375,
+            "width": 312,
+            "height": 17
+          },
+          "dock": {
+            "left": 52.5,
+            "top": 774,
+            "right": 337.5,
+            "bottom": 828,
+            "width": 285,
+            "height": 54
+          },
+          "noteLines": [
+            {
+              "left": 63.5,
+              "top": 699.15625,
+              "right": 326.484375,
+              "bottom": 714.15625,
+              "width": 262.984375,
+              "height": 15
+            }
+          ],
+          "hintLines": [
+            {
+              "left": 107.15625,
+              "top": 717.84375,
+              "right": 282.828125,
+              "bottom": 731.84375,
+              "width": 175.671875,
+              "height": 14
+            }
+          ],
+          "widths": {
+            "footer": [
+              312,
+              312
+            ],
+            "hint": [
+              312,
+              312
+            ]
+          },
+          "camera": {
+            "level": "L12",
+            "focused": null,
+            "position": [
+              -0.007443361558831185,
+              2.5990135886090466,
+              15.594081531654286
+            ],
+            "target": [
+              -0.007443361558831185,
+              0,
+              0
+            ],
+            "distance": 15.809182472527027,
+            "renderedLevel": "L12"
+          },
+          "screenshot": "visual-L12-dna-ur-390x844.png"
+        },
+        {
+          "name": "L12-water-en-320x740",
+          "viewport": {
+            "width": 320,
+            "height": 740
+          },
+          "lang": "en",
+          "molecule": "water",
+          "noteText": "Every atom shown · H–O–H ≈ 104.5°",
+          "hintText": "DOUBLE-CLICK AN ATOM TO GO INSIDE",
+          "direction": "ltr",
+          "footer": {
+            "left": 32,
+            "top": 594.15625,
+            "right": 288,
+            "bottom": 629.84375,
+            "width": 256,
+            "height": 35.6875
+          },
+          "hint": {
+            "left": 32,
+            "top": 612.84375,
+            "right": 288,
+            "bottom": 629.84375,
+            "width": 256,
+            "height": 17
+          },
+          "dock": {
+            "left": 24,
+            "top": 670,
+            "right": 296,
+            "bottom": 724,
+            "width": 272,
+            "height": 54
+          },
+          "noteLines": [
+            {
+              "left": 68.015625,
+              "top": 595.15625,
+              "right": 251.96875,
+              "bottom": 610.15625,
+              "width": 183.953125,
+              "height": 15
+            }
+          ],
+          "hintLines": [
+            {
+              "left": 56.9375,
+              "top": 613.84375,
+              "right": 263.0625,
+              "bottom": 627.84375,
+              "width": 206.125,
+              "height": 14
+            }
+          ],
+          "widths": {
+            "footer": [
+              256,
+              256
+            ],
+            "hint": [
+              256,
+              256
+            ]
+          },
+          "camera": {
+            "level": "L12",
+            "focused": null,
+            "position": [
+              0,
+              1.5208972356373403,
+              9.125383413824046
+            ],
+            "target": [
+              0,
+              0,
+              0
+            ],
+            "distance": 9.25125671736896,
+            "renderedLevel": "L12"
+          },
+          "screenshot": "visual-L12-water-en-320x740.png"
+        },
+        {
+          "name": "L12-dna-en-320x740",
+          "viewport": {
+            "width": 320,
+            "height": 740
+          },
+          "lang": "en",
+          "molecule": "dna",
+          "noteText": "Deoxyadenosine monophosphate · hydrogens omitted",
+          "hintText": "DOUBLE-CLICK AN ATOM TO GO INSIDE",
+          "direction": "ltr",
+          "footer": {
+            "left": 32,
+            "top": 584.8125,
+            "right": 288,
+            "bottom": 639.1875,
+            "width": 256,
+            "height": 54.375
+          },
+          "hint": {
+            "left": 32,
+            "top": 622.1875,
+            "right": 288,
+            "bottom": 639.1875,
+            "width": 256,
+            "height": 17
+          },
+          "dock": {
+            "left": 24,
+            "top": 670,
+            "right": 296,
+            "bottom": 724,
+            "width": 272,
+            "height": 54
+          },
+          "noteLines": [
+            {
+              "left": 40.84375,
+              "top": 585.8125,
+              "right": 279.15625,
+              "bottom": 600.8125,
+              "width": 238.3125,
+              "height": 15
+            },
+            {
+              "left": 139.640625,
+              "top": 604.5,
+              "right": 180.34375,
+              "bottom": 619.5,
+              "width": 40.703125,
+              "height": 15
+            }
+          ],
+          "hintLines": [
+            {
+              "left": 56.9375,
+              "top": 623.1875,
+              "right": 263.0625,
+              "bottom": 637.1875,
+              "width": 206.125,
+              "height": 14
+            }
+          ],
+          "widths": {
+            "footer": [
+              256,
+              256
+            ],
+            "hint": [
+              256,
+              256
+            ]
+          },
+          "camera": {
+            "level": "L12",
+            "focused": null,
+            "position": [
+              -0.006865789238186704,
+              2.807510445385288,
+              16.845062672311737
+            ],
+            "target": [
+              -0.006865789238186704,
+              0,
+              0
+            ],
+            "distance": 17.077419340610504,
+            "renderedLevel": "L12"
+          },
+          "screenshot": "visual-L12-dna-en-320x740.png"
+        },
+        {
+          "name": "L12-water-ur-320x740",
+          "viewport": {
+            "width": 320,
+            "height": 740
+          },
+          "lang": "ur",
+          "molecule": "water",
+          "noteText": "تمام ایٹم دکھائے گئے ہیں · H–O–H ≈ 104.5°",
+          "hintText": "اندر جانے کے لیے ایٹم پر دو بار کلک کریں",
+          "direction": "rtl",
+          "footer": {
+            "left": 32,
+            "top": 594.15625,
+            "right": 288,
+            "bottom": 629.84375,
+            "width": 256,
+            "height": 35.6875
+          },
+          "hint": {
+            "left": 32,
+            "top": 612.84375,
+            "right": 288,
+            "bottom": 629.84375,
+            "width": 256,
+            "height": 17
+          },
+          "dock": {
+            "left": 24,
+            "top": 670,
+            "right": 296,
+            "bottom": 724,
+            "width": 272,
+            "height": 54
+          },
+          "noteLines": [
+            {
+              "left": 62.203125,
+              "top": 595.15625,
+              "right": 142.6875,
+              "bottom": 610.15625,
+              "width": 80.484375,
+              "height": 15
+            },
+            {
+              "left": 142.6875,
+              "top": 595.15625,
+              "right": 257.796875,
+              "bottom": 610.15625,
+              "width": 115.109375,
+              "height": 15
+            }
+          ],
+          "hintLines": [
+            {
+              "left": 72.15625,
+              "top": 613.84375,
+              "right": 247.828125,
+              "bottom": 627.84375,
+              "width": 175.671875,
+              "height": 14
+            }
+          ],
+          "widths": {
+            "footer": [
+              256,
+              256
+            ],
+            "hint": [
+              256,
+              256
+            ]
+          },
+          "camera": {
+            "level": "L12",
+            "focused": null,
+            "position": [
+              0,
+              1.5208972356373403,
+              9.125383413824046
+            ],
+            "target": [
+              0,
+              0,
+              0
+            ],
+            "distance": 9.25125671736896,
+            "renderedLevel": "L12"
+          },
+          "screenshot": "visual-L12-water-ur-320x740.png"
+        },
+        {
+          "name": "L12-dna-ur-320x740",
+          "viewport": {
+            "width": 320,
+            "height": 740
+          },
+          "lang": "ur",
+          "molecule": "dna",
+          "noteText": "ڈی آکسی اڈینوسین مونو فاسفیٹ · ہائیڈروجن نہیں دکھائے گئے",
+          "hintText": "اندر جانے کے لیے ایٹم پر دو بار کلک کریں",
+          "direction": "rtl",
+          "footer": {
+            "left": 32,
+            "top": 584.8125,
+            "right": 288,
+            "bottom": 639.1875,
+            "width": 256,
+            "height": 54.375
+          },
+          "hint": {
+            "left": 32,
+            "top": 622.1875,
+            "right": 288,
+            "bottom": 639.1875,
+            "width": 256,
+            "height": 17
+          },
+          "dock": {
+            "left": 24,
+            "top": 670,
+            "right": 296,
+            "bottom": 724,
+            "width": 272,
+            "height": 54
+          },
+          "noteLines": [
+            {
+              "left": 38.4375,
+              "top": 585.8125,
+              "right": 281.5625,
+              "bottom": 600.8125,
+              "width": 243.125,
+              "height": 15
+            },
+            {
+              "left": 151.5,
+              "top": 604.5,
+              "right": 168.5,
+              "bottom": 619.5,
+              "width": 17,
+              "height": 15
+            }
+          ],
+          "hintLines": [
+            {
+              "left": 72.15625,
+              "top": 623.1875,
+              "right": 247.828125,
+              "bottom": 637.1875,
+              "width": 175.671875,
+              "height": 14
+            }
+          ],
+          "widths": {
+            "footer": [
+              256,
+              256
+            ],
+            "hint": [
+              256,
+              256
+            ]
+          },
+          "camera": {
+            "level": "L12",
+            "focused": null,
+            "position": [
+              -0.006865789238186704,
+              2.807510445385288,
+              16.845062672311737
+            ],
+            "target": [
+              -0.006865789238186704,
+              0,
+              0
+            ],
+            "distance": 17.077419340610504,
+            "renderedLevel": "L12"
+          },
+          "screenshot": "visual-L12-dna-ur-320x740.png"
+        },
+        {
+          "name": "L12-water-en-740x390",
+          "viewport": {
+            "width": 740,
+            "height": 390
+          },
+          "lang": "en",
+          "molecule": "water",
+          "noteText": "Every atom shown · H–O–H ≈ 104.5°",
+          "hintText": "DOUBLE-CLICK AN ATOM TO GO INSIDE",
+          "direction": "ltr",
+          "footer": {
+            "left": 110,
+            "top": 244.15625,
+            "right": 630,
+            "bottom": 279.84375,
+            "width": 520,
+            "height": 35.6875
+          },
+          "hint": {
+            "left": 110,
+            "top": 262.84375,
+            "right": 630,
+            "bottom": 279.84375,
+            "width": 520,
+            "height": 17
+          },
+          "dock": {
+            "left": 227.5,
+            "top": 312,
+            "right": 512.5,
+            "bottom": 366,
+            "width": 285,
+            "height": 54
+          },
+          "noteLines": [
+            {
+              "left": 278.015625,
+              "top": 245.15625,
+              "right": 461.96875,
+              "bottom": 260.15625,
+              "width": 183.953125,
+              "height": 15
+            }
+          ],
+          "hintLines": [
+            {
+              "left": 266.9375,
+              "top": 263.84375,
+              "right": 473.0625,
+              "bottom": 277.84375,
+              "width": 206.125,
+              "height": 14
+            }
+          ],
+          "widths": {
+            "footer": [
+              520,
+              520
+            ],
+            "hint": [
+              520,
+              520
+            ]
+          },
+          "camera": {
+            "level": "L12",
+            "focused": null,
+            "position": [
+              0,
+              1.3112945793787443,
+              8.905594698884205
+            ],
+            "target": [
+              0,
+              -0.16829630636947057,
+              0.028049384394911763
+            ],
+            "distance": 9,
+            "renderedLevel": "L12"
+          },
+          "screenshot": "visual-L12-water-en-740x390.png"
+        },
+        {
+          "name": "L12-dna-en-740x390",
+          "viewport": {
+            "width": 740,
+            "height": 390
+          },
+          "lang": "en",
+          "molecule": "dna",
+          "noteText": "Deoxyadenosine monophosphate · hydrogens omitted",
+          "hintText": "DOUBLE-CLICK AN ATOM TO GO INSIDE",
+          "direction": "ltr",
+          "footer": {
+            "left": 110,
+            "top": 244.15625,
+            "right": 630,
+            "bottom": 279.84375,
+            "width": 520,
+            "height": 35.6875
+          },
+          "hint": {
+            "left": 110,
+            "top": 262.84375,
+            "right": 630,
+            "bottom": 279.84375,
+            "width": 520,
+            "height": 17
+          },
+          "dock": {
+            "left": 227.5,
+            "top": 312,
+            "right": 512.5,
+            "bottom": 366,
+            "width": 285,
+            "height": 54
+          },
+          "noteLines": [
+            {
+              "left": 229.0625,
+              "top": 245.15625,
+              "right": 510.921875,
+              "bottom": 260.15625,
+              "width": 281.859375,
+              "height": 15
+            }
+          ],
+          "hintLines": [
+            {
+              "left": 266.9375,
+              "top": 263.84375,
+              "right": 473.0625,
+              "bottom": 277.84375,
+              "width": 206.125,
+              "height": 14
+            }
+          ],
+          "widths": {
+            "footer": [
+              520,
+              520
+            ],
+            "hint": [
+              520,
+              520
+            ]
+          },
+          "camera": {
+            "level": "L12",
+            "focused": null,
+            "position": [
+              0,
+              0.6982949711850781,
+              11.131977842697903
+            ],
+            "target": [
+              0,
+              -1.1257634619871506,
+              0.1876272436645251
+            ],
+            "distance": 11.095314290374517,
+            "renderedLevel": "L12"
+          },
+          "screenshot": "visual-L12-dna-en-740x390.png"
+        },
+        {
+          "name": "L12-water-ur-740x390",
+          "viewport": {
+            "width": 740,
+            "height": 390
+          },
+          "lang": "ur",
+          "molecule": "water",
+          "noteText": "تمام ایٹم دکھائے گئے ہیں · H–O–H ≈ 104.5°",
+          "hintText": "اندر جانے کے لیے ایٹم پر دو بار کلک کریں",
+          "direction": "rtl",
+          "footer": {
+            "left": 110,
+            "top": 244.15625,
+            "right": 630,
+            "bottom": 279.84375,
+            "width": 520,
+            "height": 35.6875
+          },
+          "hint": {
+            "left": 110,
+            "top": 262.84375,
+            "right": 630,
+            "bottom": 279.84375,
+            "width": 520,
+            "height": 17
+          },
+          "dock": {
+            "left": 227.5,
+            "top": 312,
+            "right": 512.5,
+            "bottom": 366,
+            "width": 285,
+            "height": 54
+          },
+          "noteLines": [
+            {
+              "left": 272.203125,
+              "top": 245.15625,
+              "right": 352.6875,
+              "bottom": 260.15625,
+              "width": 80.484375,
+              "height": 15
+            },
+            {
+              "left": 352.6875,
+              "top": 245.15625,
+              "right": 467.796875,
+              "bottom": 260.15625,
+              "width": 115.109375,
+              "height": 15
+            }
+          ],
+          "hintLines": [
+            {
+              "left": 282.15625,
+              "top": 263.84375,
+              "right": 457.828125,
+              "bottom": 277.84375,
+              "width": 175.671875,
+              "height": 14
+            }
+          ],
+          "widths": {
+            "footer": [
+              520,
+              520
+            ],
+            "hint": [
+              520,
+              520
+            ]
+          },
+          "camera": {
+            "level": "L12",
+            "focused": null,
+            "position": [
+              0,
+              1.3112945793787443,
+              8.905594698884205
+            ],
+            "target": [
+              0,
+              -0.16829630636947057,
+              0.028049384394911763
+            ],
+            "distance": 9,
+            "renderedLevel": "L12"
+          },
+          "screenshot": "visual-L12-water-ur-740x390.png"
+        },
+        {
+          "name": "L12-dna-ur-740x390",
+          "viewport": {
+            "width": 740,
+            "height": 390
+          },
+          "lang": "ur",
+          "molecule": "dna",
+          "noteText": "ڈی آکسی اڈینوسین مونو فاسفیٹ · ہائیڈروجن نہیں دکھائے گئے",
+          "hintText": "اندر جانے کے لیے ایٹم پر دو بار کلک کریں",
+          "direction": "rtl",
+          "footer": {
+            "left": 110,
+            "top": 244.15625,
+            "right": 630,
+            "bottom": 279.84375,
+            "width": 520,
+            "height": 35.6875
+          },
+          "hint": {
+            "left": 110,
+            "top": 262.84375,
+            "right": 630,
+            "bottom": 279.84375,
+            "width": 520,
+            "height": 17
+          },
+          "dock": {
+            "left": 227.5,
+            "top": 312,
+            "right": 512.5,
+            "bottom": 366,
+            "width": 285,
+            "height": 54
+          },
+          "noteLines": [
+            {
+              "left": 238.5,
+              "top": 245.15625,
+              "right": 501.484375,
+              "bottom": 260.15625,
+              "width": 262.984375,
+              "height": 15
+            }
+          ],
+          "hintLines": [
+            {
+              "left": 282.15625,
+              "top": 263.84375,
+              "right": 457.828125,
+              "bottom": 277.84375,
+              "width": 175.671875,
+              "height": 14
+            }
+          ],
+          "widths": {
+            "footer": [
+              520,
+              520
+            ],
+            "hint": [
+              520,
+              520
+            ]
+          },
+          "camera": {
+            "level": "L12",
+            "focused": null,
+            "position": [
+              0,
+              0.6982949711850781,
+              11.131977842697903
+            ],
+            "target": [
+              0,
+              -1.1257634619871506,
+              0.1876272436645251
+            ],
+            "distance": 11.095314290374517,
+            "renderedLevel": "L12"
+          },
+          "screenshot": "visual-L12-dna-ur-740x390.png"
+        }
+      ],
+      "l14": [
+        {
+          "name": "L14-O-default",
+          "element": "O",
+          "glyphs": [
+            {
+              "text": "n",
+              "type": "neutron",
+              "visible": true,
+              "rect": {
+                "left": 596.0859375,
+                "top": 394,
+                "right": 603.9140625,
+                "bottom": 409,
+                "width": 7.828125,
+                "height": 15
+              },
+              "center": {
+                "x": 600,
+                "y": 401.5
+              },
+              "pickedNode": "L14.neutron",
+              "pickedSurface": true
+            },
+            {
+              "text": "+",
+              "type": "proton",
+              "visible": true,
+              "rect": {
+                "left": 544.0418701171875,
+                "top": 445.3359375,
+                "right": 551.8699951171875,
+                "bottom": 460.3359375,
+                "width": 7.828125,
+                "height": 15
+              },
+              "center": {
+                "x": 547.9559326171875,
+                "y": 452.8359375
+              },
+              "pickedNode": "L14.proton",
+              "pickedSurface": true
+            },
+            {
+              "text": "n",
+              "type": "neutron",
+              "visible": false,
+              "rect": {
+                "left": 546.5140991210938,
+                "top": 385.8504333496094,
+                "right": 554.3422241210938,
+                "bottom": 400.8504333496094,
+                "width": 7.828125,
+                "height": 15
+              },
+              "center": {
+                "x": 550.4281616210938,
+                "y": 393.3504333496094
+              },
+              "pickedNode": null,
+              "pickedSurface": false
+            },
+            {
+              "text": "+",
+              "type": "proton",
+              "visible": true,
+              "rect": {
+                "left": 540.1354370117188,
+                "top": 403.1982116699219,
+                "right": 547.9635620117188,
+                "bottom": 418.1982116699219,
+                "width": 7.828125,
+                "height": 15
+              },
+              "center": {
+                "x": 544.0494995117188,
+                "y": 410.6982116699219
+              },
+              "pickedNode": "L14.proton",
+              "pickedSurface": true
+            },
+            {
+              "text": "n",
+              "type": "neutron",
+              "visible": true,
+              "rect": {
+                "left": 542.9825439453125,
+                "top": 341.619140625,
+                "right": 550.8106689453125,
+                "bottom": 356.619140625,
+                "width": 7.828125,
+                "height": 15
+              },
+              "center": {
+                "x": 546.8966064453125,
+                "y": 349.119140625
+              },
+              "pickedNode": "L14.neutron",
+              "pickedSurface": true
+            },
+            {
+              "text": "+",
+              "type": "proton",
+              "visible": false,
+              "rect": {
+                "left": 596.0859375,
+                "top": 434.3642883300781,
+                "right": 603.9140625,
+                "bottom": 449.3642883300781,
+                "width": 7.828125,
+                "height": 15
+              },
+              "center": {
+                "x": 600,
+                "y": 441.8642883300781
+              },
+              "pickedNode": null,
+              "pickedSurface": false
+            },
+            {
+              "text": "n",
+              "type": "neutron",
+              "visible": true,
+              "rect": {
+                "left": 596.0859375,
+                "top": 457.704345703125,
+                "right": 603.9140625,
+                "bottom": 472.704345703125,
+                "width": 7.828125,
+                "height": 15
+              },
+              "center": {
+                "x": 600,
+                "y": 465.204345703125
+              },
+              "pickedNode": "L14.neutron",
+              "pickedSurface": true
+            },
+            {
+              "text": "+",
+              "type": "proton",
+              "visible": false,
+              "rect": {
+                "left": 596.0859375,
+                "top": 336.40594482421875,
+                "right": 603.9140625,
+                "bottom": 351.40594482421875,
+                "width": 7.828125,
+                "height": 15
+              },
+              "center": {
+                "x": 600,
+                "y": 343.90594482421875
+              },
+              "pickedNode": null,
+              "pickedSurface": false
+            },
+            {
+              "text": "n",
+              "type": "neutron",
+              "visible": true,
+              "rect": {
+                "left": 596.0859375,
+                "top": 347.5104675292969,
+                "right": 603.9140625,
+                "bottom": 362.5104675292969,
+                "width": 7.828125,
+                "height": 15
+              },
+              "center": {
+                "x": 600,
+                "y": 355.0104675292969
+              },
+              "pickedNode": "L14.neutron",
+              "pickedSurface": true
+            },
+            {
+              "text": "+",
+              "type": "proton",
+              "visible": true,
+              "rect": {
+                "left": 648.1300048828125,
+                "top": 445.3359375,
+                "right": 655.9581298828125,
+                "bottom": 460.3359375,
+                "width": 7.828125,
+                "height": 15
+              },
+              "center": {
+                "x": 652.0440673828125,
+                "y": 452.8359375
+              },
+              "pickedNode": "L14.proton",
+              "pickedSurface": true
+            },
+            {
+              "text": "n",
+              "type": "neutron",
+              "visible": false,
+              "rect": {
+                "left": 645.6577758789062,
+                "top": 385.8504333496094,
+                "right": 653.4859008789062,
+                "bottom": 400.8504333496094,
+                "width": 7.828125,
+                "height": 15
+              },
+              "center": {
+                "x": 649.5718383789062,
+                "y": 393.3504333496094
+              },
+              "pickedNode": null,
+              "pickedSurface": false
+            },
+            {
+              "text": "+",
+              "type": "proton",
+              "visible": true,
+              "rect": {
+                "left": 652.0364379882812,
+                "top": 403.1982116699219,
+                "right": 659.8645629882812,
+                "bottom": 418.1982116699219,
+                "width": 7.828125,
+                "height": 15
+              },
+              "center": {
+                "x": 655.9505004882812,
+                "y": 410.6982116699219
+              },
+              "pickedNode": "L14.proton",
+              "pickedSurface": true
+            },
+            {
+              "text": "n",
+              "type": "neutron",
+              "visible": true,
+              "rect": {
+                "left": 649.1893310546875,
+                "top": 341.619140625,
+                "right": 657.0174560546875,
+                "bottom": 356.619140625,
+                "width": 7.828125,
+                "height": 15
+              },
+              "center": {
+                "x": 653.1033935546875,
+                "y": 349.119140625
+              },
+              "pickedNode": "L14.neutron",
+              "pickedSurface": true
+            },
+            {
+              "text": "+",
+              "type": "proton",
+              "visible": true,
+              "rect": {
+                "left": 490.9491882324219,
+                "top": 394,
+                "right": 498.7773132324219,
+                "bottom": 409,
+                "width": 7.828125,
+                "height": 15
+              },
+              "center": {
+                "x": 494.8632507324219,
+                "y": 401.5
+              },
+              "pickedNode": "L14.proton",
+              "pickedSurface": true
+            },
+            {
+              "text": "n",
+              "type": "neutron",
+              "visible": false,
+              "rect": {
+                "left": 596.0859375,
+                "top": 495.65789794921875,
+                "right": 603.9140625,
+                "bottom": 510.65789794921875,
+                "width": 7.828125,
+                "height": 15
+              },
+              "center": {
+                "x": 600,
+                "y": 503.15789794921875
+              },
+              "pickedNode": null,
+              "pickedSurface": false
+            },
+            {
+              "text": "+",
+              "type": "proton",
+              "visible": false,
+              "rect": {
+                "left": 596.0859375,
+                "top": 378.57989501953125,
+                "right": 603.9140625,
+                "bottom": 393.57989501953125,
+                "width": 7.828125,
+                "height": 15
+              },
+              "center": {
+                "x": 600,
+                "y": 386.07989501953125
+              },
+              "pickedNode": null,
+              "pickedSurface": false
+            }
+          ],
+          "total": 16,
+          "visible": 10,
+          "camera": {
+            "level": "L14",
+            "focused": null,
+            "position": [
+              0,
+              1.479590885748215,
+              8.877545314489293
+            ],
+            "target": [
+              0,
+              0,
+              0
+            ],
+            "distance": 9,
+            "renderedLevel": "L14"
+          },
+          "screenshot": "visual-L14-O-default.png"
+        },
+        {
+          "name": "L14-O-side",
+          "element": "O",
+          "glyphs": [
+            {
+              "text": "n",
+              "type": "neutron",
+              "visible": false,
+              "rect": {
+                "left": 596.0859375,
+                "top": 394,
+                "right": 603.9140625,
+                "bottom": 409,
+                "width": 7.828125,
+                "height": 15
+              },
+              "center": {
+                "x": 600,
+                "y": 401.5
+              },
+              "pickedNode": null,
+              "pickedSurface": false
+            },
+            {
+              "text": "+",
+              "type": "proton",
+              "visible": false,
+              "rect": {
+                "left": 579.451416015625,
+                "top": 434.9742126464844,
+                "right": 587.279541015625,
+                "bottom": 449.9742126464844,
+                "width": 7.828125,
+                "height": 15
+              },
+              "center": {
+                "x": 583.365478515625,
+                "y": 442.4742126464844
+              },
+              "pickedNode": null,
+              "pickedSurface": false
+            },
+            {
+              "text": "n",
+              "type": "neutron",
+              "visible": false,
+              "rect": {
+                "left": 625.5416870117188,
+                "top": 383.7405700683594,
+                "right": 633.3698120117188,
+                "bottom": 398.7405700683594,
+                "width": 7.828125,
+                "height": 15
+              },
+              "center": {
+                "x": 629.4557495117188,
+                "y": 391.2405700683594
+              },
+              "pickedNode": null,
+              "pickedSurface": false
+            },
+            {
+              "text": "+",
+              "type": "proton",
+              "visible": false,
+              "rect": {
+                "left": 531.22265625,
+                "top": 388.966796875,
+                "right": 539.05078125,
+                "bottom": 403.966796875,
+                "width": 7.828125,
+                "height": 15
+              },
+              "center": {
+                "x": 535.13671875,
+                "y": 396.466796875
+              },
+              "pickedNode": null,
+              "pickedSurface": false
+            },
+            {
+              "text": "n",
+              "type": "neutron",
+              "visible": false,
+              "rect": {
+                "left": 579.1312255859375,
+                "top": 336.6954040527344,
+                "right": 586.9593505859375,
+                "bottom": 351.6954040527344,
+                "width": 7.828125,
+                "height": 15
+              },
+              "center": {
+                "x": 583.0452880859375,
+                "y": 344.1954040527344
+              },
+              "pickedNode": null,
+              "pickedSurface": false
+            },
+            {
+              "text": "+",
+              "type": "proton",
+              "visible": false,
+              "rect": {
+                "left": 644.1036987304688,
+                "top": 441.4876708984375,
+                "right": 651.9318237304688,
+                "bottom": 456.4876708984375,
+                "width": 7.828125,
+                "height": 15
+              },
+              "center": {
+                "x": 648.0177612304688,
+                "y": 448.9876708984375
+              },
+              "pickedNode": null,
+              "pickedSurface": false
+            },
+            {
+              "text": "n",
+              "type": "neutron",
+              "visible": true,
+              "rect": {
+                "left": 546.0877075195312,
+                "top": 449.3428955078125,
+                "right": 553.9158325195312,
+                "bottom": 464.3428955078125,
+                "width": 7.828125,
+                "height": 15
+              },
+              "center": {
+                "x": 550.0017700195312,
+                "y": 456.8428955078125
+              },
+              "pickedNode": "L14.neutron",
+              "pickedSurface": true
+            },
+            {
+              "text": "+",
+              "type": "proton",
+              "visible": false,
+              "rect": {
+                "left": 645.0613403320312,
+                "top": 339.7892761230469,
+                "right": 652.8894653320312,
+                "bottom": 354.7892761230469,
+                "width": 7.828125,
+                "height": 15
+              },
+              "center": {
+                "x": 648.9754028320312,
+                "y": 347.2892761230469
+              },
+              "pickedNode": null,
+              "pickedSurface": false
+            },
+            {
+              "text": "n",
+              "type": "neutron",
+              "visible": true,
+              "rect": {
+                "left": 545.048583984375,
+                "top": 343.52606201171875,
+                "right": 552.876708984375,
+                "bottom": 358.52606201171875,
+                "width": 7.828125,
+                "height": 15
+              },
+              "center": {
+                "x": 548.962646484375,
+                "y": 351.02606201171875
+              },
+              "pickedNode": "L14.neutron",
+              "pickedSurface": true
+            },
+            {
+              "text": "+",
+              "type": "proton",
+              "visible": true,
+              "rect": {
+                "left": 614.7064208984375,
+                "top": 456.9347229003906,
+                "right": 622.5345458984375,
+                "bottom": 471.9347229003906,
+                "width": 7.828125,
+                "height": 15
+              },
+              "center": {
+                "x": 618.6204833984375,
+                "y": 464.4347229003906
+              },
+              "pickedNode": "L14.proton",
+              "pickedSurface": true
+            },
+            {
+              "text": "n",
+              "type": "neutron",
+              "visible": true,
+              "rect": {
+                "left": 665.8621826171875,
+                "top": 399.4144287109375,
+                "right": 673.6903076171875,
+                "bottom": 414.4144287109375,
+                "width": 7.828125,
+                "height": 15
+              },
+              "center": {
+                "x": 669.7762451171875,
+                "y": 406.9144287109375
+              },
+              "pickedNode": "L14.neutron",
+              "pickedSurface": true
+            },
+            {
+              "text": "+",
+              "type": "proton",
+              "visible": true,
+              "rect": {
+                "left": 561.6942138671875,
+                "top": 405.9786071777344,
+                "right": 569.5223388671875,
+                "bottom": 420.9786071777344,
+                "width": 7.828125,
+                "height": 15
+              },
+              "center": {
+                "x": 565.6082763671875,
+                "y": 413.4786071777344
+              },
+              "pickedNode": "L14.proton",
+              "pickedSurface": true
+            },
+            {
+              "text": "n",
+              "type": "neutron",
+              "visible": true,
+              "rect": {
+                "left": 615.1085205078125,
+                "top": 347.1434020996094,
+                "right": 622.9366455078125,
+                "bottom": 362.1434020996094,
+                "width": 7.828125,
+                "height": 15
+              },
+              "center": {
+                "x": 619.0225830078125,
+                "y": 354.6434020996094
+              },
+              "pickedNode": "L14.neutron",
+              "pickedSurface": true
+            },
+            {
+              "text": "+",
+              "type": "proton",
+              "visible": false,
+              "rect": {
+                "left": 564.215576171875,
+                "top": 379.3928527832031,
+                "right": 572.043701171875,
+                "bottom": 394.3928527832031,
+                "width": 7.828125,
+                "height": 15
+              },
+              "center": {
+                "x": 568.129638671875,
+                "y": 386.8928527832031
+              },
+              "pickedNode": null,
+              "pickedSurface": false
+            },
+            {
+              "text": "n",
+              "type": "neutron",
+              "visible": true,
+              "rect": {
+                "left": 596.0859375,
+                "top": 495.65789794921875,
+                "right": 603.9140625,
+                "bottom": 510.65789794921875,
+                "width": 7.828125,
+                "height": 15
+              },
+              "center": {
+                "x": 600,
+                "y": 503.15789794921875
+              },
+              "pickedNode": "L14.neutron",
+              "pickedSurface": true
+            },
+            {
+              "text": "+",
+              "type": "proton",
+              "visible": false,
+              "rect": {
+                "left": 691.1679077148438,
+                "top": 388.3931579589844,
+                "right": 698.9960327148438,
+                "bottom": 403.3931579589844,
+                "width": 7.828125,
+                "height": 15
+              },
+              "center": {
+                "x": 695.0819702148438,
+                "y": 395.8931579589844
+              },
+              "pickedNode": null,
+              "pickedSurface": false
+            }
+          ],
+          "total": 16,
+          "visible": 7,
+          "camera": {
+            "level": "L14",
+            "focused": null,
+            "position": [
+              8.356250894556775,
+              1.479590885748215,
+              2.9973124291654853
+            ],
+            "target": [
+              0,
+              0,
+              0
+            ],
+            "distance": 9,
+            "renderedLevel": "L14"
+          },
+          "screenshot": "visual-L14-O-side.png"
+        },
+        {
+          "name": "L14-Fe-default",
+          "element": "Fe",
+          "glyphs": [
+            {
+              "text": "n",
+              "type": "neutron",
+              "visible": true,
+              "rect": {
+                "left": 703.3847045898438,
+                "top": 288.1611328125,
+                "right": 711.2128295898438,
+                "bottom": 303.1611328125,
+                "width": 7.828125,
+                "height": 15
+              },
+              "center": {
+                "x": 707.2987670898438,
+                "y": 295.6611328125
+              },
+              "pickedNode": "L14.neutron",
+              "pickedSurface": true
+            },
+            {
+              "text": "+",
+              "type": "proton",
+              "visible": false,
+              "rect": {
+                "left": 545.059814453125,
+                "top": 544.99560546875,
+                "right": 552.887939453125,
+                "bottom": 559.99560546875,
+                "width": 7.828125,
+                "height": 15
+              },
+              "center": {
+                "x": 548.973876953125,
+                "y": 552.49560546875
+              },
+              "pickedNode": null,
+              "pickedSurface": false
+            }
+          ],
+          "total": 2,
+          "visible": 1,
+          "camera": {
+            "level": "L14",
+            "focused": null,
+            "position": [
+              0,
+              1.479590885748215,
+              8.877545314489293
+            ],
+            "target": [
+              0,
+              0,
+              0
+            ],
+            "distance": 9,
+            "renderedLevel": "L14"
+          },
+          "screenshot": "visual-L14-Fe-default.png"
+        },
+        {
+          "name": "L14-Fe-side",
+          "element": "Fe",
+          "glyphs": [
+            {
+              "text": "n",
+              "type": "neutron",
+              "visible": true,
+              "rect": {
+                "left": 632.2241821289062,
+                "top": 293.1194152832031,
+                "right": 640.0523071289062,
+                "bottom": 308.1194152832031,
+                "width": 7.828125,
+                "height": 15
+              },
+              "center": {
+                "x": 636.1382446289062,
+                "y": 300.6194152832031
+              },
+              "pickedNode": "L14.neutron",
+              "pickedSurface": true
+            },
+            {
+              "text": "+",
+              "type": "proton",
+              "visible": false,
+              "rect": {
+                "left": 581.7293090820312,
+                "top": 529.3999633789062,
+                "right": 589.5574340820312,
+                "bottom": 544.3999633789062,
+                "width": 7.828125,
+                "height": 15
+              },
+              "center": {
+                "x": 585.6433715820312,
+                "y": 536.8999633789062
+              },
+              "pickedNode": null,
+              "pickedSurface": false
+            }
+          ],
+          "total": 2,
+          "visible": 1,
+          "camera": {
+            "level": "L14",
+            "focused": null,
+            "position": [
+              8.476633225356345,
+              1.4795908857482145,
+              2.6377073328168312
+            ],
+            "target": [
+              0,
+              0,
+              0
+            ],
+            "distance": 9,
+            "renderedLevel": "L14"
+          },
+          "screenshot": "visual-L14-Fe-side.png"
+        }
+      ],
+      "failures": [],
+      "pageErrors": [],
+      "l12Navigation": {
+        "passed": true,
+        "selectedDna": {
+          "level": "L12",
+          "focused": null,
+          "position": [
+            -0.006865789238186704,
+            2.807510445385288,
+            16.845062672311737
+          ],
+          "target": [
+            -0.006865789238186704,
+            0,
+            0
+          ],
+          "distance": 17.077419340610504,
+          "renderedLevel": "L12"
+        },
+        "selectedWater": {
+          "level": "L12",
+          "focused": null,
+          "position": [
+            0,
+            1.5208972356373403,
+            9.125383413824046
+          ],
+          "target": [
+            0,
+            0,
+            0
+          ],
+          "distance": 9.25125671736896,
+          "renderedLevel": "L12"
+        },
+        "preserved": {
+          "distance": 5,
+          "target": [
+            0.5,
+            0.2,
+            0.1
+          ]
+        }
+      }
+    }
+  },
+  "additional_browser": {
+    "model_smoke": {
+      "passed": true,
+      "views": [
+        "L03/1200x800",
+        "L05/1200x800",
+        "L06/1200x800",
+        "L07/1200x800",
+        "L11/1200x800",
+        "L12/1200x800",
+        "L14/1200x800",
+        "L12/dna/390x844",
+        "L11/390x844"
+      ],
+      "errors": []
+    },
+    "material_overviews": {
+      "passed": true,
+      "materials": [
+        "plant/390x844",
+        "animal/390x844",
+        "water/390x844",
+        "air/390x844",
+        "mineral/390x844",
+        "cellulose/390x844",
+        "protein/390x844",
+        "dna/390x844",
+        "lipid/390x844",
+        "sugar/390x844",
+        "pigment/390x844",
+        "plasma/390x844",
+        "plant/740x390",
+        "animal/740x390",
+        "water/740x390",
+        "air/740x390",
+        "mineral/740x390",
+        "cellulose/740x390",
+        "protein/740x390",
+        "dna/740x390",
+        "lipid/740x390",
+        "sugar/740x390",
+        "pigment/740x390",
+        "plasma/740x390"
+      ],
+      "views": [
+        "mesh-L11-plant-390x844.png",
+        "mesh-L11-animal-390x844.png",
+        "mesh-L11-lipid-390x844.png",
+        "mesh-L11-plant-740x390.png",
+        "mesh-L11-animal-740x390.png",
+        "mesh-L11-lipid-740x390.png"
+      ],
+      "errors": [],
+      "manualResize": true,
+      "resetUsesFit": true
+    },
+    "bilingual": {
+      "passed": true,
+      "runtime": "Actual shared T component and app store in an esbuild/React DOM fixture",
+      "bilingual_values": 777,
+      "urdu_values_corrected": 96,
+      "english_values_changed": 0,
+      "viewport_width": 320,
+      "long_board_answers_checked": 20,
+      "text_loss": 0,
+      "horizontal_overflow": 0,
+      "chemical_equations_in_correct_visual_order": 3,
+      "unmatched_opening_bracket_isolates": 0,
+      "english_bdi_elements": 0,
+      "runtime_errors": 0
+    }
+  },
+  "release_review": {
+    "source_and_dependency_review": "No unrelated source changes or release blocker found in independent read-only review",
+    "portable_launch_and_type_configuration": "Same as delivered 1.1.1 baseline",
+    "archive_policy": "Full source and docs; no dependencies, build directories, temporary logs, environment secrets or generated TypeScript cache"
+  },
+  "limits": [
+    "No physical Android/iPhone, Safari, hardware FPS, thermal or battery benchmark was performed.",
+    "Automatic detail recovery uses controlled performance traces; it is not a promised frame-rate increase.",
+    "Already-started JavaScript imports cannot be aborted; queued obsolete work is cancelled and started work completes into the shared cache.",
+    "Models are representative procedural teaching models, not atom-by-atom reconstructions of a real landscape.",
+    "Host persistence was regression-tested with the existing coordinator fixtures; no new live host-account or tutor integration test was performed."
+  ]
+}

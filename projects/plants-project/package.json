@@ -1,0 +1,47 @@
+{
+  "name": "life-zoom-deep-explorer",
+  "private": true,
+  "version": "1.2.0",
+  "scripts": {
+    "dev": "next dev",
+    "explore": "node scripts/start-local.mjs",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "verify": "node --import tsx scripts/verify-contract.ts",
+    "check": "npm run typecheck && npm run verify",
+    "verify:learning": "node --import tsx src/features/life-zoom/learning/selfcheck.ts",
+    "test:exploration": "node --import tsx scripts/test-exploration.ts",
+    "test:state": "node --import tsx scripts/test-state.ts",
+    "test:engine": "node --import tsx scripts/test-engine.ts",
+    "test:missions": "node --import tsx src/features/life-zoom/missions/selftest.ts",
+    "test:learning": "node --import tsx src/features/life-zoom/learning/tuning.selftest.ts",
+    "test:simulation": "node --import tsx src/features/life-zoom/simulation/selftest.ts",
+    "test:labs": "node --import tsx scripts/test-labs.ts",
+    "test:tuning": "npm run test:state && npm run test:engine && npm run test:exploration && npm run test:simulation && npm run test:missions && npm run test:learning",
+    "test:polish": "node --import tsx scripts/test-engine-polish.ts && node --import tsx scripts/test-module-search.ts && node --import tsx scripts/test-mesh-polish.ts && node --import tsx scripts/test-bilingual.ts"
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "dependencies": {
+    "@react-three/drei": "^10.0.0",
+    "@react-three/fiber": "^9.0.0",
+    "framer-motion": "^11.15.0",
+    "next": "^15.1.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "three": "^0.170.0",
+    "zustand": "^5.0.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.0.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@types/three": "^0.170.0",
+    "tailwindcss": "^4.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  }
+}

@@ -1,0 +1,16 @@
+[
+  {
+    "name": "scene-entries",
+    "exit_code": 1,
+    "timed_out": false,
+    "seconds": 65.333,
+    "log": "tune-scene-entries-before.log",
+    "args": [
+      "--built",
+      "--suite",
+      "scenes",
+      "--only",
+      "campaign:welcome,classroom:present,polish-look"
+    ]
+  }
+]

@@ -1,0 +1,1766 @@
+[
+  {
+    "vp": "desktop",
+    "current": "Observe / Spectrum: bands and wavelength",
+    "ok": true,
+    "name": "wavelength control updates selected band",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Spectrum: bands and wavelength",
+    "ok": true,
+    "name": "Observe / Spectrum: bands and wavelength: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Spectrum: bands and wavelength",
+    "ok": true,
+    "name": "Observe / Spectrum: bands and wavelength: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Spectrum: bands and wavelength",
+    "ok": true,
+    "name": "Observe / Spectrum: bands and wavelength: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Spectrum: bands and wavelength",
+    "ok": true,
+    "name": "Observe / Spectrum: bands and wavelength: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "Sun keeps its active preset state",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "Sun: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "Sun: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "Sun: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "Sun: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "Proxima Cen keeps its active preset state",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "Proxima Cen: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "Proxima Cen: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "Proxima Cen: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "Proxima Cen: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "Betelgeuse keeps its active preset state",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "Betelgeuse: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "Betelgeuse: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "Betelgeuse: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "Betelgeuse: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "Sirius A keeps its active preset state",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "Sirius A: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "Sirius A: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "Sirius A: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "Sirius A: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "Rigel keeps its active preset state",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "Rigel: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "Rigel: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "Rigel: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "Rigel: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "O star keeps its active preset state",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "O star: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "O star: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "O star: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "O star: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "blackbody star glow is a valid rendered CSS shadow",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "slider 2000..40000: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "slider -1..3.2: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "checkbox 1 toggles",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "Observe / Colour and heat: every stellar preset: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "Observe / Colour and heat: every stellar preset: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "Observe / Colour and heat: every stellar preset: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Colour and heat: every stellar preset",
+    "ok": true,
+    "name": "Observe / Colour and heat: every stellar preset: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Spectral lines: all sources and identification",
+    "ok": true,
+    "name": "slider 3.4471580313422194..4.623249290397901: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Spectral lines: all sources and identification",
+    "ok": true,
+    "name": "slider -0.01..0.06: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Spectral lines: all sources and identification",
+    "ok": true,
+    "name": "Star (dark lines): readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Spectral lines: all sources and identification",
+    "ok": true,
+    "name": "Star (dark lines): layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Spectral lines: all sources and identification",
+    "ok": true,
+    "name": "Star (dark lines): existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Spectral lines: all sources and identification",
+    "ok": true,
+    "name": "Star (dark lines): canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Spectral lines: all sources and identification",
+    "ok": true,
+    "name": "slider -0.01..0.06: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Spectral lines: all sources and identification",
+    "ok": true,
+    "name": "Glowing gas (bright lines): readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Spectral lines: all sources and identification",
+    "ok": true,
+    "name": "Glowing gas (bright lines): layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Spectral lines: all sources and identification",
+    "ok": true,
+    "name": "Glowing gas (bright lines): existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Spectral lines: all sources and identification",
+    "ok": true,
+    "name": "Glowing gas (bright lines): canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Spectral lines: all sources and identification",
+    "ok": true,
+    "name": "Hot solid (smooth): readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Spectral lines: all sources and identification",
+    "ok": true,
+    "name": "Hot solid (smooth): layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Spectral lines: all sources and identification",
+    "ok": true,
+    "name": "Hot solid (smooth): existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Spectral lines: all sources and identification",
+    "ok": true,
+    "name": "Hot solid (smooth): canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Spectral lines: all sources and identification",
+    "ok": true,
+    "name": "Observe / Spectral lines: all sources and identification: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Spectral lines: all sources and identification",
+    "ok": true,
+    "name": "Observe / Spectral lines: all sources and identification: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Spectral lines: all sources and identification",
+    "ok": true,
+    "name": "Observe / Spectral lines: all sources and identification: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Spectral lines: all sources and identification",
+    "ok": true,
+    "name": "Observe / Spectral lines: all sources and identification: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Redshift: Doppler, cosmic, Hubble",
+    "ok": true,
+    "name": "slider -30000..30000: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Redshift: Doppler, cosmic, Hubble",
+    "ok": true,
+    "name": "Doppler: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Redshift: Doppler, cosmic, Hubble",
+    "ok": true,
+    "name": "Doppler: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Redshift: Doppler, cosmic, Hubble",
+    "ok": true,
+    "name": "Doppler: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Redshift: Doppler, cosmic, Hubble",
+    "ok": true,
+    "name": "Doppler: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Redshift: Doppler, cosmic, Hubble",
+    "ok": true,
+    "name": "Doppler: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Redshift: Doppler, cosmic, Hubble",
+    "ok": true,
+    "name": "slider 0..1.0413926851582251: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Redshift: Doppler, cosmic, Hubble",
+    "ok": true,
+    "name": "slider 60..80: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Redshift: Doppler, cosmic, Hubble",
+    "ok": true,
+    "name": "Cosmic redshift: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Redshift: Doppler, cosmic, Hubble",
+    "ok": true,
+    "name": "Cosmic redshift: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Redshift: Doppler, cosmic, Hubble",
+    "ok": true,
+    "name": "Cosmic redshift: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Redshift: Doppler, cosmic, Hubble",
+    "ok": true,
+    "name": "Cosmic redshift: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Redshift: Doppler, cosmic, Hubble",
+    "ok": true,
+    "name": "slider 50..90: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Redshift: Doppler, cosmic, Hubble",
+    "ok": true,
+    "name": "Hubble's law: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Redshift: Doppler, cosmic, Hubble",
+    "ok": true,
+    "name": "Hubble's law: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Redshift: Doppler, cosmic, Hubble",
+    "ok": true,
+    "name": "Hubble's law: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Redshift: Doppler, cosmic, Hubble",
+    "ok": true,
+    "name": "Hubble's law: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Redshift: Doppler, cosmic, Hubble",
+    "ok": true,
+    "name": "z=10 preset lies inside the slider bounds",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Redshift: Doppler, cosmic, Hubble",
+    "ok": true,
+    "name": "Observe / Redshift: Doppler, cosmic, Hubble: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Redshift: Doppler, cosmic, Hubble",
+    "ok": true,
+    "name": "Observe / Redshift: Doppler, cosmic, Hubble: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Redshift: Doppler, cosmic, Hubble",
+    "ok": true,
+    "name": "Observe / Redshift: Doppler, cosmic, Hubble: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Redshift: Doppler, cosmic, Hubble",
+    "ok": true,
+    "name": "Observe / Redshift: Doppler, cosmic, Hubble: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "numeric field 1 accepts an edit",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "numeric field 2 accepts an edit",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "Parallax: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "Parallax: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "Parallax: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "Parallax: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "Parallax: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "numeric field 1 accepts an edit",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "numeric field 2 accepts an edit",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "RR Lyrae: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "RR Lyrae: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "RR Lyrae: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "RR Lyrae: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "RR Lyrae: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "numeric field 1 accepts an edit",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "numeric field 2 accepts an edit",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "numeric field 3 accepts an edit",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "Cepheids: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "Cepheids: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "Cepheids: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "Cepheids: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "Cepheids: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "numeric field 1 accepts an edit",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "numeric field 2 accepts an edit",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "TRGB: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "TRGB: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "TRGB: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "TRGB: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "TRGB: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "numeric field 1 accepts an edit",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "numeric field 2 accepts an edit",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "Type Ia SN: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "Type Ia SN: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "Type Ia SN: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "Type Ia SN: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "Type Ia SN: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "numeric field 1 accepts an edit",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "numeric field 2 accepts an edit",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "Redshift: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "Redshift: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "Redshift: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "Redshift: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "Redshift: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "zero Cepheid period has a clean invalid state",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "negative H0 cannot invent a distance",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "Observe / Distances: all six rungs and invalid inputs: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "Observe / Distances: all six rungs and invalid inputs: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "Observe / Distances: all six rungs and invalid inputs: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "Observe / Distances: all six rungs and invalid inputs: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Distances: all six rungs and invalid inputs",
+    "ok": true,
+    "name": "Observe / Distances: all six rungs and invalid inputs: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "slider 0.5..15: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "slider 1..60: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Transit: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Transit: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Transit: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Transit: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Transit: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "slider 0.01..10: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "slider 1..300: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Radial velocity: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Radial velocity: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Radial velocity: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Radial velocity: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Radial velocity: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "slider 0.5..20: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "slider 0.5..10: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "slider 2..100: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Astrometric wobble: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Astrometric wobble: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Astrometric wobble: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Astrometric wobble: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Astrometric wobble: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "slider 0.02..1.2: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "slider 5..60: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Microlensing: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Microlensing: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Microlensing: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Microlensing: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Microlensing: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "slider 0.05..2: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "slider -10..-3: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Direct imaging: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Direct imaging: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Direct imaging: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Direct imaging: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Direct imaging: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "slider 0.01..20: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "slider 0.1..3: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Pulsar timing: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Pulsar timing: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Pulsar timing: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Pulsar timing: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Pulsar timing: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "detective reveals method and advances",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "new detective round clears guess",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Observe / Exoplanets: six detection methods and detective: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Observe / Exoplanets: six detection methods and detective: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Observe / Exoplanets: six detection methods and detective: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Observe / Exoplanets: six detection methods and detective: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Exoplanets: six detection methods and detective",
+    "ok": true,
+    "name": "Observe / Exoplanets: six detection methods and detective: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Instruments: filters, cards, resolution and sound cleanup",
+    "ok": true,
+    "name": "disclosure: Hubble Space Telescope \u00b7 Low Earth orbit",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Instruments: filters, cards, resolution and sound cleanup",
+    "ok": true,
+    "name": "disclosure: James Webb Space Telescope \u00b7 Sun-Earth L2, 1.5 million km away",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Instruments: filters, cards, resolution and sound cleanup",
+    "ok": true,
+    "name": "disclosure: Keck I and II \u00b7 Mauna Kea, Hawaii",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Instruments: filters, cards, resolution and sound cleanup",
+    "ok": true,
+    "name": "disclosure: Extremely Large Telescope \u00b7 Cerro Armazones, Chile (under construction)",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Instruments: filters, cards, resolution and sound cleanup",
+    "ok": true,
+    "name": "disclosure: FAST \u00b7 Guizhou, China",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Instruments: filters, cards, resolution and sound cleanup",
+    "ok": true,
+    "name": "disclosure: ALMA \u00b7 Atacama Desert, Chile",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Instruments: filters, cards, resolution and sound cleanup",
+    "ok": true,
+    "name": "disclosure: Event Horizon Telescope \u00b7 Telescopes across Earth",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Instruments: filters, cards, resolution and sound cleanup",
+    "ok": true,
+    "name": "disclosure: Chandra X-ray Observatory \u00b7 High elliptical Earth orbit",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Instruments: filters, cards, resolution and sound cleanup",
+    "ok": true,
+    "name": "disclosure: GALEX (retired 2013) \u00b7 Low Earth orbit",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Instruments: filters, cards, resolution and sound cleanup",
+    "ok": true,
+    "name": "disclosure: IceCube \u00b7 South Pole",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Instruments: filters, cards, resolution and sound cleanup",
+    "ok": true,
+    "name": "disclosure: Super-Kamiokande \u00b7 Mozumi mine, Japan",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Instruments: filters, cards, resolution and sound cleanup",
+    "ok": true,
+    "name": "disclosure: Pierre Auger Observatory \u00b7 Pampa Amarilla, Argentina",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Instruments: filters, cards, resolution and sound cleanup",
+    "ok": true,
+    "name": "disclosure: LIGO, Virgo, KAGRA \u00b7 USA (Hanford, Livingston), Italy, Japan",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Instruments: filters, cards, resolution and sound cleanup",
+    "ok": true,
+    "name": "disclosure: LISA (planned) \u00b7 Three spacecraft in solar orbit, 2.5 million km apart",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Instruments: filters, cards, resolution and sound cleanup",
+    "ok": true,
+    "name": "disclosure: Spectrograph \u00b7 Behind almost every telescope",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Instruments: filters, cards, resolution and sound cleanup",
+    "ok": true,
+    "name": "disclosure: Adaptive optics \u00b7 Keck, VLT, Gemini, ELT",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Instruments: filters, cards, resolution and sound cleanup",
+    "ok": true,
+    "name": "slider -9..0: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Instruments: filters, cards, resolution and sound cleanup",
+    "ok": true,
+    "name": "slider -3..7.2: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Instruments: filters, cards, resolution and sound cleanup",
+    "ok": true,
+    "name": "slider -6..3.3: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Instruments: filters, cards, resolution and sound cleanup",
+    "ok": true,
+    "name": "slider 5..80: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Instruments: filters, cards, resolution and sound cleanup",
+    "ok": true,
+    "name": "slider 5..80: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Instruments: filters, cards, resolution and sound cleanup",
+    "ok": true,
+    "name": "chirp audio starts from its button",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Instruments: filters, cards, resolution and sound cleanup",
+    "ok": true,
+    "name": "chirp creates its own audio context",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Instruments: filters, cards, resolution and sound cleanup",
+    "ok": true,
+    "name": "leaving Instruments closes its chirp audio context",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Instruments: filters, cards, resolution and sound cleanup",
+    "ok": true,
+    "name": "Observe / Instruments: filters, cards, resolution and sound cleanup: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Instruments: filters, cards, resolution and sound cleanup",
+    "ok": true,
+    "name": "Observe / Instruments: filters, cards, resolution and sound cleanup: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Instruments: filters, cards, resolution and sound cleanup",
+    "ok": true,
+    "name": "Observe / Instruments: filters, cards, resolution and sound cleanup: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Instruments: filters, cards, resolution and sound cleanup",
+    "ok": true,
+    "name": "Observe / Instruments: filters, cards, resolution and sound cleanup: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Four missions and input/check controls",
+    "ok": true,
+    "name": "Identify the star: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Four missions and input/check controls",
+    "ok": true,
+    "name": "Identify the star: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Four missions and input/check controls",
+    "ok": true,
+    "name": "Identify the star: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Four missions and input/check controls",
+    "ok": true,
+    "name": "Identify the star: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Four missions and input/check controls",
+    "ok": true,
+    "name": "numeric field 1 accepts an edit",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Four missions and input/check controls",
+    "ok": true,
+    "name": "numeric field 2 accepts an edit",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Four missions and input/check controls",
+    "ok": true,
+    "name": "mission hint expands",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Four missions and input/check controls",
+    "ok": true,
+    "name": "Measure a Cepheid: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Four missions and input/check controls",
+    "ok": true,
+    "name": "Measure a Cepheid: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Four missions and input/check controls",
+    "ok": true,
+    "name": "Measure a Cepheid: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Four missions and input/check controls",
+    "ok": true,
+    "name": "Measure a Cepheid: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Four missions and input/check controls",
+    "ok": true,
+    "name": "slider 1.5..9: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Four missions and input/check controls",
+    "ok": true,
+    "name": "slider 0..9: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Four missions and input/check controls",
+    "ok": true,
+    "name": "slider 0.0003..0.016: keyboard min/max stay valid",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Four missions and input/check controls",
+    "ok": true,
+    "name": "Detect a transit: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Four missions and input/check controls",
+    "ok": true,
+    "name": "Detect a transit: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Four missions and input/check controls",
+    "ok": true,
+    "name": "Detect a transit: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Four missions and input/check controls",
+    "ok": true,
+    "name": "Detect a transit: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Four missions and input/check controls",
+    "ok": true,
+    "name": "numeric field 1 accepts an edit",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Four missions and input/check controls",
+    "ok": true,
+    "name": "numeric field 2 accepts an edit",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Four missions and input/check controls",
+    "ok": true,
+    "name": "mission hint expands",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Four missions and input/check controls",
+    "ok": true,
+    "name": "Weigh a star: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Four missions and input/check controls",
+    "ok": true,
+    "name": "Weigh a star: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Four missions and input/check controls",
+    "ok": true,
+    "name": "Weigh a star: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Four missions and input/check controls",
+    "ok": true,
+    "name": "Weigh a star: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Four missions and input/check controls",
+    "ok": true,
+    "name": "Observe / Four missions and input/check controls: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Four missions and input/check controls",
+    "ok": true,
+    "name": "Observe / Four missions and input/check controls: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Four missions and input/check controls",
+    "ok": true,
+    "name": "Observe / Four missions and input/check controls: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Four missions and input/check controls",
+    "ok": true,
+    "name": "Observe / Four missions and input/check controls: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Quick calculator toolkit",
+    "ok": true,
+    "name": "numeric field 1 accepts an edit",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Quick calculator toolkit",
+    "ok": true,
+    "name": "numeric field 2 accepts an edit",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Quick calculator toolkit",
+    "ok": true,
+    "name": "numeric field 3 accepts an edit",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Quick calculator toolkit",
+    "ok": true,
+    "name": "numeric field 4 accepts an edit",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Quick calculator toolkit",
+    "ok": true,
+    "name": "numeric field 5 accepts an edit",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Quick calculator toolkit",
+    "ok": true,
+    "name": "numeric field 6 accepts an edit",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Quick calculator toolkit",
+    "ok": true,
+    "name": "numeric field 7 accepts an edit",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Quick calculator toolkit",
+    "ok": true,
+    "name": "numeric field 8 accepts an edit",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Quick calculator toolkit",
+    "ok": true,
+    "name": "Observe / Quick calculator toolkit: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Quick calculator toolkit",
+    "ok": true,
+    "name": "Observe / Quick calculator toolkit: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "Observe / Quick calculator toolkit",
+    "ok": true,
+    "name": "Observe / Quick calculator toolkit: existing controls meet 44 px targets",
+    "detail": ""
+  }
+]

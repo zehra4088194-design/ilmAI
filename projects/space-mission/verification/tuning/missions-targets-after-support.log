@@ -1,0 +1,48 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> check:browser
+> node scripts/run-browser-checks.mjs --built --suite missions --only targets
+
+Checking production build: missions
+ok   [desktop] Deep shared range hit area 601.6 × 44.0 px
+ok   [desktop] Atlas Hide disclosure hit area 44.0 × 44.0 px
+ok   [desktop] Deep clear-spawn checkbox hit area 375.0 × 44.0 px
+ok   [desktop] Deep clear-spawn checkbox label padding toggles its native checkbox
+ok   [desktop] Craft timeline range hit area 1160.0 × 44.0 px
+ok   [desktop] Craft Now hit area 44.0 × 44.0 px
+ok   [desktop] Craft short filter chip hit area 44.0 × 44.0 px
+ok   [desktop] Launch shared range hit area 495.0 × 44.0 px
+ok   [desktop] Launch setup bucket checkbox hit area 998.0 × 44.0 px
+ok   [desktop] Launch setup bucket checkbox label padding toggles its native checkbox
+ok   [desktop] Launch Missions disclosure hit area 1024.0 × 44.0 px
+ok   [desktop] Workshop fairing checkbox hit area 101.5 × 44.0 px
+ok   [desktop] Workshop fairing checkbox label padding toggles its native checkbox
+ok   [desktop] Workshop bucket checkbox hit area 157.6 × 44.0 px
+ok   [desktop] Workshop bucket checkbox label padding toggles its native checkbox
+ok   [desktop] Launch mission Hint disclosure hit area 998.0 × 44.0 px
+ok   [desktop] Launch setup Hint disclosure hit area 998.0 × 44.0 px
+ok   [desktop] Launch short rate control hit area 44.0 × 44.0 px
+ok   [desktop] Journey model disclosure hit area 752.0 × 44.0 px
+ok   [desktop] No runtime or local-asset errors in the exercised modules
+ok   [mobile] Deep shared range hit area 157.8 × 44.0 px
+ok   [mobile] Atlas Hide disclosure hit area 44.0 × 44.0 px
+ok   [mobile] Deep clear-spawn checkbox hit area 365.0 × 44.0 px
+ok   [mobile] Deep clear-spawn checkbox label padding toggles its native checkbox
+ok   [mobile] Craft timeline range hit area 270.0 × 44.0 px
+ok   [mobile] Craft Now hit area 44.0 × 44.0 px
+ok   [mobile] Craft short filter chip hit area 44.0 × 44.0 px
+ok   [mobile] Launch shared range hit area 340.0 × 44.0 px
+ok   [mobile] Launch setup bucket checkbox hit area 340.0 × 44.0 px
+ok   [mobile] Launch setup bucket checkbox label padding toggles its native checkbox
+ok   [mobile] Launch Missions disclosure hit area 366.0 × 44.0 px
+ok   [mobile] Workshop fairing checkbox hit area 101.5 × 44.0 px
+ok   [mobile] Workshop fairing checkbox label padding toggles its native checkbox
+ok   [mobile] Workshop bucket checkbox hit area 157.6 × 44.0 px
+ok   [mobile] Workshop bucket checkbox label padding toggles its native checkbox
+ok   [mobile] Launch mission Hint disclosure hit area 340.0 × 44.0 px
+ok   [mobile] Launch setup Hint disclosure hit area 340.0 × 44.0 px
+ok   [mobile] Launch short rate control hit area 44.0 × 44.0 px
+ok   [mobile] Journey model disclosure hit area 358.0 × 44.0 px
+ok   [mobile] No runtime or local-asset errors in the exercised modules
+
+40 passed, 0 failed

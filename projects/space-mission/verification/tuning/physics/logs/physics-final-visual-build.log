@@ -1,0 +1,357 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> build
+> node scripts/with-app-env.mjs vite build && npm run db:migrate
+
+[nitro:vercel] ℹ Using nodejs24.x runtime.
+[nitro:vercel] ℹ Using web entry format.
+vite v8.3.4 building client environment for production...
+transforming...
+✓ 2199 modules transformed.
+rendering chunks...
+computing gzip size...
+.vercel/output/static/assets/styles-CAPEMlSJ.css             64.55 kB │ gzip:  11.81 kB
+.vercel/output/static/assets/registry-nU0VL0DK.js             0.04 kB │ gzip:   0.06 kB
+.vercel/output/static/assets/habitability-CVbILy8b.js         2.15 kB │ gzip:   1.14 kB
+.vercel/output/static/assets/sandbox-panel-BcbqvXNp.js        2.36 kB │ gzip:   1.12 kB
+.vercel/output/static/assets/join-C0NooxCu.js                 2.52 kB │ gzip:   1.15 kB
+.vercel/output/static/assets/physics-CJuY8eQC.js              2.77 kB │ gzip:   1.32 kB
+.vercel/output/static/assets/observe-panel-5H8o4Rd6.js        2.77 kB │ gzip:   1.12 kB
+.vercel/output/static/assets/use-canvas-CC2KmVYc.js           2.85 kB │ gzip:   1.41 kB
+.vercel/output/static/assets/ui-qI3_jgYk.js                   3.33 kB │ gzip:   1.13 kB
+.vercel/output/static/assets/ui-BoffQhgi.js                   7.59 kB │ gzip:   3.43 kB
+.vercel/output/static/assets/overlays-CaKO4rPL.js             8.48 kB │ gzip:   3.18 kB
+.vercel/output/static/assets/drake-panel-CGnL9JuB.js          9.02 kB │ gzip:   3.65 kB
+.vercel/output/static/assets/constants-C27kDZ-a.js            9.11 kB │ gzip:   3.93 kB
+.vercel/output/static/assets/formation-scene-C1jpor46.js      9.63 kB │ gzip:   4.29 kB
+.vercel/output/static/assets/missions-scene-BhTHSWTO.js       9.68 kB │ gzip:   4.18 kB
+.vercel/output/static/assets/atlas-scene-tEH5354N.js         11.17 kB │ gzip:   4.74 kB
+.vercel/output/static/assets/missions-S4Y89YMd.js            12.39 kB │ gzip:   5.50 kB
+.vercel/output/static/assets/systems-LJZW-PYI.js             12.79 kB │ gzip:   4.71 kB
+.vercel/output/static/assets/extreme-panel-BsAlfT98.js       13.62 kB │ gzip:   3.88 kB
+.vercel/output/static/assets/zoo-scene-CJ3GVH0G.js           13.73 kB │ gzip:   5.36 kB
+.vercel/output/static/assets/roche-scene-q3lVzefI.js         14.04 kB │ gzip:   6.01 kB
+.vercel/output/static/assets/phenomena-scene-Dtt99iIe.js     18.69 kB │ gzip:   7.16 kB
+.vercel/output/static/assets/runtime-BuEcopSG.js             20.38 kB │ gzip:   8.59 kB
+.vercel/output/static/assets/extreme-scene-DHPcjgss.js       21.16 kB │ gzip:   8.07 kB
+.vercel/output/static/assets/galaxy-scene-Cp5IFaYd.js        63.05 kB │ gzip:  22.88 kB
+.vercel/output/static/assets/relativity-lab-DJzUiO9Y.js      71.32 kB │ gzip:  26.56 kB
+.vercel/output/static/assets/observe-scene-DhLZlXwS.js       75.86 kB │ gzip:  26.97 kB
+.vercel/output/static/assets/index-DtHXob0J.js              432.70 kB │ gzip: 135.86 kB
+.vercel/output/static/assets/routes-BhMnTmxz.js           1,541.42 kB │ gzip: 545.74 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0msrc/modules/registry.ts is dynamically imported by src/modules/campaign/runtime.ts but also statically imported by src/components/modules/classroom/tab-lessons.tsx, src/components/modules/codex/use-codex.ts, src/components/modules/modules-dock.tsx, src/components/modules/zoom-world.tsx, src/modules/codex/watch.ts, ..., dynamic import will not move module into another chunk.
+
+✓ built in 2.66s
+vite v8.3.4 building ssr environment for production...
+transforming...
+✓ 420 modules transformed.
+rendering chunks...
+computing gzip size...
+node_modules/.nitro/vite/services/ssr/assets/styles-CAPEMlSJ.css                        64.55 kB │ gzip:  11.81 kB
+node_modules/.nitro/vite/services/ssr/assets/registry-Bt66Ovzz.js                        0.05 kB │ gzip:   0.07 kB
+node_modules/.nitro/vite/services/ssr/assets/start-5Z2QO8AU.js                           0.14 kB │ gzip:   0.13 kB
+node_modules/.nitro/vite/services/ssr/assets/empty-plugin-adapters-D9UWiqvJ.js           0.22 kB │ gzip:   0.16 kB
+node_modules/.nitro/vite/services/ssr/assets/_tanstack-start-manifest_v-B_ciH6EI.js      0.64 kB │ gzip:   0.36 kB
+node_modules/.nitro/vite/services/ssr/assets/sandbox-panel-DEK7QNaB.js                   3.57 kB │ gzip:   1.42 kB
+node_modules/.nitro/vite/services/ssr/assets/habitability-CHTu37Wb.js                    3.93 kB │ gzip:   1.64 kB
+node_modules/.nitro/vite/services/ssr/assets/join-lC-pk9g9.js                            4.26 kB │ gzip:   1.58 kB
+node_modules/.nitro/vite/services/ssr/assets/ui-BYCFi57W.js                              4.39 kB │ gzip:   1.41 kB
+node_modules/.nitro/vite/services/ssr/assets/observe-panel-urjxY1ZB.js                   4.88 kB │ gzip:   1.52 kB
+node_modules/.nitro/vite/services/ssr/assets/use-canvas-CfAirzRs.js                      5.31 kB │ gzip:   2.25 kB
+node_modules/.nitro/vite/services/ssr/assets/physics-DEk_gryy.js                         7.12 kB │ gzip:   3.00 kB
+node_modules/.nitro/vite/services/ssr/assets/overlays-B-8-0JbT.js                       12.59 kB │ gzip:   4.08 kB
+node_modules/.nitro/vite/services/ssr/assets/drake-panel-BQcZDb_q.js                    12.78 kB │ gzip:   4.36 kB
+node_modules/.nitro/vite/services/ssr/assets/router-CXMr9Nim.js                         14.64 kB │ gzip:   4.91 kB
+node_modules/.nitro/vite/services/ssr/assets/constants-D6dNYcdO.js                      15.55 kB │ gzip:   5.57 kB
+node_modules/.nitro/vite/services/ssr/assets/missions-scene-CQul-IQR.js                 15.62 kB │ gzip:   5.45 kB
+node_modules/.nitro/vite/services/ssr/assets/ui-BQ0dfSi3.js                             15.72 kB │ gzip:   6.28 kB
+node_modules/.nitro/vite/services/ssr/assets/systems-Da3rFN3F.js                        15.92 kB │ gzip:   5.16 kB
+node_modules/.nitro/vite/services/ssr/assets/formation-scene-P_Y6lmjD.js                17.28 kB │ gzip:   6.15 kB
+node_modules/.nitro/vite/services/ssr/assets/atlas-scene-YGAljH-P.js                    18.47 kB │ gzip:   6.03 kB
+node_modules/.nitro/vite/services/ssr/assets/missions-FXBukJb_.js                       19.90 kB │ gzip:   7.94 kB
+node_modules/.nitro/vite/services/ssr/assets/extreme-panel-BxOujnuX.js                  21.16 kB │ gzip:   5.17 kB
+node_modules/.nitro/vite/services/ssr/assets/zoo-scene-TcZG885Y.js                      22.76 kB │ gzip:   6.87 kB
+node_modules/.nitro/vite/services/ssr/assets/roche-scene-CqGaatJv.js                    23.19 kB │ gzip:   7.50 kB
+node_modules/.nitro/vite/services/ssr/assets/ui-store-Y9eylpBN.js                       28.35 kB │ gzip:   8.63 kB
+node_modules/.nitro/vite/services/ssr/assets/phenomena-scene-PPzl398B.js                30.47 kB │ gzip:   9.04 kB
+node_modules/.nitro/vite/services/ssr/assets/extreme-scene-kbPUGplH.js                  34.66 kB │ gzip:  10.22 kB
+node_modules/.nitro/vite/services/ssr/assets/runtime-DIZt1oaZ.js                        35.73 kB │ gzip:  11.82 kB
+node_modules/.nitro/vite/services/ssr/index.js                                          69.43 kB │ gzip:  17.70 kB
+node_modules/.nitro/vite/services/ssr/assets/galaxy-scene-CabxgX-M.js                  101.03 kB │ gzip:  29.74 kB
+node_modules/.nitro/vite/services/ssr/assets/relativity-lab-Bu8ihkfK.js                117.88 kB │ gzip:  35.40 kB
+node_modules/.nitro/vite/services/ssr/assets/observe-scene-Bz3I46Po.js                 118.92 kB │ gzip:  34.46 kB
+node_modules/.nitro/vite/services/ssr/assets/routes-BIWadXSG.js                      2,187.80 kB │ gzip: 657.32 kB
+
+[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0msrc/modules/registry.ts is dynamically imported by src/modules/campaign/runtime.ts but also statically imported by src/components/modules/classroom/tab-lessons.tsx, src/components/modules/codex/use-codex.ts, src/components/modules/modules-dock.tsx, src/components/modules/zoom-world.tsx, src/modules/codex/watch.ts, ..., dynamic import will not move module into another chunk.
+
+✓ built in 1.31s
+
+[nitro] ◐ Building [Nitro] (preset: vercel, compatibility: 2026-12-06)
+[nitro] ✔ Generated public .vercel/output/static
+vite v8.3.4 building nitro environment for production...
+`output.codeSplitting.groups[0].name` is a function. Set `output.codeSplitting.groups[0].debugName` so the bundler timing report can identify this group.
+transforming...
+✓ 1920 modules transformed.
+rendering chunks...
+computing gzip size...
+.vercel/output/functions/__server.func/_ssr/registry-Bt66Ovzz.mjs                   0.05 kB │ gzip:   0.07 kB
+.vercel/output/functions/__server.func/_ssr/start-5Z2QO8AU.mjs                      0.14 kB │ gzip:   0.13 kB
+.vercel/output/functions/__server.func/_ssr/empty-plugin-adapters-D9UWiqvJ.mjs      0.23 kB │ gzip:   0.16 kB
+.vercel/output/functions/__server.func/_tanstack-start-manifest_v-B_ciH6EI.mjs      0.69 kB │ gzip:   0.40 kB
+.vercel/output/functions/__server.func/_chunks/ssr-renderer.mjs                     0.96 kB │ gzip:   0.49 kB
+.vercel/output/functions/__server.func/_runtime.mjs                                 1.58 kB │ gzip:   0.74 kB
+.vercel/output/functions/__server.func/_libs/zustand.mjs                            1.91 kB │ gzip:   0.72 kB
+.vercel/output/functions/__server.func/_ssr/habitability-CHTu37Wb.mjs               3.97 kB │ gzip:   1.67 kB
+.vercel/output/functions/__server.func/_ssr/sandbox-panel-DEK7QNaB.mjs              4.20 kB │ gzip:   1.53 kB
+.vercel/output/functions/__server.func/_ssr/join-lC-pk9g9.mjs                       4.98 kB │ gzip:   1.73 kB
+.vercel/output/functions/__server.func/_ssr/ui-BYCFi57W.mjs                         5.10 kB │ gzip:   1.50 kB
+.vercel/output/functions/__server.func/_ssr/use-canvas-CfAirzRs.mjs                 5.46 kB │ gzip:   2.35 kB
+.vercel/output/functions/__server.func/_ssr/observe-panel-urjxY1ZB.mjs              5.95 kB │ gzip:   1.64 kB
+.vercel/output/functions/__server.func/_ssr/physics-DEk_gryy.mjs                    7.16 kB │ gzip:   3.02 kB
+.vercel/output/functions/__server.func/_libs/h3-v2+rou3.mjs                         9.83 kB │ gzip:   3.05 kB
+.vercel/output/functions/__server.func/_libs/lucide-react.mjs                      10.53 kB │ gzip:   2.72 kB
+.vercel/output/functions/__server.func/_libs/tanstack__history.mjs                 12.50 kB │ gzip:   3.70 kB
+.vercel/output/functions/__server.func/_ssr/overlays-B-8-0JbT.mjs                  14.10 kB │ gzip:   4.20 kB
+.vercel/output/functions/__server.func/_ssr/drake-panel-BQcZDb_q.mjs               14.18 kB │ gzip:   4.49 kB
+.vercel/output/functions/__server.func/_ssr/router-CXMr9Nim.mjs                    14.89 kB │ gzip:   4.99 kB
+.vercel/output/functions/__server.func/_ssr/systems-Da3rFN3F.mjs                   15.96 kB │ gzip:   5.18 kB
+.vercel/output/functions/__server.func/_ssr/ui-BQ0dfSi3.mjs                        16.20 kB │ gzip:   6.37 kB
+.vercel/output/functions/__server.func/_ssr/missions-scene-CQul-IQR.mjs            17.06 kB │ gzip:   5.57 kB
+.vercel/output/functions/__server.func/_ssr/formation-scene-P_Y6lmjD.mjs           18.60 kB │ gzip:   6.27 kB
+.vercel/output/functions/__server.func/_ssr/missions-FXBukJb_.mjs                  19.90 kB │ gzip:   7.98 kB
+.vercel/output/functions/__server.func/_ssr/atlas-scene-YGAljH-P.mjs               20.08 kB │ gzip:   6.16 kB
+.vercel/output/functions/__server.func/_libs/h3+rou3+srvx.mjs                      22.57 kB │ gzip:   6.12 kB
+.vercel/output/functions/__server.func/_ssr/zoo-scene-TcZG885Y.mjs                 24.01 kB │ gzip:   6.98 kB
+.vercel/output/functions/__server.func/_ssr/extreme-panel-BxOujnuX.mjs             24.68 kB │ gzip:   5.31 kB
+.vercel/output/functions/__server.func/_ssr/roche-scene-CqGaatJv.mjs               24.82 kB │ gzip:   7.64 kB
+.vercel/output/functions/__server.func/_libs/@tanstack/router-core+[...].mjs       29.60 kB │ gzip:   7.98 kB
+.vercel/output/functions/__server.func/_ssr/phenomena-scene-PPzl398B.mjs           31.33 kB │ gzip:   9.13 kB
+.vercel/output/functions/__server.func/index.mjs                                   32.28 kB │ gzip:  10.03 kB
+.vercel/output/functions/__server.func/_ssr/runtime-DIZt1oaZ.mjs                   35.74 kB │ gzip:  11.91 kB
+.vercel/output/functions/__server.func/_ssr/extreme-scene-kbPUGplH.mjs             37.75 kB │ gzip:  10.38 kB
+.vercel/output/functions/__server.func/_ssr/ssr.mjs                                67.72 kB │ gzip:  17.60 kB
+.vercel/output/functions/__server.func/_ssr/galaxy-scene-CabxgX-M.mjs             103.13 kB │ gzip:  29.79 kB
+.vercel/output/functions/__server.func/_ssr/relativity-lab-Bu8ihkfK.mjs           125.03 kB │ gzip:  35.63 kB
+.vercel/output/functions/__server.func/_ssr/observe-scene-Bz3I46Po.mjs            127.79 kB │ gzip:  34.77 kB
+.vercel/output/functions/__server.func/_libs/zod.mjs                              167.56 kB │ gzip:  37.36 kB
+.vercel/output/functions/__server.func/_libs/react-dom+scheduler.mjs              541.71 kB │ gzip: 102.16 kB
+.vercel/output/functions/__server.func/_libs/@tanstack/react-router+[...].mjs     814.56 kB │ gzip: 171.44 kB
+.vercel/output/functions/__server.func/_ssr/routes-BIWadXSG.mjs                 2,305.31 kB │ gzip: 672.30 kB
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@tanstack/react-router/dist/esm/index.js" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@tanstack/react-router/dist/esm/index.js:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@tanstack/react-router/dist/esm/utils.js" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@tanstack/react-router/dist/esm/utils.js:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@tanstack/react-router/dist/esm/CatchBoundary.js" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@tanstack/react-router/dist/esm/CatchBoundary.js:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@tanstack/react-router/dist/esm/useMatch.js" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@tanstack/react-router/dist/esm/useMatch.js:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@tanstack/react-router/dist/esm/useRouter.js" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@tanstack/react-router/dist/esm/useRouter.js:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@tanstack/react-router/dist/esm/ClientOnly.js" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@tanstack/react-router/dist/esm/ClientOnly.js:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@tanstack/react-router/dist/esm/useNavigate.js" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@tanstack/react-router/dist/esm/useNavigate.js:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@tanstack/react-router/dist/esm/link.js" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@tanstack/react-router/dist/esm/link.js:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@tanstack/react-router/dist/esm/useBlocker.js" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@tanstack/react-router/dist/esm/useBlocker.js:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@tanstack/react-router/dist/esm/Matches.js" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@tanstack/react-router/dist/esm/Matches.js:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@tanstack/react-router/dist/esm/useRouterState.js" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@tanstack/react-router/dist/esm/useRouterState.js:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@tanstack/react-router/dist/esm/Match.js" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@tanstack/react-router/dist/esm/Match.js:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@tanstack/react-router/dist/esm/RouterProvider.js" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@tanstack/react-router/dist/esm/RouterProvider.js:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@tanstack/react-router/dist/esm/HeadContent.js" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@tanstack/react-router/dist/esm/HeadContent.js:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@tanstack/react-router/dist/esm/Asset.js" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@tanstack/react-router/dist/esm/Asset.js:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@tanstack/react-router/dist/esm/useLocation.js" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@tanstack/react-router/dist/esm/useLocation.js:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@tanstack/react-router/dist/esm/nonRouteComponentContext.js" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@tanstack/react-router/dist/esm/nonRouteComponentContext.js:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@tanstack/react-router/dist/esm/matchContext.js" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@tanstack/react-router/dist/esm/matchContext.js:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@tanstack/react-router/dist/esm/routerContext.js" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@tanstack/react-router/dist/esm/routerContext.js:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@tanstack/react-router/dist/esm/Transitioner.js" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@tanstack/react-router/dist/esm/Transitioner.js:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+✓ built in 1.31s
+ℹ Generated .vercel/output/nitro.json
+
+[nitro] ✔ You can preview this build using npx vite preview
+[nitro] ✔ You can deploy this build using npx nitro deploy --prebuilt
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> db:migrate
+> node scripts/migrate.mjs
+
+[migrate] DATABASE_URL not set — skipping (the PGLite fallback migrates itself).

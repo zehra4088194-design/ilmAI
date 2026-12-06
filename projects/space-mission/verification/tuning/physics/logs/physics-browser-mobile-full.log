@@ -1,0 +1,984 @@
+Checking production build: physics
+ok [mobile] Relativity / Fabric: tools, objects, world, effects: GR strength (r_s of 1 M☉, LU): keyboard min/max stay valid
+ok [mobile] Relativity / Fabric: tools, objects, world, effects: Dent exaggeration (drawing only): keyboard min/max stay valid
+ok [mobile] Relativity / Fabric: tools, objects, world, effects: Gravitational-wave ripple height (drawing only): keyboard min/max stay valid
+ok [mobile] Relativity / Fabric: tools, objects, world, effects: Speed: keyboard min/max stay valid
+ok [mobile] Relativity / Fabric: tools, objects, world, effects: Spin a* of black holes (frame-dragging tracers): keyboard min/max stay valid
+ok [mobile] Relativity / Fabric: tools, objects, world, effects: Star mass (M☉): keyboard min/max stay valid
+ok [mobile] Relativity / Fabric: tools, objects, world, effects: Neutron star mass (M☉): keyboard min/max stay valid
+ok [mobile] Relativity / Fabric: tools, objects, world, effects: Black hole mass (M☉): keyboard min/max stay valid
+ok [mobile] Relativity / Fabric: tools, objects, world, effects: Learn dialog opens
+ok [mobile] Relativity / Fabric: tools, objects, world, effects: Relativity / Fabric: tools, objects, world, effects: readable finite results
+ok [mobile] Relativity / Fabric: tools, objects, world, effects: Relativity / Fabric: tools, objects, world, effects: layout fits viewport
+ok [mobile] Relativity / Fabric: tools, objects, world, effects: Relativity / Fabric: tools, objects, world, effects: existing controls meet 44 px targets
+ok [mobile] Relativity / Fabric: tools, objects, world, effects: Relativity / Fabric: tools, objects, world, effects: canvas buffer matches layout
+ok [mobile] Relativity / Lensing: presets and stable distance bounds: galaxy source range does not shrink after drag
+ok [mobile] Relativity / Lensing: presets and stable distance bounds: source can return to galaxy distance
+ok [mobile] Relativity / Lensing: presets and stable distance bounds: Star: readable finite results
+ok [mobile] Relativity / Lensing: presets and stable distance bounds: Star: layout fits viewport
+ok [mobile] Relativity / Lensing: presets and stable distance bounds: Star: existing controls meet 44 px targets
+ok [mobile] Relativity / Lensing: presets and stable distance bounds: Star: canvas buffer matches layout
+ok [mobile] Relativity / Lensing: presets and stable distance bounds: 10 M☉ black hole: readable finite results
+ok [mobile] Relativity / Lensing: presets and stable distance bounds: 10 M☉ black hole: layout fits viewport
+ok [mobile] Relativity / Lensing: presets and stable distance bounds: 10 M☉ black hole: existing controls meet 44 px targets
+ok [mobile] Relativity / Lensing: presets and stable distance bounds: 10 M☉ black hole: canvas buffer matches layout
+ok [mobile] Relativity / Lensing: presets and stable distance bounds: Galaxy: readable finite results
+ok [mobile] Relativity / Lensing: presets and stable distance bounds: Galaxy: layout fits viewport
+ok [mobile] Relativity / Lensing: presets and stable distance bounds: Galaxy: existing controls meet 44 px targets
+ok [mobile] Relativity / Lensing: presets and stable distance bounds: Galaxy: canvas buffer matches layout
+ok [mobile] Relativity / Lensing: presets and stable distance bounds: Source offset u (θ_E units): keyboard min/max stay valid
+ok [mobile] Relativity / Lensing: presets and stable distance bounds: Lens mass (log₁₀ M☉): keyboard min/max stay valid
+ok [mobile] Relativity / Lensing: presets and stable distance bounds: Distance to lens (kpc): keyboard min/max stay valid
+ok [mobile] Relativity / Lensing: presets and stable distance bounds: Distance to source (kpc): keyboard min/max stay valid
+ok [mobile] Relativity / Lensing: presets and stable distance bounds: perfect alignment shows Einstein ring
+ok [mobile] Relativity / Lensing: presets and stable distance bounds: Starlight passes the Sun at b (solar radii): keyboard min/max stay valid
+ok [mobile] Relativity / Lensing: presets and stable distance bounds: Sun test calculator is visible
+ok [mobile] Relativity / Lensing: presets and stable distance bounds: Relativity / Lensing: presets and stable distance bounds: readable finite results
+ok [mobile] Relativity / Lensing: presets and stable distance bounds: Relativity / Lensing: presets and stable distance bounds: layout fits viewport
+ok [mobile] Relativity / Lensing: presets and stable distance bounds: Relativity / Lensing: presets and stable distance bounds: existing controls meet 44 px targets
+ok [mobile] Relativity / Lensing: presets and stable distance bounds: Relativity / Lensing: presets and stable distance bounds: canvas buffer matches layout
+ok [mobile] Relativity / Black hole: image, numbers, clock, spin: Viewing angle from the disc axis: keyboard min/max stay valid
+ok [mobile] Relativity / Black hole: image, numbers, clock, spin: Image: readable finite results
+ok [mobile] Relativity / Black hole: image, numbers, clock, spin: Image: layout fits viewport
+ok [mobile] Relativity / Black hole: image, numbers, clock, spin: Image: existing controls meet 44 px targets
+ok [mobile] Relativity / Black hole: image, numbers, clock, spin: Image: canvas buffer matches layout
+ok [mobile] Relativity / Black hole: image, numbers, clock, spin: Black-hole mass: keyboard min/max stay valid
+ok [mobile] Relativity / Black hole: image, numbers, clock, spin: Numbers: readable finite results
+ok [mobile] Relativity / Black hole: image, numbers, clock, spin: Numbers: layout fits viewport
+ok [mobile] Relativity / Black hole: image, numbers, clock, spin: Numbers: existing controls meet 44 px targets
+ok [mobile] Relativity / Black hole: image, numbers, clock, spin: Numbers: canvas buffer matches layout
+ok [mobile] Relativity / Black hole: image, numbers, clock, spin: Distance from the centre (r / r_s): keyboard min/max stay valid
+ok [mobile] Relativity / Black hole: image, numbers, clock, spin: Clock: readable finite results
+ok [mobile] Relativity / Black hole: image, numbers, clock, spin: Clock: layout fits viewport
+ok [mobile] Relativity / Black hole: image, numbers, clock, spin: Clock: existing controls meet 44 px targets
+ok [mobile] Relativity / Black hole: image, numbers, clock, spin: Clock: canvas buffer matches layout
+ok [mobile] Relativity / Black hole: image, numbers, clock, spin: Spin a* = Jc/GM²: keyboard min/max stay valid
+ok [mobile] Relativity / Black hole: image, numbers, clock, spin: Spin: readable finite results
+ok [mobile] Relativity / Black hole: image, numbers, clock, spin: Spin: layout fits viewport
+ok [mobile] Relativity / Black hole: image, numbers, clock, spin: Spin: existing controls meet 44 px targets
+ok [mobile] Relativity / Black hole: image, numbers, clock, spin: Spin: canvas buffer matches layout
+ok [mobile] Relativity / Black hole: image, numbers, clock, spin: Relativity / Black hole: image, numbers, clock, spin: readable finite results
+ok [mobile] Relativity / Black hole: image, numbers, clock, spin: Relativity / Black hole: image, numbers, clock, spin: layout fits viewport
+ok [mobile] Relativity / Black hole: image, numbers, clock, spin: Relativity / Black hole: image, numbers, clock, spin: existing controls meet 44 px targets
+ok [mobile] Relativity / Black hole: image, numbers, clock, spin: Relativity / Black hole: image, numbers, clock, spin: canvas buffer matches layout
+ok [mobile] Relativity / Special: clocks, velocity, twins, light time: ship clock cannot rewind when speed changes
+ok [mobile] Relativity / Special: clocks, velocity, twins, light time: Speed v/c: keyboard min/max stay valid
+ok [mobile] Relativity / Special: clocks, velocity, twins, light time: Ship speed relative to us: keyboard min/max stay valid
+ok [mobile] Relativity / Special: clocks, velocity, twins, light time: Probe speed relative to the ship: keyboard min/max stay valid
+ok [mobile] Relativity / Special: clocks, velocity, twins, light time: Distance to the turnaround star: keyboard min/max stay valid
+ok [mobile] Relativity / Special: clocks, velocity, twins, light time: Cruise speed: keyboard min/max stay valid
+ok [mobile] Relativity / Special: clocks, velocity, twins, light time: Acceleration (g): keyboard min/max stay valid
+ok [mobile] Relativity / Special: clocks, velocity, twins, light time: running twin launch cannot restart accidentally
+ok [mobile] Relativity / Special: clocks, velocity, twins, light time: twin reset restores zero ages
+ok [mobile] Relativity / Special: clocks, velocity, twins, light time: light-time preset Moon selects its distance
+ok [mobile] Relativity / Special: clocks, velocity, twins, light time: light-time preset Sun → Earth selects its distance
+ok [mobile] Relativity / Special: clocks, velocity, twins, light time: light-time preset Mars selects its distance
+ok [mobile] Relativity / Special: clocks, velocity, twins, light time: light-time preset Mars selects its distance
+ok [mobile] Relativity / Special: clocks, velocity, twins, light time: light-time preset Jupiter selects its distance
+ok [mobile] Relativity / Special: clocks, velocity, twins, light time: light-time preset Neptune selects its distance
+ok [mobile] Relativity / Special: clocks, velocity, twins, light time: light-time preset Voyager 1 selects its distance
+ok [mobile] Relativity / Special: clocks, velocity, twins, light time: light-time preset Proxima Centauri selects its distance
+ok [mobile] Relativity / Special: clocks, velocity, twins, light time: Relativity / Special: clocks, velocity, twins, light time: readable finite results
+ok [mobile] Relativity / Special: clocks, velocity, twins, light time: Relativity / Special: clocks, velocity, twins, light time: layout fits viewport
+ok [mobile] Relativity / Special: clocks, velocity, twins, light time: Relativity / Special: clocks, velocity, twins, light time: existing controls meet 44 px targets
+ok [mobile] Relativity / Mission dialog: all six mission cards open
+ok [mobile] Relativity / Mission dialog: six mission starts available
+ok [mobile] Relativity / Mission dialog: mission setup opens: Drop Earth into the Sun's well
+ok [mobile] Relativity / Mission dialog: mission setup opens: Make Mercury precess
+ok [mobile] Relativity / Mission dialog: mission setup opens: Bend a star's light
+ok [mobile] Relativity / Mission dialog: mission setup opens: Orbit just outside a black hole
+ok [mobile] Relativity / Mission dialog: mission setup opens: Twin paradox
+ok [mobile] Relativity / Mission dialog: mission setup opens: Create a gravitational wave
+ok [mobile] Relativity / Mission dialog: Relativity / Mission dialog: readable finite results
+ok [mobile] Relativity / Mission dialog: Relativity / Mission dialog: layout fits viewport
+ok [mobile] Relativity / Mission dialog: Relativity / Mission dialog: existing controls meet 44 px targets
+ok [mobile] Relativity / Mission dialog: Relativity / Mission dialog: canvas buffer matches layout
+ok [mobile] Orbital / Kepler conics, launch angle, areas, pause: v / v_circ: keyboard min/max stay valid
+ok [mobile] Orbital / Kepler conics, launch angle, areas, pause: launch angle from horizontal: keyboard min/max stay valid
+ok [mobile] Orbital / Kepler conics, launch angle, areas, pause: sim speed: keyboard min/max stay valid
+ok [mobile] Orbital / Kepler conics, launch angle, areas, pause: Circle clears launch tilt and produces circular conic
+ok [mobile] Orbital / Kepler conics, launch angle, areas, pause: Ellipse: readable finite results
+ok [mobile] Orbital / Kepler conics, launch angle, areas, pause: Ellipse: layout fits viewport
+ok [mobile] Orbital / Kepler conics, launch angle, areas, pause: Ellipse: existing controls meet 44 px targets
+ok [mobile] Orbital / Kepler conics, launch angle, areas, pause: Ellipse: canvas buffer matches layout
+ok [mobile] Orbital / Kepler conics, launch angle, areas, pause: Parabola: readable finite results
+ok [mobile] Orbital / Kepler conics, launch angle, areas, pause: Parabola: layout fits viewport
+ok [mobile] Orbital / Kepler conics, launch angle, areas, pause: Parabola: existing controls meet 44 px targets
+ok [mobile] Orbital / Kepler conics, launch angle, areas, pause: Parabola: canvas buffer matches layout
+ok [mobile] Orbital / Kepler conics, launch angle, areas, pause: Hyperbola: readable finite results
+ok [mobile] Orbital / Kepler conics, launch angle, areas, pause: Hyperbola: layout fits viewport
+ok [mobile] Orbital / Kepler conics, launch angle, areas, pause: Hyperbola: existing controls meet 44 px targets
+ok [mobile] Orbital / Kepler conics, launch angle, areas, pause: Hyperbola: canvas buffer matches layout
+ok [mobile] Orbital / Kepler conics, launch angle, areas, pause: Circle: readable finite results
+ok [mobile] Orbital / Kepler conics, launch angle, areas, pause: Circle: layout fits viewport
+ok [mobile] Orbital / Kepler conics, launch angle, areas, pause: Circle: existing controls meet 44 px targets
+ok [mobile] Orbital / Kepler conics, launch angle, areas, pause: Circle: canvas buffer matches layout
+ok [mobile] Orbital / Kepler conics, launch angle, areas, pause: complete area pair stays finite
+ok [mobile] Orbital / Kepler conics, launch angle, areas, pause: Orbital / Kepler conics, launch angle, areas, pause: readable finite results
+ok [mobile] Orbital / Kepler conics, launch angle, areas, pause: Orbital / Kepler conics, launch angle, areas, pause: layout fits viewport
+ok [mobile] Orbital / Kepler conics, launch angle, areas, pause: Orbital / Kepler conics, launch angle, areas, pause: existing controls meet 44 px targets
+ok [mobile] Orbital / Kepler conics, launch angle, areas, pause: Orbital / Kepler conics, launch angle, areas, pause: canvas buffer matches layout
+ok [mobile] Orbital / Transfers: all six calculators: r₂ / r₁: keyboard min/max stay valid
+ok [mobile] Orbital / Transfers: all six calculators: Hohmann: readable finite results
+ok [mobile] Orbital / Transfers: all six calculators: Hohmann: layout fits viewport
+ok [mobile] Orbital / Transfers: all six calculators: Hohmann: existing controls meet 44 px targets
+ok [mobile] Orbital / Transfers: all six calculators: Hohmann: canvas buffer matches layout
+ok [mobile] Orbital / Transfers: all six calculators: r₂ / r₁: keyboard min/max stay valid
+ok [mobile] Orbital / Transfers: all six calculators: apoapsis / r₂: keyboard min/max stay valid
+ok [mobile] Orbital / Transfers: all six calculators: Bi-elliptic: readable finite results
+ok [mobile] Orbital / Transfers: all six calculators: Bi-elliptic: layout fits viewport
+ok [mobile] Orbital / Transfers: all six calculators: Bi-elliptic: existing controls meet 44 px targets
+ok [mobile] Orbital / Transfers: all six calculators: Bi-elliptic: canvas buffer matches layout
+ok [mobile] Orbital / Transfers: all six calculators: inclination change Δi: keyboard min/max stay valid
+ok [mobile] Orbital / Transfers: all six calculators: Plane change: readable finite results
+ok [mobile] Orbital / Transfers: all six calculators: Plane change: layout fits viewport
+ok [mobile] Orbital / Transfers: all six calculators: Plane change: existing controls meet 44 px targets
+ok [mobile] Orbital / Transfers: all six calculators: periapsis radius (Jupiter radii): keyboard min/max stay valid
+ok [mobile] Orbital / Transfers: all six calculators: burn Δv: keyboard min/max stay valid
+ok [mobile] Orbital / Transfers: all six calculators: Oberth: readable finite results
+ok [mobile] Orbital / Transfers: all six calculators: Oberth: layout fits viewport
+ok [mobile] Orbital / Transfers: all six calculators: Oberth: existing controls meet 44 px targets
+ok [mobile] Orbital / Transfers: all six calculators: payload: keyboard min/max stay valid
+ok [mobile] Orbital / Transfers: all six calculators: Stage 1 mass: keyboard min/max stay valid
+ok [mobile] Orbital / Transfers: all six calculators: propellant share: keyboard min/max stay valid
+ok [mobile] Orbital / Transfers: all six calculators: Isp: keyboard min/max stay valid
+ok [mobile] Orbital / Transfers: all six calculators: Stage 2 mass: keyboard min/max stay valid
+ok [mobile] Orbital / Transfers: all six calculators: propellant share: keyboard min/max stay valid
+ok [mobile] Orbital / Transfers: all six calculators: Isp: keyboard min/max stay valid
+ok [mobile] Orbital / Transfers: all six calculators: Rocket eq.: readable finite results
+ok [mobile] Orbital / Transfers: all six calculators: Rocket eq.: layout fits viewport
+ok [mobile] Orbital / Transfers: all six calculators: Rocket eq.: existing controls meet 44 px targets
+ok [mobile] Orbital / Transfers: all six calculators: periapsis (Jupiter radii): keyboard min/max stay valid
+ok [mobile] Orbital / Transfers: all six calculators: spacecraft speed (Sun frame, inbound): keyboard min/max stay valid
+ok [mobile] Orbital / Transfers: all six calculators: Slingshot: readable finite results
+ok [mobile] Orbital / Transfers: all six calculators: Slingshot: layout fits viewport
+ok [mobile] Orbital / Transfers: all six calculators: Slingshot: existing controls meet 44 px targets
+ok [mobile] Orbital / Transfers: all six calculators: Slingshot: canvas buffer matches layout
+ok [mobile] Orbital / Transfers: all six calculators: Orbital / Transfers: all six calculators: readable finite results
+ok [mobile] Orbital / Transfers: all six calculators: Orbital / Transfers: all six calculators: layout fits viewport
+ok [mobile] Orbital / Transfers: all six calculators: Orbital / Transfers: all six calculators: existing controls meet 44 px targets
+ok [mobile] Orbital / Transfers: all six calculators: Orbital / Transfers: all six calculators: canvas buffer matches layout
+ok [mobile] Orbital / Lagrange: maps, Roche, Trojans, Lyapunov: mass ratio μ = m₂/(m₁+m₂) (log): keyboard min/max stay valid
+ok [mobile] Orbital / Lagrange: maps, Roche, Trojans, Lyapunov: zoom on the small body: keyboard min/max stay valid
+ok [mobile] Orbital / Lagrange: maps, Roche, Trojans, Lyapunov: sim speed: keyboard min/max stay valid
+ok [mobile] Orbital / Lagrange: maps, Roche, Trojans, Lyapunov: select option 0
+ok [mobile] Orbital / Lagrange: maps, Roche, Trojans, Lyapunov: select option 1
+ok [mobile] Orbital / Lagrange: maps, Roche, Trojans, Lyapunov: select option 2
+ok [mobile] Orbital / Lagrange: maps, Roche, Trojans, Lyapunov: select option 3
+ok [mobile] Orbital / Lagrange: maps, Roche, Trojans, Lyapunov: select option 4
+ok [mobile] Orbital / Lagrange: maps, Roche, Trojans, Lyapunov: Stability map: readable finite results
+ok [mobile] Orbital / Lagrange: maps, Roche, Trojans, Lyapunov: Stability map: layout fits viewport
+ok [mobile] Orbital / Lagrange: maps, Roche, Trojans, Lyapunov: Stability map: existing controls meet 44 px targets
+ok [mobile] Orbital / Lagrange: maps, Roche, Trojans, Lyapunov: Stability map: canvas buffer matches layout
+ok [mobile] Orbital / Lagrange: maps, Roche, Trojans, Lyapunov: mass ratio μ = m₂/(m₁+m₂) (log): keyboard min/max stay valid
+ok [mobile] Orbital / Lagrange: maps, Roche, Trojans, Lyapunov: zoom on the small body: keyboard min/max stay valid
+ok [mobile] Orbital / Lagrange: maps, Roche, Trojans, Lyapunov: sim speed: keyboard min/max stay valid
+ok [mobile] Orbital / Lagrange: maps, Roche, Trojans, Lyapunov: select option 0
+ok [mobile] Orbital / Lagrange: maps, Roche, Trojans, Lyapunov: select option 1
+ok [mobile] Orbital / Lagrange: maps, Roche, Trojans, Lyapunov: select option 2
+ok [mobile] Orbital / Lagrange: maps, Roche, Trojans, Lyapunov: select option 3
+ok [mobile] Orbital / Lagrange: maps, Roche, Trojans, Lyapunov: select option 4
+ok [mobile] Orbital / Lagrange: maps, Roche, Trojans, Lyapunov: Roche lobes: readable finite results
+ok [mobile] Orbital / Lagrange: maps, Roche, Trojans, Lyapunov: Roche lobes: layout fits viewport
+ok [mobile] Orbital / Lagrange: maps, Roche, Trojans, Lyapunov: Roche lobes: existing controls meet 44 px targets
+ok [mobile] Orbital / Lagrange: maps, Roche, Trojans, Lyapunov: Roche lobes: canvas buffer matches layout
+ok [mobile] Orbital / Lagrange: maps, Roche, Trojans, Lyapunov: mass ratio μ = m₂/(m₁+m₂) (log): keyboard min/max stay valid
+ok [mobile] Orbital / Lagrange: maps, Roche, Trojans, Lyapunov: zoom on the small body: keyboard min/max stay valid
+ok [mobile] Orbital / Lagrange: maps, Roche, Trojans, Lyapunov: sim speed: keyboard min/max stay valid
+ok [mobile] Orbital / Lagrange: maps, Roche, Trojans, Lyapunov: select option 0
+ok [mobile] Orbital / Lagrange: maps, Roche, Trojans, Lyapunov: select option 1
+ok [mobile] Orbital / Lagrange: maps, Roche, Trojans, Lyapunov: select option 2
+ok [mobile] Orbital / Lagrange: maps, Roche, Trojans, Lyapunov: select option 3
+ok [mobile] Orbital / Lagrange: maps, Roche, Trojans, Lyapunov: select option 4
+ok [mobile] Orbital / Lagrange: maps, Roche, Trojans, Lyapunov: Trojans: readable finite results
+ok [mobile] Orbital / Lagrange: maps, Roche, Trojans, Lyapunov: Trojans: layout fits viewport
+ok [mobile] Orbital / Lagrange: maps, Roche, Trojans, Lyapunov: Trojans: existing controls meet 44 px targets
+ok [mobile] Orbital / Lagrange: maps, Roche, Trojans, Lyapunov: Trojans: canvas buffer matches layout
+ok [mobile] Orbital / Lagrange: maps, Roche, Trojans, Lyapunov: mass ratio μ = m₂/(m₁+m₂) (log): keyboard min/max stay valid
+ok [mobile] Orbital / Lagrange: maps, Roche, Trojans, Lyapunov: zoom on the small body: keyboard min/max stay valid
+ok [mobile] Orbital / Lagrange: maps, Roche, Trojans, Lyapunov: sim speed: keyboard min/max stay valid
+ok [mobile] Orbital / Lagrange: maps, Roche, Trojans, Lyapunov: amplitude: keyboard min/max stay valid
+ok [mobile] Orbital / Lagrange: maps, Roche, Trojans, Lyapunov: select option 0
+ok [mobile] Orbital / Lagrange: maps, Roche, Trojans, Lyapunov: select option 1
+ok [mobile] Orbital / Lagrange: maps, Roche, Trojans, Lyapunov: select option 2
+ok [mobile] Orbital / Lagrange: maps, Roche, Trojans, Lyapunov: select option 3
+ok [mobile] Orbital / Lagrange: maps, Roche, Trojans, Lyapunov: select option 4
+ok [mobile] Orbital / Lagrange: maps, Roche, Trojans, Lyapunov: Lyapunov / halo: readable finite results
+ok [mobile] Orbital / Lagrange: maps, Roche, Trojans, Lyapunov: Lyapunov / halo: layout fits viewport
+ok [mobile] Orbital / Lagrange: maps, Roche, Trojans, Lyapunov: Lyapunov / halo: existing controls meet 44 px targets
+ok [mobile] Orbital / Lagrange: maps, Roche, Trojans, Lyapunov: Lyapunov / halo: canvas buffer matches layout
+ok [mobile] Orbital / Lagrange: maps, Roche, Trojans, Lyapunov: Orbital / Lagrange: maps, Roche, Trojans, Lyapunov: readable finite results
+ok [mobile] Orbital / Lagrange: maps, Roche, Trojans, Lyapunov: Orbital / Lagrange: maps, Roche, Trojans, Lyapunov: layout fits viewport
+ok [mobile] Orbital / Lagrange: maps, Roche, Trojans, Lyapunov: Orbital / Lagrange: maps, Roche, Trojans, Lyapunov: existing controls meet 44 px targets
+ok [mobile] Orbital / Lagrange: maps, Roche, Trojans, Lyapunov: Orbital / Lagrange: maps, Roche, Trojans, Lyapunov: canvas buffer matches layout
+ok [mobile] Orbital / Tides, J2, GR and Kozai calculators: orbital eccentricity e (forced by the Laplace resonance): keyboard min/max stay valid
+ok [mobile] Orbital / Tides, J2, GR and Kozai calculators: k₂ / Q (tidal response): keyboard min/max stay valid
+ok [mobile] Orbital / Tides, J2, GR and Kozai calculators: altitude: keyboard min/max stay valid
+ok [mobile] Orbital / Tides, J2, GR and Kozai calculators: inclination: keyboard min/max stay valid
+ok [mobile] Orbital / Tides, J2, GR and Kozai calculators: initial inclination to the perturber: keyboard min/max stay valid
+ok [mobile] Orbital / Tides, J2, GR and Kozai calculators: initial eccentricity: keyboard min/max stay valid
+ok [mobile] Orbital / Tides, J2, GR and Kozai calculators: Orbital / Tides, J2, GR and Kozai calculators: readable finite results
+ok [mobile] Orbital / Tides, J2, GR and Kozai calculators: Orbital / Tides, J2, GR and Kozai calculators: layout fits viewport
+ok [mobile] Orbital / Tides, J2, GR and Kozai calculators: Orbital / Tides, J2, GR and Kozai calculators: existing controls meet 44 px targets
+ok [mobile] Orbital / Tides, J2, GR and Kozai calculators: Orbital / Tides, J2, GR and Kozai calculators: canvas buffer matches layout
+ok [mobile] Orbital / Resonances: Laplace, Kirkwood, Pluto and rings: sim speed: keyboard min/max stay valid
+ok [mobile] Orbital / Resonances: Laplace, Kirkwood, Pluto and rings: Laplace (Io–Europa–Ganymede): readable finite results
+ok [mobile] Orbital / Resonances: Laplace, Kirkwood, Pluto and rings: Laplace (Io–Europa–Ganymede): layout fits viewport
+ok [mobile] Orbital / Resonances: Laplace, Kirkwood, Pluto and rings: Laplace (Io–Europa–Ganymede): existing controls meet 44 px targets
+ok [mobile] Orbital / Resonances: Laplace, Kirkwood, Pluto and rings: Laplace (Io–Europa–Ganymede): canvas buffer matches layout
+ok [mobile] Orbital / Resonances: Laplace, Kirkwood, Pluto and rings: eccentricity: keyboard min/max stay valid
+ok [mobile] Orbital / Resonances: Laplace, Kirkwood, Pluto and rings: perihelion direction: keyboard min/max stay valid
+ok [mobile] Orbital / Resonances: Laplace, Kirkwood, Pluto and rings: detune semi-major axis: keyboard min/max stay valid
+ok [mobile] Orbital / Resonances: Laplace, Kirkwood, Pluto and rings: Kirkwood gaps: readable finite results
+ok [mobile] Orbital / Resonances: Laplace, Kirkwood, Pluto and rings: Kirkwood gaps: layout fits viewport
+ok [mobile] Orbital / Resonances: Laplace, Kirkwood, Pluto and rings: Kirkwood gaps: existing controls meet 44 px targets
+ok [mobile] Orbital / Resonances: Laplace, Kirkwood, Pluto and rings: Kirkwood gaps: canvas buffer matches layout
+ok [mobile] Orbital / Resonances: Laplace, Kirkwood, Pluto and rings: resonant angle φ = 3λ_P − 2λ_N − ϖ: keyboard min/max stay valid
+ok [mobile] Orbital / Resonances: Laplace, Kirkwood, Pluto and rings: sim speed: keyboard min/max stay valid
+ok [mobile] Orbital / Resonances: Laplace, Kirkwood, Pluto and rings: Neptune–Pluto 3:2: readable finite results
+ok [mobile] Orbital / Resonances: Laplace, Kirkwood, Pluto and rings: Neptune–Pluto 3:2: layout fits viewport
+ok [mobile] Orbital / Resonances: Laplace, Kirkwood, Pluto and rings: Neptune–Pluto 3:2: existing controls meet 44 px targets
+ok [mobile] Orbital / Resonances: Laplace, Kirkwood, Pluto and rings: Neptune–Pluto 3:2: canvas buffer matches layout
+ok [mobile] Orbital / Resonances: Laplace, Kirkwood, Pluto and rings: Saturn ring gaps: readable finite results
+ok [mobile] Orbital / Resonances: Laplace, Kirkwood, Pluto and rings: Saturn ring gaps: layout fits viewport
+ok [mobile] Orbital / Resonances: Laplace, Kirkwood, Pluto and rings: Saturn ring gaps: existing controls meet 44 px targets
+ok [mobile] Orbital / Resonances: Laplace, Kirkwood, Pluto and rings: Saturn ring gaps: canvas buffer matches layout
+ok [mobile] Orbital / Resonances: Laplace, Kirkwood, Pluto and rings: Orbital / Resonances: Laplace, Kirkwood, Pluto and rings: readable finite results
+ok [mobile] Orbital / Resonances: Laplace, Kirkwood, Pluto and rings: Orbital / Resonances: Laplace, Kirkwood, Pluto and rings: layout fits viewport
+ok [mobile] Orbital / Resonances: Laplace, Kirkwood, Pluto and rings: Orbital / Resonances: Laplace, Kirkwood, Pluto and rings: existing controls meet 44 px targets
+ok [mobile] Orbital / Resonances: Laplace, Kirkwood, Pluto and rings: Orbital / Resonances: Laplace, Kirkwood, Pluto and rings: canvas buffer matches layout
+ok [mobile] Orbital / Chaos: both systems and integrators: initial difference (log₁₀): keyboard min/max stay valid
+ok [mobile] Orbital / Chaos: both systems and integrators: sim speed: keyboard min/max stay valid
+ok [mobile] Orbital / Chaos: both systems and integrators: initial difference (log₁₀): keyboard min/max stay valid
+ok [mobile] Orbital / Chaos: both systems and integrators: sim speed: keyboard min/max stay valid
+ok [mobile] Orbital / Chaos: both systems and integrators: time step h (orbit period ≈ 3.42): keyboard min/max stay valid
+ok [mobile] Orbital / Chaos: both systems and integrators: sim speed: keyboard min/max stay valid
+ok [mobile] Orbital / Chaos: both systems and integrators: Orbital / Chaos: both systems and integrators: readable finite results
+ok [mobile] Orbital / Chaos: both systems and integrators: Orbital / Chaos: both systems and integrators: layout fits viewport
+ok [mobile] Orbital / Chaos: both systems and integrators: Orbital / Chaos: both systems and integrators: existing controls meet 44 px targets
+ok [mobile] Orbital / Chaos: both systems and integrators: Orbital / Chaos: both systems and integrators: canvas buffer matches layout
+ok [mobile] Orbital / Missions: burn, thrust, kick and trim: excess speed relative to Earth (prograde): keyboard min/max stay valid
+ok [mobile] Orbital / Missions: burn, thrust, kick and trim: burn is single-use until reset
+ok [mobile] Orbital / Missions: burn, thrust, kick and trim: Hohmann to Mars: readable finite results
+ok [mobile] Orbital / Missions: burn, thrust, kick and trim: Hohmann to Mars: layout fits viewport
+ok [mobile] Orbital / Missions: burn, thrust, kick and trim: Hohmann to Mars: existing controls meet 44 px targets
+ok [mobile] Orbital / Missions: burn, thrust, kick and trim: Hohmann to Mars: canvas buffer matches layout
+ok [mobile] Orbital / Missions: burn, thrust, kick and trim: sim speed: keyboard min/max stay valid
+ok [mobile] Orbital / Missions: burn, thrust, kick and trim: thrust consumes delta-v
+ok [mobile] Orbital / Missions: burn, thrust, kick and trim: Park at L2: readable finite results
+ok [mobile] Orbital / Missions: burn, thrust, kick and trim: Park at L2: layout fits viewport
+ok [mobile] Orbital / Missions: burn, thrust, kick and trim: Park at L2: existing controls meet 44 px targets
+ok [mobile] Orbital / Missions: burn, thrust, kick and trim: Park at L2: canvas buffer matches layout
+ok [mobile] Orbital / Missions: burn, thrust, kick and trim: kick size (semi-major axis change): keyboard min/max stay valid
+ok [mobile] Orbital / Missions: burn, thrust, kick and trim: Break the 3:2 resonance: readable finite results
+ok [mobile] Orbital / Missions: burn, thrust, kick and trim: Break the 3:2 resonance: layout fits viewport
+ok [mobile] Orbital / Missions: burn, thrust, kick and trim: Break the 3:2 resonance: existing controls meet 44 px targets
+ok [mobile] Orbital / Missions: burn, thrust, kick and trim: Break the 3:2 resonance: canvas buffer matches layout
+ok [mobile] Orbital / Missions: burn, thrust, kick and trim: trim on body 1's velocity: keyboard min/max stay valid
+ok [mobile] Orbital / Missions: burn, thrust, kick and trim: Balance the figure-eight: readable finite results
+ok [mobile] Orbital / Missions: burn, thrust, kick and trim: Balance the figure-eight: layout fits viewport
+ok [mobile] Orbital / Missions: burn, thrust, kick and trim: Balance the figure-eight: existing controls meet 44 px targets
+ok [mobile] Orbital / Missions: burn, thrust, kick and trim: Balance the figure-eight: canvas buffer matches layout
+ok [mobile] Orbital / Missions: burn, thrust, kick and trim: Orbital / Missions: burn, thrust, kick and trim: readable finite results
+ok [mobile] Orbital / Missions: burn, thrust, kick and trim: Orbital / Missions: burn, thrust, kick and trim: layout fits viewport
+ok [mobile] Orbital / Missions: burn, thrust, kick and trim: Orbital / Missions: burn, thrust, kick and trim: existing controls meet 44 px targets
+ok [mobile] Orbital / Missions: burn, thrust, kick and trim: Orbital / Missions: burn, thrust, kick and trim: canvas buffer matches layout
+ok [mobile] Orbital formulas panel: body/altitude consistency: displayed altitude clamps when switching to smaller body
+ok [mobile] Orbital formulas panel: body/altitude consistency: altitude above the surface: keyboard min/max stay valid
+ok [mobile] Orbital formulas panel: body/altitude consistency: select option 0
+ok [mobile] Orbital formulas panel: body/altitude consistency: select option 1
+ok [mobile] Orbital formulas panel: body/altitude consistency: select option 2
+ok [mobile] Orbital formulas panel: body/altitude consistency: select option 3
+ok [mobile] Orbital formulas panel: body/altitude consistency: select option 4
+ok [mobile] Orbital formulas panel: body/altitude consistency: Orbital formulas panel: body/altitude consistency: readable finite results
+ok [mobile] Orbital formulas panel: body/altitude consistency: Orbital formulas panel: body/altitude consistency: layout fits viewport
+ok [mobile] Orbital formulas panel: body/altitude consistency: Orbital formulas panel: body/altitude consistency: existing controls meet 44 px targets
+ok [mobile] Stars / HR: classes, brown dwarf, age, explicit Play: HR O: readable finite results
+ok [mobile] Stars / HR: classes, brown dwarf, age, explicit Play: HR O: layout fits viewport
+ok [mobile] Stars / HR: classes, brown dwarf, age, explicit Play: HR O: existing controls meet 44 px targets
+ok [mobile] Stars / HR: classes, brown dwarf, age, explicit Play: HR O: canvas buffer matches layout
+ok [mobile] Stars / HR: classes, brown dwarf, age, explicit Play: HR B: readable finite results
+ok [mobile] Stars / HR: classes, brown dwarf, age, explicit Play: HR B: layout fits viewport
+ok [mobile] Stars / HR: classes, brown dwarf, age, explicit Play: HR B: existing controls meet 44 px targets
+ok [mobile] Stars / HR: classes, brown dwarf, age, explicit Play: HR B: canvas buffer matches layout
+ok [mobile] Stars / HR: classes, brown dwarf, age, explicit Play: HR A: readable finite results
+ok [mobile] Stars / HR: classes, brown dwarf, age, explicit Play: HR A: layout fits viewport
+ok [mobile] Stars / HR: classes, brown dwarf, age, explicit Play: HR A: existing controls meet 44 px targets
+ok [mobile] Stars / HR: classes, brown dwarf, age, explicit Play: HR A: canvas buffer matches layout
+ok [mobile] Stars / HR: classes, brown dwarf, age, explicit Play: HR F: readable finite results
+ok [mobile] Stars / HR: classes, brown dwarf, age, explicit Play: HR F: layout fits viewport
+ok [mobile] Stars / HR: classes, brown dwarf, age, explicit Play: HR F: existing controls meet 44 px targets
+ok [mobile] Stars / HR: classes, brown dwarf, age, explicit Play: HR F: canvas buffer matches layout
+ok [mobile] Stars / HR: classes, brown dwarf, age, explicit Play: HR G: readable finite results
+ok [mobile] Stars / HR: classes, brown dwarf, age, explicit Play: HR G: layout fits viewport
+ok [mobile] Stars / HR: classes, brown dwarf, age, explicit Play: HR G: existing controls meet 44 px targets
+ok [mobile] Stars / HR: classes, brown dwarf, age, explicit Play: HR G: canvas buffer matches layout
+ok [mobile] Stars / HR: classes, brown dwarf, age, explicit Play: HR K: readable finite results
+ok [mobile] Stars / HR: classes, brown dwarf, age, explicit Play: HR K: layout fits viewport
+ok [mobile] Stars / HR: classes, brown dwarf, age, explicit Play: HR K: existing controls meet 44 px targets
+ok [mobile] Stars / HR: classes, brown dwarf, age, explicit Play: HR K: canvas buffer matches layout
+ok [mobile] Stars / HR: classes, brown dwarf, age, explicit Play: HR M: readable finite results
+ok [mobile] Stars / HR: classes, brown dwarf, age, explicit Play: HR M: layout fits viewport
+ok [mobile] Stars / HR: classes, brown dwarf, age, explicit Play: HR M: existing controls meet 44 px targets
+ok [mobile] Stars / HR: classes, brown dwarf, age, explicit Play: HR M: canvas buffer matches layout
+ok [mobile] Stars / HR: classes, brown dwarf, age, explicit Play: HR brown: readable finite results
+ok [mobile] Stars / HR: classes, brown dwarf, age, explicit Play: HR brown: layout fits viewport
+ok [mobile] Stars / HR: classes, brown dwarf, age, explicit Play: HR brown: existing controls meet 44 px targets
+ok [mobile] Stars / HR: classes, brown dwarf, age, explicit Play: HR brown: canvas buffer matches layout
+ok [mobile] Stars / HR: classes, brown dwarf, age, explicit Play: brown-dwarf preset resets the live progress reference
+ok [mobile] Stars / HR: classes, brown dwarf, age, explicit Play: Initial mass: keyboard min/max stay valid
+ok [mobile] Stars / HR: classes, brown dwarf, age, explicit Play: Life progress: keyboard min/max stay valid
+ok [mobile] Stars / HR: classes, brown dwarf, age, explicit Play: explicit Play works with reduced motion
+ok [mobile] Stars / HR: classes, brown dwarf, age, explicit Play: Stars / HR: classes, brown dwarf, age, explicit Play: readable finite results
+ok [mobile] Stars / HR: classes, brown dwarf, age, explicit Play: Stars / HR: classes, brown dwarf, age, explicit Play: layout fits viewport
+ok [mobile] Stars / HR: classes, brown dwarf, age, explicit Play: Stars / HR: classes, brown dwarf, age, explicit Play: existing controls meet 44 px targets
+ok [mobile] Stars / HR: classes, brown dwarf, age, explicit Play: Stars / HR: classes, brown dwarf, age, explicit Play: canvas buffer matches layout
+ok [mobile] Stars / Fusion: ignition, onion, elements and iron peak: Initial mass: keyboard min/max stay valid
+ok [mobile] Stars / Fusion: ignition, onion, elements and iron peak: Onion star: readable finite results
+ok [mobile] Stars / Fusion: ignition, onion, elements and iron peak: Onion star: layout fits viewport
+ok [mobile] Stars / Fusion: ignition, onion, elements and iron peak: Onion star: existing controls meet 44 px targets
+ok [mobile] Stars / Fusion: ignition, onion, elements and iron peak: Onion star: canvas buffer matches layout
+ok [mobile] Stars / Fusion: ignition, onion, elements and iron peak: Where elements come from: readable finite results
+ok [mobile] Stars / Fusion: ignition, onion, elements and iron peak: Where elements come from: layout fits viewport
+ok [mobile] Stars / Fusion: ignition, onion, elements and iron peak: Where elements come from: existing controls meet 44 px targets
+ok [mobile] Stars / Fusion: ignition, onion, elements and iron peak: Iron peak: readable finite results
+ok [mobile] Stars / Fusion: ignition, onion, elements and iron peak: Iron peak: layout fits viewport
+ok [mobile] Stars / Fusion: ignition, onion, elements and iron peak: Iron peak: existing controls meet 44 px targets
+ok [mobile] Stars / Fusion: ignition, onion, elements and iron peak: Iron peak: canvas buffer matches layout
+ok [mobile] Stars / Fusion: ignition, onion, elements and iron peak: Stars / Fusion: ignition, onion, elements and iron peak: readable finite results
+ok [mobile] Stars / Fusion: ignition, onion, elements and iron peak: Stars / Fusion: ignition, onion, elements and iron peak: layout fits viewport
+ok [mobile] Stars / Fusion: ignition, onion, elements and iron peak: Stars / Fusion: ignition, onion, elements and iron peak: existing controls meet 44 px targets
+ok [mobile] Stars / Fusion: ignition, onion, elements and iron peak: Stars / Fusion: ignition, onion, elements and iron peak: canvas buffer matches layout
+ok [mobile] Stars / Limits: mass ruler, calculators, WD, neutrinos: Mass ruler: readable finite results
+ok [mobile] Stars / Limits: mass ruler, calculators, WD, neutrinos: Mass ruler: layout fits viewport
+ok [mobile] Stars / Limits: mass ruler, calculators, WD, neutrinos: Mass ruler: existing controls meet 44 px targets
+ok [mobile] Stars / Limits: mass ruler, calculators, WD, neutrinos: Mass ruler: canvas buffer matches layout
+ok [mobile] Stars / Limits: mass ruler, calculators, WD, neutrinos: Temperature: keyboard min/max stay valid
+ok [mobile] Stars / Limits: mass ruler, calculators, WD, neutrinos: Number density: keyboard min/max stay valid
+ok [mobile] Stars / Limits: mass ruler, calculators, WD, neutrinos: Stellar mass: keyboard min/max stay valid
+ok [mobile] Stars / Limits: mass ruler, calculators, WD, neutrinos: Jeans & Eddington: readable finite results
+ok [mobile] Stars / Limits: mass ruler, calculators, WD, neutrinos: Jeans & Eddington: layout fits viewport
+ok [mobile] Stars / Limits: mass ruler, calculators, WD, neutrinos: Jeans & Eddington: existing controls meet 44 px targets
+ok [mobile] Stars / Limits: mass ruler, calculators, WD, neutrinos: white dwarf accretion reaches Type Ia ignition
+ok [mobile] Stars / Limits: mass ruler, calculators, WD, neutrinos: white dwarf Reset restores mass
+ok [mobile] Stars / Limits: mass ruler, calculators, WD, neutrinos: White-dwarf lab: readable finite results
+ok [mobile] Stars / Limits: mass ruler, calculators, WD, neutrinos: White-dwarf lab: layout fits viewport
+ok [mobile] Stars / Limits: mass ruler, calculators, WD, neutrinos: White-dwarf lab: existing controls meet 44 px targets
+ok [mobile] Stars / Limits: mass ruler, calculators, WD, neutrinos: White-dwarf lab: canvas buffer matches layout
+ok [mobile] Stars / Limits: mass ruler, calculators, WD, neutrinos: Distance to the supernova: keyboard min/max stay valid
+ok [mobile] Stars / Limits: mass ruler, calculators, WD, neutrinos: Neutrino burst: readable finite results
+ok [mobile] Stars / Limits: mass ruler, calculators, WD, neutrinos: Neutrino burst: layout fits viewport
+ok [mobile] Stars / Limits: mass ruler, calculators, WD, neutrinos: Neutrino burst: existing controls meet 44 px targets
+ok [mobile] Stars / Limits: mass ruler, calculators, WD, neutrinos: Neutrino burst: canvas buffer matches layout
+ok [mobile] Stars / Limits: mass ruler, calculators, WD, neutrinos: core collapse becomes replayable
+ok [mobile] Stars / Limits: mass ruler, calculators, WD, neutrinos: Stars / Limits: mass ruler, calculators, WD, neutrinos: readable finite results
+ok [mobile] Stars / Limits: mass ruler, calculators, WD, neutrinos: Stars / Limits: mass ruler, calculators, WD, neutrinos: layout fits viewport
+ok [mobile] Stars / Limits: mass ruler, calculators, WD, neutrinos: Stars / Limits: mass ruler, calculators, WD, neutrinos: existing controls meet 44 px targets
+ok [mobile] Stars / Limits: mass ruler, calculators, WD, neutrinos: Stars / Limits: mass ruler, calculators, WD, neutrinos: canvas buffer matches layout
+ok [mobile] Stars / Sun: all six views and CME reset: Interior: readable finite results
+ok [mobile] Stars / Sun: all six views and CME reset: Interior: layout fits viewport
+ok [mobile] Stars / Sun: all six views and CME reset: Interior: existing controls meet 44 px targets
+ok [mobile] Stars / Sun: all six views and CME reset: Interior: canvas buffer matches layout
+ok [mobile] Stars / Sun: all six views and CME reset: Cycle phase: keyboard min/max stay valid
+ok [mobile] Stars / Sun: all six views and CME reset: Sunspot cycle: readable finite results
+ok [mobile] Stars / Sun: all six views and CME reset: Sunspot cycle: layout fits viewport
+ok [mobile] Stars / Sun: all six views and CME reset: Sunspot cycle: existing controls meet 44 px targets
+ok [mobile] Stars / Sun: all six views and CME reset: Sunspot cycle: canvas buffer matches layout
+ok [mobile] Stars / Sun: all six views and CME reset: Flares: readable finite results
+ok [mobile] Stars / Sun: all six views and CME reset: Flares: layout fits viewport
+ok [mobile] Stars / Sun: all six views and CME reset: Flares: existing controls meet 44 px targets
+ok [mobile] Stars / Sun: all six views and CME reset: Flares: canvas buffer matches layout
+ok [mobile] Stars / Sun: all six views and CME reset: all five flare forecasts are recorded
+ok [mobile] Stars / Sun: all six views and CME reset: new day clears flare guesses
+ok [mobile] Stars / Sun: all six views and CME reset: CME speed: keyboard min/max stay valid
+ok [mobile] Stars / Sun: all six views and CME reset: CME: readable finite results
+ok [mobile] Stars / Sun: all six views and CME reset: CME: layout fits viewport
+ok [mobile] Stars / Sun: all six views and CME reset: CME: existing controls meet 44 px targets
+ok [mobile] Stars / Sun: all six views and CME reset: CME: canvas buffer matches layout
+ok [mobile] Stars / Sun: all six views and CME reset: Carrington preset updates transit estimate
+ok [mobile] Stars / Sun: all six views and CME reset: Heliosphere: readable finite results
+ok [mobile] Stars / Sun: all six views and CME reset: Heliosphere: layout fits viewport
+ok [mobile] Stars / Sun: all six views and CME reset: Heliosphere: existing controls meet 44 px targets
+ok [mobile] Stars / Sun: all six views and CME reset: Heliosphere: canvas buffer matches layout
+ok [mobile] Stars / Sun: all six views and CME reset: Geomagnetic Kp index: keyboard min/max stay valid
+ok [mobile] Stars / Sun: all six views and CME reset: Earth & aurora: readable finite results
+ok [mobile] Stars / Sun: all six views and CME reset: Earth & aurora: layout fits viewport
+ok [mobile] Stars / Sun: all six views and CME reset: Earth & aurora: existing controls meet 44 px targets
+ok [mobile] Stars / Sun: all six views and CME reset: Earth & aurora: canvas buffer matches layout
+ok [mobile] Stars / Sun: all six views and CME reset: Stars / Sun: all six views and CME reset: readable finite results
+ok [mobile] Stars / Sun: all six views and CME reset: Stars / Sun: all six views and CME reset: layout fits viewport
+ok [mobile] Stars / Sun: all six views and CME reset: Stars / Sun: all six views and CME reset: existing controls meet 44 px targets
+ok [mobile] Stars / Sun: all six views and CME reset: Stars / Sun: all six views and CME reset: canvas buffer matches layout
+ok [mobile] Stars / Birth: cloud stages and IMF sampling: Stage: keyboard min/max stay valid
+ok [mobile] Stars / Birth: cloud stages and IMF sampling: cloud Play responds
+ok [mobile] Stars / Birth: cloud stages and IMF sampling: cluster sampling produces its statistics
+ok [mobile] Stars / Birth: cloud stages and IMF sampling: Stars / Birth: cloud stages and IMF sampling: readable finite results
+ok [mobile] Stars / Birth: cloud stages and IMF sampling: Stars / Birth: cloud stages and IMF sampling: layout fits viewport
+ok [mobile] Stars / Birth: cloud stages and IMF sampling: Stars / Birth: cloud stages and IMF sampling: existing controls meet 44 px targets
+ok [mobile] Stars / Birth: cloud stages and IMF sampling: Stars / Birth: cloud stages and IMF sampling: canvas buffer matches layout
+ok [mobile] Stars / Mission progress: mission progress remains accessible after view changes
+ok [mobile] Stars / Mission progress: mission link opens HR diagram
+ok [mobile] Stars / Mission progress: mission progress remains accessible after view changes
+ok [mobile] Stars / Mission progress: mission link opens Fusion & elements
+ok [mobile] Stars / Mission progress: mission progress remains accessible after view changes
+ok [mobile] Stars / Mission progress: mission link opens Limits
+ok [mobile] Stars / Mission progress: mission progress remains accessible after view changes
+ok [mobile] Stars / Mission progress: mission link opens The Sun
+ok [mobile] Stars / Mission progress: Stars / Mission progress: readable finite results
+ok [mobile] Stars / Mission progress: Stars / Mission progress: layout fits viewport
+ok [mobile] Stars / Mission progress: Stars / Mission progress: existing controls meet 44 px targets
+ok [mobile] Stars / Mission progress: Stars / Mission progress: canvas buffer matches layout
+ok [mobile] Stars / Codex search and expandable facts: search empty state
+ok [mobile] Stars / Codex search and expandable facts: searched entry expands
+ok [mobile] Stars / Codex search and expandable facts: Stars / Codex search and expandable facts: readable finite results
+ok [mobile] Stars / Codex search and expandable facts: Stars / Codex search and expandable facts: layout fits viewport
+ok [mobile] Stars / Codex search and expandable facts: Stars / Codex search and expandable facts: existing controls meet 44 px targets
+ok [mobile] Extreme / Hawking: presets, clock and mission mass: Mountain preset matches its labelled mass
+ok [mobile] Extreme / Hawking: presets, clock and mission mass: CMB crossover: readable finite results
+ok [mobile] Extreme / Hawking: presets, clock and mission mass: CMB crossover: layout fits viewport
+ok [mobile] Extreme / Hawking: presets, clock and mission mass: CMB crossover: existing controls meet 44 px targets
+ok [mobile] Extreme / Hawking: presets, clock and mission mass: CMB crossover: canvas buffer matches layout
+ok [mobile] Extreme / Hawking: presets, clock and mission mass: 1 M☉: readable finite results
+ok [mobile] Extreme / Hawking: presets, clock and mission mass: 1 M☉: layout fits viewport
+ok [mobile] Extreme / Hawking: presets, clock and mission mass: 1 M☉: existing controls meet 44 px targets
+ok [mobile] Extreme / Hawking: presets, clock and mission mass: 1 M☉: canvas buffer matches layout
+ok [mobile] Extreme / Hawking: presets, clock and mission mass: Black-hole mass: keyboard min/max stay valid
+ok [mobile] Extreme / Hawking: presets, clock and mission mass: Time elapsed: keyboard min/max stay valid
+ok [mobile] Extreme / Hawking: presets, clock and mission mass: reduced-motion clock reaches end state
+ok [mobile] Extreme / Hawking: presets, clock and mission mass: clock Reset clears elapsed time
+ok [mobile] Extreme / Hawking: presets, clock and mission mass: mission reports physical rejection
+ok [mobile] Extreme / Hawking: presets, clock and mission mass: Extreme / Hawking: presets, clock and mission mass: readable finite results
+ok [mobile] Extreme / Hawking: presets, clock and mission mass: Extreme / Hawking: presets, clock and mission mass: layout fits viewport
+ok [mobile] Extreme / Hawking: presets, clock and mission mass: Extreme / Hawking: presets, clock and mission mass: existing controls meet 44 px targets
+ok [mobile] Extreme / Hawking: presets, clock and mission mass: Extreme / Hawking: presets, clock and mission mass: canvas buffer matches layout
+ok [mobile] Extreme / Wormhole: both geometries: View angle: keyboard min/max stay valid
+ok [mobile] Extreme / Wormhole: both geometries: View angle: keyboard min/max stay valid
+ok [mobile] Extreme / Wormhole: both geometries: Throat radius b: keyboard min/max stay valid
+ok [mobile] Extreme / Wormhole: both geometries: traversable calculator updates
+ok [mobile] Extreme / Wormhole: both geometries: Extreme / Wormhole: both geometries: readable finite results
+ok [mobile] Extreme / Wormhole: both geometries: Extreme / Wormhole: both geometries: layout fits viewport
+ok [mobile] Extreme / Wormhole: both geometries: Extreme / Wormhole: both geometries: existing controls meet 44 px targets
+ok [mobile] Extreme / Wormhole: both geometries: Extreme / Wormhole: both geometries: canvas buffer matches layout
+ok [mobile] Extreme / Warp controls: Ship speed (× light, toy): keyboard min/max stay valid
+ok [mobile] Extreme / Warp controls: Bubble radius: keyboard min/max stay valid
+ok [mobile] Extreme / Warp controls: Wall steepness σ: keyboard min/max stay valid
+ok [mobile] Extreme / Warp controls: Extreme / Warp controls: readable finite results
+ok [mobile] Extreme / Warp controls: Extreme / Warp controls: layout fits viewport
+ok [mobile] Extreme / Warp controls: Extreme / Warp controls: existing controls meet 44 px targets
+ok [mobile] Extreme / Warp controls: Extreme / Warp controls: canvas buffer matches layout
+ok [mobile] Extreme / Kardashev, Dyson and probe calculators: Energy-use growth per year: keyboard min/max stay valid
+ok [mobile] Extreme / Kardashev, Dyson and probe calculators: Years from now: keyboard min/max stay valid
+ok [mobile] Extreme / Kardashev, Dyson and probe calculators: Shell radius: keyboard min/max stay valid
+ok [mobile] Extreme / Kardashev, Dyson and probe calculators: Probe speed: keyboard min/max stay valid
+ok [mobile] Extreme / Kardashev, Dyson and probe calculators: Hop distance: keyboard min/max stay valid
+ok [mobile] Extreme / Kardashev, Dyson and probe calculators: Pause to replicate: keyboard min/max stay valid
+ok [mobile] Extreme / Kardashev, Dyson and probe calculators: Extreme / Kardashev, Dyson and probe calculators: readable finite results
+ok [mobile] Extreme / Kardashev, Dyson and probe calculators: Extreme / Kardashev, Dyson and probe calculators: layout fits viewport
+ok [mobile] Extreme / Kardashev, Dyson and probe calculators: Extreme / Kardashev, Dyson and probe calculators: existing controls meet 44 px targets
+ok [mobile] Extreme / Kardashev, Dyson and probe calculators: Extreme / Kardashev, Dyson and probe calculators: canvas buffer matches layout
+ok [mobile] Extreme atlas / established calculators and entries: Black-hole spin: keyboard min/max stay valid
+ok [mobile] Extreme atlas / established calculators and entries: atlas entry expands
+ok [mobile] Extreme atlas / established calculators and entries: Extreme atlas / established calculators and entries: readable finite results
+ok [mobile] Extreme atlas / established calculators and entries: Extreme atlas / established calculators and entries: layout fits viewport
+ok [mobile] Extreme atlas / established calculators and entries: Extreme atlas / established calculators and entries: existing controls meet 44 px targets
+ok [mobile] Extreme atlas / dark candidates: candidate comparison never exceeds three selections
+ok [mobile] Extreme atlas / dark candidates: candidate comparison never exceeds three selections
+ok [mobile] Extreme atlas / dark candidates: candidate comparison never exceeds three selections
+ok [mobile] Extreme atlas / dark candidates: candidate comparison never exceeds three selections
+ok [mobile] Extreme atlas / dark candidates: candidate comparison never exceeds three selections
+ok [mobile] Extreme atlas / dark candidates: Extreme atlas / dark candidates: readable finite results
+ok [mobile] Extreme atlas / dark candidates: Extreme atlas / dark candidates: layout fits viewport
+ok [mobile] Extreme atlas / dark candidates: Extreme atlas / dark candidates: existing controls meet 44 px targets
+ok [mobile] Extreme atlas / speculative calculators: Dark energy equation of state w: keyboard min/max stay valid
+ok [mobile] Extreme atlas / speculative calculators: Extreme atlas / speculative calculators: readable finite results
+ok [mobile] Extreme atlas / speculative calculators: Extreme atlas / speculative calculators: layout fits viewport
+ok [mobile] Extreme atlas / speculative calculators: Extreme atlas / speculative calculators: existing controls meet 44 px targets
+ok [mobile] Extreme atlas / both quizzes: dark-matter quiz completes all five scenarios
+ok [mobile] Extreme atlas / both quizzes: speculation quiz scores all claims
+ok [mobile] Extreme atlas / both quizzes: quiz Reset clears answers
+ok [mobile] Extreme atlas / both quizzes: Extreme atlas / both quizzes: readable finite results
+ok [mobile] Extreme atlas / both quizzes: Extreme atlas / both quizzes: layout fits viewport
+ok [mobile] Extreme atlas / both quizzes: Extreme atlas / both quizzes: existing controls meet 44 px targets
+ok [mobile] Observe / Spectrum: bands and wavelength: slider -14..3: keyboard min/max stay valid
+ok [mobile] Observe / Spectrum: bands and wavelength: wavelength control updates selected band
+ok [mobile] Observe / Spectrum: bands and wavelength: Observe / Spectrum: bands and wavelength: readable finite results
+ok [mobile] Observe / Spectrum: bands and wavelength: Observe / Spectrum: bands and wavelength: layout fits viewport
+ok [mobile] Observe / Spectrum: bands and wavelength: Observe / Spectrum: bands and wavelength: existing controls meet 44 px targets
+ok [mobile] Observe / Spectrum: bands and wavelength: Observe / Spectrum: bands and wavelength: canvas buffer matches layout
+ok [mobile] Observe / Colour and heat: every stellar preset: Sun keeps its active preset state
+ok [mobile] Observe / Colour and heat: every stellar preset: Sun: readable finite results
+ok [mobile] Observe / Colour and heat: every stellar preset: Sun: layout fits viewport
+ok [mobile] Observe / Colour and heat: every stellar preset: Sun: existing controls meet 44 px targets
+ok [mobile] Observe / Colour and heat: every stellar preset: Sun: canvas buffer matches layout
+ok [mobile] Observe / Colour and heat: every stellar preset: Proxima Cen keeps its active preset state
+ok [mobile] Observe / Colour and heat: every stellar preset: Proxima Cen: readable finite results
+ok [mobile] Observe / Colour and heat: every stellar preset: Proxima Cen: layout fits viewport
+ok [mobile] Observe / Colour and heat: every stellar preset: Proxima Cen: existing controls meet 44 px targets
+ok [mobile] Observe / Colour and heat: every stellar preset: Proxima Cen: canvas buffer matches layout
+ok [mobile] Observe / Colour and heat: every stellar preset: Betelgeuse keeps its active preset state
+ok [mobile] Observe / Colour and heat: every stellar preset: Betelgeuse: readable finite results
+ok [mobile] Observe / Colour and heat: every stellar preset: Betelgeuse: layout fits viewport
+ok [mobile] Observe / Colour and heat: every stellar preset: Betelgeuse: existing controls meet 44 px targets
+ok [mobile] Observe / Colour and heat: every stellar preset: Betelgeuse: canvas buffer matches layout
+ok [mobile] Observe / Colour and heat: every stellar preset: Sirius A keeps its active preset state
+ok [mobile] Observe / Colour and heat: every stellar preset: Sirius A: readable finite results
+ok [mobile] Observe / Colour and heat: every stellar preset: Sirius A: layout fits viewport
+ok [mobile] Observe / Colour and heat: every stellar preset: Sirius A: existing controls meet 44 px targets
+ok [mobile] Observe / Colour and heat: every stellar preset: Sirius A: canvas buffer matches layout
+ok [mobile] Observe / Colour and heat: every stellar preset: Rigel keeps its active preset state
+ok [mobile] Observe / Colour and heat: every stellar preset: Rigel: readable finite results
+ok [mobile] Observe / Colour and heat: every stellar preset: Rigel: layout fits viewport
+ok [mobile] Observe / Colour and heat: every stellar preset: Rigel: existing controls meet 44 px targets
+ok [mobile] Observe / Colour and heat: every stellar preset: Rigel: canvas buffer matches layout
+ok [mobile] Observe / Colour and heat: every stellar preset: O star keeps its active preset state
+ok [mobile] Observe / Colour and heat: every stellar preset: O star: readable finite results
+ok [mobile] Observe / Colour and heat: every stellar preset: O star: layout fits viewport
+ok [mobile] Observe / Colour and heat: every stellar preset: O star: existing controls meet 44 px targets
+ok [mobile] Observe / Colour and heat: every stellar preset: O star: canvas buffer matches layout
+ok [mobile] Observe / Colour and heat: every stellar preset: blackbody star glow is a valid rendered CSS shadow
+ok [mobile] Observe / Colour and heat: every stellar preset: slider 2000..40000: keyboard min/max stay valid
+ok [mobile] Observe / Colour and heat: every stellar preset: slider -1..3.2: keyboard min/max stay valid
+ok [mobile] Observe / Colour and heat: every stellar preset: checkbox 1 toggles
+ok [mobile] Observe / Colour and heat: every stellar preset: Observe / Colour and heat: every stellar preset: readable finite results
+ok [mobile] Observe / Colour and heat: every stellar preset: Observe / Colour and heat: every stellar preset: layout fits viewport
+ok [mobile] Observe / Colour and heat: every stellar preset: Observe / Colour and heat: every stellar preset: existing controls meet 44 px targets
+ok [mobile] Observe / Colour and heat: every stellar preset: Observe / Colour and heat: every stellar preset: canvas buffer matches layout
+ok [mobile] Observe / Spectral lines: all sources and identification: slider 3.4471580313422194..4.623249290397901: keyboard min/max stay valid
+ok [mobile] Observe / Spectral lines: all sources and identification: slider -0.01..0.06: keyboard min/max stay valid
+ok [mobile] Observe / Spectral lines: all sources and identification: Star (dark lines): readable finite results
+ok [mobile] Observe / Spectral lines: all sources and identification: Star (dark lines): layout fits viewport
+ok [mobile] Observe / Spectral lines: all sources and identification: Star (dark lines): existing controls meet 44 px targets
+ok [mobile] Observe / Spectral lines: all sources and identification: Star (dark lines): canvas buffer matches layout
+ok [mobile] Observe / Spectral lines: all sources and identification: slider -0.01..0.06: keyboard min/max stay valid
+ok [mobile] Observe / Spectral lines: all sources and identification: Glowing gas (bright lines): readable finite results
+ok [mobile] Observe / Spectral lines: all sources and identification: Glowing gas (bright lines): layout fits viewport
+ok [mobile] Observe / Spectral lines: all sources and identification: Glowing gas (bright lines): existing controls meet 44 px targets
+ok [mobile] Observe / Spectral lines: all sources and identification: Glowing gas (bright lines): canvas buffer matches layout
+ok [mobile] Observe / Spectral lines: all sources and identification: Hot solid (smooth): readable finite results
+ok [mobile] Observe / Spectral lines: all sources and identification: Hot solid (smooth): layout fits viewport
+ok [mobile] Observe / Spectral lines: all sources and identification: Hot solid (smooth): existing controls meet 44 px targets
+ok [mobile] Observe / Spectral lines: all sources and identification: Hot solid (smooth): canvas buffer matches layout
+ok [mobile] Observe / Spectral lines: all sources and identification: Observe / Spectral lines: all sources and identification: readable finite results
+ok [mobile] Observe / Spectral lines: all sources and identification: Observe / Spectral lines: all sources and identification: layout fits viewport
+ok [mobile] Observe / Spectral lines: all sources and identification: Observe / Spectral lines: all sources and identification: existing controls meet 44 px targets
+ok [mobile] Observe / Spectral lines: all sources and identification: Observe / Spectral lines: all sources and identification: canvas buffer matches layout
+ok [mobile] Observe / Redshift: Doppler, cosmic, Hubble: slider -30000..30000: keyboard min/max stay valid
+ok [mobile] Observe / Redshift: Doppler, cosmic, Hubble: Doppler: readable finite results
+ok [mobile] Observe / Redshift: Doppler, cosmic, Hubble: Doppler: layout fits viewport
+ok [mobile] Observe / Redshift: Doppler, cosmic, Hubble: Doppler: existing controls meet 44 px targets
+ok [mobile] Observe / Redshift: Doppler, cosmic, Hubble: Doppler: canvas buffer matches layout
+ok [mobile] Observe / Redshift: Doppler, cosmic, Hubble: Doppler: canvas buffer matches layout
+ok [mobile] Observe / Redshift: Doppler, cosmic, Hubble: slider 0..1.0413926851582251: keyboard min/max stay valid
+ok [mobile] Observe / Redshift: Doppler, cosmic, Hubble: slider 60..80: keyboard min/max stay valid
+ok [mobile] Observe / Redshift: Doppler, cosmic, Hubble: Cosmic redshift: readable finite results
+ok [mobile] Observe / Redshift: Doppler, cosmic, Hubble: Cosmic redshift: layout fits viewport
+ok [mobile] Observe / Redshift: Doppler, cosmic, Hubble: Cosmic redshift: existing controls meet 44 px targets
+ok [mobile] Observe / Redshift: Doppler, cosmic, Hubble: Cosmic redshift: canvas buffer matches layout
+ok [mobile] Observe / Redshift: Doppler, cosmic, Hubble: slider 50..90: keyboard min/max stay valid
+ok [mobile] Observe / Redshift: Doppler, cosmic, Hubble: Hubble's law: readable finite results
+ok [mobile] Observe / Redshift: Doppler, cosmic, Hubble: Hubble's law: layout fits viewport
+ok [mobile] Observe / Redshift: Doppler, cosmic, Hubble: Hubble's law: existing controls meet 44 px targets
+ok [mobile] Observe / Redshift: Doppler, cosmic, Hubble: Hubble's law: canvas buffer matches layout
+ok [mobile] Observe / Redshift: Doppler, cosmic, Hubble: z=10 preset lies inside the slider bounds
+ok [mobile] Observe / Redshift: Doppler, cosmic, Hubble: Observe / Redshift: Doppler, cosmic, Hubble: readable finite results
+ok [mobile] Observe / Redshift: Doppler, cosmic, Hubble: Observe / Redshift: Doppler, cosmic, Hubble: layout fits viewport
+ok [mobile] Observe / Redshift: Doppler, cosmic, Hubble: Observe / Redshift: Doppler, cosmic, Hubble: existing controls meet 44 px targets
+ok [mobile] Observe / Redshift: Doppler, cosmic, Hubble: Observe / Redshift: Doppler, cosmic, Hubble: canvas buffer matches layout
+ok [mobile] Observe / Distances: all six rungs and invalid inputs: numeric field 1 accepts an edit
+ok [mobile] Observe / Distances: all six rungs and invalid inputs: numeric field 2 accepts an edit
+ok [mobile] Observe / Distances: all six rungs and invalid inputs: Parallax: readable finite results
+ok [mobile] Observe / Distances: all six rungs and invalid inputs: Parallax: layout fits viewport
+ok [mobile] Observe / Distances: all six rungs and invalid inputs: Parallax: existing controls meet 44 px targets
+ok [mobile] Observe / Distances: all six rungs and invalid inputs: Parallax: canvas buffer matches layout
+ok [mobile] Observe / Distances: all six rungs and invalid inputs: Parallax: canvas buffer matches layout
+ok [mobile] Observe / Distances: all six rungs and invalid inputs: numeric field 1 accepts an edit
+ok [mobile] Observe / Distances: all six rungs and invalid inputs: numeric field 2 accepts an edit
+ok [mobile] Observe / Distances: all six rungs and invalid inputs: RR Lyrae: readable finite results
+ok [mobile] Observe / Distances: all six rungs and invalid inputs: RR Lyrae: layout fits viewport
+ok [mobile] Observe / Distances: all six rungs and invalid inputs: RR Lyrae: existing controls meet 44 px targets
+ok [mobile] Observe / Distances: all six rungs and invalid inputs: RR Lyrae: canvas buffer matches layout
+ok [mobile] Observe / Distances: all six rungs and invalid inputs: RR Lyrae: canvas buffer matches layout
+ok [mobile] Observe / Distances: all six rungs and invalid inputs: numeric field 1 accepts an edit
+ok [mobile] Observe / Distances: all six rungs and invalid inputs: numeric field 2 accepts an edit
+ok [mobile] Observe / Distances: all six rungs and invalid inputs: numeric field 3 accepts an edit
+ok [mobile] Observe / Distances: all six rungs and invalid inputs: Cepheids: readable finite results
+ok [mobile] Observe / Distances: all six rungs and invalid inputs: Cepheids: layout fits viewport
+ok [mobile] Observe / Distances: all six rungs and invalid inputs: Cepheids: existing controls meet 44 px targets
+ok [mobile] Observe / Distances: all six rungs and invalid inputs: Cepheids: canvas buffer matches layout
+ok [mobile] Observe / Distances: all six rungs and invalid inputs: Cepheids: canvas buffer matches layout
+ok [mobile] Observe / Distances: all six rungs and invalid inputs: numeric field 1 accepts an edit
+ok [mobile] Observe / Distances: all six rungs and invalid inputs: numeric field 2 accepts an edit
+ok [mobile] Observe / Distances: all six rungs and invalid inputs: TRGB: readable finite results
+ok [mobile] Observe / Distances: all six rungs and invalid inputs: TRGB: layout fits viewport
+ok [mobile] Observe / Distances: all six rungs and invalid inputs: TRGB: existing controls meet 44 px targets
+ok [mobile] Observe / Distances: all six rungs and invalid inputs: TRGB: canvas buffer matches layout
+ok [mobile] Observe / Distances: all six rungs and invalid inputs: TRGB: canvas buffer matches layout
+ok [mobile] Observe / Distances: all six rungs and invalid inputs: numeric field 1 accepts an edit
+ok [mobile] Observe / Distances: all six rungs and invalid inputs: numeric field 2 accepts an edit
+ok [mobile] Observe / Distances: all six rungs and invalid inputs: Type Ia SN: readable finite results
+ok [mobile] Observe / Distances: all six rungs and invalid inputs: Type Ia SN: layout fits viewport
+ok [mobile] Observe / Distances: all six rungs and invalid inputs: Type Ia SN: existing controls meet 44 px targets
+ok [mobile] Observe / Distances: all six rungs and invalid inputs: Type Ia SN: canvas buffer matches layout
+ok [mobile] Observe / Distances: all six rungs and invalid inputs: Type Ia SN: canvas buffer matches layout
+ok [mobile] Observe / Distances: all six rungs and invalid inputs: numeric field 1 accepts an edit
+ok [mobile] Observe / Distances: all six rungs and invalid inputs: numeric field 2 accepts an edit
+ok [mobile] Observe / Distances: all six rungs and invalid inputs: Redshift: readable finite results
+ok [mobile] Observe / Distances: all six rungs and invalid inputs: Redshift: layout fits viewport
+ok [mobile] Observe / Distances: all six rungs and invalid inputs: Redshift: existing controls meet 44 px targets
+ok [mobile] Observe / Distances: all six rungs and invalid inputs: Redshift: canvas buffer matches layout
+ok [mobile] Observe / Distances: all six rungs and invalid inputs: Redshift: canvas buffer matches layout
+ok [mobile] Observe / Distances: all six rungs and invalid inputs: zero Cepheid period has a clean invalid state
+ok [mobile] Observe / Distances: all six rungs and invalid inputs: negative H0 cannot invent a distance
+ok [mobile] Observe / Distances: all six rungs and invalid inputs: Observe / Distances: all six rungs and invalid inputs: readable finite results
+ok [mobile] Observe / Distances: all six rungs and invalid inputs: Observe / Distances: all six rungs and invalid inputs: layout fits viewport
+ok [mobile] Observe / Distances: all six rungs and invalid inputs: Observe / Distances: all six rungs and invalid inputs: existing controls meet 44 px targets
+ok [mobile] Observe / Distances: all six rungs and invalid inputs: Observe / Distances: all six rungs and invalid inputs: canvas buffer matches layout
+ok [mobile] Observe / Distances: all six rungs and invalid inputs: Observe / Distances: all six rungs and invalid inputs: canvas buffer matches layout
+ok [mobile] Observe / Exoplanets: six detection methods and detective: slider 0.5..15: keyboard min/max stay valid
+ok [mobile] Observe / Exoplanets: six detection methods and detective: slider 1..60: keyboard min/max stay valid
+ok [mobile] Observe / Exoplanets: six detection methods and detective: Transit: readable finite results
+ok [mobile] Observe / Exoplanets: six detection methods and detective: Transit: layout fits viewport
+ok [mobile] Observe / Exoplanets: six detection methods and detective: Transit: existing controls meet 44 px targets
+ok [mobile] Observe / Exoplanets: six detection methods and detective: Transit: canvas buffer matches layout
+ok [mobile] Observe / Exoplanets: six detection methods and detective: Transit: canvas buffer matches layout
+ok [mobile] Observe / Exoplanets: six detection methods and detective: slider 0.01..10: keyboard min/max stay valid
+ok [mobile] Observe / Exoplanets: six detection methods and detective: slider 1..300: keyboard min/max stay valid
+ok [mobile] Observe / Exoplanets: six detection methods and detective: Radial velocity: readable finite results
+ok [mobile] Observe / Exoplanets: six detection methods and detective: Radial velocity: layout fits viewport
+ok [mobile] Observe / Exoplanets: six detection methods and detective: Radial velocity: existing controls meet 44 px targets
+ok [mobile] Observe / Exoplanets: six detection methods and detective: Radial velocity: canvas buffer matches layout
+ok [mobile] Observe / Exoplanets: six detection methods and detective: Radial velocity: canvas buffer matches layout
+ok [mobile] Observe / Exoplanets: six detection methods and detective: slider 0.5..20: keyboard min/max stay valid
+ok [mobile] Observe / Exoplanets: six detection methods and detective: slider 0.5..10: keyboard min/max stay valid
+ok [mobile] Observe / Exoplanets: six detection methods and detective: slider 2..100: keyboard min/max stay valid
+ok [mobile] Observe / Exoplanets: six detection methods and detective: Astrometric wobble: readable finite results
+ok [mobile] Observe / Exoplanets: six detection methods and detective: Astrometric wobble: layout fits viewport
+ok [mobile] Observe / Exoplanets: six detection methods and detective: Astrometric wobble: existing controls meet 44 px targets
+ok [mobile] Observe / Exoplanets: six detection methods and detective: Astrometric wobble: canvas buffer matches layout
+ok [mobile] Observe / Exoplanets: six detection methods and detective: Astrometric wobble: canvas buffer matches layout
+ok [mobile] Observe / Exoplanets: six detection methods and detective: slider 0.02..1.2: keyboard min/max stay valid
+ok [mobile] Observe / Exoplanets: six detection methods and detective: slider 5..60: keyboard min/max stay valid
+ok [mobile] Observe / Exoplanets: six detection methods and detective: Microlensing: readable finite results
+ok [mobile] Observe / Exoplanets: six detection methods and detective: Microlensing: layout fits viewport
+ok [mobile] Observe / Exoplanets: six detection methods and detective: Microlensing: existing controls meet 44 px targets
+ok [mobile] Observe / Exoplanets: six detection methods and detective: Microlensing: canvas buffer matches layout
+ok [mobile] Observe / Exoplanets: six detection methods and detective: Microlensing: canvas buffer matches layout
+ok [mobile] Observe / Exoplanets: six detection methods and detective: slider 0.05..2: keyboard min/max stay valid
+ok [mobile] Observe / Exoplanets: six detection methods and detective: slider -10..-3: keyboard min/max stay valid
+ok [mobile] Observe / Exoplanets: six detection methods and detective: Direct imaging: readable finite results
+ok [mobile] Observe / Exoplanets: six detection methods and detective: Direct imaging: layout fits viewport
+ok [mobile] Observe / Exoplanets: six detection methods and detective: Direct imaging: existing controls meet 44 px targets
+ok [mobile] Observe / Exoplanets: six detection methods and detective: Direct imaging: canvas buffer matches layout
+ok [mobile] Observe / Exoplanets: six detection methods and detective: Direct imaging: canvas buffer matches layout
+ok [mobile] Observe / Exoplanets: six detection methods and detective: slider 0.01..20: keyboard min/max stay valid
+ok [mobile] Observe / Exoplanets: six detection methods and detective: slider 0.1..3: keyboard min/max stay valid
+ok [mobile] Observe / Exoplanets: six detection methods and detective: Pulsar timing: readable finite results
+ok [mobile] Observe / Exoplanets: six detection methods and detective: Pulsar timing: layout fits viewport
+ok [mobile] Observe / Exoplanets: six detection methods and detective: Pulsar timing: existing controls meet 44 px targets
+ok [mobile] Observe / Exoplanets: six detection methods and detective: Pulsar timing: canvas buffer matches layout
+ok [mobile] Observe / Exoplanets: six detection methods and detective: Pulsar timing: canvas buffer matches layout
+ok [mobile] Observe / Exoplanets: six detection methods and detective: detective reveals method and advances
+ok [mobile] Observe / Exoplanets: six detection methods and detective: new detective round clears guess
+ok [mobile] Observe / Exoplanets: six detection methods and detective: Observe / Exoplanets: six detection methods and detective: readable finite results
+ok [mobile] Observe / Exoplanets: six detection methods and detective: Observe / Exoplanets: six detection methods and detective: layout fits viewport
+ok [mobile] Observe / Exoplanets: six detection methods and detective: Observe / Exoplanets: six detection methods and detective: existing controls meet 44 px targets
+ok [mobile] Observe / Exoplanets: six detection methods and detective: Observe / Exoplanets: six detection methods and detective: canvas buffer matches layout
+ok [mobile] Observe / Exoplanets: six detection methods and detective: Observe / Exoplanets: six detection methods and detective: canvas buffer matches layout
+ok [mobile] Observe / Instruments: filters, cards, resolution and sound cleanup: disclosure: Hubble Space Telescope · Low Earth orbit
+ok [mobile] Observe / Instruments: filters, cards, resolution and sound cleanup: disclosure: James Webb Space Telescope · Sun-Earth L2, 1.5 million km away
+ok [mobile] Observe / Instruments: filters, cards, resolution and sound cleanup: disclosure: Keck I and II · Mauna Kea, Hawaii
+ok [mobile] Observe / Instruments: filters, cards, resolution and sound cleanup: disclosure: Extremely Large Telescope · Cerro Armazones, Chile (under construction)
+ok [mobile] Observe / Instruments: filters, cards, resolution and sound cleanup: disclosure: FAST · Guizhou, China
+ok [mobile] Observe / Instruments: filters, cards, resolution and sound cleanup: disclosure: ALMA · Atacama Desert, Chile
+ok [mobile] Observe / Instruments: filters, cards, resolution and sound cleanup: disclosure: Event Horizon Telescope · Telescopes across Earth
+ok [mobile] Observe / Instruments: filters, cards, resolution and sound cleanup: disclosure: Chandra X-ray Observatory · High elliptical Earth orbit
+ok [mobile] Observe / Instruments: filters, cards, resolution and sound cleanup: disclosure: GALEX (retired 2013) · Low Earth orbit
+ok [mobile] Observe / Instruments: filters, cards, resolution and sound cleanup: disclosure: IceCube · South Pole
+ok [mobile] Observe / Instruments: filters, cards, resolution and sound cleanup: disclosure: Super-Kamiokande · Mozumi mine, Japan
+ok [mobile] Observe / Instruments: filters, cards, resolution and sound cleanup: disclosure: Pierre Auger Observatory · Pampa Amarilla, Argentina
+ok [mobile] Observe / Instruments: filters, cards, resolution and sound cleanup: disclosure: LIGO, Virgo, KAGRA · USA (Hanford, Livingston), Italy, Japan
+ok [mobile] Observe / Instruments: filters, cards, resolution and sound cleanup: disclosure: LISA (planned) · Three spacecraft in solar orbit, 2.5 million km apart
+ok [mobile] Observe / Instruments: filters, cards, resolution and sound cleanup: disclosure: Spectrograph · Behind almost every telescope
+ok [mobile] Observe / Instruments: filters, cards, resolution and sound cleanup: disclosure: Adaptive optics · Keck, VLT, Gemini, ELT
+ok [mobile] Observe / Instruments: filters, cards, resolution and sound cleanup: slider -9..0: keyboard min/max stay valid
+ok [mobile] Observe / Instruments: filters, cards, resolution and sound cleanup: slider -3..7.2: keyboard min/max stay valid
+ok [mobile] Observe / Instruments: filters, cards, resolution and sound cleanup: slider -6..3.3: keyboard min/max stay valid
+ok [mobile] Observe / Instruments: filters, cards, resolution and sound cleanup: slider 5..80: keyboard min/max stay valid
+ok [mobile] Observe / Instruments: filters, cards, resolution and sound cleanup: slider 5..80: keyboard min/max stay valid
+ok [mobile] Observe / Instruments: filters, cards, resolution and sound cleanup: chirp audio starts from its button
+ok [mobile] Observe / Instruments: filters, cards, resolution and sound cleanup: chirp creates its own audio context
+ok [mobile] Observe / Instruments: filters, cards, resolution and sound cleanup: leaving Instruments closes its chirp audio context
+ok [mobile] Observe / Instruments: filters, cards, resolution and sound cleanup: Observe / Instruments: filters, cards, resolution and sound cleanup: readable finite results
+ok [mobile] Observe / Instruments: filters, cards, resolution and sound cleanup: Observe / Instruments: filters, cards, resolution and sound cleanup: layout fits viewport
+ok [mobile] Observe / Instruments: filters, cards, resolution and sound cleanup: Observe / Instruments: filters, cards, resolution and sound cleanup: existing controls meet 44 px targets
+ok [mobile] Observe / Instruments: filters, cards, resolution and sound cleanup: Observe / Instruments: filters, cards, resolution and sound cleanup: canvas buffer matches layout
+ok [mobile] Observe / Four missions and input/check controls: Identify the star: readable finite results
+ok [mobile] Observe / Four missions and input/check controls: Identify the star: layout fits viewport
+ok [mobile] Observe / Four missions and input/check controls: Identify the star: existing controls meet 44 px targets
+ok [mobile] Observe / Four missions and input/check controls: Identify the star: canvas buffer matches layout
+ok [mobile] Observe / Four missions and input/check controls: numeric field 1 accepts an edit
+ok [mobile] Observe / Four missions and input/check controls: numeric field 2 accepts an edit
+ok [mobile] Observe / Four missions and input/check controls: mission hint expands
+ok [mobile] Observe / Four missions and input/check controls: Measure a Cepheid: readable finite results
+ok [mobile] Observe / Four missions and input/check controls: Measure a Cepheid: layout fits viewport
+ok [mobile] Observe / Four missions and input/check controls: Measure a Cepheid: existing controls meet 44 px targets
+ok [mobile] Observe / Four missions and input/check controls: Measure a Cepheid: canvas buffer matches layout
+ok [mobile] Observe / Four missions and input/check controls: slider 1.5..9: keyboard min/max stay valid
+ok [mobile] Observe / Four missions and input/check controls: slider 0..9: keyboard min/max stay valid
+ok [mobile] Observe / Four missions and input/check controls: slider 0.0003..0.016: keyboard min/max stay valid
+ok [mobile] Observe / Four missions and input/check controls: Detect a transit: readable finite results
+ok [mobile] Observe / Four missions and input/check controls: Detect a transit: layout fits viewport
+ok [mobile] Observe / Four missions and input/check controls: Detect a transit: existing controls meet 44 px targets
+ok [mobile] Observe / Four missions and input/check controls: Detect a transit: canvas buffer matches layout
+ok [mobile] Observe / Four missions and input/check controls: numeric field 1 accepts an edit
+ok [mobile] Observe / Four missions and input/check controls: numeric field 2 accepts an edit
+ok [mobile] Observe / Four missions and input/check controls: mission hint expands
+ok [mobile] Observe / Four missions and input/check controls: Weigh a star: readable finite results
+ok [mobile] Observe / Four missions and input/check controls: Weigh a star: layout fits viewport
+ok [mobile] Observe / Four missions and input/check controls: Weigh a star: existing controls meet 44 px targets
+ok [mobile] Observe / Four missions and input/check controls: Weigh a star: canvas buffer matches layout
+ok [mobile] Observe / Four missions and input/check controls: Observe / Four missions and input/check controls: readable finite results
+ok [mobile] Observe / Four missions and input/check controls: Observe / Four missions and input/check controls: layout fits viewport
+ok [mobile] Observe / Four missions and input/check controls: Observe / Four missions and input/check controls: existing controls meet 44 px targets
+ok [mobile] Observe / Four missions and input/check controls: Observe / Four missions and input/check controls: canvas buffer matches layout
+ok [mobile] Observe / Quick calculator toolkit: numeric field 1 accepts an edit
+ok [mobile] Observe / Quick calculator toolkit: numeric field 2 accepts an edit
+ok [mobile] Observe / Quick calculator toolkit: numeric field 3 accepts an edit
+ok [mobile] Observe / Quick calculator toolkit: numeric field 4 accepts an edit
+ok [mobile] Observe / Quick calculator toolkit: numeric field 5 accepts an edit
+ok [mobile] Observe / Quick calculator toolkit: numeric field 6 accepts an edit
+ok [mobile] Observe / Quick calculator toolkit: numeric field 7 accepts an edit
+ok [mobile] Observe / Quick calculator toolkit: numeric field 8 accepts an edit
+ok [mobile] Observe / Quick calculator toolkit: Observe / Quick calculator toolkit: readable finite results
+ok [mobile] Observe / Quick calculator toolkit: Observe / Quick calculator toolkit: layout fits viewport
+ok [mobile] Observe / Quick calculator toolkit: Observe / Quick calculator toolkit: existing controls meet 44 px targets
+ok [mobile] Planet Lab / Worlds: cutaways, comparison, tilt, oceans: Cutaway: readable finite results
+ok [mobile] Planet Lab / Worlds: cutaways, comparison, tilt, oceans: Cutaway: layout fits viewport
+ok [mobile] Planet Lab / Worlds: cutaways, comparison, tilt, oceans: Cutaway: existing controls meet 44 px targets
+ok [mobile] Planet Lab / Worlds: cutaways, comparison, tilt, oceans: Cutaway: canvas buffer matches layout
+ok [mobile] Planet Lab / Worlds: cutaways, comparison, tilt, oceans: Gravity & escape: readable finite results
+ok [mobile] Planet Lab / Worlds: cutaways, comparison, tilt, oceans: Gravity & escape: layout fits viewport
+ok [mobile] Planet Lab / Worlds: cutaways, comparison, tilt, oceans: Gravity & escape: existing controls meet 44 px targets
+ok [mobile] Planet Lab / Worlds: cutaways, comparison, tilt, oceans: Gravity & escape: canvas buffer matches layout
+ok [mobile] Planet Lab / Worlds: cutaways, comparison, tilt, oceans: Latitude (north): keyboard min/max stay valid
+ok [mobile] Planet Lab / Worlds: cutaways, comparison, tilt, oceans: What-if axial tilt: keyboard min/max stay valid
+ok [mobile] Planet Lab / Worlds: cutaways, comparison, tilt, oceans: Day, tilt, seasons: readable finite results
+ok [mobile] Planet Lab / Worlds: cutaways, comparison, tilt, oceans: Day, tilt, seasons: layout fits viewport
+ok [mobile] Planet Lab / Worlds: cutaways, comparison, tilt, oceans: Day, tilt, seasons: existing controls meet 44 px targets
+ok [mobile] Planet Lab / Worlds: cutaways, comparison, tilt, oceans: Day, tilt, seasons: canvas buffer matches layout
+ok [mobile] Planet Lab / Worlds: cutaways, comparison, tilt, oceans: Ocean worlds: readable finite results
+ok [mobile] Planet Lab / Worlds: cutaways, comparison, tilt, oceans: Ocean worlds: layout fits viewport
+ok [mobile] Planet Lab / Worlds: cutaways, comparison, tilt, oceans: Ocean worlds: existing controls meet 44 px targets
+ok [mobile] Planet Lab / Worlds: cutaways, comparison, tilt, oceans: Ocean worlds: canvas buffer matches layout
+ok [mobile] Planet Lab / Worlds: cutaways, comparison, tilt, oceans: Venus tilt fits the what-if control
+ok [mobile] Planet Lab / Worlds: cutaways, comparison, tilt, oceans: Planet Lab / Worlds: cutaways, comparison, tilt, oceans: readable finite results
+ok [mobile] Planet Lab / Worlds: cutaways, comparison, tilt, oceans: Planet Lab / Worlds: cutaways, comparison, tilt, oceans: layout fits viewport
+ok [mobile] Planet Lab / Worlds: cutaways, comparison, tilt, oceans: Planet Lab / Worlds: cutaways, comparison, tilt, oceans: existing controls meet 44 px targets
+ok [mobile] Planet Lab / Worlds: cutaways, comparison, tilt, oceans: Planet Lab / Worlds: cutaways, comparison, tilt, oceans: canvas buffer matches layout
+ok [mobile] Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles: Speed: keyboard min/max stay valid
+ok [mobile] Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles: Spreading ridge: readable finite results
+ok [mobile] Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles: Spreading ridge: layout fits viewport
+ok [mobile] Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles: Spreading ridge: existing controls meet 44 px targets
+ok [mobile] Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles: Spreading ridge: canvas buffer matches layout
+ok [mobile] Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles: Speed: keyboard min/max stay valid
+ok [mobile] Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles: Subduction: readable finite results
+ok [mobile] Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles: Subduction: layout fits viewport
+ok [mobile] Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles: Subduction: existing controls meet 44 px targets
+ok [mobile] Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles: Subduction: canvas buffer matches layout
+ok [mobile] Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles: Speed: keyboard min/max stay valid
+ok [mobile] Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles: Collision: readable finite results
+ok [mobile] Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles: Collision: layout fits viewport
+ok [mobile] Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles: Collision: existing controls meet 44 px targets
+ok [mobile] Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles: Collision: canvas buffer matches layout
+ok [mobile] Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles: Speed: keyboard min/max stay valid
+ok [mobile] Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles: Hotspot: readable finite results
+ok [mobile] Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles: Hotspot: layout fits viewport
+ok [mobile] Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles: Hotspot: existing controls meet 44 px targets
+ok [mobile] Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles: Hotspot: canvas buffer matches layout
+ok [mobile] Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles: Altitude: keyboard min/max stay valid
+ok [mobile] Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles: Atmosphere: readable finite results
+ok [mobile] Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles: Atmosphere: layout fits viewport
+ok [mobile] Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles: Atmosphere: existing controls meet 44 px targets
+ok [mobile] Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles: Atmosphere: canvas buffer matches layout
+ok [mobile] Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles: Tides: readable finite results
+ok [mobile] Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles: Tides: layout fits viewport
+ok [mobile] Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles: Tides: existing controls meet 44 px targets
+ok [mobile] Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles: Tides: canvas buffer matches layout
+ok [mobile] Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles: Time (thousand years from now): keyboard min/max stay valid
+ok [mobile] Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles: Milankovitch: readable finite results
+ok [mobile] Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles: Milankovitch: layout fits viewport
+ok [mobile] Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles: Milankovitch: existing controls meet 44 px targets
+ok [mobile] Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles: Milankovitch: canvas buffer matches layout
+ok [mobile] Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles: Milankovitch starts and stops at the selected date
+ok [mobile] Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles: tides preserve the selected Moon age
+ok [mobile] Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles: Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles: readable finite results
+ok [mobile] Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles: Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles: layout fits viewport
+ok [mobile] Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles: Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles: existing controls meet 44 px targets
+ok [mobile] Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles: Planet Lab / Earth: four tectonics modes, atmosphere, tides, cycles: canvas buffer matches layout
+ok [mobile] Planet Lab / Climate: all models and live reset readouts: Albedo (reflectivity): keyboard min/max stay valid
+ok [mobile] Planet Lab / Climate: all models and live reset readouts: Greenhouse strength (grey optical depth τ): keyboard min/max stay valid
+ok [mobile] Planet Lab / Climate: all models and live reset readouts: Greenhouse: readable finite results
+ok [mobile] Planet Lab / Climate: all models and live reset readouts: Greenhouse: layout fits viewport
+ok [mobile] Planet Lab / Climate: all models and live reset readouts: Greenhouse: existing controls meet 44 px targets
+ok [mobile] Planet Lab / Climate: all models and live reset readouts: Greenhouse: canvas buffer matches layout
+ok [mobile] Planet Lab / Climate: all models and live reset readouts: Sun's age (today 4.57 Gyr; young Sun was faint): keyboard min/max stay valid
+ok [mobile] Planet Lab / Climate: all models and live reset readouts: Orbital distance: keyboard min/max stay valid
+ok [mobile] Planet Lab / Climate: all models and live reset readouts: Greenhouse strength τ (more CO2 → higher): keyboard min/max stay valid
+ok [mobile] Planet Lab / Climate: all models and live reset readouts: Snowball & runaway: readable finite results
+ok [mobile] Planet Lab / Climate: all models and live reset readouts: Snowball & runaway: layout fits viewport
+ok [mobile] Planet Lab / Climate: all models and live reset readouts: Snowball & runaway: existing controls meet 44 px targets
+ok [mobile] Planet Lab / Climate: all models and live reset readouts: Snowball & runaway: canvas buffer matches layout
+ok [mobile] Planet Lab / Climate: all models and live reset readouts: Habitable zone: readable finite results
+ok [mobile] Planet Lab / Climate: all models and live reset readouts: Habitable zone: layout fits viewport
+ok [mobile] Planet Lab / Climate: all models and live reset readouts: Habitable zone: existing controls meet 44 px targets
+ok [mobile] Planet Lab / Climate: all models and live reset readouts: Habitable zone: canvas buffer matches layout
+ok [mobile] Planet Lab / Climate: all models and live reset readouts: Exobase temperature: keyboard min/max stay valid
+ok [mobile] Planet Lab / Climate: all models and live reset readouts: Time: keyboard min/max stay valid
+ok [mobile] Planet Lab / Climate: all models and live reset readouts: Losing air: readable finite results
+ok [mobile] Planet Lab / Climate: all models and live reset readouts: Losing air: layout fits viewport
+ok [mobile] Planet Lab / Climate: all models and live reset readouts: Losing air: existing controls meet 44 px targets
+ok [mobile] Planet Lab / Climate: all models and live reset readouts: Losing air: canvas buffer matches layout
+ok [mobile] Planet Lab / Climate: all models and live reset readouts: CO2 atmosphere (log scale): keyboard min/max stay valid
+ok [mobile] Planet Lab / Climate: all models and live reset readouts: Super-greenhouse gases (PFC-type, ppm): keyboard min/max stay valid
+ok [mobile] Planet Lab / Climate: all models and live reset readouts: Surface albedo (darkened ice/dust lowers it): keyboard min/max stay valid
+ok [mobile] Planet Lab / Climate: all models and live reset readouts: Warm Mars: readable finite results
+ok [mobile] Planet Lab / Climate: all models and live reset readouts: Warm Mars: layout fits viewport
+ok [mobile] Planet Lab / Climate: all models and live reset readouts: Warm Mars: existing controls meet 44 px targets
+ok [mobile] Planet Lab / Climate: all models and live reset readouts: Warm Mars: canvas buffer matches layout
+ok [mobile] Planet Lab / Climate: all models and live reset readouts: freeze updates state immediately
+ok [mobile] Planet Lab / Climate: all models and live reset readouts: temperature reset updates state immediately
+ok [mobile] Planet Lab / Climate: all models and live reset readouts: Planet Lab / Climate: all models and live reset readouts: readable finite results
+ok [mobile] Planet Lab / Climate: all models and live reset readouts: Planet Lab / Climate: all models and live reset readouts: layout fits viewport
+ok [mobile] Planet Lab / Climate: all models and live reset readouts: Planet Lab / Climate: all models and live reset readouts: existing controls meet 44 px targets
+ok [mobile] Planet Lab / Climate: all models and live reset readouts: Planet Lab / Climate: all models and live reset readouts: canvas buffer matches layout
+ok [mobile] Planet Lab / Impacts: presets, material, Moon and reset: Diameter: keyboard min/max stay valid
+ok [mobile] Planet Lab / Impacts: presets, material, Moon and reset: Speed: keyboard min/max stay valid
+ok [mobile] Planet Lab / Impacts: presets, material, Moon and reset: Angle from horizontal: keyboard min/max stay valid
+ok [mobile] Planet Lab / Impacts: presets, material, Moon and reset: checkbox 1 toggles
+ok [mobile] Planet Lab / Impacts: presets, material, Moon and reset: Chicxulub: readable finite results
+ok [mobile] Planet Lab / Impacts: presets, material, Moon and reset: Chicxulub: layout fits viewport
+ok [mobile] Planet Lab / Impacts: presets, material, Moon and reset: Chicxulub: existing controls meet 44 px targets
+ok [mobile] Planet Lab / Impacts: presets, material, Moon and reset: Chicxulub: canvas buffer matches layout
+ok [mobile] Planet Lab / Impacts: presets, material, Moon and reset: Tunguska: readable finite results
+ok [mobile] Planet Lab / Impacts: presets, material, Moon and reset: Tunguska: layout fits viewport
+ok [mobile] Planet Lab / Impacts: presets, material, Moon and reset: Tunguska: existing controls meet 44 px targets
+ok [mobile] Planet Lab / Impacts: presets, material, Moon and reset: Tunguska: canvas buffer matches layout
+ok [mobile] Planet Lab / Impacts: presets, material, Moon and reset: Chelyabinsk: readable finite results
+ok [mobile] Planet Lab / Impacts: presets, material, Moon and reset: Chelyabinsk: layout fits viewport
+ok [mobile] Planet Lab / Impacts: presets, material, Moon and reset: Chelyabinsk: existing controls meet 44 px targets
+ok [mobile] Planet Lab / Impacts: presets, material, Moon and reset: Chelyabinsk: canvas buffer matches layout
+ok [mobile] Planet Lab / Impacts: presets, material, Moon and reset: Tycho: readable finite results
+ok [mobile] Planet Lab / Impacts: presets, material, Moon and reset: Tycho: layout fits viewport
+ok [mobile] Planet Lab / Impacts: presets, material, Moon and reset: Tycho: existing controls meet 44 px targets
+ok [mobile] Planet Lab / Impacts: presets, material, Moon and reset: Tycho: canvas buffer matches layout
+ok [mobile] Planet Lab / Impacts: presets, material, Moon and reset: impact reset restores 100 m projectile
+ok [mobile] Planet Lab / Impacts: presets, material, Moon and reset: Planet Lab / Impacts: presets, material, Moon and reset: readable finite results
+ok [mobile] Planet Lab / Impacts: presets, material, Moon and reset: Planet Lab / Impacts: presets, material, Moon and reset: layout fits viewport
+ok [mobile] Planet Lab / Impacts: presets, material, Moon and reset: Planet Lab / Impacts: presets, material, Moon and reset: existing controls meet 44 px targets
+ok [mobile] Planet Lab / Impacts: presets, material, Moon and reset: Planet Lab / Impacts: presets, material, Moon and reset: canvas buffer matches layout
+ok [mobile] Planet Lab / Defence: target lock, plan, launch and reset: mission target is locked
+ok [mobile] Planet Lab / Defence: target lock, plan, launch and reset: Kinetic impactors (DART-class craft): keyboard min/max stay valid
+ok [mobile] Planet Lab / Defence: target lock, plan, launch and reset: Mass of each impactor: keyboard min/max stay valid
+ok [mobile] Planet Lab / Defence: target lock, plan, launch and reset: Impact speed: keyboard min/max stay valid
+ok [mobile] Planet Lab / Defence: target lock, plan, launch and reset: Gravity tractor mass (0 = none): keyboard min/max stay valid
+ok [mobile] Planet Lab / Defence: target lock, plan, launch and reset: Tractor hover time: keyboard min/max stay valid
+ok [mobile] Planet Lab / Defence: target lock, plan, launch and reset: checkbox 1 toggles
+ok [mobile] Planet Lab / Defence: target lock, plan, launch and reset: deflection result describes achieved shift
+ok [mobile] Planet Lab / Defence: target lock, plan, launch and reset: defence reset clears previous result
+ok [mobile] Planet Lab / Defence: target lock, plan, launch and reset: Planet Lab / Defence: target lock, plan, launch and reset: readable finite results
+ok [mobile] Planet Lab / Defence: target lock, plan, launch and reset: Planet Lab / Defence: target lock, plan, launch and reset: layout fits viewport
+ok [mobile] Planet Lab / Defence: target lock, plan, launch and reset: Planet Lab / Defence: target lock, plan, launch and reset: existing controls meet 44 px targets
+ok [mobile] Planet Lab / Defence: target lock, plan, launch and reset: Planet Lab / Defence: target lock, plan, launch and reset: canvas buffer matches layout
+ok [mobile] Planet Lab / Moon: phase continuity, eclipses, recession and replay: Moon animation advances from the selected phase and pauses there
+ok [mobile] Planet Lab / Moon: phase continuity, eclipses, recession and replay: Eclipses & saros: readable finite results
+ok [mobile] Planet Lab / Moon: phase continuity, eclipses, recession and replay: Eclipses & saros: layout fits viewport
+ok [mobile] Planet Lab / Moon: phase continuity, eclipses, recession and replay: Eclipses & saros: existing controls meet 44 px targets
+ok [mobile] Planet Lab / Moon: phase continuity, eclipses, recession and replay: Eclipses & saros: canvas buffer matches layout
+ok [mobile] Planet Lab / Moon: phase continuity, eclipses, recession and replay: Time from now: keyboard min/max stay valid
+ok [mobile] Planet Lab / Moon: phase continuity, eclipses, recession and replay: Recession: readable finite results
+ok [mobile] Planet Lab / Moon: phase continuity, eclipses, recession and replay: Recession: layout fits viewport
+ok [mobile] Planet Lab / Moon: phase continuity, eclipses, recession and replay: Recession: existing controls meet 44 px targets
+ok [mobile] Planet Lab / Moon: phase continuity, eclipses, recession and replay: Recession: canvas buffer matches layout
+ok [mobile] Planet Lab / Moon: phase continuity, eclipses, recession and replay: Giant impact: readable finite results
+ok [mobile] Planet Lab / Moon: phase continuity, eclipses, recession and replay: Giant impact: layout fits viewport
+ok [mobile] Planet Lab / Moon: phase continuity, eclipses, recession and replay: Giant impact: existing controls meet 44 px targets
+ok [mobile] Planet Lab / Moon: phase continuity, eclipses, recession and replay: Giant impact: canvas buffer matches layout
+ok [mobile] Planet Lab / Moon: phase continuity, eclipses, recession and replay: Planet Lab / Moon: phase continuity, eclipses, recession and replay: readable finite results
+ok [mobile] Planet Lab / Moon: phase continuity, eclipses, recession and replay: Planet Lab / Moon: phase continuity, eclipses, recession and replay: layout fits viewport
+ok [mobile] Planet Lab / Moon: phase continuity, eclipses, recession and replay: Planet Lab / Moon: phase continuity, eclipses, recession and replay: existing controls meet 44 px targets
+ok [mobile] Planet Lab / Moon: phase continuity, eclipses, recession and replay: Planet Lab / Moon: phase continuity, eclipses, recession and replay: canvas buffer matches layout
+ok [mobile] Planet Lab / Sky and life: all four views: Comet tails: readable finite results
+ok [mobile] Planet Lab / Sky and life: all four views: Comet tails: layout fits viewport
+ok [mobile] Planet Lab / Sky and life: all four views: Comet tails: existing controls meet 44 px targets
+ok [mobile] Planet Lab / Sky and life: all four views: Comet tails: canvas buffer matches layout
+ok [mobile] Planet Lab / Sky and life: all four views: Day of year: keyboard min/max stay valid
+ok [mobile] Planet Lab / Sky and life: all four views: Meteor showers: readable finite results
+ok [mobile] Planet Lab / Sky and life: all four views: Meteor showers: layout fits viewport
+ok [mobile] Planet Lab / Sky and life: all four views: Meteor showers: existing controls meet 44 px targets
+ok [mobile] Planet Lab / Sky and life: all four views: Meteor showers: canvas buffer matches layout
+ok [mobile] Planet Lab / Sky and life: all four views: Meteorites: readable finite results
+ok [mobile] Planet Lab / Sky and life: all four views: Meteorites: layout fits viewport
+ok [mobile] Planet Lab / Sky and life: all four views: Meteorites: existing controls meet 44 px targets
+ok [mobile] Planet Lab / Sky and life: all four views: Meteorites: canvas buffer matches layout
+ok [mobile] Planet Lab / Sky and life: all four views: R*: new stars per year in the Galaxy: keyboard min/max stay valid
+ok [mobile] Planet Lab / Sky and life: all four views: fp: fraction of stars with planets: keyboard min/max stay valid
+ok [mobile] Planet Lab / Sky and life: all four views: nₑ: habitable planets per system: keyboard min/max stay valid
+ok [mobile] Planet Lab / Sky and life: all four views: fl: fraction where life starts: keyboard min/max stay valid
+ok [mobile] Planet Lab / Sky and life: all four views: fi: fraction developing intelligence: keyboard min/max stay valid
+ok [mobile] Planet Lab / Sky and life: all four views: fc: fraction that communicate: keyboard min/max stay valid
+ok [mobile] Planet Lab / Sky and life: all four views: L: years a civilisation transmits: keyboard min/max stay valid
+ok [mobile] Planet Lab / Sky and life: all four views: Astrobiology & Drake: readable finite results
+ok [mobile] Planet Lab / Sky and life: all four views: Astrobiology & Drake: layout fits viewport
+ok [mobile] Planet Lab / Sky and life: all four views: Astrobiology & Drake: existing controls meet 44 px targets
+ok [mobile] Planet Lab / Sky and life: all four views: Planet Lab / Sky and life: all four views: readable finite results
+ok [mobile] Planet Lab / Sky and life: all four views: Planet Lab / Sky and life: all four views: layout fits viewport
+ok [mobile] Planet Lab / Sky and life: all four views: Planet Lab / Sky and life: all four views: existing controls meet 44 px targets
+ok [mobile] Planet Lab / Mission summary: all mission cards remain accessible
+ok [mobile] Planet Lab / Mission summary: mission link opens Defence
+ok [mobile] Planet Lab / Mission summary: all mission cards remain accessible
+ok [mobile] Planet Lab / Mission summary: mission link opens Climate
+ok [mobile] Planet Lab / Mission summary: all mission cards remain accessible
+ok [mobile] Planet Lab / Mission summary: mission link opens Moon
+ok [mobile] Planet Lab / Mission summary: all mission cards remain accessible
+ok [mobile] Planet Lab / Mission summary: mission link opens Climate
+ok [mobile] Planet Lab / Mission summary: mission progress reset clears the existing summary
+ok [mobile] Planet Lab / Mission summary: Planet Lab / Mission summary: readable finite results
+ok [mobile] Planet Lab / Mission summary: Planet Lab / Mission summary: layout fits viewport
+ok [mobile] Planet Lab / Mission summary: Planet Lab / Mission summary: existing controls meet 44 px targets
+ok [mobile] Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses: Diameter: keyboard min/max stay valid
+ok [mobile] Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses: Speed: keyboard min/max stay valid
+ok [mobile] Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses: Angle from horizontal: keyboard min/max stay valid
+ok [mobile] Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses: checkbox 1 toggles
+ok [mobile] Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses: Diameter: keyboard min/max stay valid
+ok [mobile] Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses: Speed: keyboard min/max stay valid
+ok [mobile] Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses: Angle from horizontal: keyboard min/max stay valid
+ok [mobile] Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses: Energy: keyboard min/max stay valid
+ok [mobile] Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses: Impact probability: keyboard min/max stay valid
+ok [mobile] Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses: checkbox 1 toggles
+ok [mobile] Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses: Torino scale opens
+ok [mobile] Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses: Diameter: keyboard min/max stay valid
+ok [mobile] Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses: Speed: keyboard min/max stay valid
+ok [mobile] Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses: Angle from horizontal: keyboard min/max stay valid
+ok [mobile] Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses: R*: keyboard min/max stay valid
+ok [mobile] Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses: fp: keyboard min/max stay valid
+ok [mobile] Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses: nₑ: keyboard min/max stay valid
+ok [mobile] Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses: fl: keyboard min/max stay valid
+ok [mobile] Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses: fi: keyboard min/max stay valid
+ok [mobile] Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses: fc: keyboard min/max stay valid
+ok [mobile] Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses: L (years): keyboard min/max stay valid
+ok [mobile] Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses: checkbox 1 toggles
+ok [mobile] Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses: Drake equation opens
+ok [mobile] Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses: Diameter: keyboard min/max stay valid
+ok [mobile] Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses: Speed: keyboard min/max stay valid
+ok [mobile] Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses: Angle from horizontal: keyboard min/max stay valid
+ok [mobile] Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses: checkbox 1 toggles
+ok [mobile] Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses: Gravity and escape velocity opens
+ok [mobile] Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses: Diameter: keyboard min/max stay valid
+ok [mobile] Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses: Speed: keyboard min/max stay valid
+ok [mobile] Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses: Angle from horizontal: keyboard min/max stay valid
+ok [mobile] Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses: checkbox 1 toggles
+ok [mobile] Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses: Upcoming eclipses opens
+ok [mobile] Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses: Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses: readable finite results
+ok [mobile] Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses: Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses: layout fits viewport
+ok [mobile] Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses: Planet Lab / Tools: impact, Torino, Drake, gravity and eclipses: existing controls meet 44 px targets
+Physics interaction suite: 982 passed; 0 failed.

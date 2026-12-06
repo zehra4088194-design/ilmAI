@@ -1,0 +1,103 @@
+Checking production build: profile
+orbit:earth-orbit: 37.9 fps, median 16.7 ms, p95 16.8 ms, 5/146 frames >50 ms; hidden sandbox 0, artwork 0
+solar:scene: 35.9 fps, median 16.7 ms, p95 116.7 ms, 7/108 frames >50 ms; hidden sandbox 0, artwork 0
+local:scene: 26.9 fps, median 16.7 ms, p95 200.0 ms, 5/81 frames >50 ms; hidden sandbox 0, artwork 0
+galaxy:milky-way: 47.5 fps, median 16.7 ms, p95 33.3 ms, 5/143 frames >50 ms; hidden sandbox 0, artwork 0
+cosmos:universe: 34.3 fps, median 16.7 ms, p95 83.4 ms, 20/103 frames >50 ms; hidden sandbox 0, artwork 0
+Earth to Solar crossfade: 34.8 fps, median 16.7 ms, p95 66.6 ms, 8/105 frames >50 ms; hidden sandbox 0, artwork 0
+{
+  "environment": {
+    "viewport": "390x844",
+    "dpr": 2,
+    "cpuThrottle": 4,
+    "renderer": "Headless Chromium/software graphics; not a physical phone",
+    "secondsPerSample": 3
+  },
+  "samples": [
+    {
+      "label": "orbit:earth-orbit",
+      "frames": 146,
+      "seconds": 3.847300000000745,
+      "fps": 37.94869128998823,
+      "medianMs": 16.69999999999891,
+      "p95Ms": 16.80000000000109,
+      "over50ms": 5,
+      "hiddenSandboxFrames": 0,
+      "hiddenPolishFrames": 0,
+      "taskMs": 1445.2539999999995,
+      "scriptMs": 900.1260000000002,
+      "layoutMs": 0
+    },
+    {
+      "label": "solar:scene",
+      "frames": 108,
+      "seconds": 3.004200000000001,
+      "fps": 35.949670461354096,
+      "medianMs": 16.69999999999891,
+      "p95Ms": 116.69999999999891,
+      "over50ms": 7,
+      "hiddenSandboxFrames": 0,
+      "hiddenPolishFrames": 0,
+      "taskMs": 1022.7689999999993,
+      "scriptMs": 706.2559999999997,
+      "layoutMs": 0.7579999999999948
+    },
+    {
+      "label": "local:scene",
+      "frames": 81,
+      "seconds": 3.0133999999992556,
+      "fps": 26.879936284602113,
+      "medianMs": 16.69999999999709,
+      "p95Ms": 200,
+      "over50ms": 5,
+      "hiddenSandboxFrames": 0,
+      "hiddenPolishFrames": 0,
+      "taskMs": 248.13900000000012,
+      "scriptMs": 64.93199999999976,
+      "layoutMs": 0.24899999999999922
+    },
+    {
+      "label": "galaxy:milky-way",
+      "frames": 143,
+      "seconds": 3.010499999999629,
+      "fps": 47.500415213425555,
+      "medianMs": 16.700000000000728,
+      "p95Ms": 33.30000000000291,
+      "over50ms": 5,
+      "hiddenSandboxFrames": 0,
+      "hiddenPolishFrames": 0,
+      "taskMs": 542.5539999999991,
+      "scriptMs": 244.2339999999996,
+      "layoutMs": 0.07399999999999074
+    },
+    {
+      "label": "cosmos:universe",
+      "frames": 103,
+      "seconds": 3.0030999999999985,
+      "fps": 34.29789217808266,
+      "medianMs": 16.69999999999709,
+      "p95Ms": 83.39999999999418,
+      "over50ms": 20,
+      "hiddenSandboxFrames": 0,
+      "hiddenPolishFrames": 0,
+      "taskMs": 553.0829999999991,
+      "scriptMs": 179.11900000000003,
+      "layoutMs": 0.9939999999999949
+    },
+    {
+      "label": "Earth to Solar crossfade",
+      "frames": 105,
+      "seconds": 3.0133999999996304,
+      "fps": 34.84436185040581,
+      "medianMs": 16.69999999999709,
+      "p95Ms": 66.60000000000582,
+      "over50ms": 8,
+      "hiddenSandboxFrames": 0,
+      "hiddenPolishFrames": 0,
+      "taskMs": 1737.3929999999991,
+      "scriptMs": 1288.2419999999986,
+      "layoutMs": 2.809000000000006
+    }
+  ],
+  "pageErrors": []
+}

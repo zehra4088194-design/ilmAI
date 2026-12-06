@@ -1,0 +1,159 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> check:browser
+> node scripts/run-browser-checks.mjs --built --suite missions --vp desktop
+
+Checking production build: missions
+ok   [desktop] Exoplanet Atlas selects 51 Pegasi
+ok   [desktop] Exoplanet Atlas selects TRAPPIST-1
+ok   [desktop] Exoplanet Atlas selects Proxima Centauri
+ok   [desktop] Exoplanet Atlas selects Kepler-452
+ok   [desktop] Exoplanet Atlas selects Kepler-186
+ok   [desktop] Exoplanet Atlas selects HD 209458
+ok   [desktop] Exoplanet Atlas selects WASP-12
+ok   [desktop] Exoplanet Atlas selects 55 Cancri
+ok   [desktop] Exoplanet Atlas selects TOI-700
+ok   [desktop] Exoplanet Atlas selects PSR B1257+12
+ok   [desktop] Exoplanet Atlas selects Kepler-16
+ok   [desktop] Exoplanet Atlas selects Rogue planets
+ok   [desktop] Exoplanet HZ toggle changes state
+FAIL [desktop] deep interaction flow: locator.click: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-scene="deep:atlas"]:not([data-world] *)').last().getByRole('button', { name: 'How is this calculated?', exact: true })[22m
+[2m    - locator resolved to <button type="button" aria-expanded="false" class="mt-2 min-h-11 text-xs text-primary underline">How is this calculated?</button>[22m
+[2m  - attempting click action[22m
+[2m    - waiting for element to be visible, enabled and stable[22m
+
+locator.click: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-scene="deep:atlas"]:not([data-world] *)').last().getByRole('button', { name: 'How is this calculated?', exact: true })[22m
+[2m    - locator resolved to <button type="button" aria-expanded="false" class="mt-2 min-h-11 text-xs text-primary underline">How is this calculated?</button>[22m
+[2m  - attempting click action[22m
+[2m    - waiting for element to be visible, enabled and stable[22m
+
+    at /workspace/scratch/bd02910250c4/apsis/scripts/tune-missions-checks.mjs:131:53
+    at async section (/workspace/scratch/bd02910250c4/apsis/scripts/tune-missions-checks.mjs:105:11)
+    at async run (/workspace/scratch/bd02910250c4/apsis/scripts/tune-missions-checks.mjs:119:5)
+    at async file:///workspace/scratch/bd02910250c4/apsis/scripts/tune-missions-checks.mjs:453:34
+FAIL [desktop] craft interaction flow: locator.waitFor: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-scene="craft:mission-map"]:not([data-world] *)').last().getByRole('heading').first() to be visible[22m
+
+locator.waitFor: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-scene="craft:mission-map"]:not([data-world] *)').last().getByRole('heading').first() to be visible[22m
+
+    at open (/workspace/scratch/bd02910250c4/apsis/scripts/tune-missions-checks.mjs:90:45)
+    at async file:///workspace/scratch/bd02910250c4/apsis/scripts/tune-missions-checks.mjs:252:18
+    at async section (/workspace/scratch/bd02910250c4/apsis/scripts/tune-missions-checks.mjs:105:11)
+    at async run (/workspace/scratch/bd02910250c4/apsis/scripts/tune-missions-checks.mjs:250:5)
+    at async file:///workspace/scratch/bd02910250c4/apsis/scripts/tune-missions-checks.mjs:453:34
+ok   [desktop] Simple launch selects Vostok 8K72K
+ok   [desktop] Simple launch selects Soyuz-FG / 2.1a
+ok   [desktop] Simple launch selects Saturn V
+ok   [desktop] Simple launch selects Space Shuttle
+ok   [desktop] Simple launch selects Falcon 9 Block 5
+ok   [desktop] Simple launch selects Falcon Heavy
+ok   [desktop] Simple launch selects Starship / Super Heavy (V2/V3-class)
+ok   [desktop] Simple launch selects SLS Block 1
+ok   [desktop] Simple launch selects Ariane 5 ECA
+ok   [desktop] Simple launch selects Ariane 64
+ok   [desktop] Simple launch selects Long March 2F
+ok   [desktop] Simple launch selects Long March 5
+ok   [desktop] Simple launch selects PSLV-XL
+ok   [desktop] Simple launch selects GSLV Mk II
+ok   [desktop] Simple launch selects H-IIA 202
+ok   [desktop] Simple launch selects H3-22
+ok   [desktop] Simple launch selects Electron
+ok   [desktop] Simple launch selects Vanguard TV3
+ok   [desktop] Simple mission locks the compatible spacecraft
+ok   [desktop] Simple launch ABORT enters the existing capsule escape
+ok   [desktop] Simple launch Pause freezes countdown
+ok   [desktop] New launch invalidates a previous pending Earth-orbit handoff
+ok   [desktop] Malformed launch saves cannot crash mission cards; valid progress remains
+ok   [desktop] Launch mission Reach orbit with a Falcon 9 retains its controls
+ok   [desktop] Launch mission Design a rocket that reaches LEO retains its controls
+ok   [desktop] Launch mission Fix the gravity turn retains its controls
+ok   [desktop] Launch mission Launch into the ISS plane retains its controls
+ok   [desktop] Launch mission Survive an abort retains its controls
+ok   [desktop] Launch mission Land the booster retains its controls
+ok   [desktop] Launch vehicle details Vostok 8K72K
+ok   [desktop] Launch vehicle details Soyuz-FG / 2.1a
+ok   [desktop] Launch vehicle details Saturn V
+ok   [desktop] Launch vehicle details Space Shuttle
+ok   [desktop] Launch vehicle details Falcon 9 Block 5
+ok   [desktop] Launch vehicle details Falcon Heavy
+ok   [desktop] Launch vehicle details Starship / Super Heavy (V2/V3-class)
+ok   [desktop] Launch vehicle details SLS Block 1
+ok   [desktop] Launch vehicle details Ariane 5 ECA
+ok   [desktop] Launch vehicle details Ariane 64
+ok   [desktop] Launch vehicle details Long March 2F
+ok   [desktop] Launch vehicle details Long March 5
+ok   [desktop] Launch vehicle details PSLV-XL
+ok   [desktop] Launch vehicle details GSLV Mk II
+ok   [desktop] Launch vehicle details H-IIA 202
+ok   [desktop] Launch vehicle details H3-22
+ok   [desktop] Launch vehicle details Electron
+ok   [desktop] Launch vehicle details Vanguard TV3
+ok   [desktop] Launch site Cape / KSC
+ok   [desktop] Launch site Vandenberg
+ok   [desktop] Launch site Baikonur
+ok   [desktop] Launch site Kourou
+ok   [desktop] Launch site Jiuquan
+ok   [desktop] Launch site Wenchang
+ok   [desktop] Launch site Sriharikota
+ok   [desktop] Launch site Tanegashima
+ok   [desktop] Launch site Starbase
+ok   [desktop] Launch site Mahia
+ok   [desktop] Site handoff clamps the launch azimuth into its allowed range
+FAIL [desktop] launch interaction flow: locator.selectOption: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-scene="launch-scene"]:not([data-world] *)').last().getByLabel('Engine', { exact: true }).first()[22m
+
+locator.selectOption: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-scene="launch-scene"]:not([data-world] *)').last().getByLabel('Engine', { exact: true }).first()[22m
+
+    at /workspace/scratch/bd02910250c4/apsis/scripts/tune-missions-checks.mjs:356:96
+    at async section (/workspace/scratch/bd02910250c4/apsis/scripts/tune-missions-checks.mjs:105:11)
+    at async run (/workspace/scratch/bd02910250c4/apsis/scripts/tune-missions-checks.mjs:321:5)
+    at async file:///workspace/scratch/bd02910250c4/apsis/scripts/tune-missions-checks.mjs:453:34
+ok   [desktop] Journey moon: finite transfer and repeatable green window
+ok   [desktop] Journey moon: existing model details expand
+ok   [desktop] Journey venus: finite transfer and repeatable green window
+ok   [desktop] Journey venus: existing model details expand
+ok   [desktop] Journey mars: finite transfer and repeatable green window
+ok   [desktop] Journey mars: existing model details expand
+ok   [desktop] Journey jupiter: finite transfer and repeatable green window
+ok   [desktop] Journey jupiter: existing model details expand
+ok   [desktop] Journey saturn: finite transfer and repeatable green window
+ok   [desktop] Journey saturn: existing model details expand
+ok   [desktop] Journey uranus: finite transfer and repeatable green window
+ok   [desktop] Journey uranus: existing model details expand
+ok   [desktop] Journey neptune: finite transfer and repeatable green window
+ok   [desktop] Journey neptune: existing model details expand
+ok   [desktop] Journey hidden time does not advance its visible-second timer
+ok   [desktop] Journey retains its 16 visible-second flight (16.6s with hide)
+ok   [desktop] Leaving an active Journey cancels its result and awards no stars
+ok   [desktop] Journeys fit their viewport
+ok   [desktop] No runtime or local-asset errors in the exercised modules
+
+90 passed, 3 failed
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Missions tuning checks failed
+
+3 !== 0
+
+    at file:///workspace/scratch/bd02910250c4/apsis/scripts/tune-missions-checks.mjs:456:8 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 3,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.3

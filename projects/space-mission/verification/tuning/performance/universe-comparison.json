@@ -1,0 +1,118 @@
+{
+  "environment": {
+    "viewport": "390x844",
+    "dpr": 2,
+    "cpuThrottle": 4,
+    "cleanMode": true,
+    "warmupSeconds": 5,
+    "samplesPerBuild": 3,
+    "secondsPerSample": 3,
+    "renderer": "Headless Chromium/software graphics; not a physical phone"
+  },
+  "results": [
+    {
+      "label": "previous",
+      "state": {
+        "camera": {
+          "l": -0.7958800173440752,
+          "ox": 0,
+          "oy": 0
+        },
+        "visibleHud": 0,
+        "canvases": [
+          {
+            "width": 780,
+            "height": 1688,
+            "cssWidth": 390,
+            "cssHeight": 844
+          }
+        ]
+      },
+      "samples": [
+        {
+          "frames": 181,
+          "seconds": 3.0077999999996283,
+          "fps": 60.17687346233871,
+          "medianMs": 16.69999999999891,
+          "p95Ms": 16.700000000000728,
+          "over50ms": 0,
+          "hiddenSandboxFrames": 0,
+          "hiddenPolishFrames": 0
+        },
+        {
+          "frames": 174,
+          "seconds": 3.0055999999988816,
+          "fps": 57.891935054586355,
+          "medianMs": 16.700000000000728,
+          "p95Ms": 16.799999999999272,
+          "over50ms": 2,
+          "hiddenSandboxFrames": 0,
+          "hiddenPolishFrames": 0
+        },
+        {
+          "frames": 170,
+          "seconds": 3.001200000000372,
+          "fps": 56.64400906303443,
+          "medianMs": 16.69999999999709,
+          "p95Ms": 16.700000000000728,
+          "over50ms": 1,
+          "hiddenSandboxFrames": 0,
+          "hiddenPolishFrames": 0
+        }
+      ],
+      "pageErrors": []
+    },
+    {
+      "label": "tuned",
+      "state": {
+        "camera": {
+          "l": -0.7958800173440752,
+          "ox": 0,
+          "oy": 0
+        },
+        "visibleHud": 0,
+        "canvases": [
+          {
+            "width": 780,
+            "height": 1688,
+            "cssWidth": 390,
+            "cssHeight": 844
+          }
+        ]
+      },
+      "samples": [
+        {
+          "frames": 169,
+          "seconds": 3.0034000000003727,
+          "fps": 56.269561164007136,
+          "medianMs": 16.69999999999891,
+          "p95Ms": 16.799999999999272,
+          "over50ms": 2,
+          "hiddenSandboxFrames": 0,
+          "hiddenPolishFrames": 0
+        },
+        {
+          "frames": 147,
+          "seconds": 3.003800000000745,
+          "fps": 48.93801185164243,
+          "medianMs": 16.700000000000728,
+          "p95Ms": 16.799999999999272,
+          "over50ms": 1,
+          "hiddenSandboxFrames": 0,
+          "hiddenPolishFrames": 0
+        },
+        {
+          "frames": 143,
+          "seconds": 3.004199999999626,
+          "fps": 47.60002662939145,
+          "medianMs": 16.700000000000728,
+          "p95Ms": 16.799999999999272,
+          "over50ms": 3,
+          "hiddenSandboxFrames": 0,
+          "hiddenPolishFrames": 0
+        }
+      ],
+      "pageErrors": []
+    }
+  ]
+}

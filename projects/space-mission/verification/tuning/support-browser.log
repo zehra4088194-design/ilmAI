@@ -1,0 +1,122 @@
+Checking production build: support
+ok [desktop] Campaign chapter disclosure works
+FAIL [desktop] campaign: locator.getAttribute: Timeout 18000ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-apsis-panel="campaign:panel"]').getByRole('button', { expanded: true }).first()[22m
+
+    at Object.campaign (/workspace/scratch/bd02910250c4/apsis/scripts/tune-support-checks.mjs:100:54)
+    at async run (/workspace/scratch/bd02910250c4/apsis/scripts/tune-support-checks.mjs:490:13)
+    at async file:///workspace/scratch/bd02910250c4/apsis/scripts/tune-support-checks.mjs:509:30
+ok [desktop] Codex locked filter conceals titles
+ok [desktop] Codex locked detail explains discovery
+ok [desktop] Codex alphabetical sort selectable
+ok [desktop] Codex favourite toggles in detail
+ok [desktop] Codex detail copy includes its title
+ok [desktop] Codex share/copy path handles browser capability
+ok [desktop] Codex favourites filter retains the saved entry
+ok [desktop] Codex unmatched search has a readable empty state
+ok [desktop] Codex timeline 1957 marker
+ok [desktop] Codex timeline 1969 marker
+ok [desktop] Codex timeline 1990 marker
+ok [desktop] Codex timeline 2015 marker
+ok [desktop] Codex timeline Now marker
+ok [desktop] Codex timeline earlier history expands
+ok [desktop] Codex quiz question 1 locks answer after feedback
+ok [desktop] Codex quiz question 2 locks answer after feedback
+ok [desktop] Codex quiz question 3 locks answer after feedback
+ok [desktop] Codex quiz question 4 locks answer after feedback
+ok [desktop] Codex quiz question 5 locks answer after feedback
+ok [desktop] Codex quiz question 6 locks answer after feedback
+ok [desktop] Codex quiz question 7 locks answer after feedback
+ok [desktop] Codex quiz question 8 locks answer after feedback
+ok [desktop] Codex quiz question 9 locks answer after feedback
+ok [desktop] Codex quiz question 10 locks answer after feedback
+ok [desktop] Codex quiz reaches result and persists play count
+ok [desktop] Codex quiz replay starts at question one
+ok [desktop] Codex reset cancel returns to its settings
+ok [desktop] Codex reset preserves favourites and quiz scores
+ok [desktop] Codex panel fits
+ok [desktop] Codex panel fits: page width
+ok [desktop] Look Nebula toggles
+ok [desktop] Look Parallax stars toggles
+ok [desktop] Look Twinkling toggles
+ok [desktop] Look Star bloom toggles
+ok [desktop] Look Film grain toggles
+ok [desktop] Look Extra vignette toggles
+ok [desktop] Look palette 1
+ok [desktop] Look palette 2
+ok [desktop] Look palette 3
+ok [desktop] Look palette 4
+ok [desktop] Look palette 5
+ok [desktop] Look Classic trail selection
+ok [desktop] Look Glow trail selection
+ok [desktop] Look Comet trail selection
+ok [desktop] Look Dotted trail selection
+ok [desktop] Look Speed trail selection
+ok [desktop] Look master volume reaches zero
+ok [desktop] Look master volume reaches full
+ok [desktop] Look all existing sound previews execute without exceptions
+ok [desktop] Look light theme applies to the live document
+ok [desktop] Look High contrast applies
+ok [desktop] Look Colour-blind safe applies
+ok [desktop] Look Reduce motion applies
+ok [desktop] Look reduced-motion override survives an OS setting change
+ok [desktop] Look maximum text scale applies
+ok [desktop] Settings at 140% text fits
+ok [desktop] Settings at 140% text fits: page width
+ok [desktop] Look Low quality control updates
+ok [desktop] Look Med quality control updates
+ok [desktop] Look High quality control updates
+ok [desktop] Look Auto quality control updates
+ok [desktop] Look haptics preference toggles when browser supports it
+ok [desktop] Controls dialog displays above Settings
+ok [desktop] Controls dialog retains keyboard focus
+ok [desktop] Controls Escape keeps the underlying Settings panel
+ok [desktop] Look Reset restores defaults and preserves tutorial seen
+ok [desktop] Look Replay tutorial opens the visible sandbox
+ok [desktop] Tutorial all five existing steps complete
+FAIL [desktop] settings: locator.click: Timeout 18000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('menu', { name: 'Menu', exact: true }).locator('section[aria-label="Settings"]').getByRole('button', { name: 'Settings', exact: true })[22m
+[2m    - locator resolved to <button type="button" class="flex min-h-11 w-full items-center justify-between gap-2 rounded-lg px-2.5 text-left text-sm hover:bg-surface-2">Settings</button>[22m
+[2m  - attempting click action[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is visible, enabled and stable[22m
+[2m      - scrolling into view if needed[22m
+[2m      - done scrolling[22m
+[2m      - element is outside of the viewport[22m
+[2m    - retrying click action[22m
+[2m    - waiting 20ms[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is visible, enabled and stable[22m
+[2m      - scrolling into view if needed[22m
+[2m      - done scrolling[22m
+[2m      - element is outside of the viewport[22m
+[2m    - retrying click action[22m
+[2m      - waiting 100ms[22m
+[2m    26 × waiting for element to be visible, enabled and stable[22m
+[2m       - element is visible, enabled and stable[22m
+[2m       - scrolling into view if needed[22m
+[2m       - done scrolling[22m
+[2m       - element is outside of the viewport[22m
+[2m     - retrying click action[22m
+[2m       - waiting 500ms[22m
+
+    at open (/workspace/scratch/bd02910250c4/apsis/scripts/tune-support-checks.mjs:67:108)
+    at async Object.settings (/workspace/scratch/bd02910250c4/apsis/scripts/tune-support-checks.mjs:312:11)
+    at async run (/workspace/scratch/bd02910250c4/apsis/scripts/tune-support-checks.mjs:490:13)
+    at async file:///workspace/scratch/bd02910250c4/apsis/scripts/tune-support-checks.mjs:509:30
+ok [desktop] Classroom malformed optional name restores safely
+ok [desktop] Classroom Class 6-8 filter
+ok [desktop] Classroom Class 9-10 filter
+ok [desktop] Classroom Class 11-12 filter
+ok [desktop] Classroom All filter
+ok [desktop] Classroom student stage covers its setup panel
+ok [desktop] Classroom stage suspends covered base artwork
+FAIL [desktop] classroom: locator.click: Timeout 18000ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-classroom-stage]').getByRole('button', { name: 'Next', exact: true })[22m
+
+    at Object.classroom (/workspace/scratch/bd02910250c4/apsis/scripts/tune-support-checks.mjs:343:177)
+    at async run (/workspace/scratch/bd02910250c4/apsis/scripts/tune-support-checks.mjs:490:13)
+    at async file:///workspace/scratch/bd02910250c4/apsis/scripts/tune-support-checks.mjs:509:30

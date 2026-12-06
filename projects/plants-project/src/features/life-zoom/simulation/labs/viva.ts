@@ -1,0 +1,92 @@
+import { b } from '../text';
+import type { VivaItem } from './shared';
+
+export const VIVA_ING: VivaItem[] = [
+  { q: b('Which gas collects in the inverted test tube, and how do you test it?', 'الٹی ٹیسٹ ٹیوب میں کون سی گیس جمع ہوتی ہے اور اسے کیسے جانچتے ہیں؟'),
+    options: [b('CO₂ — turns lime water milky', 'CO₂ — چونے کے پانی کو دودھیا کرتی ہے'), b('H₂ — burns with a pop', 'H₂ — دھماکے سے جلتی ہے'), b('O₂ — relights a glowing splint', 'O₂ — دہکتی ہوئی تیلی کو دوبارہ بھڑکاتی ہے'), b('N₂ — puts out a splint', 'N₂ — تیلی بجھا دیتی ہے')], correct: 2,
+    why: b('Oxygen supports burning, so a glowing splint bursts into flame.', 'آکسیجن جلنے میں مدد دیتی ہے، اس لیے دہکتی تیلی شعلہ بن جاتی ہے۔') },
+  { q: b('Why is a little sodium bicarbonate (NaHCO₃) added to the water?', 'پانی میں تھوڑا سا سوڈیم بائی کاربونیٹ (NaHCO₃) کیوں ڈالا جاتا ہے؟'),
+    options: [b('To supply CO₂ so it is not limiting', 'CO₂ فراہم کرنے کے لیے تاکہ وہ محدود نہ رہے'), b('To cool the water', 'پانی ٹھنڈا کرنے کے لیے'), b('To add oxygen', 'آکسیجن شامل کرنے کے لیے'), b('To kill bacteria', 'جراثیم مارنے کے لیے')], correct: 0,
+    why: b('Tap water holds very little dissolved CO₂; bicarbonate releases HCO₃⁻/CO₂ that Hydrilla can fix.', 'نل کے پانی میں CO₂ بہت کم ہوتی ہے؛ بائی کاربونیٹ سے HCO₃⁻/CO₂ ملتی ہے جسے ہائیڈریلا استعمال کرتا ہے۔') },
+  { q: b('Moving the lamp from 20 cm to 40 cm changes the light intensity to…', 'لیمپ کو 20 cm سے 40 cm پر لے جانے سے روشنی کی شدت ہو جاتی ہے…'),
+    options: [b('½ of before', 'پہلے کا آدھا'), b('¼ of before (inverse-square law)', 'پہلے کا ایک چوتھائی (الٹے مربع کا قانون)'), b('unchanged', 'وہی'), b('double', 'دگنی')], correct: 1,
+    why: b('Intensity ∝ 1/d²: doubling the distance gives (1/2)² = 1/4.', 'شدت ∝ 1/d²: فاصلہ دگنا کرنے سے (1/2)² = 1/4 رہ جاتی ہے۔') },
+  { q: b('Why is a glass tank of water placed between the lamp and the plant?', 'لیمپ اور پودے کے درمیان پانی کا شیشے کا ٹینک کیوں رکھا جاتا ہے؟'),
+    options: [b('To make the light brighter', 'روشنی تیز کرنے کے لیے'), b('To absorb heat so temperature stays constant', 'حرارت جذب کر کے درجۂ حرارت مستقل رکھنے کے لیے'), b('To add CO₂', 'CO₂ شامل کرنے کے لیے'), b('To stop bubbles', 'بلبلے روکنے کے لیے')], correct: 1,
+    why: b('Temperature must be a controlled variable; otherwise heat from the lamp would change enzyme rates.', 'درجۂ حرارت کو قابو میں رکھنا ضروری ہے ورنہ لیمپ کی حرارت خامروں کی رفتار بدل دے گی۔') },
+  { q: b('The oxygen in the bubbles comes from…', 'بلبلوں کی آکسیجن کہاں سے آتی ہے؟'),
+    options: [b('splitting of CO₂', 'CO₂ کے ٹوٹنے سے'), b('glucose breakdown', 'گلوکوز کے ٹوٹنے سے'), b('photolysis of water in the light reactions', 'روشنی پر منحصر تعاملات میں پانی کے ضیائی تحلیل سے'), b('the air above', 'اوپر کی ہوا سے')], correct: 2,
+    why: b('2H₂O → O₂ + 4H⁺ + 4e⁻ at photosystem II (shown by ¹⁸O experiments).', 'فوٹو سسٹم II پر 2H₂O → O₂ + 4H⁺ + 4e⁻ (¹⁸O کے تجربات سے ثابت)۔') },
+];
+
+export const VIVA_SACHS: VivaItem[] = [
+  { q: b('Why is the plant kept in the dark for 24–48 hours first?', 'پودے کو پہلے 24 تا 48 گھنٹے اندھیرے میں کیوں رکھا جاتا ہے؟'),
+    options: [b('To make leaves grow', 'پتے بڑھانے کے لیے'), b('To destarch the leaves', 'پتوں سے نشاستہ ختم کرنے (ڈی اسٹارچ) کے لیے'), b('To add chlorophyll', 'کلوروفل بڑھانے کے لیے'), b('To open stomata', 'روزن کھولنے کے لیے')], correct: 1,
+    why: b('Stored starch is used in respiration and moved out, so any starch found later was made during the experiment.', 'ذخیرہ شدہ نشاستہ تنفس میں استعمال ہو کر منتقل ہو جاتا ہے، لہٰذا بعد میں ملنے والا نشاستہ تجربے کے دوران بنا ہوتا ہے۔') },
+  { q: b('Why is the leaf dipped in boiling water first?', 'پتے کو پہلے ابلتے پانی میں کیوں ڈبویا جاتا ہے؟'),
+    options: [b('To remove chlorophyll', 'کلوروفل نکالنے کے لیے'), b('To kill cells, stop enzymes and let ethanol and iodine enter', 'خلیوں کو مارنے، خامرے روکنے اور ایتھنول و آیوڈین کے داخلے کے لیے'), b('To make starch', 'نشاستہ بنانے کے لیے'), b('To cool the leaf', 'پتا ٹھنڈا کرنے کے لیے')], correct: 1,
+    why: b('Boiling ruptures membranes and inactivates amylase, which would otherwise digest starch.', 'ابالنے سے جھلیاں پھٹ جاتی ہیں اور ایمائلیز غیر فعال ہو جاتا ہے جو ورنہ نشاستہ توڑ دیتا۔') },
+  { q: b('Why is ethanol heated in a hot-water bath and not over a flame?', 'ایتھنول کو براہِ راست شعلے پر کیوں نہیں بلکہ گرم پانی کے ذریعے گرم کیا جاتا ہے؟'),
+    options: [b('Ethanol is flammable', 'ایتھنول آتش گیر ہے'), b('Flame destroys iodine', 'شعلہ آیوڈین تباہ کرتا ہے'), b('Water adds chlorophyll', 'پانی کلوروفل بڑھاتا ہے'), b('It is quicker', 'یہ زیادہ تیز ہے')], correct: 0,
+    why: b('Ethanol boils at 78 °C and its vapour catches fire easily; a water bath keeps it safe.', 'ایتھنول 78 °C پر ابلتا ہے اور اس کی بھاپ آسانی سے آگ پکڑتی ہے؛ واٹر باتھ محفوظ ہے۔') },
+  { q: b('Which colour shows starch with iodine solution?', 'آیوڈین محلول کے ساتھ نشاستے کی موجودگی کون سا رنگ بتاتا ہے؟'),
+    options: [b('Yellow-brown', 'زرد بھورا'), b('Red', 'سرخ'), b('Blue-black', 'نیلا سیاہ'), b('Colourless', 'بے رنگ')], correct: 2,
+    why: b('Iodine fits inside the starch helix forming a blue-black complex; no starch leaves it yellow-brown.', 'آیوڈین نشاستے کے مرغولے میں بیٹھ کر نیلا سیاہ مرکب بناتی ہے؛ نشاستہ نہ ہو تو زرد بھورا رہتا ہے۔') },
+  { q: b('The white part of a variegated leaf stains brown because it…', 'رنگ برنگے پتے کا سفید حصہ بھورا کیوں ہوتا ہے؟'),
+    options: [b('had no light', 'اسے روشنی نہیں ملی'), b('has no chlorophyll, so no photosynthesis or starch', 'اس میں کلوروفل نہیں، اس لیے ضیائی تالیف اور نشاستہ نہیں'), b('has too much water', 'اس میں پانی زیادہ ہے'), b('was boiled longer', 'اسے زیادہ ابالا گیا')], correct: 1,
+    why: b('Chlorophyll is needed to absorb light; without it no starch is formed.', 'روشنی جذب کرنے کے لیے کلوروفل چاہیے؛ اس کے بغیر نشاستہ نہیں بنتا۔') },
+];
+
+export const VIVA_ENG: VivaItem[] = [
+  { q: b('Why did Engelmann use aerobic bacteria?', 'اینگل مین نے ہوائی (ایروبک) بیکٹیریا کیوں استعمال کیے؟'),
+    options: [b('They need O₂, so they gather where O₂ is released', 'انہیں O₂ چاہیے، اس لیے وہ جہاں O₂ خارج ہو وہاں جمع ہوتے ہیں'), b('They make light', 'وہ روشنی بناتے ہیں'), b('They eat chlorophyll', 'وہ کلوروفل کھاتے ہیں'), b('They absorb CO₂', 'وہ CO₂ جذب کرتے ہیں')], correct: 0,
+    why: b('The bacteria acted as a living oxygen detector.', 'بیکٹیریا آکسیجن کا زندہ سراغ رساں بن گئے۔') },
+  { q: b('Where did most bacteria collect along the filament?', 'دھاگے کے ساتھ زیادہ تر بیکٹیریا کہاں جمع ہوئے؟'),
+    options: [b('Green and yellow regions', 'سبز اور زرد حصوں میں'), b('Red and blue-violet regions', 'سرخ اور نیلے بنفشی حصوں میں'), b('Evenly everywhere', 'ہر جگہ یکساں'), b('Only in darkness', 'صرف اندھیرے میں')], correct: 1,
+    why: b('Most O₂ is made where chlorophyll absorbs most: red (~680 nm) and blue-violet (~440 nm).', 'جہاں کلوروفل سب سے زیادہ جذب کرتا ہے وہیں سب سے زیادہ O₂ بنتی ہے: سرخ (~680 nm) اور نیلا بنفشی (~440 nm)۔') },
+  { q: b('What did the experiment show about photosynthesis?', 'اس تجربے سے ضیائی تالیف کے بارے میں کیا ثابت ہوا؟'),
+    options: [b('Green light is best', 'سبز روشنی سب سے بہتر ہے'), b('Red and blue light are the most effective (action spectrum matches chlorophyll absorption)', 'سرخ اور نیلی روشنی سب سے مؤثر ہیں (ایکشن اسپیکٹرم کلوروفل کے جذب سے ملتا ہے)'), b('Light is not needed', 'روشنی ضروری نہیں'), b('Only heat matters', 'صرف حرارت اہم ہے')], correct: 1,
+    why: b('This is the action spectrum of photosynthesis (Engelmann, 1882).', 'یہ ضیائی تالیف کا ایکشن اسپیکٹرم ہے (اینگل مین، 1882)۔') },
+  { q: b('Why is Spirogyra a good choice?', 'اسپائروگائرا اچھا انتخاب کیوں ہے؟'),
+    options: [b('It is a tree', 'یہ درخت ہے'), b('It has no chloroplasts', 'اس میں کلوروپلاسٹ نہیں'), b('It is a long thin filament with a large ribbon-shaped chloroplast, so oxygen release can be located', 'یہ لمبا پتلا دھاگہ ہے جس میں بڑا فیتے جیسا کلوروپلاسٹ ہے، اس لیے O₂ کا مقام معلوم ہو جاتا ہے'), b('It lives in air', 'یہ ہوا میں رہتی ہے')], correct: 2,
+    why: b('Each part of the filament sits in a different colour band.', 'دھاگے کا ہر حصہ الگ رنگ کی پٹی میں آتا ہے۔') },
+  { q: b('What happens to the bacteria when the light is switched off?', 'روشنی بند کرنے پر بیکٹیریا کا کیا ہوتا ہے؟'),
+    options: [b('They stay clustered', 'جمع رہتے ہیں'), b('They scatter, because no O₂ is being produced', 'بکھر جاتے ہیں کیونکہ O₂ نہیں بن رہی'), b('They die at once', 'فوراً مر جاتے ہیں'), b('They turn green', 'سبز ہو جاتے ہیں')], correct: 1,
+    why: b('No light → no photolysis of water → no O₂ source to swim towards.', 'روشنی نہیں تو پانی کا ضیائی تحلیل نہیں، اس لیے O₂ کا کوئی ذریعہ نہیں رہتا۔') },
+];
+
+export const VIVA_CHR: VivaItem[] = [
+  { q: b('Which pigment has the highest Rf value?', 'کس رنگ دار مادے کی Rf قدر سب سے زیادہ ہے؟'),
+    options: [b('Chlorophyll b', 'کلوروفل b'), b('Chlorophyll a', 'کلوروفل a'), b('Xanthophyll', 'زینتھوفل'), b('Carotene', 'کیروٹین')], correct: 3,
+    why: b('Carotene is non-polar, most soluble in the solvent and least held by the paper: order carotene > xanthophyll > chlorophyll a > chlorophyll b.', 'کیروٹین غیر قطبی ہے، محلول میں سب سے زیادہ حل پذیر اور کاغذ سے کم چپکتی ہے: ترتیب کیروٹین > زینتھوفل > کلوروفل a > کلوروفل b۔') },
+  { q: b('Why is the baseline drawn with a pencil, not a pen?', 'بیس لائن پنسل سے کیوں کھینچی جاتی ہے، قلم سے کیوں نہیں؟'),
+    options: [b('Ink dyes would also run up the paper', 'روشنائی کے رنگ بھی کاغذ پر چڑھ جاتے'), b('Pencil is darker', 'پنسل گہری ہوتی ہے'), b('Pen tears the paper', 'قلم کاغذ پھاڑتا ہے'), b('No reason', 'کوئی وجہ نہیں')], correct: 0,
+    why: b('Graphite is insoluble, so it does not move with the solvent.', 'گریفائٹ حل نہیں ہوتا، اس لیے محلول کے ساتھ نہیں چڑھتا۔') },
+  { q: b('Rf is calculated as…', 'Rf کیسے نکالا جاتا ہے؟'),
+    options: [b('solvent distance ÷ pigment distance', 'محلول کا فاصلہ ÷ رنگ دار مادے کا فاصلہ'), b('pigment distance ÷ solvent-front distance (always < 1)', 'رنگ دار مادے کا فاصلہ ÷ محلول کے محاذ کا فاصلہ (ہمیشہ 1 سے کم)'), b('pigment distance × solvent distance', 'دونوں فاصلوں کا حاصلِ ضرب'), b('time × speed', 'وقت × رفتار')], correct: 1,
+    why: b('Both distances are measured from the baseline; Rf has no units.', 'دونوں فاصلے بیس لائن سے ناپے جاتے ہیں؛ Rf کی کوئی اکائی نہیں۔') },
+  { q: b('Why do the pigments travel different distances?', 'رنگ دار مادے مختلف فاصلے کیوں طے کرتے ہیں؟'),
+    options: [b('Different solubility in the solvent and different attraction to the paper', 'محلول میں مختلف حل پذیری اور کاغذ سے مختلف کشش'), b('Different colours', 'مختلف رنگوں کی وجہ سے'), b('Different temperatures', 'مختلف درجۂ حرارت'), b('Gravity only', 'صرف کشش ثقل')], correct: 0,
+    why: b('More soluble / less polar molecules are carried further by the moving solvent.', 'زیادہ حل پذیر / کم قطبی سالمات کو بہتا محلول زیادہ دور لے جاتا ہے۔') },
+  { q: b('What happens if the solvent level is above the spots at the start?', 'اگر شروع میں محلول کی سطح دھبوں سے اوپر ہو تو کیا ہوگا؟'),
+    options: [b('Better separation', 'بہتر علیحدگی'), b('Nothing changes', 'کچھ نہیں بدلے گا'), b('Pigments dissolve into the solvent and are lost', 'رنگ دار مادے محلول میں گھل کر ضائع ہو جائیں گے'), b('Paper turns green', 'کاغذ سبز ہو جائے گا')], correct: 2,
+    why: b('The spot must stay above the solvent so it can be carried up the paper by capillary action.', 'دھبہ محلول سے اوپر رہے تاکہ مویانی عمل سے کاغذ پر چڑھے۔') },
+];
+
+export const VIVA_LIM: VivaItem[] = [
+  { q: b("State Blackman's law of limiting factors.", 'بلیک مین کا قانونِ محدود کنندہ عوامل بیان کریں۔'),
+    options: [b('The rate is set by the factor in shortest supply', 'شرح اس عامل سے طے ہوتی ہے جو سب سے کم مقدار میں ہو'), b('All factors act equally', 'تمام عوامل برابر اثر کرتے ہیں'), b('Only light matters', 'صرف روشنی اہم ہے'), b('Rate always doubles with each factor', 'ہر عامل سے شرح دگنی ہوتی ہے')], correct: 0,
+    why: b('Improving a non-limiting factor does not raise the rate.', 'غیر محدود کنندہ عامل بہتر کرنے سے شرح نہیں بڑھتی۔') },
+  { q: b('The light curve flattens at high light because…', 'تیز روشنی پر روشنی کا منحنی ہموار کیوں ہو جاتا ہے؟'),
+    options: [b('light stops existing', 'روشنی ختم ہو جاتی ہے'), b('another factor (e.g. CO₂ or temperature) now limits', 'اب کوئی اور عامل (مثلاً CO₂ یا درجۂ حرارت) محدود کر رہا ہے'), b('the lamp is too cold', 'لیمپ ٹھنڈا ہے'), b('chlorophyll disappears', 'کلوروفل غائب ہو جاتا ہے')], correct: 1,
+    why: b('At the plateau extra light cannot be used; raising CO₂ lifts the plateau (run 2).', 'ہموار حصے میں اضافی روشنی کام نہیں آتی؛ CO₂ بڑھانے سے ہموار حصہ اوپر اٹھتا ہے (دوسری رن)۔') },
+  { q: b('On the rising part of the light curve, the limiting factor is…', 'روشنی کے منحنی کے بڑھتے ہوئے حصے میں محدود کنندہ عامل ہے…'),
+    options: [b('CO₂', 'CO₂'), b('water', 'پانی'), b('light', 'روشنی'), b('oxygen', 'آکسیجن')], correct: 2,
+    why: b('Here the rate is almost proportional to light.', 'یہاں شرح تقریباً روشنی کے متناسب ہوتی ہے۔') },
+  { q: b('Why does the rate fall sharply above about 40–45 °C?', 'تقریباً 40–45 °C سے اوپر شرح تیزی سے کیوں گرتی ہے؟'),
+    options: [b('Enzymes denature and photorespiration rises', 'خامرے ناکارہ ہو جاتے ہیں اور ضیائی تنفس بڑھتا ہے'), b('Light becomes weaker', 'روشنی کمزور ہو جاتی ہے'), b('CO₂ is used up', 'CO₂ ختم ہو جاتی ہے'), b('Water freezes', 'پانی جم جاتا ہے')], correct: 0,
+    why: b('Enzyme shape changes irreversibly; stomata also close in heat.', 'خامرے کی شکل ناقابلِ واپسی بدل جاتی ہے؛ گرمی میں روزن بھی بند ہوتے ہیں۔') },
+  { q: b('Why do greenhouse growers add CO₂?', 'گرین ہاؤس والے CO₂ کیوں شامل کرتے ہیں؟'),
+    options: [b('To warm the air', 'ہوا گرم کرنے کے لیے'), b('At ~420 ppm CO₂ often limits C3 crops in bright warm light', 'تقریباً 420 ppm پر تیز گرم روشنی میں CO₂ اکثر C3 فصلوں کو محدود کرتی ہے'), b('To stop transpiration', 'تبخیر روکنے کے لیے'), b('To make leaves white', 'پتے سفید کرنے کے لیے')], correct: 1,
+    why: b('Raising CO₂ relieves the limitation and increases yield.', 'CO₂ بڑھانے سے رکاوٹ ختم ہوتی ہے اور پیداوار بڑھتی ہے۔') },
+];

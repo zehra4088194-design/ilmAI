@@ -1,0 +1,7 @@
+import type { CodexEntry } from "../types";
+
+export const CODEX: CodexEntry[] = [
+  { id: "local:heliopause", title: "Heliopause", category: "Solar System", body: "The edge of the Sun's bubble of solar wind, roughly 120 AU out. Voyager 1 crossed it in 2012 and Voyager 2 in 2018. Beyond it the space between stars begins, but the Solar System (the Sun's gravity) goes on much further, to the Oort cloud. Distances here are approximate and the boundary moves with the solar cycle.", facts: ["Voyager 1: crossed at ~121 AU (2012)", "Voyager 2: crossed at ~119 AU (2018)"] },
+  { id: "local:light-day", title: "One light-day", category: "Distances", body: "Light travels about 173 AU in one day. Voyager 1 passed this distance from Earth in November 2026, so a radio message now needs about a day to reach it and another day for the answer. Positions shown in the app are approximate and extrapolated from NASA's published milestone.", facts: ["1 AU = 8.3 light-minutes", "1 light-year = 63,241 AU"] },
+  { id: "local:nearest-stars", title: "The nearest stars", category: "Stars", body: "The closest star system is Alpha Centauri at about 4.4 light-years, with faint Proxima Centauri slightly nearer. At Voyager 1's speed (about 17 km/s) the trip would take roughly 75,000 years. Directions are the real sky directions; distances are rounded.", facts: ["Proxima Centauri: ~4.25 ly", "Voyager 1 speed: ~3.6 AU per year"] },
+];

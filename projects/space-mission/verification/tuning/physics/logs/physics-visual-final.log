@@ -1,0 +1,62 @@
+Checking production build: physics
+ok [desktop] relativity / selected visual checks: Relativity black-hole spin view: readable finite results
+ok [desktop] relativity / selected visual checks: Relativity black-hole spin view: layout fits viewport
+ok [desktop] relativity / selected visual checks: Relativity black-hole spin view: existing controls meet 44 px targets
+ok [desktop] relativity / selected visual checks: Relativity black-hole spin view: canvas buffer matches layout
+ok [desktop] relativity / selected visual checks: Relativity clocks and twins view: readable finite results
+ok [desktop] relativity / selected visual checks: Relativity clocks and twins view: layout fits viewport
+ok [desktop] relativity / selected visual checks: Relativity clocks and twins view: existing controls meet 44 px targets
+ok [desktop] orbmech / selected visual checks: Orbital rocket calculator view: readable finite results
+ok [desktop] orbmech / selected visual checks: Orbital rocket calculator view: layout fits viewport
+ok [desktop] orbmech / selected visual checks: Orbital rocket calculator view: existing controls meet 44 px targets
+ok [desktop] astro / selected visual checks: Stellar element table view: readable finite results
+ok [desktop] astro / selected visual checks: Stellar element table view: layout fits viewport
+ok [desktop] astro / selected visual checks: Stellar element table view: existing controls meet 44 px targets
+ok [desktop] extreme / selected visual checks: Extreme warp view: readable finite results
+ok [desktop] extreme / selected visual checks: Extreme warp view: layout fits viewport
+ok [desktop] extreme / selected visual checks: Extreme warp view: existing controls meet 44 px targets
+ok [desktop] extreme / selected visual checks: Extreme warp view: canvas buffer matches layout
+ok [desktop] observe / selected visual checks: Cepheid input and unit controls stay inside their card
+ok [desktop] observe / selected visual checks: Observe Cepheid form view: readable finite results
+ok [desktop] observe / selected visual checks: Observe Cepheid form view: layout fits viewport
+ok [desktop] observe / selected visual checks: Observe Cepheid form view: existing controls meet 44 px targets
+ok [desktop] observe / selected visual checks: Observe Cepheid form view: canvas buffer matches layout
+ok [desktop] planetsci / selected visual checks: Planet Venus tilt view: readable finite results
+ok [desktop] planetsci / selected visual checks: Planet Venus tilt view: layout fits viewport
+ok [desktop] planetsci / selected visual checks: Planet Venus tilt view: existing controls meet 44 px targets
+ok [desktop] planetsci / selected visual checks: Planet Venus tilt view: canvas buffer matches layout
+ok [desktop] planetsci / selected visual checks: Planet Moon formation view: readable finite results
+ok [desktop] planetsci / selected visual checks: Planet Moon formation view: layout fits viewport
+ok [desktop] planetsci / selected visual checks: Planet Moon formation view: existing controls meet 44 px targets
+ok [desktop] planetsci / selected visual checks: Planet Moon formation view: canvas buffer matches layout
+ok [mobile] relativity / selected visual checks: Relativity black-hole spin view: readable finite results
+ok [mobile] relativity / selected visual checks: Relativity black-hole spin view: layout fits viewport
+ok [mobile] relativity / selected visual checks: Relativity black-hole spin view: existing controls meet 44 px targets
+ok [mobile] relativity / selected visual checks: Relativity black-hole spin view: canvas buffer matches layout
+ok [mobile] relativity / selected visual checks: Relativity clocks and twins view: readable finite results
+ok [mobile] relativity / selected visual checks: Relativity clocks and twins view: layout fits viewport
+ok [mobile] relativity / selected visual checks: Relativity clocks and twins view: existing controls meet 44 px targets
+ok [mobile] orbmech / selected visual checks: Orbital rocket calculator view: readable finite results
+ok [mobile] orbmech / selected visual checks: Orbital rocket calculator view: layout fits viewport
+ok [mobile] orbmech / selected visual checks: Orbital rocket calculator view: existing controls meet 44 px targets
+ok [mobile] astro / selected visual checks: Stellar element table view: readable finite results
+ok [mobile] astro / selected visual checks: Stellar element table view: layout fits viewport
+ok [mobile] astro / selected visual checks: Stellar element table view: existing controls meet 44 px targets
+ok [mobile] extreme / selected visual checks: Extreme warp view: readable finite results
+ok [mobile] extreme / selected visual checks: Extreme warp view: layout fits viewport
+ok [mobile] extreme / selected visual checks: Extreme warp view: existing controls meet 44 px targets
+ok [mobile] extreme / selected visual checks: Extreme warp view: canvas buffer matches layout
+ok [mobile] observe / selected visual checks: Cepheid input and unit controls stay inside their card
+ok [mobile] observe / selected visual checks: Observe Cepheid form view: readable finite results
+ok [mobile] observe / selected visual checks: Observe Cepheid form view: layout fits viewport
+ok [mobile] observe / selected visual checks: Observe Cepheid form view: existing controls meet 44 px targets
+ok [mobile] observe / selected visual checks: Observe Cepheid form view: canvas buffer matches layout
+ok [mobile] planetsci / selected visual checks: Planet Venus tilt view: readable finite results
+ok [mobile] planetsci / selected visual checks: Planet Venus tilt view: layout fits viewport
+ok [mobile] planetsci / selected visual checks: Planet Venus tilt view: existing controls meet 44 px targets
+ok [mobile] planetsci / selected visual checks: Planet Venus tilt view: canvas buffer matches layout
+ok [mobile] planetsci / selected visual checks: Planet Moon formation view: readable finite results
+ok [mobile] planetsci / selected visual checks: Planet Moon formation view: layout fits viewport
+ok [mobile] planetsci / selected visual checks: Planet Moon formation view: existing controls meet 44 px targets
+ok [mobile] planetsci / selected visual checks: Planet Moon formation view: canvas buffer matches layout
+Physics interaction suite: 60 passed; 0 failed.

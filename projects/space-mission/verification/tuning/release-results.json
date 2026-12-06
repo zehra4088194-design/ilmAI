@@ -1,0 +1,663 @@
+{
+  "schema_version": 1,
+  "complete": true,
+  "unresolved_failures": 0,
+  "modules_reviewed": [
+    "orbit",
+    "solar",
+    "local",
+    "galaxy",
+    "cosmos",
+    "deep",
+    "launch",
+    "craft",
+    "journeys",
+    "relativity",
+    "orbmech",
+    "astro",
+    "extreme",
+    "observe",
+    "planetsci",
+    "campaign",
+    "codex",
+    "classroom",
+    "settings",
+    "polish"
+  ],
+  "release_gates": [
+    {
+      "name": "test",
+      "exit_code": 0,
+      "seconds": 25.306,
+      "log": "tune-test-final.log"
+    },
+    {
+      "name": "typecheck",
+      "exit_code": 0,
+      "seconds": 17.679,
+      "log": "tune-typecheck-final.log"
+    },
+    {
+      "name": "build",
+      "exit_code": 0,
+      "seconds": 6.588,
+      "log": "tune-build-final.log"
+    },
+    {
+      "name": "worlds-solar-galaxy-timeline",
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 115.067,
+      "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+      "args": [
+        "--built",
+        "--suite",
+        "worlds",
+        "--only",
+        "Solar,Milky,Timeline",
+        "--shots",
+        "/workspace/screenshots/apsis-worlds-release"
+      ]
+    },
+    {
+      "name": "scene-entries",
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 47.339,
+      "log": "tune-gate-scene-entries.log",
+      "args": [
+        "--built",
+        "--suite",
+        "scenes",
+        "--only",
+        "campaign:welcome,classroom:present,polish-look"
+      ]
+    },
+    {
+      "name": "ladder",
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 222.928,
+      "log": "tune-gate-ladder.log",
+      "args": [
+        "--built",
+        "--suite",
+        "ladder"
+      ]
+    },
+    {
+      "name": "handoffs",
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 87.545,
+      "log": "tune-gate-handoffs.log",
+      "args": [
+        "--built",
+        "--suite",
+        "handoffs"
+      ]
+    },
+    {
+      "name": "earth",
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 57.781,
+      "log": "tune-gate-earth.log",
+      "args": [
+        "--built",
+        "--suite",
+        "earth"
+      ]
+    },
+    {
+      "name": "render-dev",
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 14.243,
+      "log": "tune-gate-render-dev.log",
+      "args": [
+        "--suite",
+        "render",
+        "render/apsis-tuned-dev.png"
+      ]
+    },
+    {
+      "name": "render-built",
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 12.003,
+      "log": "tune-gate-render-built.log",
+      "args": [
+        "--built",
+        "--suite",
+        "render",
+        "render/apsis-tuned-built.png",
+        "--baseline",
+        "render/apsis-tuned-dev.json"
+      ]
+    },
+    {
+      "name": "profile",
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 55.67,
+      "log": "tune-gate-profile.log",
+      "args": [
+        "--built",
+        "--suite",
+        "profile",
+        "--cpu",
+        "4",
+        "--seconds",
+        "3"
+      ]
+    }
+  ],
+  "test_log": "tune-test-final.log",
+  "unit_tests_passed": 935,
+  "runtime_source_sha256": "8fd2d0253fb25b5c211ceb95d5d59b8c0221e11d63a38517740404146b3bb7f7",
+  "last_runtime_correction": "Welcome owns Escape for full scene and overlay; overlay preserves the underlying Campaign panel.",
+  "scope_note": "World/science/missions/support coverage is staged. Welcome Escape was the last runtime correction; its full scene and overlay, all unit tests, typecheck/build, shared navigation, render and profile checks were rerun afterward. The unchanged module results retain per-assertion provenance.",
+  "world_coverage": {
+    "by_viewport": {
+      "desktop": 128,
+      "mobile": 128
+    },
+    "total_viewport_assertions": 256,
+    "shared_names": 128
+  },
+  "world_names_identical_across_viewports": true,
+  "clean_browser_assertion_counts": {
+    "worlds-solar-galaxy-timeline": {
+      "passed": 96,
+      "failed": 0
+    },
+    "scene-entries": {
+      "passed": 48,
+      "failed": 0
+    },
+    "ladder": {
+      "passed": 65,
+      "failed": 0
+    },
+    "handoffs": {
+      "passed": 22,
+      "failed": 0
+    },
+    "earth": {
+      "passed": 18,
+      "failed": 0
+    }
+  },
+  "render_baseline_diverged": false,
+  "profile_page_errors": [],
+  "profile_hidden_sandbox_frames": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "profile_hidden_polish_frames": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "universe_followup": {
+    "status": "complete",
+    "exit_code": 0,
+    "previous_archive": "apsis-updated.zip",
+    "previous_archive_sha256": "d54824ed59d66bbb900074d14b07d6e244c172837e9236988019d43539f833be",
+    "current_runtime_source_sha256": "8fd2d0253fb25b5c211ceb95d5d59b8c0221e11d63a38517740404146b3bb7f7",
+    "baseline_build_log": "performance/universe-comparison-baseline-build.log",
+    "baseline_build_exit_code": 0,
+    "reports": [
+      "performance/universe-comparison.json",
+      "performance/universe-comparison-reverse.json"
+    ],
+    "comparison_exit_codes": [
+      0,
+      0
+    ],
+    "script": "performance/probe-universe-comparison.mjs",
+    "settings": "Fresh browser per build; clean mode; identical settled camera and 780\u00d71688 buffer at 390\u00d7844 CSS pixels; DPR 2; CPU 4\u00d7; 5-second warmup; three 3-second samples; both execution orders."
+  },
+  "evidence_files": [
+    {
+      "source": "missions-tuning-notes.md",
+      "name": "missions-tuning-notes.md"
+    },
+    {
+      "source": "missions-tuning-desktop-coverage.json",
+      "name": "missions-tuning-desktop-coverage.json"
+    },
+    {
+      "source": "missions-tuning-desktop.log",
+      "name": "missions-tuning-desktop.log"
+    },
+    {
+      "source": "missions-tuning-desktop-rerun.log",
+      "name": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "source": "missions-tuning-desktop-final.log",
+      "name": "missions-tuning-desktop-final.log"
+    },
+    {
+      "source": "missions-tuning-mobile.log",
+      "name": "missions-tuning-mobile.log"
+    },
+    {
+      "source": "missions-tuning-unit.log",
+      "name": "missions-tuning-unit.log"
+    },
+    {
+      "source": "missions-tuning-targets-before.log",
+      "name": "missions-tuning-targets-before.log"
+    },
+    {
+      "source": "missions-targets-after-support.log",
+      "name": "missions-targets-after-support.log"
+    },
+    {
+      "source": "missions/screenshots/desktop-deep-formation.png",
+      "name": "missions/screenshots/desktop-deep-formation.png"
+    },
+    {
+      "source": "missions/screenshots/desktop-deep-drake.png",
+      "name": "missions/screenshots/desktop-deep-drake.png"
+    },
+    {
+      "source": "missions/screenshots/desktop-craft-far-side.png",
+      "name": "missions/screenshots/desktop-craft-far-side.png"
+    },
+    {
+      "source": "missions/screenshots/desktop-craft-atlas.png",
+      "name": "missions/screenshots/desktop-craft-atlas.png"
+    },
+    {
+      "source": "missions/screenshots/desktop-launch-workshop.png",
+      "name": "missions/screenshots/desktop-launch-workshop.png"
+    },
+    {
+      "source": "missions/screenshots/mobile-deep-atlas.png",
+      "name": "missions/screenshots/mobile-deep-atlas.png"
+    },
+    {
+      "source": "missions/screenshots/mobile-deep-drake.png",
+      "name": "missions/screenshots/mobile-deep-drake.png"
+    },
+    {
+      "source": "missions/screenshots/mobile-craft-far-side.png",
+      "name": "missions/screenshots/mobile-craft-far-side.png"
+    },
+    {
+      "source": "missions/screenshots/mobile-launch-reference.png",
+      "name": "missions/screenshots/mobile-launch-reference.png"
+    },
+    {
+      "source": "support-tuning-notes.md",
+      "name": "support-tuning-notes.md"
+    },
+    {
+      "source": "support-tuning-desktop-coverage.json",
+      "name": "support-tuning-desktop-coverage.json"
+    },
+    {
+      "source": "support-tuning-mobile-coverage.json",
+      "name": "support-tuning-mobile-coverage.json"
+    },
+    {
+      "source": "support-browser.log",
+      "name": "support-browser.log"
+    },
+    {
+      "source": "support-desktop-rerun.log",
+      "name": "support-desktop-rerun.log"
+    },
+    {
+      "source": "support-desktop-final.log",
+      "name": "support-desktop-final.log"
+    },
+    {
+      "source": "support-mobile-final.log",
+      "name": "support-mobile-final.log"
+    },
+    {
+      "source": "support-visuals.log",
+      "name": "support-visuals.log"
+    },
+    {
+      "source": "support-tests.log",
+      "name": "support-tests.log"
+    },
+    {
+      "source": "support-browser-shots/desktop-support-large-text.png",
+      "name": "support-browser-shots/desktop-support-large-text.png"
+    },
+    {
+      "source": "support-browser-shots/mobile-support-large-text.png",
+      "name": "support-browser-shots/mobile-support-large-text.png"
+    },
+    {
+      "source": "physics/coverage/desktop-coverage.json",
+      "name": "physics/coverage/desktop-coverage.json"
+    },
+    {
+      "source": "physics/logs/physics-browser-desktop-full.log",
+      "name": "physics/logs/physics-browser-desktop-full.log"
+    },
+    {
+      "source": "physics/results/desktop_full.json",
+      "name": "physics/results/desktop_full.json"
+    },
+    {
+      "source": "physics/logs/physics-browser-observe-desktop-final.log",
+      "name": "physics/logs/physics-browser-observe-desktop-final.log"
+    },
+    {
+      "source": "physics/results/desktop_observe_corrected.json",
+      "name": "physics/results/desktop_observe_corrected.json"
+    },
+    {
+      "source": "physics/logs/physics-visual-final.log",
+      "name": "physics/logs/physics-visual-final.log"
+    },
+    {
+      "source": "physics/results/selected_visuals.json",
+      "name": "physics/results/selected_visuals.json"
+    },
+    {
+      "source": "physics/logs/physics-visual-bounded-final.log",
+      "name": "physics/logs/physics-visual-bounded-final.log"
+    },
+    {
+      "source": "physics/results/bounded_final_visuals.json",
+      "name": "physics/results/bounded_final_visuals.json"
+    },
+    {
+      "source": "physics/logs/physics-browser-mobile-full.log",
+      "name": "physics/logs/physics-browser-mobile-full.log"
+    },
+    {
+      "source": "physics/results/mobile_full.json",
+      "name": "physics/results/mobile_full.json"
+    },
+    {
+      "source": "physics/logs/physics-final-tests.log",
+      "name": "physics/logs/physics-final-tests.log"
+    },
+    {
+      "source": "physics/logs/physics-final-lint.log",
+      "name": "physics/logs/physics-final-lint.log"
+    },
+    {
+      "source": "physics/logs/physics-visual-fixes-lint.log",
+      "name": "physics/logs/physics-visual-fixes-lint.log"
+    },
+    {
+      "source": "physics/logs/physics-final-visual-build.log",
+      "name": "physics/logs/physics-final-visual-build.log"
+    },
+    {
+      "source": "physics/notes/physics-tuning-notes.md",
+      "name": "physics/notes/physics-tuning-notes.md"
+    },
+    {
+      "source": "physics/screenshots/desktop-relativity-black-hole.png",
+      "name": "physics/screenshots/desktop-relativity-black-hole.png"
+    },
+    {
+      "source": "physics/screenshots/mobile-relativity-black-hole.png",
+      "name": "physics/screenshots/mobile-relativity-black-hole.png"
+    },
+    {
+      "source": "physics/screenshots/desktop-relativity-special.png",
+      "name": "physics/screenshots/desktop-relativity-special.png"
+    },
+    {
+      "source": "physics/screenshots/mobile-relativity-special.png",
+      "name": "physics/screenshots/mobile-relativity-special.png"
+    },
+    {
+      "source": "physics/screenshots/desktop-orbital-rocket.png",
+      "name": "physics/screenshots/desktop-orbital-rocket.png"
+    },
+    {
+      "source": "physics/screenshots/mobile-orbital-rocket.png",
+      "name": "physics/screenshots/mobile-orbital-rocket.png"
+    },
+    {
+      "source": "physics/screenshots/desktop-stellar-elements.png",
+      "name": "physics/screenshots/desktop-stellar-elements.png"
+    },
+    {
+      "source": "physics/screenshots/mobile-stellar-elements.png",
+      "name": "physics/screenshots/mobile-stellar-elements.png"
+    },
+    {
+      "source": "physics/screenshots/desktop-extreme-warp.png",
+      "name": "physics/screenshots/desktop-extreme-warp.png"
+    },
+    {
+      "source": "physics/screenshots/mobile-extreme-warp.png",
+      "name": "physics/screenshots/mobile-extreme-warp.png"
+    },
+    {
+      "source": "physics/screenshots/desktop-observe-cepheid.png",
+      "name": "physics/screenshots/desktop-observe-cepheid.png"
+    },
+    {
+      "source": "physics/screenshots/mobile-observe-cepheid.png",
+      "name": "physics/screenshots/mobile-observe-cepheid.png"
+    },
+    {
+      "source": "physics/screenshots/desktop-planet-worlds.png",
+      "name": "physics/screenshots/desktop-planet-worlds.png"
+    },
+    {
+      "source": "physics/screenshots/mobile-planet-worlds.png",
+      "name": "physics/screenshots/mobile-planet-worlds.png"
+    },
+    {
+      "source": "physics/screenshots/desktop-planet-moon-impact.png",
+      "name": "physics/screenshots/desktop-planet-moon-impact.png"
+    },
+    {
+      "source": "physics/screenshots/mobile-planet-moon-impact.png",
+      "name": "physics/screenshots/mobile-planet-moon-impact.png"
+    },
+    {
+      "source": "worlds-tuning-coverage.json",
+      "name": "worlds-tuning-coverage.json"
+    },
+    {
+      "source": "tune-worlds-first.log",
+      "name": "tune-worlds-first.log"
+    },
+    {
+      "source": "tune-worlds-mobile-final.log",
+      "name": "tune-worlds-mobile-final.log"
+    },
+    {
+      "source": "tune-worlds-bounded-final.log",
+      "name": "tune-worlds-bounded-final.log"
+    },
+    {
+      "source": "tune-galaxy-s2-diagnostic.log",
+      "name": "tune-galaxy-s2-diagnostic.log"
+    },
+    {
+      "source": "tune-solar-layout-before.log",
+      "name": "tune-solar-layout-before.log"
+    },
+    {
+      "source": "tune-worlds-capture-attempt.log",
+      "name": "tune-worlds-capture-attempt.log"
+    },
+    {
+      "source": "tune-browser-capture-attempt.json",
+      "name": "tune-browser-capture-attempt.json"
+    },
+    {
+      "source": "tune-scene-entries-before.log",
+      "name": "tune-scene-entries-before.log"
+    },
+    {
+      "source": "tune-browser-scene-entry-attempt.json",
+      "name": "tune-browser-scene-entry-attempt.json"
+    },
+    {
+      "source": "tune-source-freeze.json",
+      "name": "tune-source-freeze.json"
+    },
+    {
+      "source": "tune-earth-selector-before.log",
+      "name": "tune-earth-selector-before.log"
+    },
+    {
+      "source": "tune-browser-earth-attempt.json",
+      "name": "tune-browser-earth-attempt.json"
+    },
+    {
+      "source": "tune-final-static-gates.json",
+      "name": "tune-final-static-gates.json"
+    },
+    {
+      "source": "tune-final-browser-gates.json",
+      "name": "tune-final-browser-gates.json"
+    },
+    {
+      "source": "tune-profile-final.json",
+      "name": "tune-profile-final.json"
+    },
+    {
+      "source": "tune-test-final.log",
+      "name": "tune-test-final.log"
+    },
+    {
+      "source": "tune-typecheck-final.log",
+      "name": "tune-typecheck-final.log"
+    },
+    {
+      "source": "tune-build-final.log",
+      "name": "tune-build-final.log"
+    },
+    {
+      "source": "tune-gate-worlds-solar-galaxy-timeline.log",
+      "name": "tune-gate-worlds-solar-galaxy-timeline.log"
+    },
+    {
+      "source": "tune-gate-scene-entries.log",
+      "name": "tune-gate-scene-entries.log"
+    },
+    {
+      "source": "tune-gate-ladder.log",
+      "name": "tune-gate-ladder.log"
+    },
+    {
+      "source": "tune-gate-handoffs.log",
+      "name": "tune-gate-handoffs.log"
+    },
+    {
+      "source": "tune-gate-earth.log",
+      "name": "tune-gate-earth.log"
+    },
+    {
+      "source": "tune-gate-render-dev.log",
+      "name": "tune-gate-render-dev.log"
+    },
+    {
+      "source": "tune-gate-render-built.log",
+      "name": "tune-gate-render-built.log"
+    },
+    {
+      "source": "tune-gate-profile.log",
+      "name": "tune-gate-profile.log"
+    },
+    {
+      "source": "render/apsis-tuned-dev.json",
+      "name": "render/apsis-tuned-dev.json"
+    },
+    {
+      "source": "render/apsis-tuned-dev.png",
+      "name": "render/apsis-tuned-dev.png"
+    },
+    {
+      "source": "render/apsis-tuned-dev-mobile.png",
+      "name": "render/apsis-tuned-dev-mobile.png"
+    },
+    {
+      "source": "render/apsis-tuned-built.json",
+      "name": "render/apsis-tuned-built.json"
+    },
+    {
+      "source": "render/apsis-tuned-built.png",
+      "name": "render/apsis-tuned-built.png"
+    },
+    {
+      "source": "render/apsis-tuned-built-mobile.png",
+      "name": "render/apsis-tuned-built-mobile.png"
+    },
+    {
+      "source": "worlds/screenshots/desktop-solar-mission-info.png",
+      "name": "worlds/screenshots/desktop-solar-mission-info.png"
+    },
+    {
+      "source": "worlds/screenshots/mobile-solar-mission-info.png",
+      "name": "worlds/screenshots/mobile-solar-mission-info.png"
+    },
+    {
+      "source": "worlds/screenshots/mobile-galaxy-fling.png",
+      "name": "worlds/screenshots/mobile-galaxy-fling.png"
+    },
+    {
+      "source": "worlds/screenshots/desktop-timeline.png",
+      "name": "worlds/screenshots/desktop-timeline.png"
+    },
+    {
+      "source": "worlds/screenshots/mobile-timeline.png",
+      "name": "worlds/screenshots/mobile-timeline.png"
+    },
+    {
+      "source": "worlds/screenshots/desktop-cosmos.png",
+      "name": "worlds/screenshots/desktop-cosmos.png"
+    },
+    {
+      "source": "worlds/screenshots/mobile-cosmos.png",
+      "name": "worlds/screenshots/mobile-cosmos.png"
+    },
+    {
+      "source": "performance/universe-comparison.json",
+      "name": "performance/universe-comparison.json"
+    },
+    {
+      "source": "performance/universe-comparison-reverse.json",
+      "name": "performance/universe-comparison-reverse.json"
+    },
+    {
+      "source": "performance/universe-comparison.log",
+      "name": "performance/universe-comparison.log"
+    },
+    {
+      "source": "performance/universe-comparison-reverse.log",
+      "name": "performance/universe-comparison-reverse.log"
+    },
+    {
+      "source": "performance/universe-comparison-baseline-build.log",
+      "name": "performance/universe-comparison-baseline-build.log"
+    },
+    {
+      "source": "performance/universe-comparison-receipt.json",
+      "name": "performance/universe-comparison-receipt.json"
+    },
+    {
+      "source": "performance/probe-universe-comparison.mjs",
+      "name": "performance/probe-universe-comparison.mjs"
+    }
+  ]
+}

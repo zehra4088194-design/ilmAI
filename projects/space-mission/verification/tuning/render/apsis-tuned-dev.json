@@ -1,0 +1,44 @@
+{
+  "url": "http://127.0.0.1:8080/?welcome=0",
+  "viewports": {
+    "desktop": {
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "title": "Apsis",
+      "hasCanvas": true,
+      "bodyTextLen": 777,
+      "bodyTextHash": "9836e73b5a6f8ec0e02485801781b730977507898def68a0eab553b496585985",
+      "bodyTextPrefix": "Apsis 4 bodies in the field MISSIONS 1 First Light 2 Pile-up 3 G",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "externalNetworkErrors": [
+        "https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=Syne:wght@600;700&display=swap: Failed to load resource: net::ERR_EMPTY_RESPONSE",
+        "https://grok.com/grok-app-builder/extensions.js: Failed to load resource: net::ERR_EMPTY_RESPONSE"
+      ],
+      "screenshot": "render/apsis-tuned-dev.png"
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "title": "Apsis",
+      "hasCanvas": true,
+      "bodyTextLen": 615,
+      "bodyTextHash": "3d731ebdf1ac0c920181cfb313b4ccc9274394c5e82efbbf263efb3f487a8e34",
+      "bodyTextPrefix": "Apsis 4 bodies in the field MISSIONS 1 First Light 2 Pile-up 3 G",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "externalNetworkErrors": [
+        "https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=Syne:wght@600;700&display=swap: Failed to load resource: net::ERR_EMPTY_RESPONSE",
+        "https://grok.com/grok-app-builder/extensions.js: Failed to load resource: net::ERR_EMPTY_RESPONSE"
+      ],
+      "screenshot": "render/apsis-tuned-dev-mobile.png"
+    }
+  },
+  "brandWarnings": [],
+  "authWarnings": [],
+  "verdictFile": "render/apsis-tuned-dev.json"
+}

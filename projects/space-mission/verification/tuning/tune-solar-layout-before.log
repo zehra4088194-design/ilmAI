@@ -1,0 +1,27 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> check:browser
+> node scripts/run-browser-checks.mjs --built --suite worlds --vp mobile --only Solar --shots /workspace/screenshots/apsis-worlds-layout-before
+
+Checking production build: worlds
+PASS [mobile] habitable zone toggle changes the simulation
+PASS [mobile] solar reset synchronizes the habitable-zone flag
+PASS [mobile] solar Clear removes all bodies
+PASS [mobile] catalogue Earth adds its required Sun
+PASS [mobile] Follow targets the selected world
+PASS [mobile] Fit all clears Follow consistently
+PASS [mobile] solar Pause holds its clock
+PASS [mobile] solar mission setup: Moon orbit
+PASS [mobile] solar mission setup: Capture a comet
+PASS [mobile] solar mission setup: Jupiter slingshot
+PASS [mobile] solar mission setup: Keep the Solar System stable for 60 s
+PASS [mobile] solar mission setup: Make Earth habitable-zone safe
+PASS [mobile] Retry preserves the currently displayed Solar mission
+FAIL [mobile] Solar System: AssertionError [ERR_ASSERTION]: solar mission and expanded body cards do not overlap
+    at ok (file:///workspace/scratch/bd02910250c4/apsis/scripts/tune-world-checks.mjs:30:42)
+    at file:///workspace/scratch/bd02910250c4/apsis/scripts/tune-world-checks.mjs:232:7
+    at async section (file:///workspace/scratch/bd02910250c4/apsis/scripts/tune-world-checks.mjs:79:13)
+    at async run (file:///workspace/scratch/bd02910250c4/apsis/scripts/tune-world-checks.mjs:190:5)
+    at async file:///workspace/scratch/bd02910250c4/apsis/scripts/tune-world-checks.mjs:359:66
+PASS [mobile] no JavaScript page errors
+{"suite":"world-tuning","passed":14,"failed":1}

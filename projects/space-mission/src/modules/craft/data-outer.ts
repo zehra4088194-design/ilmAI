@@ -1,0 +1,58 @@
+import { c, surf } from "./build.ts";
+import { eqToEcl } from "./ephem.ts";
+import type { Craft } from "./types.ts";
+const U = "USSR/Russia" as const, A = "NASA" as const, E = "ESA" as const;
+const dir = (ra: number, dec: number) => eqToEcl(ra, dec);
+const v1 = dir(258.5, 12.3), v2 = dir(299.0, -58.7), nh = dir(289.0, -20.5), p10 = dir(81.0, 26.0), p11 = dir(287.0, -8.0);
+const AS_OF = "Distance and direction hard-coded as of the epoch date and extrapolated at constant speed (approximate).";
+
+export const OUTER_CRAFT: Craft[] = [
+  c("pioneer-10", "Pioneer 10", "NASA", A, "outer", "1972-03-03", "lost", "pioneer",
+    "First spacecraft through the asteroid belt and first to Jupiter.", "Flew past Jupiter on 3 Dec 1973; the last faint signal came on 23 Jan 2003 at about 80 AU.",
+    "Carries the Pioneer plaque, designed by Carl Sagan and Frank Drake; heading roughly toward Aldebaran.", { t: "escape", ep: "2026-11-30", r: 140, lon: p10.lon, lat: p10.lat, v: 2.52 },
+    { end: "2003-01-23", path: [["1972-03-03", "earth"], ["1973-12-03", "jupiter"]], approx: AS_OF + " Contact lost in 2003, so the current position is an extrapolation." }),
+  c("pioneer-11", "Pioneer 11", "NASA", A, "outer", "1973-04-06", "lost", "pioneer",
+    "First flyby of Saturn, after Jupiter.", "Passed Jupiter on 3 Dec 1974 and Saturn on 1 Sep 1979; last contact was in late 1995.",
+    "Used Jupiter to swing back toward Saturn, a trick later used by Voyager.", { t: "escape", ep: "2026-11-30", r: 118, lon: p11.lon, lat: p11.lat, v: 2.37 },
+    { end: "1995-09-30", path: [["1973-04-06", "earth"], ["1974-12-03", "jupiter"], ["1979-09-01", "saturn"]], approx: AS_OF + " Contact lost in 1995, so the current position is an extrapolation." }),
+  c("voyager-1", "Voyager 1", "NASA / JPL", A, "outer", "1977-09-05", "active", "voyager",
+    "Grand tour of Jupiter and Saturn, then interstellar space.", "Jupiter 5 Mar 1979, Saturn 12 Nov 1980; crossed the heliopause in Aug 2012. On 18 Nov 2026 it became the first craft to be one light-day (25.9 billion km) from Earth.",
+    "The most distant human-made object, travelling about 17 km/s; it carries the Golden Record.", { t: "escape", ep: "2026-11-18", r: 172.37, lon: v1.lon, lat: v1.lat, v: 3.58 },
+    { path: [["1977-09-05", "earth"], ["1979-03-05", "jupiter"], ["1980-11-12", "saturn"]], aka: ["Voyager"], approx: "Position anchored to NASA's 18 Nov 2026 light-day milestone (173.1 AU from Earth); direction approximate." }),
+  c("voyager-2", "Voyager 2", "NASA / JPL", A, "outer", "1977-08-20", "active", "voyager",
+    "Grand tour of all four giant planets.", "Jupiter 1979, Saturn 1981, Uranus 24 Jan 1986, Neptune 25 Aug 1989; crossed the heliopause on 5 Nov 2018.",
+    "The only spacecraft to have visited Uranus and Neptune; about 145 AU from Earth in late 2026.", { t: "escape", ep: "2026-11-24", r: 144.55, lon: v2.lon, lat: v2.lat, v: 3.22 },
+    { path: [["1977-08-20", "earth"], ["1979-07-09", "jupiter"], ["1981-08-26", "saturn"], ["1986-01-24", "uranus"], ["1989-08-25", "neptune"]], aka: ["Voyager"], approx: AS_OF }),
+  c("new-horizons", "New Horizons", "NASA / APL", A, "outer", "2006-01-19", "active", "horizons",
+    "First flyby of Pluto, then the Kuiper Belt.", "Jupiter 28 Feb 2007, Pluto 14 Jul 2015, Arrokoth 1 Jan 2019; now in the outer heliosphere, about 66 AU from the Sun.",
+    "The fastest launch ever, leaving Earth at about 16 km/s relative to the Sun.", { t: "escape", ep: "2026-07-06", r: 65.0, lon: nh.lon, lat: nh.lat, v: 2.74 },
+    { path: [["2006-01-19", "earth"], ["2007-02-28", "jupiter"], ["2015-07-14", 33.0, 290], ["2019-01-01", 43.4, 290]], approx: "Position from NASA's 6 Jul 2026 distance (65 AU); Pluto and Arrokoth waypoints are schematic." }),
+  c("galileo", "Galileo", "NASA", A, "jupiter", "1989-10-18", "burned", "galileo",
+    "First orbiter of Jupiter and first atmospheric probe.", "Orbited 1995\u20132003; found evidence of subsurface oceans on Europa, Ganymede and Callisto; plunged into Jupiter on 21 Sep 2003.",
+    "Its high-gain antenna failed to open, so it relied on a small low-gain antenna.", { t: "surface", body: "jupiter", lat: null, lon: null }, { end: "2003-09-21", path: [["1989-10-18", "earth"], ["1990-02-10", "venus"], ["1990-12-08", "earth"], ["1992-12-08", "earth"], ["1995-12-07", "jupiter"]] }),
+  c("juno", "Juno", "NASA", A, "jupiter", "2011-08-05", "active", "juno",
+    "Map Jupiter's gravity, magnetic field and atmosphere from a polar orbit.", "In orbit since 5 Jul 2016; a second extended mission began in Oct 2025 (as of its latest announcement).",
+    "The solar-powered spacecraft flew past Ganymede, Europa and Io, the closest views in decades.", { t: "orbit", body: "jupiter", peri: 5000, apo: 4000000, inc: 90 }, { path: [["2011-08-05", "earth"], ["2013-10-09", "earth"], ["2016-07-05", "jupiter"]], approx: "Highly elliptical orbit drawn schematically." }),
+  c("ulysses", "Ulysses", "ESA / NASA", E, "sun", "1990-10-06", "retired", "ulysses",
+    "First spacecraft to fly over the Sun's poles.", "Used Jupiter to leave the ecliptic plane, flew over both solar poles three times; ended on 30 Jun 2009.",
+    "Its orbit took it from about 1.3 AU to over 5 AU every 6.2 years.", { t: "helio", a: 3.35, e: 0.6, w: 20, M: 0, ep: "2009-06-30" }, { end: "2009-06-30", path: [["1990-10-06", "earth"], ["1992-02-08", "jupiter"]], approx: "Orbit is approximate; the craft is silent." }),
+  c("cassini", "Cassini\u2013Huygens", "NASA / ESA / ASI", A, "saturn", "1997-10-15", "burned", "cassini",
+    "Orbit Saturn for years and land a probe on Titan.", "Orbited Saturn 2004\u20132017, discovered plumes on Enceladus, and ended on 15 Sep 2017 with a deliberate plunge into Saturn's atmosphere.",
+    "It made 22 \u201CGrand Finale\u201D dives between Saturn and its rings before the end.", surf("saturn", 9.4, 0, true), { end: "2017-09-15", path: [["1997-10-15", "earth"], ["1998-04-26", "venus"], ["1999-06-24", "venus"], ["1999-08-18", "earth"], ["2000-12-30", "jupiter"], ["2004-07-01", "saturn"]], approx: "Entry point: about 10\u00B0 N; the longitude is schematic." }),
+  c("huygens", "Huygens probe", "ESA", E, "saturn", "1997-10-15", "landed", "huygens",
+    "Land on Titan.", "Parachuted into Titan's atmosphere on 14 Jan 2005 and returned data for about 3 hours, including 72 minutes from the surface.",
+    "The first landing in the outer Solar System; it found a dry, pebbly river bed.", surf("titan", -10.57, 192.32), { end: "2005-01-14", path: [["1997-10-15", "earth"], ["2004-07-01", "saturn"], ["2005-01-14", "saturn"]] }),
+  c("europa-clipper", "Europa Clipper", "NASA", A, "jupiter", "2024-10-14", "active", "clipper",
+    "Fly by Europa dozens of times to study its ice shell and ocean.", "In cruise via Mars (Mar 2025) and Earth (Dec 2026); arrives at Jupiter in April 2030.",
+    "The largest NASA planetary spacecraft ever built, with solar arrays spanning about 30 m.", { t: "orbit", body: "jupiter", peri: 100000, apo: 8000000, inc: 5 }, { path: [["2024-10-14", "earth"], ["2025-03-01", "mars"], ["2026-12-03", "earth"], ["2030-04-11", "jupiter"]], approx: "Cruise path is a straight-line schematic through the planned flybys." }),
+  c("juice", "JUICE", "ESA", E, "jupiter", "2023-04-14", "active", "juice",
+    "Study Ganymede, Europa and Callisto and finish in orbit around Ganymede.", "Cruising via Earth, Venus and Earth again (Sep 2026); arrives at Jupiter in July 2031.",
+    "Its 85 m\u00B2 solar arrays and a 16 m radar antenna make it the largest ESA planetary probe.", { t: "orbit", body: "jupiter", peri: 100000, apo: 8000000, inc: 5 }, { path: [["2023-04-14", "earth"], ["2024-08-20", "earth"], ["2025-08-31", "venus"], ["2026-09-29", "earth"], ["2029-01-18", "earth"], ["2031-07-02", "jupiter"]], approx: "Cruise path is a straight-line schematic through the planned flybys." }),
+  c("lucy", "Lucy", "NASA", A, "smallbody", "2021-10-16", "active", "lucy",
+    "Visit Jupiter's Trojan asteroids and a main-belt asteroid.", "Flew by Dinkinesh (Nov 2023) and Donaldjohanson (Apr 2025); the first Trojan flyby (Eurybates) is in Aug 2027.",
+    "Dinkinesh turned out to have a small moon, itself a contact binary of two touching lobes: an unexpected discovery.", { t: "helio", a: 3.0, e: 0.4, w: 0, M: 0, ep: "2026-11-30" },
+    { path: [["2021-10-16", "earth"], ["2022-10-16", "earth"], ["2024-12-12", "earth"], ["2025-04-20", 2.2, 330], ["2027-08-12", "jupiter", 60]], approx: "Cruise path is schematic; the asteroid waypoints use approximate positions." }),
+  c("psyche", "Psyche", "NASA", A, "smallbody", "2023-10-13", "active", "psyche",
+    "Orbit the metal-rich asteroid 16 Psyche.", "Flew by Mars in May 2026 for a gravity assist; arrives at Psyche in August 2029.",
+    "Psyche's solar-electric Hall thrusters use xenon gas.", { t: "helio", a: 2.0, e: 0.4, w: 0, M: 0, ep: "2026-11-30" }, { path: [["2023-10-13", "earth"], ["2026-05-23", "mars"], ["2029-08-01", 3.0, 200]], approx: "Cruise path is a straight-line schematic; the asteroid's arrival position is approximate." }),
+];

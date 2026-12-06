@@ -1,0 +1,289 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> check:browser
+> node scripts/run-browser-checks.mjs --built --suite missions --vp desktop --only deep,craft,launch
+
+Checking production build: missions
+ok   [desktop] Exoplanet Atlas selects 51 Pegasi
+ok   [desktop] Exoplanet Atlas selects TRAPPIST-1
+ok   [desktop] Exoplanet Atlas selects Proxima Centauri
+ok   [desktop] Exoplanet Atlas selects Kepler-452
+ok   [desktop] Exoplanet Atlas selects Kepler-186
+ok   [desktop] Exoplanet Atlas selects HD 209458
+ok   [desktop] Exoplanet Atlas selects WASP-12
+ok   [desktop] Exoplanet Atlas selects 55 Cancri
+ok   [desktop] Exoplanet Atlas selects TOI-700
+ok   [desktop] Exoplanet Atlas selects PSR B1257+12
+ok   [desktop] Exoplanet Atlas selects Kepler-16
+ok   [desktop] Exoplanet Atlas selects Rogue planets
+ok   [desktop] Exoplanet HZ toggle changes state
+ok   [desktop] Habitability explanation opens
+ok   [desktop] Exoplanet Play remains usable with reduced motion enabled
+ok   [desktop] Exoplanet Pause freezes all canvas animation
+ok   [desktop] Exoplanet Atlas fits viewport
+ok   [desktop] Formation preview follows changed starting orbit
+ok   [desktop] Formation computes an outcome from selected parameters
+ok   [desktop] Changed formation setup clears its old outcome
+ok   [desktop] Formation ring mass Neptune
+ok   [desktop] Formation ring mass Saturn
+ok   [desktop] Formation ring mass Jupiter
+ok   [desktop] Formation ring mass 3 Jupiters
+ok   [desktop] Running experiment locks its configuration
+ok   [desktop] Formation Reset restores a ready experiment
+ok   [desktop] Roche preset Dense planet, fluffy moon
+ok   [desktop] Roche preset Earth and Moon
+ok   [desktop] Roche preset Gas giant, icy moon
+ok   [desktop] Roche preset Rubble pile
+ok   [desktop] Roche preset Weak ice
+ok   [desktop] Roche preset Rock
+ok   [desktop] Roche preset Solid iron
+ok   [desktop] Custom Roche density clears the old preset highlight
+ok   [desktop] Roche play, pause, nudge and reset remain usable
+ok   [desktop] Tidal locking case Moon around Earth
+ok   [desktop] Tidal locking case Earth around the Sun
+ok   [desktop] Tidal locking case Proxima b
+ok   [desktop] Tidal locking case TRAPPIST-1 b
+ok   [desktop] Tidal locking case Mercury around the Sun
+ok   [desktop] Stellar Zoo WD 1856+534
+ok   [desktop] Stellar Zoo Sirius B
+ok   [desktop] Stellar Zoo Proxima Centauri
+ok   [desktop] Stellar Zoo Sun
+ok   [desktop] Stellar Zoo Tabby's Star (KIC 8462852)
+ok   [desktop] Stellar Zoo T Tauri
+ok   [desktop] Stellar Zoo Vega
+ok   [desktop] Stellar Zoo Sirius A
+ok   [desktop] Stellar Zoo Algol A
+ok   [desktop] Stellar Zoo Polaris
+ok   [desktop] Stellar Zoo Rigel
+ok   [desktop] Stellar Zoo Mira (o Ceti)
+ok   [desktop] Stellar Zoo Antares
+ok   [desktop] Stellar Zoo Betelgeuse
+ok   [desktop] Stellar Zoo Eta Carinae A
+ok   [desktop] Stellar Zoo R136a1
+ok   [desktop] Stellar Zoo UY Scuti
+ok   [desktop] Stellar Zoo VY Canis Majoris
+ok   [desktop] Stellar Zoo Orion Nebula (M42)
+ok   [desktop] Stellar Zoo Pillars of Creation (M16)
+ok   [desktop] Stellar Zoo Horsehead Nebula (Barnard 33)
+ok   [desktop] Stellar Zoo Crab Nebula (M1)
+ok   [desktop] Stellar Zoo Ring Nebula (M57)
+ok   [desktop] Stellar Zoo Helix Nebula (NGC 7293)
+ok   [desktop] Stellar Zoo Cat's Eye Nebula (NGC 6543)
+ok   [desktop] Stellar Zoo Merope Nebula (NGC 1435)
+ok   [desktop] Phenomenon Nova scrubs through its full range
+ok   [desktop] Phenomenon Kilonova scrubs through its full range
+ok   [desktop] Phenomenon Pulsar scrubs through its full range
+ok   [desktop] Phenomenon Magnetar flare scrubs through its full range
+ok   [desktop] Phenomenon Stellar flare and CME scrubs through its full range
+ok   [desktop] Phenomenon Solar cycle scrubs through its full range
+ok   [desktop] Phenomenon Wolf-Rayet winds scrubs through its full range
+ok   [desktop] Phenomenon X-ray binary scrubs through its full range
+ok   [desktop] Phenomenon Black hole merger scrubs through its full range
+ok   [desktop] Phenomenon Tidal disruption event scrubs through its full range
+ok   [desktop] Phenomenon Hypernova and GRB jet scrubs through its full range
+ok   [desktop] Phenomena Play and Pause control the scrubbed timeline
+ok   [desktop] All six TRAPPIST-1 ratio controls solve the existing mission
+ok   [desktop] TRAPPIST reset restores the unsolved chain
+ok   [desktop] Habitable-orbit control solves A Sun-like star
+ok   [desktop] Habitable-orbit control solves An orange K dwarf
+ok   [desktop] Habitable-orbit control solves A hot white F star
+ok   [desktop] Habitable-orbit control solves A red dwarf like Proxima
+ok   [desktop] Habitable-orbit control solves An ultracool dwarf like TRAPPIST-1
+ok   [desktop] Habitable mission records all five existing targets
+ok   [desktop] Drake preset Drake 1961
+ok   [desktop] Drake preset Optimist
+ok   [desktop] Drake preset Rare Earth
+ok   [desktop] All seven Drake inputs stay finite at their bounds
+ok   [desktop] Drake panel Fermi paradox tab
+ok   [desktop] Drake panel SETI & Wow! tab
+ok   [desktop] Drake panel Drake equation tab
+FAIL [desktop] deep interaction flow: locator.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('menu', { name: 'Menu', exact: true }).getByRole('button', { name: 'Real systems in the sandbox', exact: true })[22m
+
+locator.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('menu', { name: 'Menu', exact: true }).getByRole('button', { name: 'Real systems in the sandbox', exact: true })[22m
+
+    at open (/workspace/scratch/bd02910250c4/apsis/scripts/tune-missions-checks.mjs:87:66)
+    at async file:///workspace/scratch/bd02910250c4/apsis/scripts/tune-missions-checks.mjs:238:14
+    at async section (/workspace/scratch/bd02910250c4/apsis/scripts/tune-missions-checks.mjs:106:11)
+    at async run (/workspace/scratch/bd02910250c4/apsis/scripts/tune-missions-checks.mjs:120:5)
+    at async file:///workspace/scratch/bd02910250c4/apsis/scripts/tune-missions-checks.mjs:454:34
+ok   [desktop] Mission Map Play at the endpoint restarts the historical timeline
+ok   [desktop] Mission Map date jumps work during playback
+ok   [desktop] Mission Map timeline scrub works during playback
+ok   [desktop] Mission Map Pause holds the selected date
+ok   [desktop] Mission Map playback speed 1 mo/s
+ok   [desktop] Mission Map playback speed 1 yr/s
+ok   [desktop] Mission Map playback speed 5 yr/s
+ok   [desktop] Mission Map Now returns to the final date
+ok   [desktop] Mission Map search filters its craft list
+ok   [desktop] Far-side lander selection rotates the globe so the lander is actually painted
+ok   [desktop] Body selector can leave the selected lander's host
+ok   [desktop] Mission Map empty search gives a clear result
+ok   [desktop] Mission Map fits its viewport
+ok   [desktop] Spacecraft Atlas Agency filter: NASA
+ok   [desktop] Spacecraft Atlas Agency filter: USSR/Russia
+ok   [desktop] Spacecraft Atlas Agency filter: ESA
+ok   [desktop] Spacecraft Atlas Agency filter: China
+ok   [desktop] Spacecraft Atlas Agency filter: India
+ok   [desktop] Spacecraft Atlas Agency filter: Japan
+ok   [desktop] Spacecraft Atlas Agency filter: SpaceX
+ok   [desktop] Spacecraft Atlas Agency filter: Multinational
+ok   [desktop] Spacecraft Atlas Agency filter: Other
+ok   [desktop] Spacecraft Atlas Destination filter: Earth orbit
+ok   [desktop] Spacecraft Atlas Destination filter: Moon
+ok   [desktop] Spacecraft Atlas Destination filter: Sun
+ok   [desktop] Spacecraft Atlas Destination filter: Mercury
+ok   [desktop] Spacecraft Atlas Destination filter: Venus
+ok   [desktop] Spacecraft Atlas Destination filter: Mars
+ok   [desktop] Spacecraft Atlas Destination filter: Asteroids & comets
+ok   [desktop] Spacecraft Atlas Destination filter: Jupiter
+ok   [desktop] Spacecraft Atlas Destination filter: Saturn
+ok   [desktop] Spacecraft Atlas Destination filter: Outer system
+ok   [desktop] Spacecraft Atlas Destination filter: Deep space / L-points
+ok   [desktop] Spacecraft Atlas Decade filter: 1950s
+ok   [desktop] Spacecraft Atlas Decade filter: 1960s
+ok   [desktop] Spacecraft Atlas Decade filter: 1970s
+ok   [desktop] Spacecraft Atlas Decade filter: 1980s
+ok   [desktop] Spacecraft Atlas Decade filter: 1990s
+ok   [desktop] Spacecraft Atlas Decade filter: 2000s
+ok   [desktop] Spacecraft Atlas Decade filter: 2010s
+ok   [desktop] Spacecraft Atlas Decade filter: 2020s
+ok   [desktop] Spacecraft Atlas Status and crew filter: active
+ok   [desktop] Spacecraft Atlas Status and crew filter: dormant
+ok   [desktop] Spacecraft Atlas Status and crew filter: landed
+ok   [desktop] Spacecraft Atlas Status and crew filter: lost
+ok   [desktop] Spacecraft Atlas Status and crew filter: crashed
+ok   [desktop] Spacecraft Atlas Status and crew filter: burned up
+ok   [desktop] Spacecraft Atlas Status and crew filter: retired
+ok   [desktop] Spacecraft Atlas Status and crew filter: all
+ok   [desktop] Spacecraft Atlas Status and crew filter: crewed
+ok   [desktop] Spacecraft Atlas Status and crew filter: uncrewed
+ok   [desktop] Atlas details, distances and status render for a selected craft
+ok   [desktop] Atlas search has a readable empty state
+ok   [desktop] Atlas panel has no horizontal overflow
+ok   [desktop] Simple launch selects Vostok 8K72K
+ok   [desktop] Simple launch selects Soyuz-FG / 2.1a
+ok   [desktop] Simple launch selects Saturn V
+ok   [desktop] Simple launch selects Space Shuttle
+ok   [desktop] Simple launch selects Falcon 9 Block 5
+ok   [desktop] Simple launch selects Falcon Heavy
+ok   [desktop] Simple launch selects Starship / Super Heavy (V2/V3-class)
+ok   [desktop] Simple launch selects SLS Block 1
+ok   [desktop] Simple launch selects Ariane 5 ECA
+ok   [desktop] Simple launch selects Ariane 64
+ok   [desktop] Simple launch selects Long March 2F
+ok   [desktop] Simple launch selects Long March 5
+ok   [desktop] Simple launch selects PSLV-XL
+ok   [desktop] Simple launch selects GSLV Mk II
+ok   [desktop] Simple launch selects H-IIA 202
+ok   [desktop] Simple launch selects H3-22
+ok   [desktop] Simple launch selects Electron
+ok   [desktop] Simple launch selects Vanguard TV3
+ok   [desktop] Simple mission locks the compatible spacecraft
+ok   [desktop] Simple launch ABORT enters the existing capsule escape
+FAIL [desktop] Simple launch Pause freezes countdown
+ok   [desktop] New launch invalidates a previous pending Earth-orbit handoff
+ok   [desktop] Malformed launch saves cannot crash mission cards; valid progress remains
+ok   [desktop] Launch mission Reach orbit with a Falcon 9 retains its controls
+ok   [desktop] Launch mission Design a rocket that reaches LEO retains its controls
+ok   [desktop] Launch mission Fix the gravity turn retains its controls
+ok   [desktop] Launch mission Launch into the ISS plane retains its controls
+ok   [desktop] Launch mission Survive an abort retains its controls
+ok   [desktop] Launch mission Land the booster retains its controls
+ok   [desktop] Launch vehicle details Vostok 8K72K
+ok   [desktop] Launch vehicle details Soyuz-FG / 2.1a
+ok   [desktop] Launch vehicle details Saturn V
+ok   [desktop] Launch vehicle details Space Shuttle
+ok   [desktop] Launch vehicle details Falcon 9 Block 5
+ok   [desktop] Launch vehicle details Falcon Heavy
+ok   [desktop] Launch vehicle details Starship / Super Heavy (V2/V3-class)
+ok   [desktop] Launch vehicle details SLS Block 1
+ok   [desktop] Launch vehicle details Ariane 5 ECA
+ok   [desktop] Launch vehicle details Ariane 64
+ok   [desktop] Launch vehicle details Long March 2F
+ok   [desktop] Launch vehicle details Long March 5
+ok   [desktop] Launch vehicle details PSLV-XL
+ok   [desktop] Launch vehicle details GSLV Mk II
+ok   [desktop] Launch vehicle details H-IIA 202
+ok   [desktop] Launch vehicle details H3-22
+ok   [desktop] Launch vehicle details Electron
+ok   [desktop] Launch vehicle details Vanguard TV3
+ok   [desktop] Launch site Cape / KSC
+ok   [desktop] Launch site Vandenberg
+ok   [desktop] Launch site Baikonur
+ok   [desktop] Launch site Kourou
+ok   [desktop] Launch site Jiuquan
+ok   [desktop] Launch site Wenchang
+ok   [desktop] Launch site Sriharikota
+ok   [desktop] Launch site Tanegashima
+ok   [desktop] Launch site Starbase
+ok   [desktop] Launch site Mahia
+ok   [desktop] Site handoff clamps the launch azimuth into its allowed range
+ok   [desktop] Workshop engine merlin
+ok   [desktop] Workshop engine merlin-vac
+ok   [desktop] Workshop engine rutherford
+ok   [desktop] Workshop engine rs25
+ok   [desktop] Workshop engine rl10
+ok   [desktop] Workshop engine raptor
+ok   [desktop] Workshop engine hyper
+ok   [desktop] Workshop engine srm
+ok   [desktop] Workshop adds the existing third stage
+ok   [desktop] Workshop site selection updates the actual azimuth
+ok   [desktop] Workshop Test fly gives a finite verdict
+ok   [desktop] Custom rocket handoff keeps the vehicle name and payload visible
+ok   [desktop] Custom rocket preview completes
+ok   [desktop] Flight mute preference survives New launch and Advanced
+ok   [desktop] Launch camera Pad cam
+ok   [desktop] Launch camera Tracking
+ok   [desktop] Launch camera Onboard
+ok   [desktop] Launch camera Cutaway
+ok   [desktop] Launch camera Booster
+ok   [desktop] Launch camera Mission control
+ok   [desktop] Launch clock rate 1x
+FAIL [desktop] Launch clock rate 2x
+FAIL [desktop] Launch clock rate 5x
+FAIL [desktop] Launch clock rate 10x
+FAIL [desktop] Launch clock rate 0.5x
+FAIL [desktop] Launch clock rate 0.25x
+ok   [desktop] Launch procedure explanation opens with current-step detail
+FAIL [desktop] Weather scrub ends the current countdown
+ok   [desktop] Safety card Pad abort
+ok   [desktop] Safety card Launch-escape system (LES)
+ok   [desktop] Safety card Shuttle abort modes: RTLS, TAL, AOA, ATO
+ok   [desktop] Safety card Engine out
+ok   [desktop] Safety card Weather scrub
+ok   [desktop] Safety card Challenger (STS-51-L)
+ok   [desktop] Safety card Columbia (STS-107)
+ok   [desktop] Safety card Apollo 1 (AS-204)
+ok   [desktop] Safety card Apollo 13
+ok   [desktop] Safety card Soyuz MS-10 abort
+ok   [desktop] Safety card Vanguard TV3
+ok   [desktop] Advanced launch fits its viewport
+ok   [desktop] Rocket-equation mass inputs stay physically ordered
+ok   [desktop] Launch reference inputs remain finite at bounds
+ok   [desktop] Launch reference search finds matching entries
+ok   [desktop] Launch reference disclosure opens
+ok   [desktop] No runtime or local-asset errors in the exercised modules
+
+243 passed, 8 failed
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Missions tuning checks failed
+
+8 !== 0
+
+    at file:///workspace/scratch/bd02910250c4/apsis/scripts/tune-missions-checks.mjs:457:8 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 8,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.3

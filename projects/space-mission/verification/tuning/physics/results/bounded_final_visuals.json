@@ -1,0 +1,324 @@
+[
+  {
+    "vp": "desktop",
+    "current": "orbmech / selected visual checks",
+    "ok": true,
+    "name": "Orbital rocket calculator view: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "orbmech / selected visual checks",
+    "ok": true,
+    "name": "Orbital rocket calculator view: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "orbmech / selected visual checks",
+    "ok": true,
+    "name": "Orbital rocket calculator view: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "orbmech / selected visual checks",
+    "ok": true,
+    "name": "Orbital rocket calculator view: tab labels fit their buttons",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "astro / selected visual checks",
+    "ok": true,
+    "name": "Stellar element table view: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "astro / selected visual checks",
+    "ok": true,
+    "name": "Stellar element table view: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "astro / selected visual checks",
+    "ok": true,
+    "name": "Stellar element table view: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "astro / selected visual checks",
+    "ok": true,
+    "name": "Stellar element table view: tab labels fit their buttons",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "extreme / selected visual checks",
+    "ok": true,
+    "name": "Extreme warp view: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "extreme / selected visual checks",
+    "ok": true,
+    "name": "Extreme warp view: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "extreme / selected visual checks",
+    "ok": true,
+    "name": "Extreme warp view: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "extreme / selected visual checks",
+    "ok": true,
+    "name": "Extreme warp view: tab labels fit their buttons",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "extreme / selected visual checks",
+    "ok": true,
+    "name": "Extreme warp view: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "planetsci / selected visual checks",
+    "ok": true,
+    "name": "Planet Venus tilt view: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "planetsci / selected visual checks",
+    "ok": true,
+    "name": "Planet Venus tilt view: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "planetsci / selected visual checks",
+    "ok": true,
+    "name": "Planet Venus tilt view: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "planetsci / selected visual checks",
+    "ok": true,
+    "name": "Planet Venus tilt view: tab labels fit their buttons",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "planetsci / selected visual checks",
+    "ok": true,
+    "name": "Planet Venus tilt view: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "planetsci / selected visual checks",
+    "ok": true,
+    "name": "Planet Moon formation view: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "planetsci / selected visual checks",
+    "ok": true,
+    "name": "Planet Moon formation view: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "planetsci / selected visual checks",
+    "ok": true,
+    "name": "Planet Moon formation view: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "planetsci / selected visual checks",
+    "ok": true,
+    "name": "Planet Moon formation view: tab labels fit their buttons",
+    "detail": ""
+  },
+  {
+    "vp": "desktop",
+    "current": "planetsci / selected visual checks",
+    "ok": true,
+    "name": "Planet Moon formation view: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "mobile",
+    "current": "orbmech / selected visual checks",
+    "ok": true,
+    "name": "Orbital rocket calculator view: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "mobile",
+    "current": "orbmech / selected visual checks",
+    "ok": true,
+    "name": "Orbital rocket calculator view: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "mobile",
+    "current": "orbmech / selected visual checks",
+    "ok": true,
+    "name": "Orbital rocket calculator view: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "mobile",
+    "current": "orbmech / selected visual checks",
+    "ok": true,
+    "name": "Orbital rocket calculator view: tab labels fit their buttons",
+    "detail": ""
+  },
+  {
+    "vp": "mobile",
+    "current": "astro / selected visual checks",
+    "ok": true,
+    "name": "Stellar element table view: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "mobile",
+    "current": "astro / selected visual checks",
+    "ok": true,
+    "name": "Stellar element table view: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "mobile",
+    "current": "astro / selected visual checks",
+    "ok": true,
+    "name": "Stellar element table view: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "mobile",
+    "current": "astro / selected visual checks",
+    "ok": true,
+    "name": "Stellar element table view: tab labels fit their buttons",
+    "detail": ""
+  },
+  {
+    "vp": "mobile",
+    "current": "extreme / selected visual checks",
+    "ok": true,
+    "name": "Extreme warp view: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "mobile",
+    "current": "extreme / selected visual checks",
+    "ok": true,
+    "name": "Extreme warp view: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "mobile",
+    "current": "extreme / selected visual checks",
+    "ok": true,
+    "name": "Extreme warp view: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "mobile",
+    "current": "extreme / selected visual checks",
+    "ok": true,
+    "name": "Extreme warp view: tab labels fit their buttons",
+    "detail": ""
+  },
+  {
+    "vp": "mobile",
+    "current": "extreme / selected visual checks",
+    "ok": true,
+    "name": "Extreme warp view: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "mobile",
+    "current": "planetsci / selected visual checks",
+    "ok": true,
+    "name": "Planet Venus tilt view: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "mobile",
+    "current": "planetsci / selected visual checks",
+    "ok": true,
+    "name": "Planet Venus tilt view: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "mobile",
+    "current": "planetsci / selected visual checks",
+    "ok": true,
+    "name": "Planet Venus tilt view: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "mobile",
+    "current": "planetsci / selected visual checks",
+    "ok": true,
+    "name": "Planet Venus tilt view: tab labels fit their buttons",
+    "detail": ""
+  },
+  {
+    "vp": "mobile",
+    "current": "planetsci / selected visual checks",
+    "ok": true,
+    "name": "Planet Venus tilt view: canvas buffer matches layout",
+    "detail": ""
+  },
+  {
+    "vp": "mobile",
+    "current": "planetsci / selected visual checks",
+    "ok": true,
+    "name": "Planet Moon formation view: readable finite results",
+    "detail": ""
+  },
+  {
+    "vp": "mobile",
+    "current": "planetsci / selected visual checks",
+    "ok": true,
+    "name": "Planet Moon formation view: layout fits viewport",
+    "detail": ""
+  },
+  {
+    "vp": "mobile",
+    "current": "planetsci / selected visual checks",
+    "ok": true,
+    "name": "Planet Moon formation view: existing controls meet 44 px targets",
+    "detail": ""
+  },
+  {
+    "vp": "mobile",
+    "current": "planetsci / selected visual checks",
+    "ok": true,
+    "name": "Planet Moon formation view: tab labels fit their buttons",
+    "detail": ""
+  },
+  {
+    "vp": "mobile",
+    "current": "planetsci / selected visual checks",
+    "ok": true,
+    "name": "Planet Moon formation view: canvas buffer matches layout",
+    "detail": ""
+  }
+]

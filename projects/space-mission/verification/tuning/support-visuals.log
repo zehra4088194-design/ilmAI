@@ -1,0 +1,23 @@
+Checking production build: support
+ok [desktop] Minimum text size is 85%
+ok [desktop] Settings at 85% text: touch targets are at least 44 px
+ok [desktop] Sky at 85% text: touch targets are at least 44 px
+ok [desktop] Minimum-text check restores 100%
+ok [desktop] Visual Settings at 140% text fits
+ok [desktop] Visual Settings at 140% text fits: page width
+ok [desktop] Support flows have no page errors or missing local assets
+[desktop] optional external requests unavailable: fonts.googleapis.com, grok.com
+ok [mobile] Settings: touch targets are at least 44 px
+ok [mobile] Access: touch targets are at least 44 px
+ok [mobile] Minimum text size is 85%
+ok [mobile] Settings at 85% text: touch targets are at least 44 px
+ok [mobile] Sky: touch targets are at least 44 px
+ok [mobile] Sky at 85% text: touch targets are at least 44 px
+ok [mobile] Access: touch targets are at least 44 px
+ok [mobile] Minimum-text check restores 100%
+ok [mobile] Visual Settings at 140% text fits
+ok [mobile] Visual Settings at 140% text fits: page width
+ok [mobile] Support flows have no page errors or missing local assets
+[mobile] optional external requests unavailable: fonts.googleapis.com, grok.com
+
+Support tuning: 18 passed, 0 failed

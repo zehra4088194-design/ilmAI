@@ -1,0 +1,46 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> check:browser
+> node scripts/run-browser-checks.mjs --built --suite missions --vp mobile --only targets
+
+Checking production build: missions
+FAIL [mobile] Deep shared range hit area 157.8 × 28.0 px
+FAIL [mobile] Atlas Hide disclosure hit area 26.1 × 44.0 px
+ok   [mobile] Deep clear-spawn checkbox hit area 365.0 × 44.0 px
+ok   [mobile] Deep clear-spawn checkbox label padding toggles its native checkbox
+FAIL [mobile] Craft timeline range hit area 270.4 × 28.0 px
+ok   [mobile] Craft Now hit area 43.6 × 44.0 px
+FAIL [mobile] Craft short filter chip hit area 34.9 × 44.0 px
+FAIL [mobile] Launch shared range hit area 340.0 × 28.0 px
+ok   [mobile] Launch setup bucket checkbox hit area 340.0 × 44.0 px
+ok   [mobile] Launch setup bucket checkbox label padding toggles its native checkbox
+FAIL [mobile] Launch Missions disclosure hit area 366.0 × 16.0 px
+ok   [mobile] Workshop fairing checkbox hit area 101.5 × 44.0 px
+ok   [mobile] Workshop fairing checkbox label padding toggles its native checkbox
+ok   [mobile] Workshop bucket checkbox hit area 157.6 × 44.0 px
+ok   [mobile] Workshop bucket checkbox label padding toggles its native checkbox
+FAIL [mobile] Launch mission Hint disclosure hit area 340.0 × 16.0 px
+FAIL [mobile] Launch setup Hint disclosure hit area 340.0 × 16.0 px
+FAIL [mobile] Launch short rate control hit area 35.2 × 44.0 px
+ok   [mobile] Journey model disclosure hit area 358.0 × 44.0 px
+ok   [mobile] No runtime or local-asset errors in the exercised modules
+
+11 passed, 9 failed
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Missions tuning checks failed
+
+9 !== 0
+
+    at file:///workspace/scratch/bd02910250c4/apsis/scripts/tune-missions-checks.mjs:517:8 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 9,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.3

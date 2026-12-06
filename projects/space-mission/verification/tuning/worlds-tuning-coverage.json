@@ -1,0 +1,1873 @@
+{
+  "schema_version": 1,
+  "suite": "world-tuning",
+  "status": "complete",
+  "named_assertion_coverage_complete": true,
+  "coverage_policy": "Inputs are processed in the listed order. For each exact viewport/name pair, retain only its latest successful PASS log and 1-based line. This is staged named-assertion evidence, not a claim that the earlier overall attempts passed or that every result came from one final run. Completion requires the final world-tuning summary to have failed=0 and identical successful-name sets on desktop and mobile.",
+  "input_order": [
+    "tune-worlds-first.log",
+    "tune-worlds-mobile-final.log",
+    "tune-worlds-bounded-final.log",
+    "tune-gate-worlds-solar-galaxy-timeline.log"
+  ],
+  "counts": {
+    "by_viewport": {
+      "desktop": 128,
+      "mobile": 128
+    },
+    "total_viewport_assertions": 256,
+    "shared_names": 128
+  },
+  "symmetry": {
+    "identical_names": true,
+    "desktop_only": [],
+    "mobile_only": []
+  },
+  "failures": [],
+  "final_gate": {
+    "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+    "path": "tune-gate-worlds-solar-galaxy-timeline.log",
+    "line": 98,
+    "suite": "world-tuning",
+    "passed": 96,
+    "failed": 0
+  },
+  "viewports": {
+    "desktop": {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "unique_passed": 128,
+      "checks": [
+        {
+          "viewport": "desktop",
+          "name": "A rotates the ship left on the top-down view",
+          "log": "tune-worlds-first.log",
+          "line": 22
+        },
+        {
+          "viewport": "desktop",
+          "name": "Beyond planets: no document overflow",
+          "log": "tune-worlds-first.log",
+          "line": 62
+        },
+        {
+          "viewport": "desktop",
+          "name": "Clear empties sandbox",
+          "log": "tune-worlds-first.log",
+          "line": 7
+        },
+        {
+          "viewport": "desktop",
+          "name": "Cosmic Timeline: no document overflow",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 48
+        },
+        {
+          "viewport": "desktop",
+          "name": "Cosmos collision, zoo, chirp and ladder actions save their existing missions",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 78
+        },
+        {
+          "viewport": "desktop",
+          "name": "D rotates the ship right on the top-down view",
+          "log": "tune-worlds-first.log",
+          "line": 23
+        },
+        {
+          "viewport": "desktop",
+          "name": "Earth flight mission setup: Clean up debris",
+          "log": "tune-worlds-first.log",
+          "line": 39
+        },
+        {
+          "viewport": "desktop",
+          "name": "Earth flight mission setup: Dock with the ISS orbit",
+          "log": "tune-worlds-first.log",
+          "line": 36
+        },
+        {
+          "viewport": "desktop",
+          "name": "Earth flight mission setup: Free flight",
+          "log": "tune-worlds-first.log",
+          "line": 34
+        },
+        {
+          "viewport": "desktop",
+          "name": "Earth flight mission setup: Hohmann to the Moon",
+          "log": "tune-worlds-first.log",
+          "line": 38
+        },
+        {
+          "viewport": "desktop",
+          "name": "Earth flight mission setup: Place a GEO satellite",
+          "log": "tune-worlds-first.log",
+          "line": 37
+        },
+        {
+          "viewport": "desktop",
+          "name": "Earth flight mission setup: Reach the Moon",
+          "log": "tune-worlds-first.log",
+          "line": 35
+        },
+        {
+          "viewport": "desktop",
+          "name": "Earth flight mission setup: Slingshot past the Moon",
+          "log": "tune-worlds-first.log",
+          "line": 40
+        },
+        {
+          "viewport": "desktop",
+          "name": "Earth launch resets to a configurable pad",
+          "log": "tune-worlds-first.log",
+          "line": 41
+        },
+        {
+          "viewport": "desktop",
+          "name": "Earth layers and density remain usable",
+          "log": "tune-worlds-first.log",
+          "line": 20
+        },
+        {
+          "viewport": "desktop",
+          "name": "Earth orbit: no document overflow",
+          "log": "tune-worlds-first.log",
+          "line": 44
+        },
+        {
+          "viewport": "desktop",
+          "name": "Fit all clears Follow consistently",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 8
+        },
+        {
+          "viewport": "desktop",
+          "name": "Follow targets the selected world",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 7
+        },
+        {
+          "viewport": "desktop",
+          "name": "Kessler demo starts, triggers and resets",
+          "log": "tune-worlds-first.log",
+          "line": 21
+        },
+        {
+          "viewport": "desktop",
+          "name": "Local touch drag follows pointer coordinates",
+          "log": "tune-worlds-first.log",
+          "line": 60
+        },
+        {
+          "viewport": "desktop",
+          "name": "Milky Way: no document overflow",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 37
+        },
+        {
+          "viewport": "desktop",
+          "name": "Pause holds sandbox physics",
+          "log": "tune-worlds-first.log",
+          "line": 9
+        },
+        {
+          "viewport": "desktop",
+          "name": "Retry preserves the currently displayed Solar mission",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 15
+        },
+        {
+          "viewport": "desktop",
+          "name": "Solar System: no document overflow",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 19
+        },
+        {
+          "viewport": "desktop",
+          "name": "Universe: no document overflow",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 79
+        },
+        {
+          "viewport": "desktop",
+          "name": "Voyager marker opens its existing details",
+          "log": "tune-worlds-first.log",
+          "line": 61
+        },
+        {
+          "viewport": "desktop",
+          "name": "Watch S2 opens and advances the existing stellar orbit",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 33
+        },
+        {
+          "viewport": "desktop",
+          "name": "all existing galaxy tools can be selected",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 31
+        },
+        {
+          "viewport": "desktop",
+          "name": "all four Earth camera presets respond",
+          "log": "tune-worlds-first.log",
+          "line": 19
+        },
+        {
+          "viewport": "desktop",
+          "name": "all seven existing flight setup cards are listed",
+          "log": "tune-worlds-first.log",
+          "line": 33
+        },
+        {
+          "viewport": "desktop",
+          "name": "blur releases a held sandbox body",
+          "log": "tune-worlds-first.log",
+          "line": 11
+        },
+        {
+          "viewport": "desktop",
+          "name": "blur releases all flight controls",
+          "log": "tune-worlds-first.log",
+          "line": 25
+        },
+        {
+          "viewport": "desktop",
+          "name": "cancelled galaxy touch adds no cluster and leaves time paused",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 30
+        },
+        {
+          "viewport": "desktop",
+          "name": "cancelled sandbox touch creates no body",
+          "log": "tune-worlds-first.log",
+          "line": 8
+        },
+        {
+          "viewport": "desktop",
+          "name": "catalogue Earth adds its required Sun",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 6
+        },
+        {
+          "viewport": "desktop",
+          "name": "collision rate: 0.25 Gyr/s",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 44
+        },
+        {
+          "viewport": "desktop",
+          "name": "collision rate: 0.5 Gyr/s",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 45
+        },
+        {
+          "viewport": "desktop",
+          "name": "collision rate: 1 Gyr/s",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 46
+        },
+        {
+          "viewport": "desktop",
+          "name": "collision rate: 2 Gyr/s",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 47
+        },
+        {
+          "viewport": "desktop",
+          "name": "collision reset returns to today",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 43
+        },
+        {
+          "viewport": "desktop",
+          "name": "collision scrubbing reaches the merger",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 42
+        },
+        {
+          "viewport": "desktop",
+          "name": "existing Cosmos mission list opens",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 76
+        },
+        {
+          "viewport": "desktop",
+          "name": "existing exotic explanation: Blazar",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 51
+        },
+        {
+          "viewport": "desktop",
+          "name": "existing exotic explanation: Bullet Cluster",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 74
+        },
+        {
+          "viewport": "desktop",
+          "name": "existing exotic explanation: Gamma-ray burst",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 62
+        },
+        {
+          "viewport": "desktop",
+          "name": "existing exotic explanation: Hoag's Object",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 72
+        },
+        {
+          "viewport": "desktop",
+          "name": "existing exotic explanation: Kilonova",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 64
+        },
+        {
+          "viewport": "desktop",
+          "name": "existing exotic explanation: Magnetar",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 58
+        },
+        {
+          "viewport": "desktop",
+          "name": "existing exotic explanation: Merging black holes",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 66
+        },
+        {
+          "viewport": "desktop",
+          "name": "existing exotic explanation: Pulsar",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 56
+        },
+        {
+          "viewport": "desktop",
+          "name": "existing exotic explanation: Quasar",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 49
+        },
+        {
+          "viewport": "desktop",
+          "name": "existing exotic explanation: Supermassive black holes",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 70
+        },
+        {
+          "viewport": "desktop",
+          "name": "existing exotic view: Blazar",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 50
+        },
+        {
+          "viewport": "desktop",
+          "name": "existing exotic view: Bullet Cluster",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 73
+        },
+        {
+          "viewport": "desktop",
+          "name": "existing exotic view: Gamma-ray burst",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 59
+        },
+        {
+          "viewport": "desktop",
+          "name": "existing exotic view: Hoag's Object",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 71
+        },
+        {
+          "viewport": "desktop",
+          "name": "existing exotic view: Kilonova",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 63
+        },
+        {
+          "viewport": "desktop",
+          "name": "existing exotic view: Magnetar",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 57
+        },
+        {
+          "viewport": "desktop",
+          "name": "existing exotic view: Merging black holes",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 65
+        },
+        {
+          "viewport": "desktop",
+          "name": "existing exotic view: Pulsar",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 52
+        },
+        {
+          "viewport": "desktop",
+          "name": "existing exotic view: Quasar",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 48
+        },
+        {
+          "viewport": "desktop",
+          "name": "existing exotic view: Supermassive black holes",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 67
+        },
+        {
+          "viewport": "desktop",
+          "name": "existing flight planner: @ Pe",
+          "log": "tune-worlds-first.log",
+          "line": 29
+        },
+        {
+          "viewport": "desktop",
+          "name": "existing flight planner: Circularize @ Ap",
+          "log": "tune-worlds-first.log",
+          "line": 28
+        },
+        {
+          "viewport": "desktop",
+          "name": "existing flight planner: Hohmann \u2192 GEO",
+          "log": "tune-worlds-first.log",
+          "line": 30
+        },
+        {
+          "viewport": "desktop",
+          "name": "existing flight planner: Trans-lunar",
+          "log": "tune-worlds-first.log",
+          "line": 31
+        },
+        {
+          "viewport": "desktop",
+          "name": "exotic pause and explicit animation controls respond",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 75
+        },
+        {
+          "viewport": "desktop",
+          "name": "exotic variant: B1919+21 (1.337 s)",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 54
+        },
+        {
+          "viewport": "desktop",
+          "name": "exotic variant: Crab (33 ms)",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 53
+        },
+        {
+          "viewport": "desktop",
+          "name": "exotic variant: Long (collapsar)",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 60
+        },
+        {
+          "viewport": "desktop",
+          "name": "exotic variant: M87*",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 69
+        },
+        {
+          "viewport": "desktop",
+          "name": "exotic variant: Millisecond (716 Hz)",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 55
+        },
+        {
+          "viewport": "desktop",
+          "name": "exotic variant: Sgr A*",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 68
+        },
+        {
+          "viewport": "desktop",
+          "name": "exotic variant: Short (merger)",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 61
+        },
+        {
+          "viewport": "desktop",
+          "name": "explicit Watch S2 resumes the paused stellar orbit",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 35
+        },
+        {
+          "viewport": "desktop",
+          "name": "galactic-year demo can be paused",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 32
+        },
+        {
+          "viewport": "desktop",
+          "name": "galaxy Fling hint stays above its cluster controls",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 27
+        },
+        {
+          "viewport": "desktop",
+          "name": "galaxy Pause holds the visible S2 clock",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 34
+        },
+        {
+          "viewport": "desktop",
+          "name": "galaxy layer: Clusters",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 24
+        },
+        {
+          "viewport": "desktop",
+          "name": "galaxy layer: Dark matter",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 20
+        },
+        {
+          "viewport": "desktop",
+          "name": "galaxy layer: Distance rings",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 25
+        },
+        {
+          "viewport": "desktop",
+          "name": "galaxy layer: Dust lanes",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 23
+        },
+        {
+          "viewport": "desktop",
+          "name": "galaxy layer: Famous objects",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 22
+        },
+        {
+          "viewport": "desktop",
+          "name": "galaxy layer: Region labels",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 21
+        },
+        {
+          "viewport": "desktop",
+          "name": "galaxy mission hint and dismissal work with malformed saved progress",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 36
+        },
+        {
+          "viewport": "desktop",
+          "name": "galaxy orientation sliders set the camera",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 26
+        },
+        {
+          "viewport": "desktop",
+          "name": "galaxy scale stays above the extra Fling controls",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 28
+        },
+        {
+          "viewport": "desktop",
+          "name": "galaxy touch fling launches a visible cluster and resumes its clock",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 29
+        },
+        {
+          "viewport": "desktop",
+          "name": "habitable zone toggle changes the simulation",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 3
+        },
+        {
+          "viewport": "desktop",
+          "name": "leaving a solar mission restores the catalogue",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 18
+        },
+        {
+          "viewport": "desktop",
+          "name": "manual docking practice opens",
+          "log": "tune-worlds-first.log",
+          "line": 32
+        },
+        {
+          "viewport": "desktop",
+          "name": "manual flight planner opens",
+          "log": "tune-worlds-first.log",
+          "line": 27
+        },
+        {
+          "viewport": "desktop",
+          "name": "no JavaScript page errors",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 49
+        },
+        {
+          "viewport": "desktop",
+          "name": "re-entry controls render finite readouts",
+          "log": "tune-worlds-first.log",
+          "line": 42
+        },
+        {
+          "viewport": "desktop",
+          "name": "re-entry lift, chute and reset remain usable",
+          "log": "tune-worlds-first.log",
+          "line": 43
+        },
+        {
+          "viewport": "desktop",
+          "name": "releasing one thrust key preserves the other held key",
+          "log": "tune-worlds-first.log",
+          "line": 24
+        },
+        {
+          "viewport": "desktop",
+          "name": "reselecting Fly preserves the current flight",
+          "log": "tune-worlds-first.log",
+          "line": 26
+        },
+        {
+          "viewport": "desktop",
+          "name": "sandbox catalogue group: Planets",
+          "log": "tune-worlds-first.log",
+          "line": 13
+        },
+        {
+          "viewport": "desktop",
+          "name": "sandbox catalogue group: Small",
+          "log": "tune-worlds-first.log",
+          "line": 12
+        },
+        {
+          "viewport": "desktop",
+          "name": "sandbox catalogue group: Stars",
+          "log": "tune-worlds-first.log",
+          "line": 14
+        },
+        {
+          "viewport": "desktop",
+          "name": "sandbox catalogue group: Systems",
+          "log": "tune-worlds-first.log",
+          "line": 15
+        },
+        {
+          "viewport": "desktop",
+          "name": "sandbox pointer holds the selected body before blur",
+          "log": "tune-worlds-first.log",
+          "line": 10
+        },
+        {
+          "viewport": "desktop",
+          "name": "sandbox slider boundaries: Epoch time-lapse",
+          "log": "tune-worlds-first.log",
+          "line": 17
+        },
+        {
+          "viewport": "desktop",
+          "name": "sandbox slider boundaries: Time scale",
+          "log": "tune-worlds-first.log",
+          "line": 16
+        },
+        {
+          "viewport": "desktop",
+          "name": "sandbox: no document overflow",
+          "log": "tune-worlds-first.log",
+          "line": 18
+        },
+        {
+          "viewport": "desktop",
+          "name": "scale ladder opens, selects ten existing rungs and closes",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 77
+        },
+        {
+          "viewport": "desktop",
+          "name": "solar Clear removes all bodies",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 5
+        },
+        {
+          "viewport": "desktop",
+          "name": "solar Pause holds its clock",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 9
+        },
+        {
+          "viewport": "desktop",
+          "name": "solar expanded body details collapse and close",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 17
+        },
+        {
+          "viewport": "desktop",
+          "name": "solar footer labels retain their width in the scrolling row",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 2
+        },
+        {
+          "viewport": "desktop",
+          "name": "solar mission and expanded body cards do not overlap",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 16
+        },
+        {
+          "viewport": "desktop",
+          "name": "solar mission setup: Capture a comet",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 11
+        },
+        {
+          "viewport": "desktop",
+          "name": "solar mission setup: Jupiter slingshot",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 12
+        },
+        {
+          "viewport": "desktop",
+          "name": "solar mission setup: Keep the Solar System stable for 60 s",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 13
+        },
+        {
+          "viewport": "desktop",
+          "name": "solar mission setup: Make Earth habitable-zone safe",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 14
+        },
+        {
+          "viewport": "desktop",
+          "name": "solar mission setup: Moon orbit",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 10
+        },
+        {
+          "viewport": "desktop",
+          "name": "solar reset synchronizes the habitable-zone flag",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 4
+        },
+        {
+          "viewport": "desktop",
+          "name": "timeline CMB, heat-death and dark-matter actions save their existing missions",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 46
+        },
+        {
+          "viewport": "desktop",
+          "name": "timeline at 10^-32 seconds has no NaN",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 39
+        },
+        {
+          "viewport": "desktop",
+          "name": "timeline at 10^-40 seconds has no NaN",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 38
+        },
+        {
+          "viewport": "desktop",
+          "name": "timeline at 10^100 seconds has no NaN",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 44
+        },
+        {
+          "viewport": "desktop",
+          "name": "timeline at 10^108 seconds has no NaN",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 45
+        },
+        {
+          "viewport": "desktop",
+          "name": "timeline at 10^13.1 seconds has no NaN",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 41
+        },
+        {
+          "viewport": "desktop",
+          "name": "timeline at 10^17.64 seconds has no NaN",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 42
+        },
+        {
+          "viewport": "desktop",
+          "name": "timeline at 10^3 seconds has no NaN",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 40
+        },
+        {
+          "viewport": "desktop",
+          "name": "timeline at 10^30 seconds has no NaN",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 43
+        },
+        {
+          "viewport": "desktop",
+          "name": "timeline toggles, Today and tour controls respond",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 47
+        },
+        {
+          "viewport": "desktop",
+          "name": "universe logarithmic zoom stays finite",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 41
+        }
+      ]
+    },
+    "mobile": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "unique_passed": 128,
+      "checks": [
+        {
+          "viewport": "mobile",
+          "name": "A rotates the ship left on the top-down view",
+          "log": "tune-worlds-mobile-final.log",
+          "line": 22
+        },
+        {
+          "viewport": "mobile",
+          "name": "Beyond planets: no document overflow",
+          "log": "tune-worlds-mobile-final.log",
+          "line": 64
+        },
+        {
+          "viewport": "mobile",
+          "name": "Clear empties sandbox",
+          "log": "tune-worlds-mobile-final.log",
+          "line": 7
+        },
+        {
+          "viewport": "mobile",
+          "name": "Cosmic Timeline: no document overflow",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 96
+        },
+        {
+          "viewport": "mobile",
+          "name": "Cosmos collision, zoo, chirp and ladder actions save their existing missions",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 167
+        },
+        {
+          "viewport": "mobile",
+          "name": "D rotates the ship right on the top-down view",
+          "log": "tune-worlds-mobile-final.log",
+          "line": 23
+        },
+        {
+          "viewport": "mobile",
+          "name": "Earth flight mission setup: Clean up debris",
+          "log": "tune-worlds-mobile-final.log",
+          "line": 39
+        },
+        {
+          "viewport": "mobile",
+          "name": "Earth flight mission setup: Dock with the ISS orbit",
+          "log": "tune-worlds-mobile-final.log",
+          "line": 36
+        },
+        {
+          "viewport": "mobile",
+          "name": "Earth flight mission setup: Free flight",
+          "log": "tune-worlds-mobile-final.log",
+          "line": 34
+        },
+        {
+          "viewport": "mobile",
+          "name": "Earth flight mission setup: Hohmann to the Moon",
+          "log": "tune-worlds-mobile-final.log",
+          "line": 38
+        },
+        {
+          "viewport": "mobile",
+          "name": "Earth flight mission setup: Place a GEO satellite",
+          "log": "tune-worlds-mobile-final.log",
+          "line": 37
+        },
+        {
+          "viewport": "mobile",
+          "name": "Earth flight mission setup: Reach the Moon",
+          "log": "tune-worlds-mobile-final.log",
+          "line": 35
+        },
+        {
+          "viewport": "mobile",
+          "name": "Earth flight mission setup: Slingshot past the Moon",
+          "log": "tune-worlds-mobile-final.log",
+          "line": 40
+        },
+        {
+          "viewport": "mobile",
+          "name": "Earth launch resets to a configurable pad",
+          "log": "tune-worlds-mobile-final.log",
+          "line": 41
+        },
+        {
+          "viewport": "mobile",
+          "name": "Earth layers and density remain usable",
+          "log": "tune-worlds-mobile-final.log",
+          "line": 20
+        },
+        {
+          "viewport": "mobile",
+          "name": "Earth orbit: no document overflow",
+          "log": "tune-worlds-mobile-final.log",
+          "line": 44
+        },
+        {
+          "viewport": "mobile",
+          "name": "Fit all clears Follow consistently",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 56
+        },
+        {
+          "viewport": "mobile",
+          "name": "Follow targets the selected world",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 55
+        },
+        {
+          "viewport": "mobile",
+          "name": "Kessler demo starts, triggers and resets",
+          "log": "tune-worlds-mobile-final.log",
+          "line": 21
+        },
+        {
+          "viewport": "mobile",
+          "name": "Local touch drag follows pointer coordinates",
+          "log": "tune-worlds-mobile-final.log",
+          "line": 62
+        },
+        {
+          "viewport": "mobile",
+          "name": "Milky Way: no document overflow",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 85
+        },
+        {
+          "viewport": "mobile",
+          "name": "Pause holds sandbox physics",
+          "log": "tune-worlds-mobile-final.log",
+          "line": 9
+        },
+        {
+          "viewport": "mobile",
+          "name": "Retry preserves the currently displayed Solar mission",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 63
+        },
+        {
+          "viewport": "mobile",
+          "name": "Solar System: no document overflow",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 67
+        },
+        {
+          "viewport": "mobile",
+          "name": "Universe: no document overflow",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 168
+        },
+        {
+          "viewport": "mobile",
+          "name": "Voyager marker opens its existing details",
+          "log": "tune-worlds-mobile-final.log",
+          "line": 63
+        },
+        {
+          "viewport": "mobile",
+          "name": "Watch S2 opens and advances the existing stellar orbit",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 81
+        },
+        {
+          "viewport": "mobile",
+          "name": "all existing galaxy tools can be selected",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 79
+        },
+        {
+          "viewport": "mobile",
+          "name": "all four Earth camera presets respond",
+          "log": "tune-worlds-mobile-final.log",
+          "line": 19
+        },
+        {
+          "viewport": "mobile",
+          "name": "all seven existing flight setup cards are listed",
+          "log": "tune-worlds-mobile-final.log",
+          "line": 33
+        },
+        {
+          "viewport": "mobile",
+          "name": "blur releases a held sandbox body",
+          "log": "tune-worlds-mobile-final.log",
+          "line": 11
+        },
+        {
+          "viewport": "mobile",
+          "name": "blur releases all flight controls",
+          "log": "tune-worlds-mobile-final.log",
+          "line": 25
+        },
+        {
+          "viewport": "mobile",
+          "name": "cancelled galaxy touch adds no cluster and leaves time paused",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 78
+        },
+        {
+          "viewport": "mobile",
+          "name": "cancelled sandbox touch creates no body",
+          "log": "tune-worlds-mobile-final.log",
+          "line": 8
+        },
+        {
+          "viewport": "mobile",
+          "name": "catalogue Earth adds its required Sun",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 54
+        },
+        {
+          "viewport": "mobile",
+          "name": "collision rate: 0.25 Gyr/s",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 133
+        },
+        {
+          "viewport": "mobile",
+          "name": "collision rate: 0.5 Gyr/s",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 134
+        },
+        {
+          "viewport": "mobile",
+          "name": "collision rate: 1 Gyr/s",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 135
+        },
+        {
+          "viewport": "mobile",
+          "name": "collision rate: 2 Gyr/s",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 136
+        },
+        {
+          "viewport": "mobile",
+          "name": "collision reset returns to today",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 132
+        },
+        {
+          "viewport": "mobile",
+          "name": "collision scrubbing reaches the merger",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 131
+        },
+        {
+          "viewport": "mobile",
+          "name": "existing Cosmos mission list opens",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 165
+        },
+        {
+          "viewport": "mobile",
+          "name": "existing exotic explanation: Blazar",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 140
+        },
+        {
+          "viewport": "mobile",
+          "name": "existing exotic explanation: Bullet Cluster",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 163
+        },
+        {
+          "viewport": "mobile",
+          "name": "existing exotic explanation: Gamma-ray burst",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 151
+        },
+        {
+          "viewport": "mobile",
+          "name": "existing exotic explanation: Hoag's Object",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 161
+        },
+        {
+          "viewport": "mobile",
+          "name": "existing exotic explanation: Kilonova",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 153
+        },
+        {
+          "viewport": "mobile",
+          "name": "existing exotic explanation: Magnetar",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 147
+        },
+        {
+          "viewport": "mobile",
+          "name": "existing exotic explanation: Merging black holes",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 155
+        },
+        {
+          "viewport": "mobile",
+          "name": "existing exotic explanation: Pulsar",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 145
+        },
+        {
+          "viewport": "mobile",
+          "name": "existing exotic explanation: Quasar",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 138
+        },
+        {
+          "viewport": "mobile",
+          "name": "existing exotic explanation: Supermassive black holes",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 159
+        },
+        {
+          "viewport": "mobile",
+          "name": "existing exotic view: Blazar",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 139
+        },
+        {
+          "viewport": "mobile",
+          "name": "existing exotic view: Bullet Cluster",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 162
+        },
+        {
+          "viewport": "mobile",
+          "name": "existing exotic view: Gamma-ray burst",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 148
+        },
+        {
+          "viewport": "mobile",
+          "name": "existing exotic view: Hoag's Object",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 160
+        },
+        {
+          "viewport": "mobile",
+          "name": "existing exotic view: Kilonova",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 152
+        },
+        {
+          "viewport": "mobile",
+          "name": "existing exotic view: Magnetar",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 146
+        },
+        {
+          "viewport": "mobile",
+          "name": "existing exotic view: Merging black holes",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 154
+        },
+        {
+          "viewport": "mobile",
+          "name": "existing exotic view: Pulsar",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 141
+        },
+        {
+          "viewport": "mobile",
+          "name": "existing exotic view: Quasar",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 137
+        },
+        {
+          "viewport": "mobile",
+          "name": "existing exotic view: Supermassive black holes",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 156
+        },
+        {
+          "viewport": "mobile",
+          "name": "existing flight planner: @ Pe",
+          "log": "tune-worlds-mobile-final.log",
+          "line": 29
+        },
+        {
+          "viewport": "mobile",
+          "name": "existing flight planner: Circularize @ Ap",
+          "log": "tune-worlds-mobile-final.log",
+          "line": 28
+        },
+        {
+          "viewport": "mobile",
+          "name": "existing flight planner: Hohmann \u2192 GEO",
+          "log": "tune-worlds-mobile-final.log",
+          "line": 30
+        },
+        {
+          "viewport": "mobile",
+          "name": "existing flight planner: Trans-lunar",
+          "log": "tune-worlds-mobile-final.log",
+          "line": 31
+        },
+        {
+          "viewport": "mobile",
+          "name": "exotic pause and explicit animation controls respond",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 164
+        },
+        {
+          "viewport": "mobile",
+          "name": "exotic variant: B1919+21 (1.337 s)",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 143
+        },
+        {
+          "viewport": "mobile",
+          "name": "exotic variant: Crab (33 ms)",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 142
+        },
+        {
+          "viewport": "mobile",
+          "name": "exotic variant: Long (collapsar)",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 149
+        },
+        {
+          "viewport": "mobile",
+          "name": "exotic variant: M87*",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 158
+        },
+        {
+          "viewport": "mobile",
+          "name": "exotic variant: Millisecond (716 Hz)",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 144
+        },
+        {
+          "viewport": "mobile",
+          "name": "exotic variant: Sgr A*",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 157
+        },
+        {
+          "viewport": "mobile",
+          "name": "exotic variant: Short (merger)",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 150
+        },
+        {
+          "viewport": "mobile",
+          "name": "explicit Watch S2 resumes the paused stellar orbit",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 83
+        },
+        {
+          "viewport": "mobile",
+          "name": "galactic-year demo can be paused",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 80
+        },
+        {
+          "viewport": "mobile",
+          "name": "galaxy Fling hint stays above its cluster controls",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 75
+        },
+        {
+          "viewport": "mobile",
+          "name": "galaxy Pause holds the visible S2 clock",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 82
+        },
+        {
+          "viewport": "mobile",
+          "name": "galaxy layer: Clusters",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 72
+        },
+        {
+          "viewport": "mobile",
+          "name": "galaxy layer: Dark matter",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 68
+        },
+        {
+          "viewport": "mobile",
+          "name": "galaxy layer: Distance rings",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 73
+        },
+        {
+          "viewport": "mobile",
+          "name": "galaxy layer: Dust lanes",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 71
+        },
+        {
+          "viewport": "mobile",
+          "name": "galaxy layer: Famous objects",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 70
+        },
+        {
+          "viewport": "mobile",
+          "name": "galaxy layer: Region labels",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 69
+        },
+        {
+          "viewport": "mobile",
+          "name": "galaxy mission hint and dismissal work with malformed saved progress",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 84
+        },
+        {
+          "viewport": "mobile",
+          "name": "galaxy orientation sliders set the camera",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 74
+        },
+        {
+          "viewport": "mobile",
+          "name": "galaxy scale stays above the extra Fling controls",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 76
+        },
+        {
+          "viewport": "mobile",
+          "name": "galaxy touch fling launches a visible cluster and resumes its clock",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 77
+        },
+        {
+          "viewport": "mobile",
+          "name": "habitable zone toggle changes the simulation",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 51
+        },
+        {
+          "viewport": "mobile",
+          "name": "leaving a solar mission restores the catalogue",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 66
+        },
+        {
+          "viewport": "mobile",
+          "name": "manual docking practice opens",
+          "log": "tune-worlds-mobile-final.log",
+          "line": 32
+        },
+        {
+          "viewport": "mobile",
+          "name": "manual flight planner opens",
+          "log": "tune-worlds-mobile-final.log",
+          "line": 27
+        },
+        {
+          "viewport": "mobile",
+          "name": "no JavaScript page errors",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 97
+        },
+        {
+          "viewport": "mobile",
+          "name": "re-entry controls render finite readouts",
+          "log": "tune-worlds-mobile-final.log",
+          "line": 42
+        },
+        {
+          "viewport": "mobile",
+          "name": "re-entry lift, chute and reset remain usable",
+          "log": "tune-worlds-mobile-final.log",
+          "line": 43
+        },
+        {
+          "viewport": "mobile",
+          "name": "releasing one thrust key preserves the other held key",
+          "log": "tune-worlds-mobile-final.log",
+          "line": 24
+        },
+        {
+          "viewport": "mobile",
+          "name": "reselecting Fly preserves the current flight",
+          "log": "tune-worlds-mobile-final.log",
+          "line": 26
+        },
+        {
+          "viewport": "mobile",
+          "name": "sandbox catalogue group: Planets",
+          "log": "tune-worlds-mobile-final.log",
+          "line": 13
+        },
+        {
+          "viewport": "mobile",
+          "name": "sandbox catalogue group: Small",
+          "log": "tune-worlds-mobile-final.log",
+          "line": 12
+        },
+        {
+          "viewport": "mobile",
+          "name": "sandbox catalogue group: Stars",
+          "log": "tune-worlds-mobile-final.log",
+          "line": 14
+        },
+        {
+          "viewport": "mobile",
+          "name": "sandbox catalogue group: Systems",
+          "log": "tune-worlds-mobile-final.log",
+          "line": 15
+        },
+        {
+          "viewport": "mobile",
+          "name": "sandbox pointer holds the selected body before blur",
+          "log": "tune-worlds-mobile-final.log",
+          "line": 10
+        },
+        {
+          "viewport": "mobile",
+          "name": "sandbox slider boundaries: Epoch time-lapse",
+          "log": "tune-worlds-mobile-final.log",
+          "line": 17
+        },
+        {
+          "viewport": "mobile",
+          "name": "sandbox slider boundaries: Time scale",
+          "log": "tune-worlds-mobile-final.log",
+          "line": 16
+        },
+        {
+          "viewport": "mobile",
+          "name": "sandbox: no document overflow",
+          "log": "tune-worlds-mobile-final.log",
+          "line": 18
+        },
+        {
+          "viewport": "mobile",
+          "name": "scale ladder opens, selects ten existing rungs and closes",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 166
+        },
+        {
+          "viewport": "mobile",
+          "name": "solar Clear removes all bodies",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 53
+        },
+        {
+          "viewport": "mobile",
+          "name": "solar Pause holds its clock",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 57
+        },
+        {
+          "viewport": "mobile",
+          "name": "solar expanded body details collapse and close",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 65
+        },
+        {
+          "viewport": "mobile",
+          "name": "solar footer labels retain their width in the scrolling row",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 50
+        },
+        {
+          "viewport": "mobile",
+          "name": "solar mission and expanded body cards do not overlap",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 64
+        },
+        {
+          "viewport": "mobile",
+          "name": "solar mission setup: Capture a comet",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 59
+        },
+        {
+          "viewport": "mobile",
+          "name": "solar mission setup: Jupiter slingshot",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 60
+        },
+        {
+          "viewport": "mobile",
+          "name": "solar mission setup: Keep the Solar System stable for 60 s",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 61
+        },
+        {
+          "viewport": "mobile",
+          "name": "solar mission setup: Make Earth habitable-zone safe",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 62
+        },
+        {
+          "viewport": "mobile",
+          "name": "solar mission setup: Moon orbit",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 58
+        },
+        {
+          "viewport": "mobile",
+          "name": "solar reset synchronizes the habitable-zone flag",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 52
+        },
+        {
+          "viewport": "mobile",
+          "name": "timeline CMB, heat-death and dark-matter actions save their existing missions",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 94
+        },
+        {
+          "viewport": "mobile",
+          "name": "timeline at 10^-32 seconds has no NaN",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 87
+        },
+        {
+          "viewport": "mobile",
+          "name": "timeline at 10^-40 seconds has no NaN",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 86
+        },
+        {
+          "viewport": "mobile",
+          "name": "timeline at 10^100 seconds has no NaN",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 92
+        },
+        {
+          "viewport": "mobile",
+          "name": "timeline at 10^108 seconds has no NaN",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 93
+        },
+        {
+          "viewport": "mobile",
+          "name": "timeline at 10^13.1 seconds has no NaN",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 89
+        },
+        {
+          "viewport": "mobile",
+          "name": "timeline at 10^17.64 seconds has no NaN",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 90
+        },
+        {
+          "viewport": "mobile",
+          "name": "timeline at 10^3 seconds has no NaN",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 88
+        },
+        {
+          "viewport": "mobile",
+          "name": "timeline at 10^30 seconds has no NaN",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 91
+        },
+        {
+          "viewport": "mobile",
+          "name": "timeline toggles, Today and tour controls respond",
+          "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+          "line": 95
+        },
+        {
+          "viewport": "mobile",
+          "name": "universe logarithmic zoom stays finite",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 130
+        }
+      ]
+    }
+  },
+  "source_summaries": [
+    {
+      "order": 1,
+      "log": "tune-worlds-first.log",
+      "path": "tune-worlds-first.log",
+      "sha256": "9b0ee0f8c25df3bbe31fc807a8178e9659f8ef874046a4ac85f285688e97520e",
+      "line_count": 182,
+      "failures": [
+        {
+          "viewport": "desktop",
+          "name": "Universe: locator.fill: Error: Malformed value",
+          "log": "tune-worlds-first.log",
+          "line": 75
+        },
+        {
+          "viewport": "desktop",
+          "name": "Cosmic Timeline: locator.fill: Error: Malformed value",
+          "log": "tune-worlds-first.log",
+          "line": 91
+        },
+        {
+          "viewport": "mobile",
+          "name": "sandbox: AssertionError [ERR_ASSERTION]: Mobile control needs a 44px hit area: Remove every body (42 \u00d7 44)",
+          "log": "tune-worlds-first.log",
+          "line": 105
+        },
+        {
+          "viewport": "mobile",
+          "name": "Earth orbit: AssertionError [ERR_ASSERTION]: Mobile control needs a 44px hit area: Fly (41.078125 \u00d7 44)",
+          "log": "tune-worlds-first.log",
+          "line": 115
+        },
+        {
+          "viewport": "mobile",
+          "name": "Universe: locator.fill: Error: Malformed value",
+          "log": "tune-worlds-first.log",
+          "line": 152
+        },
+        {
+          "viewport": "mobile",
+          "name": "Cosmic Timeline: locator.fill: Error: Malformed value",
+          "log": "tune-worlds-first.log",
+          "line": 168
+        }
+      ],
+      "suite_summaries": [
+        {
+          "line": 182,
+          "suite": "world-tuning",
+          "passed": 109,
+          "failed": 6
+        }
+      ],
+      "last_summary": {
+        "line": 182,
+        "suite": "world-tuning",
+        "passed": 109,
+        "failed": 6
+      },
+      "overall_attempt_status": "failed",
+      "pass_rows_by_viewport": {
+        "desktop": 72,
+        "mobile": 37
+      },
+      "unique_successful_names_by_viewport": {
+        "desktop": 72,
+        "mobile": 37
+      },
+      "retained_latest_successes_by_viewport": {
+        "desktop": 41,
+        "mobile": 0
+      }
+    },
+    {
+      "order": 2,
+      "log": "tune-worlds-mobile-final.log",
+      "path": "tune-worlds-mobile-final.log",
+      "sha256": "5825fe1f30ca4d25cecf75903ac27824fc301b7a9d82eb86cb1a28ec81b0153b",
+      "line_count": 109,
+      "failures": [
+        {
+          "viewport": "mobile",
+          "name": "Milky Way: page.waitForFunction: Timeout 20000ms exceeded.",
+          "log": "tune-worlds-mobile-final.log",
+          "line": 77
+        },
+        {
+          "viewport": "mobile",
+          "name": "Universe: page.waitForFunction: Timeout 20000ms exceeded.",
+          "log": "tune-worlds-mobile-final.log",
+          "line": 82
+        },
+        {
+          "viewport": "mobile",
+          "name": "Cosmic Timeline: locator.click: Timeout 20000ms exceeded.",
+          "log": "tune-worlds-mobile-final.log",
+          "line": 96
+        }
+      ],
+      "suite_summaries": [
+        {
+          "line": 109,
+          "suite": "world-tuning",
+          "passed": 79,
+          "failed": 3
+        }
+      ],
+      "last_summary": {
+        "line": 109,
+        "suite": "world-tuning",
+        "passed": 79,
+        "failed": 3
+      },
+      "overall_attempt_status": "failed",
+      "pass_rows_by_viewport": {
+        "desktop": 0,
+        "mobile": 79
+      },
+      "unique_successful_names_by_viewport": {
+        "desktop": 0,
+        "mobile": 79
+      },
+      "retained_latest_successes_by_viewport": {
+        "desktop": 0,
+        "mobile": 41
+      }
+    },
+    {
+      "order": 3,
+      "log": "tune-worlds-bounded-final.log",
+      "path": "tune-worlds-bounded-final.log",
+      "sha256": "ae8463d890fc0b4da3f815eed276aef3c70d8472a4f106a732deaeba982f2bd3",
+      "line_count": 181,
+      "failures": [
+        {
+          "viewport": "desktop",
+          "name": "Cosmic Timeline: AssertionError [ERR_ASSERTION]: timeline CMB, heat-death and dark-matter actions save their existing missions",
+          "log": "tune-worlds-bounded-final.log",
+          "line": 88
+        }
+      ],
+      "suite_summaries": [
+        {
+          "line": 181,
+          "suite": "world-tuning",
+          "passed": 167,
+          "failed": 1
+        }
+      ],
+      "last_summary": {
+        "line": 181,
+        "suite": "world-tuning",
+        "passed": 167,
+        "failed": 1
+      },
+      "overall_attempt_status": "failed",
+      "pass_rows_by_viewport": {
+        "desktop": 82,
+        "mobile": 85
+      },
+      "unique_successful_names_by_viewport": {
+        "desktop": 82,
+        "mobile": 85
+      },
+      "retained_latest_successes_by_viewport": {
+        "desktop": 39,
+        "mobile": 39
+      }
+    },
+    {
+      "order": 4,
+      "log": "tune-gate-worlds-solar-galaxy-timeline.log",
+      "path": "tune-gate-worlds-solar-galaxy-timeline.log",
+      "sha256": "9c000a55dc13a345971d5940a135653e3e1b965b3ef96dc12e9d68162d908d20",
+      "line_count": 98,
+      "failures": [],
+      "suite_summaries": [
+        {
+          "line": 98,
+          "suite": "world-tuning",
+          "passed": 96,
+          "failed": 0
+        }
+      ],
+      "last_summary": {
+        "line": 98,
+        "suite": "world-tuning",
+        "passed": 96,
+        "failed": 0
+      },
+      "overall_attempt_status": "passed",
+      "pass_rows_by_viewport": {
+        "desktop": 48,
+        "mobile": 48
+      },
+      "unique_successful_names_by_viewport": {
+        "desktop": 48,
+        "mobile": 48
+      },
+      "retained_latest_successes_by_viewport": {
+        "desktop": 48,
+        "mobile": 48
+      }
+    }
+  ],
+  "failed_overall_attempts_preserved": [
+    {
+      "log": "tune-worlds-first.log",
+      "line": 182,
+      "suite": "world-tuning",
+      "passed": 109,
+      "failed": 6
+    },
+    {
+      "log": "tune-worlds-mobile-final.log",
+      "line": 109,
+      "suite": "world-tuning",
+      "passed": 79,
+      "failed": 3
+    },
+    {
+      "log": "tune-worlds-bounded-final.log",
+      "line": 181,
+      "suite": "world-tuning",
+      "passed": 167,
+      "failed": 1
+    }
+  ],
+  "diagnostic_notes": [
+    {
+      "topic": "Small hit areas",
+      "kind": "product sizing",
+      "note": "Original mobile attempts exposed controls below the 44 px target. Those failed attempt summaries and failure lines remain in source_summaries; later successful checks supply the final named coverage.",
+      "logs": [
+        "tune-worlds-first.log",
+        "tune-worlds-mobile-final.log"
+      ]
+    },
+    {
+      "topic": "Solar simultaneous cards",
+      "kind": "product layout",
+      "note": "Source review and an actual mobile PNG reproduced mission/selected-body overlap from a fixed offset. Root replaced it with a bounded mobile stack; later phases assert card separation, expansion/close and final footer readability.",
+      "logs": [
+        "tune-worlds-mobile-final.log",
+        "tune-worlds-bounded-final.log",
+        "tune-gate-worlds-solar-galaxy-timeline.log"
+      ]
+    },
+    {
+      "topic": "Range serialization",
+      "kind": "QA fixture",
+      "note": "The original Universe/Timeline attempts reported locator.fill Malformed value errors from range-value serialization. The fixture was corrected before later successful input checks; the original failed overall result is retained.",
+      "logs": [
+        "tune-worlds-first.log",
+        "tune-worlds-bounded-final.log"
+      ]
+    },
+    {
+      "topic": "Galaxy S2 off-screen rings",
+      "kind": "product rendering",
+      "note": "The S2 view exposed giant off-screen dashed rings and rendering stalls. Root corrected that work before the bounded/final passes. Later checks exercise real fling/cancel, Watch S2/pause/resume, hint/toast positioning and visible scale labels.",
+      "logs": [
+        "tune-worlds-mobile-final.log",
+        "tune-worlds-bounded-final.log",
+        "tune-gate-worlds-solar-galaxy-timeline.log"
+      ]
+    },
+    {
+      "topic": "Timeline 130 ms fixture race",
+      "kind": "QA fixture",
+      "note": "The bounded attempt's desktop Timeline save assertion raced the renderer after a fixed 130 ms wait. The final gate waits for the actual CMB, heat-death and dark-matter mission saves. The earlier 167-passed/1-failed overall attempt remains recorded.",
+      "logs": [
+        "tune-worlds-bounded-final.log",
+        "tune-gate-worlds-solar-galaxy-timeline.log"
+      ]
+    }
+  ],
+  "limits": [
+    "Named assertion coverage is not a claim of exhaustive browser behavior or visual review.",
+    "Earlier failures are preserved for diagnosis; a PASS record is not reassigned to an unrelated assertion name.",
+    "Asymmetric successful-name sets produce status=failed, list every unmatched name, and return a nonzero exit code."
+  ]
+}

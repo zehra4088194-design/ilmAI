@@ -1,0 +1,96 @@
+{
+  "environment": {
+    "viewport": "390x844",
+    "dpr": 2,
+    "cpuThrottle": 4,
+    "renderer": "Headless Chromium/software graphics; not a physical phone",
+    "secondsPerSample": 3
+  },
+  "samples": [
+    {
+      "label": "orbit:earth-orbit",
+      "frames": 116,
+      "seconds": 3.002600000000093,
+      "fps": 38.633184573368546,
+      "medianMs": 16.69999999999891,
+      "p95Ms": 33.30000000000109,
+      "over50ms": 3,
+      "hiddenSandboxFrames": 0,
+      "hiddenPolishFrames": 0,
+      "taskMs": 1137.27,
+      "scriptMs": 699.2030000000002,
+      "layoutMs": 0.08500000000000174
+    },
+    {
+      "label": "solar:scene",
+      "frames": 73,
+      "seconds": 3.0075,
+      "fps": 24.27265170407315,
+      "medianMs": 16.700000000000728,
+      "p95Ms": 249.89999999999782,
+      "over50ms": 8,
+      "hiddenSandboxFrames": 0,
+      "hiddenPolishFrames": 0,
+      "taskMs": 1040.2589999999989,
+      "scriptMs": 674.8759999999994,
+      "layoutMs": 3.1959999999999766
+    },
+    {
+      "label": "local:scene",
+      "frames": 41,
+      "seconds": 3.3802000000001864,
+      "fps": 12.129459795277718,
+      "medianMs": 16.700000000000728,
+      "p95Ms": 416.7000000000007,
+      "over50ms": 8,
+      "hiddenSandboxFrames": 0,
+      "hiddenPolishFrames": 0,
+      "taskMs": 317.07399999999984,
+      "scriptMs": 134.09899999999996,
+      "layoutMs": 29.35199999999999
+    },
+    {
+      "label": "galaxy:milky-way",
+      "frames": 7,
+      "seconds": 5.863800000000374,
+      "fps": 1.19376513523646,
+      "medianMs": 33.39999999999418,
+      "p95Ms": 4749.700000000004,
+      "over50ms": 2,
+      "hiddenSandboxFrames": 0,
+      "hiddenPolishFrames": 0,
+      "taskMs": 601.6919999999999,
+      "scriptMs": 299.34100000000007,
+      "layoutMs": 0.12200000000001099
+    },
+    {
+      "label": "cosmos:universe",
+      "frames": 156,
+      "seconds": 3.0083000000000903,
+      "fps": 51.856530266261785,
+      "medianMs": 16.69999999999709,
+      "p95Ms": 16.80000000000291,
+      "over50ms": 3,
+      "hiddenSandboxFrames": 0,
+      "hiddenPolishFrames": 0,
+      "taskMs": 1251.3380000000004,
+      "scriptMs": 521.0469999999993,
+      "layoutMs": 0.15300000000001424
+    },
+    {
+      "label": "Earth to Solar crossfade",
+      "frames": 11,
+      "seconds": 3.3287000000000915,
+      "fps": 3.3045933848047877,
+      "medianMs": 33.400000000001455,
+      "p95Ms": 1116.5999999999985,
+      "over50ms": 4,
+      "hiddenSandboxFrames": 0,
+      "hiddenPolishFrames": 0,
+      "taskMs": 656.0339999999983,
+      "scriptMs": 486.79500000000075,
+      "layoutMs": 1.654999999999962
+    }
+  ],
+  "pageErrors": []
+}

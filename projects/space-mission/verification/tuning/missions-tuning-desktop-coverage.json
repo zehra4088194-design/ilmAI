@@ -1,0 +1,1368 @@
+{
+  "viewport": "1280\u00d7800",
+  "coverage": "Latest result for each distinct functional assertion across sequential desktop runs; excludes resolved section-level harness exceptions and the later target-size sweep.",
+  "passed": 272,
+  "failed": 0,
+  "checks": [
+    {
+      "title": "Exoplanet Atlas selects 51 Pegasi",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Exoplanet Atlas selects TRAPPIST-1",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Exoplanet Atlas selects Proxima Centauri",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Exoplanet Atlas selects Kepler-452",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Exoplanet Atlas selects Kepler-186",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Exoplanet Atlas selects HD 209458",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Exoplanet Atlas selects WASP-12",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Exoplanet Atlas selects 55 Cancri",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Exoplanet Atlas selects TOI-700",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Exoplanet Atlas selects PSR B1257+12",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Exoplanet Atlas selects Kepler-16",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Exoplanet Atlas selects Rogue planets",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Exoplanet HZ toggle changes state",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Simple launch selects Vostok 8K72K",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Simple launch selects Soyuz-FG / 2.1a",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Simple launch selects Saturn V",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Simple launch selects Space Shuttle",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Simple launch selects Falcon 9 Block 5",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Simple launch selects Falcon Heavy",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Simple launch selects Starship / Super Heavy (V2/V3-class)",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Simple launch selects SLS Block 1",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Simple launch selects Ariane 5 ECA",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Simple launch selects Ariane 64",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Simple launch selects Long March 2F",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Simple launch selects Long March 5",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Simple launch selects PSLV-XL",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Simple launch selects GSLV Mk II",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Simple launch selects H-IIA 202",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Simple launch selects H3-22",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Simple launch selects Electron",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Simple launch selects Vanguard TV3",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Simple mission locks the compatible spacecraft",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Simple launch ABORT enters the existing capsule escape",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Simple launch Pause freezes countdown",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "New launch invalidates a previous pending Earth-orbit handoff",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Malformed launch saves cannot crash mission cards; valid progress remains",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Launch mission Reach orbit with a Falcon 9 retains its controls",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Launch mission Design a rocket that reaches LEO retains its controls",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Launch mission Fix the gravity turn retains its controls",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Launch mission Launch into the ISS plane retains its controls",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Launch mission Survive an abort retains its controls",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Launch mission Land the booster retains its controls",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Launch vehicle details Vostok 8K72K",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Launch vehicle details Soyuz-FG / 2.1a",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Launch vehicle details Saturn V",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Launch vehicle details Space Shuttle",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Launch vehicle details Falcon 9 Block 5",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Launch vehicle details Falcon Heavy",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Launch vehicle details Starship / Super Heavy (V2/V3-class)",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Launch vehicle details SLS Block 1",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Launch vehicle details Ariane 5 ECA",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Launch vehicle details Ariane 64",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Launch vehicle details Long March 2F",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Launch vehicle details Long March 5",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Launch vehicle details PSLV-XL",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Launch vehicle details GSLV Mk II",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Launch vehicle details H-IIA 202",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Launch vehicle details H3-22",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Launch vehicle details Electron",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Launch vehicle details Vanguard TV3",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Launch site Cape / KSC",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Launch site Vandenberg",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Launch site Baikonur",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Launch site Kourou",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Launch site Jiuquan",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Launch site Wenchang",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Launch site Sriharikota",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Launch site Tanegashima",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Launch site Starbase",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Launch site Mahia",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Site handoff clamps the launch azimuth into its allowed range",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Journey moon: finite transfer and repeatable green window",
+      "passed": true,
+      "log": "missions-tuning-desktop.log"
+    },
+    {
+      "title": "Journey moon: existing model details expand",
+      "passed": true,
+      "log": "missions-tuning-desktop.log"
+    },
+    {
+      "title": "Journey venus: finite transfer and repeatable green window",
+      "passed": true,
+      "log": "missions-tuning-desktop.log"
+    },
+    {
+      "title": "Journey venus: existing model details expand",
+      "passed": true,
+      "log": "missions-tuning-desktop.log"
+    },
+    {
+      "title": "Journey mars: finite transfer and repeatable green window",
+      "passed": true,
+      "log": "missions-tuning-desktop.log"
+    },
+    {
+      "title": "Journey mars: existing model details expand",
+      "passed": true,
+      "log": "missions-tuning-desktop.log"
+    },
+    {
+      "title": "Journey jupiter: finite transfer and repeatable green window",
+      "passed": true,
+      "log": "missions-tuning-desktop.log"
+    },
+    {
+      "title": "Journey jupiter: existing model details expand",
+      "passed": true,
+      "log": "missions-tuning-desktop.log"
+    },
+    {
+      "title": "Journey saturn: finite transfer and repeatable green window",
+      "passed": true,
+      "log": "missions-tuning-desktop.log"
+    },
+    {
+      "title": "Journey saturn: existing model details expand",
+      "passed": true,
+      "log": "missions-tuning-desktop.log"
+    },
+    {
+      "title": "Journey uranus: finite transfer and repeatable green window",
+      "passed": true,
+      "log": "missions-tuning-desktop.log"
+    },
+    {
+      "title": "Journey uranus: existing model details expand",
+      "passed": true,
+      "log": "missions-tuning-desktop.log"
+    },
+    {
+      "title": "Journey neptune: finite transfer and repeatable green window",
+      "passed": true,
+      "log": "missions-tuning-desktop.log"
+    },
+    {
+      "title": "Journey neptune: existing model details expand",
+      "passed": true,
+      "log": "missions-tuning-desktop.log"
+    },
+    {
+      "title": "Journey hidden time does not advance its visible-second timer",
+      "passed": true,
+      "log": "missions-tuning-desktop.log"
+    },
+    {
+      "title": "Journey retains its 16 visible-second flight (16.6s with hide)",
+      "passed": true,
+      "log": "missions-tuning-desktop.log"
+    },
+    {
+      "title": "Leaving an active Journey cancels its result and awards no stars",
+      "passed": true,
+      "log": "missions-tuning-desktop.log"
+    },
+    {
+      "title": "Journeys fit their viewport",
+      "passed": true,
+      "log": "missions-tuning-desktop.log"
+    },
+    {
+      "title": "No runtime or local-asset errors in the exercised modules",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Habitability explanation opens",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Exoplanet Play remains usable with reduced motion enabled",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Exoplanet Pause freezes all canvas animation",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Exoplanet Atlas fits viewport",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Formation preview follows changed starting orbit",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Formation computes an outcome from selected parameters",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Changed formation setup clears its old outcome",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Formation ring mass Neptune",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Formation ring mass Saturn",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Formation ring mass Jupiter",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Formation ring mass 3 Jupiters",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Running experiment locks its configuration",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Formation Reset restores a ready experiment",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Roche preset Dense planet, fluffy moon",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Roche preset Earth and Moon",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Roche preset Gas giant, icy moon",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Roche preset Rubble pile",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Roche preset Weak ice",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Roche preset Rock",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Roche preset Solid iron",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Custom Roche density clears the old preset highlight",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Roche play, pause, nudge and reset remain usable",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Tidal locking case Moon around Earth",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Tidal locking case Earth around the Sun",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Tidal locking case Proxima b",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Tidal locking case TRAPPIST-1 b",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Tidal locking case Mercury around the Sun",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Stellar Zoo WD 1856+534",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Stellar Zoo Sirius B",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Stellar Zoo Proxima Centauri",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Stellar Zoo Sun",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Stellar Zoo Tabby's Star (KIC 8462852)",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Stellar Zoo T Tauri",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Stellar Zoo Vega",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Stellar Zoo Sirius A",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Stellar Zoo Algol A",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Stellar Zoo Polaris",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Stellar Zoo Rigel",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Stellar Zoo Mira (o Ceti)",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Stellar Zoo Antares",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Stellar Zoo Betelgeuse",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Stellar Zoo Eta Carinae A",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Stellar Zoo R136a1",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Stellar Zoo UY Scuti",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Stellar Zoo VY Canis Majoris",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Stellar Zoo Orion Nebula (M42)",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Stellar Zoo Pillars of Creation (M16)",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Stellar Zoo Horsehead Nebula (Barnard 33)",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Stellar Zoo Crab Nebula (M1)",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Stellar Zoo Ring Nebula (M57)",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Stellar Zoo Helix Nebula (NGC 7293)",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Stellar Zoo Cat's Eye Nebula (NGC 6543)",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Stellar Zoo Merope Nebula (NGC 1435)",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Phenomenon Nova scrubs through its full range",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Phenomenon Kilonova scrubs through its full range",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Phenomenon Pulsar scrubs through its full range",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Phenomenon Magnetar flare scrubs through its full range",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Phenomenon Stellar flare and CME scrubs through its full range",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Phenomenon Solar cycle scrubs through its full range",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Phenomenon Wolf-Rayet winds scrubs through its full range",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Phenomenon X-ray binary scrubs through its full range",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Phenomenon Black hole merger scrubs through its full range",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Phenomenon Tidal disruption event scrubs through its full range",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Phenomenon Hypernova and GRB jet scrubs through its full range",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Phenomena Play and Pause control the scrubbed timeline",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "All six TRAPPIST-1 ratio controls solve the existing mission",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "TRAPPIST reset restores the unsolved chain",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Habitable-orbit control solves A Sun-like star",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Habitable-orbit control solves An orange K dwarf",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Habitable-orbit control solves A hot white F star",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Habitable-orbit control solves A red dwarf like Proxima",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Habitable-orbit control solves An ultracool dwarf like TRAPPIST-1",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Habitable mission records all five existing targets",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Drake preset Drake 1961",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Drake preset Optimist",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Drake preset Rare Earth",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "All seven Drake inputs stay finite at their bounds",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Drake panel Fermi paradox tab",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Drake panel SETI & Wow! tab",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Drake panel Drake equation tab",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Mission Map Play at the endpoint restarts the historical timeline",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Mission Map date jumps work during playback",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Mission Map timeline scrub works during playback",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Mission Map Pause holds the selected date",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Mission Map playback speed 1 mo/s",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Mission Map playback speed 1 yr/s",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Mission Map playback speed 5 yr/s",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Mission Map Now returns to the final date",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Mission Map search filters its craft list",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Far-side lander selection rotates the globe so the lander is actually painted",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Body selector can leave the selected lander's host",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Mission Map empty search gives a clear result",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Mission Map fits its viewport",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Spacecraft Atlas Agency filter: NASA",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Spacecraft Atlas Agency filter: USSR/Russia",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Spacecraft Atlas Agency filter: ESA",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Spacecraft Atlas Agency filter: China",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Spacecraft Atlas Agency filter: India",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Spacecraft Atlas Agency filter: Japan",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Spacecraft Atlas Agency filter: SpaceX",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Spacecraft Atlas Agency filter: Multinational",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Spacecraft Atlas Agency filter: Other",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Spacecraft Atlas Destination filter: Earth orbit",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Spacecraft Atlas Destination filter: Moon",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Spacecraft Atlas Destination filter: Sun",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Spacecraft Atlas Destination filter: Mercury",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Spacecraft Atlas Destination filter: Venus",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Spacecraft Atlas Destination filter: Mars",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Spacecraft Atlas Destination filter: Asteroids & comets",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Spacecraft Atlas Destination filter: Jupiter",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Spacecraft Atlas Destination filter: Saturn",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Spacecraft Atlas Destination filter: Outer system",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Spacecraft Atlas Destination filter: Deep space / L-points",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Spacecraft Atlas Decade filter: 1950s",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Spacecraft Atlas Decade filter: 1960s",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Spacecraft Atlas Decade filter: 1970s",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Spacecraft Atlas Decade filter: 1980s",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Spacecraft Atlas Decade filter: 1990s",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Spacecraft Atlas Decade filter: 2000s",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Spacecraft Atlas Decade filter: 2010s",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Spacecraft Atlas Decade filter: 2020s",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Spacecraft Atlas Status and crew filter: active",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Spacecraft Atlas Status and crew filter: dormant",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Spacecraft Atlas Status and crew filter: landed",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Spacecraft Atlas Status and crew filter: lost",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Spacecraft Atlas Status and crew filter: crashed",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Spacecraft Atlas Status and crew filter: burned up",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Spacecraft Atlas Status and crew filter: retired",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Spacecraft Atlas Status and crew filter: all",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Spacecraft Atlas Status and crew filter: crewed",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Spacecraft Atlas Status and crew filter: uncrewed",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Atlas details, distances and status render for a selected craft",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Atlas search has a readable empty state",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Atlas panel has no horizontal overflow",
+      "passed": true,
+      "log": "missions-tuning-desktop-rerun.log"
+    },
+    {
+      "title": "Workshop engine merlin",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Workshop engine merlin-vac",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Workshop engine rutherford",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Workshop engine rs25",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Workshop engine rl10",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Workshop engine raptor",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Workshop engine hyper",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Workshop engine srm",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Workshop adds the existing third stage",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Workshop site selection updates the actual azimuth",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Workshop Test fly gives a finite verdict",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Custom rocket handoff keeps the vehicle name and payload visible",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Custom rocket preview completes",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Flight mute preference survives New launch and Advanced",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Launch camera Pad cam",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Launch camera Tracking",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Launch camera Onboard",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Launch camera Cutaway",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Launch camera Booster",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Launch camera Mission control",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Launch clock rate 1x",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Launch clock rate 2x",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Launch clock rate 5x",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Launch clock rate 10x",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Launch clock rate 0.5x",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Launch clock rate 0.25x",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Launch procedure explanation opens with current-step detail",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Weather scrub ends the current countdown",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Safety card Pad abort",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Safety card Launch-escape system (LES)",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Safety card Shuttle abort modes: RTLS, TAL, AOA, ATO",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Safety card Engine out",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Safety card Weather scrub",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Safety card Challenger (STS-51-L)",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Safety card Columbia (STS-107)",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Safety card Apollo 1 (AS-204)",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Safety card Apollo 13",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Safety card Soyuz MS-10 abort",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Safety card Vanguard TV3",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Advanced launch fits its viewport",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Rocket-equation mass inputs stay physically ordered",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Launch reference inputs remain finite at bounds",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Launch reference search finds matching entries",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Launch reference disclosure opens",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Deep successful spawn reveals its eight-body sandbox result",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Deep additive spawn preserves existing bodies",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Launch section changes start at the new heading",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    },
+    {
+      "title": "Launch engine selectors have a concise accessible name",
+      "passed": true,
+      "log": "missions-tuning-desktop-final.log"
+    }
+  ]
+}

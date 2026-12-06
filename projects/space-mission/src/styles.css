@@ -1,0 +1,102 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #07090c;
+  --color-surface: #12171c;
+  --color-surface-2: #1c242c;
+  --color-fg: #e7e2d6;
+  --color-muted: #8d948c;
+  --color-primary: #e3a445;
+  --color-primary-fg: #1a1206;
+  --color-danger: #e36a4a;
+  --color-border: #2c353d;
+  --color-mote: #d5d0c4;
+  --color-moon: #8eb6c6;
+  --color-world: #d08a4c;
+  --color-giant: #73967a;
+  --color-clay: #c46b5a;
+  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Syne", "Outfit", ui-sans-serif, sans-serif;
+  --radius: 0.9rem;
+}
+
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  html,
+  body {
+    height: 100%;
+    margin: 0;
+    background: var(--color-bg);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  button:focus-visible,
+  input:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+.chip-row {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.chip-row::-webkit-scrollbar {
+  display: none;
+}
+
+.dock-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+input[type="range"] {
+  accent-color: var(--color-primary);
+  height: 1.75rem;
+}
+
+/* Smaller text must not shrink the existing 44px control hit areas. Larger
+   text keeps the original rem-based dimensions. */
+html[data-polish-theme] :is(.min-h-11, .h-11, .size-11) {
+  min-height: max(44px, 2.75rem);
+}
+html[data-polish-theme] :is(.min-w-11, .w-11, .size-11) {
+  min-width: max(44px, 2.75rem);
+}
+
+/* [merge:transitions] map-zoom feel between scales. Two layers are mounted together while this runs. */
+@keyframes apsis-zoom-out-leave { from { transform: scale(1); opacity: 1; } to { transform: scale(0.14); opacity: 0; } }
+@keyframes apsis-zoom-out-enter { from { transform: scale(6); opacity: 0; } 35% { opacity: 0.6; } to { transform: scale(1); opacity: 1; } }
+@keyframes apsis-zoom-in-leave { from { transform: scale(1); opacity: 1; } to { transform: scale(6); opacity: 0; } }
+@keyframes apsis-zoom-in-enter { from { transform: scale(0.14); opacity: 0; } 45% { opacity: 0.6; } to { transform: scale(1); opacity: 1; } }
+@keyframes apsis-fade { from { opacity: 0; } to { opacity: 1; } }
+.apsis-layer { transform-origin: 50% 50%; will-change: transform, opacity; animation-duration: 900ms; animation-timing-function: cubic-bezier(0.65, 0, 0.25, 1); animation-fill-mode: both; }
+.apsis-layer[data-anim="zoom-out-leave"] { animation-name: apsis-zoom-out-leave; }
+.apsis-layer[data-anim="zoom-out-enter"] { animation-name: apsis-zoom-out-enter; }
+.apsis-layer[data-anim="zoom-in-leave"] { animation-name: apsis-zoom-in-leave; }
+.apsis-layer[data-anim="zoom-in-enter"] { animation-name: apsis-zoom-in-enter; }
+.apsis-layer[data-anim="fade-enter"] { animation-name: apsis-fade; animation-duration: 160ms; }
+.apsis-layer[data-anim="fade-leave"] { animation-name: apsis-fade; animation-direction: reverse; animation-duration: 160ms; }
+@media (prefers-reduced-motion: reduce) {
+  .apsis-layer { animation-duration: 1ms !important; }
+}
+.apsis-stars { background-color: #000; background-image:
+  radial-gradient(1px 1px at 12% 18%, #fff8 50%, transparent 51%), radial-gradient(1px 1px at 33% 72%, #fff6 50%, transparent 51%),
+  radial-gradient(1.5px 1.5px at 58% 31%, #fffa 50%, transparent 51%), radial-gradient(1px 1px at 81% 64%, #fff7 50%, transparent 51%),
+  radial-gradient(1px 1px at 91% 12%, #fff6 50%, transparent 51%), radial-gradient(1px 1px at 47% 90%, #fff5 50%, transparent 51%);
+  background-size: 340px 340px; }
+
+/* [merge:zoom-world] clean mode hides scene controls; world layers are scrubbed by JS, so no CSS animation here */
+.apsis-clean [data-hud="1"] { display: none !important; visibility: hidden !important; pointer-events: none !important; }
+.apsis-world-layer { transform-origin: 50% 50%; will-change: transform, opacity; }
+@keyframes apsis-hint { 0% { opacity: 0; } 15%, 80% { opacity: 0.85; } 100% { opacity: 0; } }
+.apsis-hint { animation: apsis-hint 5s ease both; }

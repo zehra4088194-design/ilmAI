@@ -1,0 +1,49 @@
+Checking production build: scenes
+ok   [desktop] sandbox renders
+ok   [desktop] menu has Starships
+ok   [desktop] menu has Journeys
+ok   [desktop] menu has Drop things
+ok   [desktop] menu has Spacetime fabric
+ok   [desktop] menu has Missions
+ok   [desktop] menu has Earth
+ok   [desktop] menu has Milky Way
+ok   [desktop] menu has Universe
+ok   [desktop] menu has More
+ok   [desktop] menu group Solar System
+ok   [desktop] menu group Spacecraft
+ok   [desktop] menu group Galaxy
+ok   [desktop] menu group Universe
+ok   [desktop] menu group Relativity
+ok   [desktop] menu group Physics Lab
+ok   [desktop] menu group Codex
+ok   [desktop] menu group Campaign
+ok   [desktop] menu group Teacher / Student
+ok   [desktop] menu group Settings
+FAIL [desktop] scene campaign:welcome: Esc did not return to the zoom
+ok   [desktop] classroom:present opens, renders, Esc exits
+ok   [desktop] panel polish-look
+ok   [mobile] sandbox renders
+ok   [mobile] menu has Starships
+ok   [mobile] menu has Journeys
+ok   [mobile] menu has Drop things
+ok   [mobile] menu has Spacetime fabric
+ok   [mobile] menu has Missions
+ok   [mobile] menu has Earth
+ok   [mobile] menu has Milky Way
+ok   [mobile] menu has Universe
+ok   [mobile] menu has More
+ok   [mobile] menu group Solar System
+ok   [mobile] menu group Spacecraft
+ok   [mobile] menu group Galaxy
+ok   [mobile] menu group Universe
+ok   [mobile] menu group Relativity
+ok   [mobile] menu group Physics Lab
+ok   [mobile] menu group Codex
+ok   [mobile] menu group Campaign
+ok   [mobile] menu group Teacher / Student
+ok   [mobile] menu group Settings
+FAIL [mobile] scene campaign:welcome: Esc did not return to the zoom
+ok   [mobile] classroom:present opens, renders, Esc exits
+ok   [mobile] panel polish-look
+
+44 passed, 2 failed
