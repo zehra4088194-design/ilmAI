@@ -159,6 +159,10 @@ export async function endLiveSession(formData: FormData) {
 }
 
 export async function draftAiSubmissionFeedback(formData: FormData) {
+  const { withAuthenticatedWallet } = await import('@/lib/wallet/metering-context');
+  return withAuthenticatedWallet('teacher_feedback', () => draftAiSubmissionFeedbackRaw(formData));
+}
+async function draftAiSubmissionFeedbackRaw(formData: FormData) {
   const supabase = await createClient();
   const db = supabase as any;
   const submissionId = String(formData.get('submission_id'));

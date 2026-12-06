@@ -1,7 +1,7 @@
 import 'server-only';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
-import { GatewayError, gatewayChat, type GatewayChatRequest } from '@/lib/ai/gateway';
+import { GatewayError, gatewayChat, type GatewayChatRequest, type GatewayChatResponse } from '@/lib/ai/gateway';
 import { chargeTextUsage, type TextTariff } from '@/lib/ai/provider-usage';
 import { walletDb } from './client';
 import { ensureWallet } from './balance';
@@ -11,6 +11,7 @@ export const TEXT_METERING_KEY = 'study_text_metering';
 export const textMeteringSchema = z.object({
   // Zero means unconfigured. The admin must approve a conservative ceiling for one text call.
   holdCredits: z.number().int().min(0).max(1_000_000_000),
+  unitRates: z.object({ image: z.number().finite().min(0).max(100), ocrPage: z.number().finite().min(0).max(100) }).optional(),
   tariffs: z.array(z.object({
     provider: z.enum(['local', 'groq', 'grok', 'claude', 'gpt', 'gemini', 'deepseek', 'advanced']),
     model: z.string().trim().min(1).max(200),
@@ -50,9 +51,9 @@ export async function useTokenChat(userId: string): Promise<boolean> {
   return shouldUseWallet(userId); // Institution-sponsored users retain their approved separate policy.
 }
 
-export async function meteredTextChat(userId: string, feature: 'ai_tutor' | 'side_chat', request: GatewayChatRequest) {
+export async function meteredTextChat(userId: string, feature: string, request: GatewayChatRequest, run: (request: GatewayChatRequest) => Promise<GatewayChatResponse> = gatewayChat) {
   const { config, policy } = await readPolicy();
-  if (Buffer.byteLength(JSON.stringify(request.messages), 'utf8') > 128_000 || (request.maxTokens ?? 2048) > 4096) {
+  if (Buffer.byteLength(JSON.stringify(request.messages), 'utf8') > 512_000 || (request.maxTokens ?? 2048) > 16384) {
     throw new GatewayError('This request exceeds the configured text metering limits', 400);
   }
   const balances = await ensureWallet(userId);
@@ -68,7 +69,7 @@ export async function meteredTextChat(userId: string, feature: 'ai_tutor' | 'sid
   let settling = false;
   const started = Date.now();
   try {
-    const response = await gatewayChat(request);
+    const response = await run(request);
     const tariff: TextTariff | undefined = config.tariffs.find((r) => r.provider === response.providerUsed && r.model === response.modelUsed);
     const multiplier = request.tier === 'pro' ? policy.premium : policy.standard;
     const charge = chargeTextUsage(response.usage, { creditsPerUsd: policy.creditsPerUsd, minCreditsPerMsg: policy.minCreditsPerMsg, multiplier }, tariff);
@@ -87,6 +88,11 @@ export async function meteredTextChat(userId: string, feature: 'ai_tutor' | 'sid
     settling = true;
     try { await settleGeneration(args); }
     catch { await settleGeneration(args); }
+    if (process.env.WALLET_TOKEN_METERING_ENABLED === 'true') {
+      const { currentWalletActor } = await import('./metering-context');
+      const actor = currentWalletActor();
+      if (actor?.userId === userId) actor.chargedCredits += charge.credits;
+    }
     return response;
   } catch (error) {
     // An unsuccessful reply is not billed to the customer. An ambiguous settlement
@@ -98,5 +104,37 @@ export async function meteredTextChat(userId: string, feature: 'ai_tutor' | 'sid
     console.error('[study-text-metering] failed; reconcile provider usage if incurred', id, settling ? 'settlement' : 'generation');
     if (error instanceof GatewayError) throw error;
     throw new GatewayError('AI usage could not be verified or settled. Please try again later.', 503);
+  }
+}
+
+
+/** Image/OCR providers do not always expose token counts. Bill an explicitly
+ * configured USD tariff per generated image or processed page instead. */
+export async function meteredUnits<T>(kind: 'image' | 'ocrPage', maxUnits: number, run: () => Promise<T>, measure: (result: T) => {units: number; provider: string; model: string}): Promise<T> {
+  const { currentWalletActor } = await import('./metering-context');
+  const actor = currentWalletActor();
+  if (!actor) return run();
+  const {config, policy} = await readPolicy();
+  const rate = config.unitRates?.[kind];
+  if (rate === undefined || !Number.isInteger(maxUnits) || maxUnits < 1 || maxUnits > 30) throw new GatewayError('Usage tariff is not configured', 503);
+  const price = (units: number) => Math.max(policy.minCreditsPerMsg, Math.ceil(units * rate * policy.creditsPerUsd));
+  const hold = price(maxUnits);
+  const id = randomUUID();
+  const reservation = await reserveGeneration({id, userId: actor.userId, key: `study-units:${id}`, kind: actor.feature, credits: hold});
+  if (reservation.duplicate || reservation.id !== id || reservation.status !== 'reserved') throw new GatewayError('Invalid usage reservation', 503);
+  let settling = false;
+  try {
+    const result = await run();
+    const usage = measure(result);
+    if (!Number.isInteger(usage.units) || usage.units < 1 || usage.units > maxUnits) throw new GatewayError('Unverified usage units', 502);
+    const charge = price(usage.units);
+    const args = {id,userId:actor.userId,charge,usage:{provider:usage.provider,model:usage.model,prompt_tokens:0,completion_tokens:0,cost_usd:usage.units * rate,usage_details:{pricingBasis:'admin_unit_tariff',unit:kind,units:usage.units},model_tier:'unit',credit_multiplier:1}};
+    settling = true;
+    try { await settleGeneration(args); } catch { await settleGeneration(args); }
+    actor.chargedCredits += charge;
+    return result;
+  } catch (error) {
+    if (!settling) await releaseGeneration(id, actor.userId).catch(() => {});
+    throw error;
   }
 }

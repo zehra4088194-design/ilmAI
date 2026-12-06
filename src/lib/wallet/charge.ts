@@ -12,7 +12,7 @@ export function walletChargingEnabled(): boolean {
 }
 /** If the wallet is unreachable, fall back to the legacy limits instead of blocking users. Default: on. */
 export function walletLegacyFallbackEnabled(): boolean {
-  return process.env.WALLET_FALLBACK_TO_LEGACY !== 'false';
+  return process.env.WALLET_TOKEN_METERING_ENABLED !== 'true' && process.env.WALLET_FALLBACK_TO_LEGACY !== 'false';
 }
 
 /** Institution-sponsored accounts (school/college grants) stay on the legacy limits and never touch the wallet. */

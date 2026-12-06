@@ -126,7 +126,7 @@ export async function performSelfHostedOcr({
   return {
     text,
     provider: normalizeLocalProvider(data.providerUsed),
-    pages: Number(data.pages) || 1,
+    pages: Number(data.pages) || (mimeType === 'application/pdf' && process.env.WALLET_TOKEN_METERING_ENABLED === 'true' ? 0 : 1),
   };
 }
 
@@ -185,7 +185,7 @@ async function performOcrSpace(imageBuffer: Buffer, mimeType: string, timeoutMs:
 
   const text = String(data.text || '').trim();
   if (!text) throw new Error('OCR.space returned empty text');
-  return { text, provider: 'ocr-space', pages: 1 };
+  return { text, provider: 'ocr-space', pages: Number(data.pages) || (mimeType === 'application/pdf' && process.env.WALLET_TOKEN_METERING_ENABLED === 'true' ? 0 : 1) };
 }
 
 async function performEasyOcr(imageBuffer: Buffer, mimeType: string, timeoutMs: number): Promise<OcrResult> {
@@ -232,7 +232,7 @@ async function performEasyOcr(imageBuffer: Buffer, mimeType: string, timeoutMs: 
   throw lastError instanceof Error ? lastError : new Error('EasyOCR failed on all configured keys');
 }
 
-export async function performOcr({
+async function performOcrRaw({
   imageBuffer,
   mimeType,
   mode: requestedMode,
@@ -275,7 +275,7 @@ export async function performOcr({
  * fallback. EasyOCR and Gemini Vision only accept images, so they are not
  * sent PDF files they cannot process.
  */
-export async function performPdfOcr({
+async function performPdfOcrRaw({
   fileBuffer,
   mimeType,
   filename,
@@ -314,6 +314,16 @@ export async function performPdfOcr({
   throw lastError instanceof Error ? lastError : new Error('PDF OCR failed on all configured providers');
 }
 
+export async function performOcr(request: OcrRequest): Promise<OcrResult> {
+  if (process.env.WALLET_TOKEN_METERING_ENABLED !== 'true') return performOcrRaw(request);
+  const { meteredUnits } = await import('@/lib/wallet/text-metering');
+  return meteredUnits('ocrPage', 1, () => performOcrRaw(request), result => ({units: result.pages ?? 1, provider: result.provider, model: result.provider}));
+}
+export async function performPdfOcr(request: Parameters<typeof performPdfOcrRaw>[0]): Promise<OcrResult> {
+  if (process.env.WALLET_TOKEN_METERING_ENABLED !== 'true') return performPdfOcrRaw(request);
+  const { meteredUnits } = await import('@/lib/wallet/text-metering');
+  return meteredUnits('ocrPage', 30, () => performPdfOcrRaw(request), result => ({units: result.pages ?? 0, provider: result.provider, model: result.provider}));
+}
 export function validateOcrFile(mimeType: string, sizeBytes: number): { valid: boolean; error?: string } {
   const maxSize = 12 * 1024 * 1024;
   const allowed = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];

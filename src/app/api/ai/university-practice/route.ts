@@ -1,3 +1,4 @@
+import { meteredRoute } from '@/lib/wallet/metering-context';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { checkAiMessageLimit, consumeAiCredits } from '@/lib/rate-limit';
@@ -26,7 +27,7 @@ function cleanCount(value: unknown, type: PracticeType) {
   return Math.min(Math.max(Math.floor(parsed), 1), max);
 }
 
-export async function POST(req: NextRequest) {
+async function post(req: NextRequest) {
   try {
     const supabase = await createClient();
     const {
@@ -108,3 +109,5 @@ Return ONLY a valid JSON array (no markdown fences): [{"q":"...","marks":${marks
     );
   }
 }
+
+export const POST = meteredRoute('ai_university-practice', post);

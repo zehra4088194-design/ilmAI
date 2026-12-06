@@ -1,3 +1,4 @@
+import { meteredRoute } from '@/lib/wallet/metering-context';
 import { NextRequest, NextResponse } from 'next/server';
 import { gatewayChat, MARKDOWN_ANSWER_FORMAT_INSTRUCTION } from '@/lib/ai/gateway';
 import { performOcr, validateOcrFile } from '@/lib/ocr';
@@ -20,7 +21,7 @@ function isLanguage(value: FormDataEntryValue | null): value is (typeof LANGUAGE
   return typeof value === 'string' && LANGUAGES.includes(value as (typeof LANGUAGES)[number]);
 }
 
-export async function POST(req: NextRequest) {
+async function post(req: NextRequest) {
   try {
     const supabase = await createClient();
     const db = supabase as any;
@@ -145,3 +146,5 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ status: 'error', error: 'The vision scan could not be processed.' }, { status: 500 });
   }
 }
+
+export const POST = meteredRoute('vision_scan', post);

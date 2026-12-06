@@ -30,7 +30,8 @@ export async function getGuardianConversationStarters(
 
   try {
     const provider = await resolveAiRoutingProvider('studyTools');
-    const result = await gatewayChat({
+    const { withAuthenticatedWallet } = await import('@/lib/wallet/metering-context');
+    const result = await withAuthenticatedWallet('parent_conversation_starters', () => gatewayChat({
       provider,
       tier: 'mini',
       strictProvider: true,
@@ -48,7 +49,7 @@ export async function getGuardianConversationStarters(
       ],
       maxTokens: 300,
       temperature: 0.6,
-    });
+    }));
     const parsed = parseAiJson<{ questions?: string[] }>(result.text, {});
     const questions = (parsed.questions || []).slice(0, 3).filter(Boolean);
     if (!questions.length) throw new Error('No questions generated');

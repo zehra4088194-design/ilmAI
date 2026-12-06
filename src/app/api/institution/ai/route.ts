@@ -1,3 +1,4 @@
+import { meteredRoute } from '@/lib/wallet/metering-context';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { gatewayChat } from '@/lib/ai/gateway';
@@ -5,7 +6,7 @@ import { resolveAiRoutingProvider } from '@/lib/platform-settings/server';
 import { getSchoolContext } from '@/lib/school-erp/access';
 import { getCollegeContext } from '@/lib/college-erp/access';
 
-export async function POST(req: NextRequest) {
+async function post(req: NextRequest) {
   try {
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
@@ -92,3 +93,5 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: error instanceof Error ? error.message : 'Institution AI failed.' }, { status: 500 });
   }
 }
+
+export const POST = meteredRoute('institution_ai', post);

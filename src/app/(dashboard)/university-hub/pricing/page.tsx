@@ -1,3 +1,4 @@
+import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { Check, Crown, Sparkles, Zap } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -14,6 +15,7 @@ export const metadata = { title: 'University Pricing | ilm AI' };
  * to access essay writers, research helpers, and other university-specific AI tools.
  */
 export default async function UniversityPricingPage() {
+  if (process.env.WALLET_CHARGING_ENABLED === 'true') redirect('/subscription');
   const settings = await getPlatformSettings();
   const { universityPlans } = settings;
   const paidPkr = convertUsdToPkr(universityPlans.paid.priceUsdMonthly, settings);

@@ -1,3 +1,4 @@
+import { meteredRoute } from '@/lib/wallet/metering-context';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { summarizeWithRoutedModel } from '@/lib/ai/summary-router';
@@ -5,7 +6,7 @@ import { checkAiMessageLimit, consumeAiCredits } from '@/lib/rate-limit';
 import type { SubscriptionTier } from '@/types';
 
 export const runtime = 'nodejs';
-export async function POST(req: NextRequest) {
+async function post(req: NextRequest) {
   try {
     const supabase = await createClient();
     const {
@@ -44,3 +45,5 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ status: 'error', error: 'The summary could not be generated.' }, { status: 500 });
   }
 }
+
+export const POST = meteredRoute('ai_summarize', post);

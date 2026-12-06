@@ -1,3 +1,4 @@
+import { meteredRoute } from '@/lib/wallet/metering-context';
 import { NextRequest, NextResponse } from 'next/server';
 import {
   checkUniversityFeatureLimit,
@@ -83,7 +84,7 @@ Rules:
   });
 }
 
-export async function POST(req: NextRequest) {
+async function post(req: NextRequest) {
   try {
     const supabase = await createClient();
     const {
@@ -136,3 +137,4 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ status: 'error', error: 'The citation could not be generated. Please try again.' }, { status: 500 });
   }
 }
+export const POST = meteredRoute('ai_citation', post);

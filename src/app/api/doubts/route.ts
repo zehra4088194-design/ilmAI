@@ -1,3 +1,4 @@
+import { meteredRoute } from '@/lib/wallet/metering-context';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { createServiceClient } from '@/lib/supabase/service';
@@ -6,7 +7,7 @@ import { checkAiMessageLimit, consumeAiCredits } from '@/lib/rate-limit';
 import { resolveAiRoutingProvider } from '@/lib/platform-settings/server';
 import type { SubscriptionTier } from '@/types';
 
-export async function POST(req: NextRequest) {
+async function post(req: NextRequest) {
   try {
     const supabase = await createClient();
     const {
@@ -112,3 +113,5 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ status: 'error', error: 'Questions could not be loaded.' }, { status: 500 });
   }
 }
+
+export const POST = meteredRoute('doubts', post);

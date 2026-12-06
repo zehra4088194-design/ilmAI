@@ -1,3 +1,4 @@
+import { meteredRoute } from '@/lib/wallet/metering-context';
 import { NextRequest, NextResponse } from 'next/server';
 import { performOcr, validateOcrFile } from '@/lib/ocr';
 import { gatewayChat, type AiProviderId } from '@/lib/ai/gateway';
@@ -41,7 +42,7 @@ function normalizeName(value: string) {
  * abuse protection, NOT the teacher's personal FREE/PRO/ELITE OCR credits — see
  * SCHOOL_ERP_ACCESS_POLICY).
  */
-export async function POST(req: NextRequest) {
+async function post(req: NextRequest) {
   try {
     const { supabase, user, context } = await requireSchoolContext('attendance.manage', 'attendance');
     if (!user) return NextResponse.json({ status: 'error', error: 'Authentication is required' }, { status: 401 });
@@ -151,3 +152,5 @@ Rules:
     );
   }
 }
+
+export const POST = meteredRoute('school-admin_attendance_scan', post);

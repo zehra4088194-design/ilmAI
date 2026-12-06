@@ -632,7 +632,7 @@ async function callOcrSpace(key, base64Image, mimeType, language = 'eng') {
     .map((page) => page.ParsedText || '')
     .join('\n\n')
     .trim();
-  return { ok: true, data: text };
+  return { ok: true, data: { text, pages: (payload.ParsedResults || []).length } };
 }
 
 // ---------------- IMAGE GENERATION: Cloudflare Workers AI ----------------
@@ -894,7 +894,7 @@ async function handleOcrSpace(req, env) {
     'ocrspace'
   );
   if (!result.ok) return json({ error: result.error || 'OCR.space failed' }, 502);
-  return json({ text: result.data, providerUsed: 'ocr-space', keyIndexUsed: result.keyIndexUsed });
+  return json({ text: result.data.text, pages: result.data.pages, providerUsed: 'ocr-space', keyIndexUsed: result.keyIndexUsed });
 }
 
 // ---------------- ROUTE: /image ----------------

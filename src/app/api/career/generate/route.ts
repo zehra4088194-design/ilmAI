@@ -1,3 +1,4 @@
+import { meteredRoute } from '@/lib/wallet/metering-context';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { createServiceClient } from '@/lib/supabase/service';
@@ -10,7 +11,7 @@ import type { SubscriptionTier } from '@/types';
 export const runtime = 'nodejs';
 export const maxDuration = 45;
 
-export async function POST(req: NextRequest) {
+async function post(req: NextRequest) {
   try {
     const supabase = await createClient();
     const service = createServiceClient() as any;
@@ -112,3 +113,5 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ status: 'error', error: 'Career recommendations unavailable' }, { status: 500 });
   }
 }
+
+export const POST = meteredRoute('career_generate', post);

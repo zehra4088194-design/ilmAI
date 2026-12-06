@@ -1,3 +1,4 @@
+import { meteredRoute } from '@/lib/wallet/metering-context';
 import { meteredTextChat, useTokenChat } from '@/lib/wallet/text-metering';
 import { NextRequest } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
@@ -88,7 +89,7 @@ function publicGatewayError(error: GatewayError) {
   return 'The selected AI service is temporarily unavailable. Please try again.';
 }
 
-export async function POST(req: NextRequest) {
+async function post(req: NextRequest) {
   try {
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
@@ -100,7 +101,7 @@ export async function POST(req: NextRequest) {
 
     const tier: ModelTier = 'mini';
     const isSideChat = source === 'side_chat';
-    const tokenChat = await useTokenChat(user.id);
+    const tokenChat = process.env.WALLET_TOKEN_METERING_ENABLED !== 'true' && await useTokenChat(user.id);
     if (!tokenChat) {
       const limitCheck = isSideChat ? await checkAiSideChatLimit(user.id, userTier) : await checkAiMessageLimit(user.id, userTier, 'ai_tutor');
       if (!limitCheck.success) return new Response(JSON.stringify({ error: await getConfiguredLimitExceededMessage(userTier, isSideChat ? 'Side chat' : 'AI Tutor') }), { status: 429 });
@@ -154,3 +155,4 @@ export async function POST(req: NextRequest) {
     return new Response(JSON.stringify({ error: 'The AI response could not be generated. Please try again.' }), { status: 500 });
   }
 }
+export const POST = meteredRoute('ai_chat', post);

@@ -1,3 +1,4 @@
+import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { Check, Crown, Sparkles, Presentation } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -14,6 +15,7 @@ export const metadata = { title: 'Teacher Plans | ilm AI' };
  * for institutional teachers. Different tiers provide varying numbers of classrooms.
  */
 export default async function TeacherPricingPage() {
+  if (process.env.WALLET_CHARGING_ENABLED === 'true') redirect('/subscription');
   const settings = await getPlatformSettings();
   const { teacherPlans } = settings;
   const paidPkr = convertUsdToPkr(teacherPlans.paid.priceUsdMonthly, settings);

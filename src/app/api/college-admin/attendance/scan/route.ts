@@ -1,3 +1,4 @@
+import { meteredRoute } from '@/lib/wallet/metering-context';
 import { NextRequest, NextResponse } from 'next/server';
 import { performOcr, validateOcrFile } from '@/lib/ocr';
 import { gatewayChat, type AiProviderId } from '@/lib/ai/gateway';
@@ -33,7 +34,7 @@ function normalizeName(value: string) {
   return value.trim().toLowerCase().replace(/\s+/g, ' ');
 }
 
-export async function POST(req: NextRequest) {
+async function post(req: NextRequest) {
   try {
     const { supabase, user, context } = await requireCollegeContext('attendance.manage', 'attendance');
     if (!user) return NextResponse.json({ status: 'error', error: 'Authentication is required' }, { status: 401 });
@@ -142,3 +143,5 @@ Rules:
     );
   }
 }
+
+export const POST = meteredRoute('college-admin_attendance_scan', post);

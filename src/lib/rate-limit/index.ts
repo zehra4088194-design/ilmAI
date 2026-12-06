@@ -1,4 +1,5 @@
 import type { SubscriptionTier } from '@/types';
+import { currentWalletActor, usageMeteringEnabled } from '@/lib/wallet/metering-context';
 import { createServiceClient } from '@/lib/supabase/service';
 import { getPlatformSettings } from '@/lib/platform-settings/server';
 import {
@@ -356,6 +357,7 @@ export function getLimitExceededMessage(tier: SubscriptionTier, featureLabel = '
 }
 
 export async function getConfiguredLimitExceededMessage(tier: SubscriptionTier, featureLabel = 'AI tool') {
+  if (usageMeteringEnabled()) return `Your shared AI balance is insufficient for ${featureLabel}. Check your wallet or plan.`;
   const settings = await getPlatformSettings();
   const pro = getPlanFromSettings(settings, 'PRO');
   const elite = getPlanFromSettings(settings, 'ELITE');
@@ -444,7 +446,12 @@ async function walletOrLegacy<T>(userId: string, viaWallet: () => Promise<T>, vi
 async function checkSharedAiLimit(userId: string, tier: SubscriptionTier, featureKey = 'general') {
   return walletOrLegacy<QuotaResult>(
     userId,
-    () => walletCheckStudyCredits(userId, getAiCreditCost(featureKey)),
+    async () => {
+      if (!usageMeteringEnabled()) return walletCheckStudyCredits(userId, getAiCreditCost(featureKey));
+      if (currentWalletActor()?.userId !== userId) throw new Error('Missing authenticated usage scope');
+      const b = await ensureWallet(userId);
+      return {success: !b.frozen && b.available > 0, remaining:b.available,reset:b.periodEnd ? Date.parse(b.periodEnd) : Date.now()+DAY_MS};
+    },
     async () => {
       const plan = await getConfiguredPlan(tier);
       return inspectStoredWindows(buildSharedAiWindows(userId, tier, plan), getAiCreditCost(featureKey));
@@ -456,6 +463,11 @@ async function consumeSharedAiCredits(userId: string, tier: SubscriptionTier, fe
   return walletOrLegacy<QuotaResult>(
     userId,
     async () => {
+      if (usageMeteringEnabled()) {
+        if (currentWalletActor()?.userId !== userId) throw new Error('Missing authenticated usage scope');
+        const after = await ensureWallet(userId);
+        return {success:true, remaining:after.available,reset:after.periodEnd ? Date.parse(after.periodEnd) : Date.now()+DAY_MS};
+      }
       const outcome = await walletChargeStudyCredits(userId, featureKey, getAiCreditCost(featureKey));
       if (!outcome.charged) console.warn('[wallet] charge skipped:', outcome.reason, featureKey);
       const after = await ensureWallet(userId);
@@ -512,7 +524,7 @@ export async function getAiCreditStatus(userId: string, tier: SubscriptionTier) 
         limit: balances.available,
         reset: balances.periodEnd ? Date.parse(balances.periodEnd) : 0,
         daily: null,
-        costs: AI_CREDIT_COSTS,
+        costs: usageMeteringEnabled() ? {} : AI_CREDIT_COSTS,
         wallet: balances,
       };
     }
@@ -553,7 +565,7 @@ export async function checkOcrCredits(
 ) {
   const featureKey = mode === 'handwritten' ? 'ocr_handwritten' : 'ocr_printed';
   const result = await checkAiToolLimit(userId, tier, featureKey);
-  return { ...result, creditCost: getAiCreditCost(featureKey) };
+  return { ...result, creditCost: currentWalletActor()?.chargedCredits ?? getAiCreditCost(featureKey) };
 }
 
 export async function consumeOcrCredits(
@@ -563,7 +575,7 @@ export async function consumeOcrCredits(
 ) {
   const featureKey = mode === 'handwritten' ? 'ocr_handwritten' : 'ocr_printed';
   const result = await consumeSharedAiCredits(userId, tier, featureKey);
-  return { ...result, creditCost: getAiCreditCost(featureKey) };
+  return { ...result, creditCost: currentWalletActor()?.chargedCredits ?? getAiCreditCost(featureKey) };
 }
 
 // Presentation Builder is fully credit-gated: the shared AI credit pool (checked

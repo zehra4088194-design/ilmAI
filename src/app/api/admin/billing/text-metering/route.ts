@@ -5,7 +5,7 @@ import { TEXT_METERING_KEY, readTextMetering, textMeteringSchema } from '@/lib/w
 export const runtime = 'nodejs';
 export async function GET() {
   if (!(await requireAdminUser())) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
-  try { return NextResponse.json({ settings: await readTextMetering(), pilotEnabled: process.env.WALLET_TOKEN_CHAT_ENABLED === 'true' }); }
+  try { return NextResponse.json({ settings: await readTextMetering(), pilotEnabled: process.env.WALLET_TOKEN_METERING_ENABLED === 'true' }); }
   catch { return NextResponse.json({ error: 'Text metering settings unavailable' }, { status: 503 }); }
 }
 export async function POST(req: NextRequest) {
