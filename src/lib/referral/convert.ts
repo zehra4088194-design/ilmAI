@@ -24,10 +24,18 @@ export async function processReferralConversion(refereeId: string) {
       .maybeSingle();
     if (!referral || referral.reward_granted) return;
 
-    await db
+    // Conditional claim stops simultaneous paid deliveries (including different renewal
+    // events for the same account) from awarding this referral twice.
+    const { data: claimed, error: claimError } = await db
       .from('referral_signups')
       .update({ status: 'converted', reward_granted: true, converted_at: new Date().toISOString() })
-      .eq('id', referral.id);
+      .eq('id', referral.id)
+      .eq('status', 'pending')
+      .eq('reward_granted', false)
+      .select('id')
+      .maybeSingle();
+    if (claimError) throw claimError;
+    if (!claimed) return;
 
     await awardCoins(referral.referrer_id, REFERRAL_REWARD_COINS, 'referral_conversion', referral.id);
     await awardCoins(refereeId, REFERRAL_REWARD_COINS, 'referral_conversion', referral.id);

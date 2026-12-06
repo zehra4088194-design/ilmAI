@@ -17,6 +17,9 @@ export interface CreateCheckoutParams {
   currency: CheckoutCurrency;
   successUrl: string;
   cancelUrl: string;
+  /** Wallet plan id (wallet.billing_plans.id). When set, amountUsd is the authoritative plan price from wallet.billing_plan_prices. */
+  planId?: string;
+  amountUsd?: number;
 }
 
 export interface CheckoutSession {

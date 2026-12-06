@@ -1,3 +1,4 @@
+import { meteredTextChat, useTokenChat } from '@/lib/wallet/text-metering';
 import { NextRequest } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import {
@@ -80,6 +81,7 @@ ${subjectContext ? `\nSubject-specific source context:\n- Use the context below 
 }
 
 function publicGatewayError(error: GatewayError) {
+  if (error.status === 402) return 'Not enough available AI credits for this request.';
   if (error.status === 401 || error.status === 403) return 'The AI service is not configured correctly right now. Please try again later.';
   if (error.status === 429) return 'The selected AI service has reached its current usage limit. Please try again later.';
   if (error.status === 400) return 'The AI request was invalid. Please shorten the question or try again.';
@@ -98,8 +100,11 @@ export async function POST(req: NextRequest) {
 
     const tier: ModelTier = 'mini';
     const isSideChat = source === 'side_chat';
-    const limitCheck = isSideChat ? await checkAiSideChatLimit(user.id, userTier) : await checkAiMessageLimit(user.id, userTier, 'ai_tutor');
-    if (!limitCheck.success) return new Response(JSON.stringify({ error: await getConfiguredLimitExceededMessage(userTier, isSideChat ? 'Side chat' : 'AI Tutor') }), { status: 429 });
+    const tokenChat = await useTokenChat(user.id);
+    if (!tokenChat) {
+      const limitCheck = isSideChat ? await checkAiSideChatLimit(user.id, userTier) : await checkAiMessageLimit(user.id, userTier, 'ai_tutor');
+      if (!limitCheck.success) return new Response(JSON.stringify({ error: await getConfiguredLimitExceededMessage(userTier, isSideChat ? 'Side chat' : 'AI Tutor') }), { status: 429 });
+    }
 
     const resolvedSubjectId = typeof subjectId === 'string' ? subjectId : null;
     const [localKnowledgeContext, resourceRagContext] = source === 'ai_tutor' ? await Promise.all([
@@ -117,7 +122,10 @@ export async function POST(req: NextRequest) {
     ];
 
     // gatewayChat tries the admin-selected provider first, then its controlled fallback chain.
-    const result = await gatewayChat({ provider, tier, messages, maxTokens: isSideChat ? 1100 : 2048, temperature: 0.7, strictProvider: true, routingPolicy: 'text' });
+    const chatRequest = { provider, tier, messages, maxTokens: isSideChat ? 1100 : 2048, temperature: 0.7, strictProvider: true, routingPolicy: 'text' as const };
+    const result = tokenChat
+      ? await meteredTextChat(user.id, isSideChat ? 'side_chat' : 'ai_tutor', chatRequest)
+      : await gatewayChat(chatRequest);
 
     const encoder = new TextEncoder();
     const text = result.text;
@@ -127,7 +135,7 @@ export async function POST(req: NextRequest) {
           controller.enqueue(encoder.encode(text.slice(i, i + 4)));
           await new Promise((r) => setTimeout(r, 8));
         }
-        await consumeAiCredits(user.id, userTier, isSideChat ? 'side_chat' : 'ai_tutor');
+        if (!tokenChat) await consumeAiCredits(user.id, userTier, isSideChat ? 'side_chat' : 'ai_tutor');
         controller.close();
       },
     });

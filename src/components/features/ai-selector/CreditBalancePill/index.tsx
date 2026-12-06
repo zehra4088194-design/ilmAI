@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { Coins } from 'lucide-react';
+import { Coins, Zap } from 'lucide-react';
 import { cn } from '@/lib/utils/cn';
 
 type CreditStatus = {
@@ -10,8 +10,10 @@ type CreditStatus = {
   limit: number;
   reset: number;
   tier: string;
-  period: 'week' | 'month';
+  period: 'day' | 'week' | 'month';
   daily: { remaining: number; limit: number; reset: number } | null;
+  /** Present when the shared credits wallet is active (ilmai.study + ilmai.online). Not gamification coins. */
+  wallet?: { planBalance: number; walletBalance: number; available: number } | null;
 };
 
 export function CreditBalancePill({ className, showRemaining = false }: { className?: string; showRemaining?: boolean }) {
@@ -42,7 +44,10 @@ export function CreditBalancePill({ className, showRemaining = false }: { classN
 
   if (!status) return null;
   const periodLabel = status.period === 'week' ? 'weekly' : 'monthly';
-  const title = status.daily
+  const walletMode = Boolean(status.wallet);
+  const title = walletMode
+    ? `${status.remaining.toLocaleString()} AI credits available (plan ${status.wallet!.planBalance.toLocaleString()} + wallet ${status.wallet!.walletBalance.toLocaleString()}). Shared with ilmai.online.`
+    : status.daily
     ? `${status.remaining.toLocaleString()} ${periodLabel} credits left; ${status.daily.remaining.toLocaleString()} of ${status.daily.limit.toLocaleString()} available today`
     : `${status.remaining.toLocaleString()} of ${status.limit.toLocaleString()} ${periodLabel} credits left`;
 
@@ -56,9 +61,9 @@ export function CreditBalancePill({ className, showRemaining = false }: { classN
         className
       )}
     >
-      <Coins className="h-3.5 w-3.5" />
+      {walletMode ? <Zap className="h-3.5 w-3.5" /> : <Coins className="h-3.5 w-3.5" />}
       <span>{status.remaining.toLocaleString()}</span>
-      <span className={cn("hidden lg:inline", showRemaining && "!inline")}>{showRemaining ? "credits remaining" : "credits"}</span>
+      <span className={cn("hidden lg:inline", showRemaining && "!inline")}>{showRemaining ? "AI credits remaining" : "AI credits"}</span>
       {status.daily && (
         <span className="hidden border-l border-amber-500/30 pl-1.5 xl:inline">
           {status.daily.remaining.toLocaleString()} today

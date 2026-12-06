@@ -75,6 +75,8 @@ const nextConfig: NextConfig = {
   },
   serverExternalPackages: ['tesseract.js', 'tesseract.js-core'],
   experimental: {
+    // Optional for small CI/Coolify builders; keeps runtime behavior unchanged.
+    ...(process.env.NEXT_BUILD_LOW_MEMORY === 'true' ? { cpus: 1, webpackMemoryOptimizations: true } : {}),
     ppr: false,
     reactCompiler: false,
     optimizePackageImports: ['lucide-react', 'recharts'],

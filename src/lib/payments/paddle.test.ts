@@ -6,7 +6,38 @@ const originalSecret = process.env.PADDLE_WEBHOOK_SECRET;
 afterEach(() => {
   if (originalSecret === undefined) delete process.env.PADDLE_WEBHOOK_SECRET;
   else process.env.PADDLE_WEBHOOK_SECRET = originalSecret;
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
   vi.resetModules();
+});
+
+describe('Paddle wallet checkout prices', () => {
+  const params = {
+    userId: 'user-test', userEmail: 'student@example.test', tier: 'PRO' as const,
+    billingCycle: 'monthly' as const, region: 'GLOBAL' as const, currency: 'USD' as const,
+    planId: 'student-pro-monthly', successUrl: 'https://ilmai.study/subscription?success=true',
+    cancelUrl: 'https://ilmai.study/subscription?canceled=true',
+  };
+  it('uses the configured wallet price plus the disclosed existing transaction fee', async () => {
+    vi.stubEnv('PADDLE_API_KEY', 'local_sdbx_placeholder');
+    vi.stubEnv('PADDLE_PRODUCT_ID_STUDENT_PRO', 'pro_test');
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ data: { id: 'txn_test' } }), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    vi.resetModules();
+    const { paddleProvider } = await import('./paddle');
+    await paddleProvider.createCheckout({ ...params, amountUsd: 4.99 });
+    const body = JSON.parse(fetchMock.mock.calls[0][1].body);
+    expect(body.items[0].price.unit_price).toEqual({ amount: '524', currency_code: 'USD' });
+    expect(body.custom_data.plan_id).toBe('student-pro-monthly');
+  });
+  it('does not silently replace a missing wallet amount with a legacy price', async () => {
+    vi.stubEnv('PADDLE_PRODUCT_ID_STUDENT_PRO', 'pro_test');
+    const fetchMock = vi.fn(); vi.stubGlobal('fetch', fetchMock);
+    vi.resetModules();
+    const { paddleProvider } = await import('./paddle');
+    await expect(paddleProvider.createCheckout(params)).rejects.toThrow('no valid checkout price');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
 });
 
 describe('Paddle webhook verification', () => {

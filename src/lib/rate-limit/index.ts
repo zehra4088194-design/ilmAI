@@ -2,6 +2,13 @@ import type { SubscriptionTier } from '@/types';
 import { createServiceClient } from '@/lib/supabase/service';
 import { getPlatformSettings } from '@/lib/platform-settings/server';
 import {
+  shouldUseWallet,
+  walletCheckStudyCredits,
+  walletChargeStudyCredits,
+  walletLegacyFallbackEnabled,
+  ensureWallet,
+} from '@/lib/wallet';
+import {
   DEFAULT_PLATFORM_SETTINGS,
   getPlanFromSettings,
   type AudienceFeatureLimits,
@@ -413,14 +420,52 @@ function buildSharedAiWindows(userId: string, tier: SubscriptionTier, plan: Plat
   ];
 }
 
+// Wallet charging (shared credits wallet) sits in front of the legacy Redis windows.
+// WALLET_CHARGING_ENABLED=false (default) -> legacy behaviour unchanged. Institution-sponsored users always stay legacy.
+// If the wallet errors and WALLET_FALLBACK_TO_LEGACY is not 'false', the legacy limits are used instead of blocking users.
+async function walletOrLegacy<T>(userId: string, viaWallet: () => Promise<T>, viaLegacy: () => Promise<T>): Promise<T> {
+  let wallet = false;
+  try {
+    wallet = await shouldUseWallet(userId);
+  } catch (error) {
+    if (!walletLegacyFallbackEnabled()) throw error;
+    console.warn('[wallet] eligibility check failed, using legacy limits:', error instanceof Error ? error.message : error);
+  }
+  if (!wallet) return viaLegacy();
+  try {
+    return await viaWallet();
+  } catch (error) {
+    if (!walletLegacyFallbackEnabled()) throw error;
+    console.warn('[wallet] wallet path failed, using legacy limits:', error instanceof Error ? error.message : error);
+    return viaLegacy();
+  }
+}
+
 async function checkSharedAiLimit(userId: string, tier: SubscriptionTier, featureKey = 'general') {
-  const plan = await getConfiguredPlan(tier);
-  return inspectStoredWindows(buildSharedAiWindows(userId, tier, plan), getAiCreditCost(featureKey));
+  return walletOrLegacy<QuotaResult>(
+    userId,
+    () => walletCheckStudyCredits(userId, getAiCreditCost(featureKey)),
+    async () => {
+      const plan = await getConfiguredPlan(tier);
+      return inspectStoredWindows(buildSharedAiWindows(userId, tier, plan), getAiCreditCost(featureKey));
+    }
+  );
 }
 
 async function consumeSharedAiCredits(userId: string, tier: SubscriptionTier, featureKey = 'general') {
-  const plan = await getConfiguredPlan(tier);
-  return consumeStoredWindows(buildSharedAiWindows(userId, tier, plan), getAiCreditCost(featureKey));
+  return walletOrLegacy<QuotaResult>(
+    userId,
+    async () => {
+      const outcome = await walletChargeStudyCredits(userId, featureKey, getAiCreditCost(featureKey));
+      if (!outcome.charged) console.warn('[wallet] charge skipped:', outcome.reason, featureKey);
+      const after = await ensureWallet(userId);
+      return { success: outcome.charged, remaining: after.available, reset: after.periodEnd ? Date.parse(after.periodEnd) : Date.now() + DAY_MS };
+    },
+    async () => {
+      const plan = await getConfiguredPlan(tier);
+      return consumeStoredWindows(buildSharedAiWindows(userId, tier, plan), getAiCreditCost(featureKey));
+    }
+  );
 }
 
 export async function checkAiSideChatLimit(userId: string, tier: SubscriptionTier) {
@@ -456,6 +501,25 @@ export function summarizeAiCreditWindows(tier: SubscriptionTier, windows: RedisQ
 }
 
 export async function getAiCreditStatus(userId: string, tier: SubscriptionTier) {
+  try {
+    if (await shouldUseWallet(userId)) {
+      const balances = await ensureWallet(userId);
+      return {
+        tier,
+        period: tier === 'FREE' ? ('day' as const) : ('month' as const),
+        used: 0,
+        remaining: balances.available,
+        limit: balances.available,
+        reset: balances.periodEnd ? Date.parse(balances.periodEnd) : 0,
+        daily: null,
+        costs: AI_CREDIT_COSTS,
+        wallet: balances,
+      };
+    }
+  } catch (error) {
+    if (!walletLegacyFallbackEnabled()) throw error;
+    console.warn('[wallet] status failed, using legacy limits:', error instanceof Error ? error.message : error);
+  }
   const plan = await getConfiguredPlan(tier);
   const windows = buildSharedAiWindows(userId, tier, plan);
   const counts = await Promise.all(

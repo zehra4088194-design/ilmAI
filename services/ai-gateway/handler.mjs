@@ -316,7 +316,7 @@ async function withKeyRotation(keys, callFn, label, maxAttempts = DEFAULT_KEY_AT
           recordKeyFailure(cursorKey, label, keyIndex, 502, lastError);
           continue;
         }
-        return { ok: true, data: result.data, keyIndexUsed: keyIndex + 1 };
+        return { ...result, keyIndexUsed: keyIndex + 1 };
       }
       if (!RETRYABLE_STATUS.has(result.status)) {
         recordKeyFailure(cursorKey, label, keyIndex, result.status, result.error);
@@ -335,6 +335,36 @@ async function withKeyRotation(keys, callFn, label, maxAttempts = DEFAULT_KEY_AT
   };
 }
 
+// Normalize only observed provider usage; null means unknown, never free.
+function tokenCount(value) {
+  return Number.isSafeInteger(value) && value >= 0 ? value : null;
+}
+function normalizedUsage(payload, provider) {
+  const raw = provider === 'gemini' ? payload.usageMetadata : payload.usage;
+  if (!raw || typeof raw !== 'object') return null;
+  let input = tokenCount(raw.prompt_tokens ?? raw.input_tokens);
+  let output = tokenCount(raw.completion_tokens ?? raw.output_tokens);
+  let total = tokenCount(raw.total_tokens);
+  if (provider === 'gemini') {
+    input = tokenCount(raw.promptTokenCount);
+    output = tokenCount(raw.candidatesTokenCount);
+    const thinking = tokenCount(raw.thoughtsTokenCount);
+    if (output !== null && thinking !== null) output += thinking;
+    total = tokenCount(raw.totalTokenCount);
+  }
+  if (provider === 'claude' && input !== null) {
+    input += tokenCount(raw.cache_creation_input_tokens) ?? 0;
+    input += tokenCount(raw.cache_read_input_tokens) ?? 0;
+  }
+  if (total === null && input !== null && output !== null) total = input + output;
+  const costUsd = provider === 'openrouter' && typeof raw.cost === 'number' && Number.isFinite(raw.cost) && raw.cost >= 0 ? raw.cost : null;
+  return { promptTokens: input, completionTokens: output, totalTokens: total, costUsd, raw };
+}
+function meteredResult(payload, provider, model, text) {
+  return { ok: true, data: text, modelUsed: payload.model || payload.modelVersion || model,
+    usage: normalizedUsage(payload, provider) };
+}
+
 // ---------------- PROVIDER CALLERS (return {ok, data|error, status}) ----------------
 
 async function callGroq(key, model, messages, maxTokens, temperature) {
@@ -345,7 +375,7 @@ async function callGroq(key, model, messages, maxTokens, temperature) {
   });
   if (!res.ok) return { ok: false, status: res.status, error: await res.text() };
   const json = await res.json();
-  return { ok: true, data: json.choices?.[0]?.message?.content || '' };
+  return meteredResult(json, 'groq', model, json.choices?.[0]?.message?.content || '');
 }
 
 async function callLocalLlama(env, model, messages, maxTokens, temperature) {
@@ -372,7 +402,7 @@ async function callLocalLlama(env, model, messages, maxTokens, temperature) {
     const payload = await res.json();
     const rawText = String(payload.choices?.[0]?.message?.content || '');
     const text = rawText.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
-    return { ok: true, data: text, modelUsed: payload.model || model };
+    return meteredResult(payload, 'local', model, text);
   } catch (error) {
     return { ok: false, status: 503, error: `Local llama.cpp request failed: ${error.message}` };
   }
@@ -386,7 +416,7 @@ async function callOpenAI(key, model, messages, maxTokens, temperature) {
   });
   if (!res.ok) return { ok: false, status: res.status, error: await res.text() };
   const json = await res.json();
-  return { ok: true, data: json.choices?.[0]?.message?.content || '' };
+  return meteredResult(json, 'gpt', model, json.choices?.[0]?.message?.content || '');
 }
 
 async function callGrok(key, model, messages, maxTokens) {
@@ -409,7 +439,7 @@ async function callGrok(key, model, messages, maxTokens) {
       .map((part) => part.text || '')
       .join('') ||
     '';
-  return { ok: true, data: text };
+  return meteredResult(payload, 'grok', model, text);
 }
 
 async function callClaude(key, model, messages, maxTokens) {
@@ -427,7 +457,7 @@ async function callClaude(key, model, messages, maxTokens) {
   if (!res.ok) return { ok: false, status: res.status, error: await res.text() };
   const json = await res.json();
   const text = (json.content || []).map((b) => b.text || '').join('');
-  return { ok: true, data: text };
+  return meteredResult(json, 'claude', model, text);
 }
 
 async function callGemini(key, model, messages, maxTokens) {
@@ -450,7 +480,7 @@ async function callGemini(key, model, messages, maxTokens) {
   if (!res.ok) return { ok: false, status: res.status, error: await res.text() };
   const json = await res.json();
   const text = json.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') || '';
-  return { ok: true, data: text };
+  return meteredResult(json, 'gemini', model, text);
 }
 
 async function callOpenRouter(key, model, messages, maxTokens, temperature) {
@@ -462,12 +492,12 @@ async function callOpenRouter(key, model, messages, maxTokens, temperature) {
       'HTTP-Referer': 'https://ilmai.study',
       'X-Title': 'ilm AI',
     },
-    body: JSON.stringify({ model, messages, max_tokens: maxTokens, temperature }),
+    body: JSON.stringify({ model, messages, max_tokens: maxTokens, temperature, usage: { include: true } }),
     signal: AbortSignal.timeout(OPENROUTER_TIMEOUT_MS),
   });
   if (!res.ok) return { ok: false, status: res.status, error: await res.text() };
   const payload = await res.json();
-  return { ok: true, data: payload.choices?.[0]?.message?.content || '' };
+  return meteredResult(payload, 'openrouter', model, payload.choices?.[0]?.message?.content || '');
 }
 
 async function callDeepSeek(key, model, messages, maxTokens, temperature) {
@@ -482,7 +512,7 @@ async function callDeepSeek(key, model, messages, maxTokens, temperature) {
   if (!res.ok) return { ok: false, status: res.status, error: await res.text() };
   const payload = await res.json();
   const text = payload.choices?.[0]?.message?.content || '';
-  return text ? { ok: true, data: text } : { ok: false, status: 502, error: 'DeepSeek returned an empty response.' };
+  return text ? meteredResult(payload, 'deepseek', model, text) : { ok: false, status: 502, error: 'DeepSeek returned an empty response.' };
 }
 
 /**
@@ -500,7 +530,7 @@ async function withOpenRouterFallback(env, messages, maxTokens, temperature, key
     for (const model of OPENROUTER_CHAIN) {
       try {
         const result = await callOpenRouter(key, model, messages, maxTokens, temperature);
-        if (result.ok && String(result.data || '').trim()) return { ok: true, data: result.data, modelUsed: model };
+        if (result.ok && String(result.data || '').trim()) return { ...result, modelUsed: result.modelUsed || model };
         lastError = result.error || `OpenRouter ${model} returned an empty response`;
       } catch (error) {
         lastError = `OpenRouter ${model} network error: ${error?.message || 'unknown error'}`;
@@ -796,7 +826,8 @@ async function handleChat(req, env) {
       return json({
         text: groqFallback.data,
         providerUsed: 'groq',
-        modelUsed: getModel(env, 'groq', 'mini'),
+        modelUsed: groqFallback.modelUsed || getModel(env, 'groq', 'mini'),
+        usage: groqFallback.usage ?? null,
         keyIndexUsed: groqFallback.keyIndexUsed,
         fallbackTriggered: true,
         originalProvider: provider,
@@ -810,6 +841,7 @@ async function handleChat(req, env) {
     text: result.data,
     providerUsed: provider,
     modelUsed: result.modelUsed || model,
+    usage: result.usage ?? null,
     keyIndexUsed: result.keyIndexUsed,
     dailyLimit: TIER_DAILY_LIMITS[tier],
   });

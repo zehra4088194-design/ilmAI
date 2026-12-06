@@ -37,10 +37,14 @@ export interface GatewayChatRequest {
   validateResponse?: (text: string) => boolean;
 }
 
+export type { ProviderUsage as GatewayUsage } from './provider-usage';
+import type { ProviderUsage as GatewayUsage } from './provider-usage';
+
 export interface GatewayChatResponse {
   text: string;
   providerUsed: AiProviderId;
   modelUsed: string;
+  usage?: GatewayUsage | null;
   fallbackTriggered?: boolean;
   originalProvider?: AiProviderId;
   error?: string;

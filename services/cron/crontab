@@ -34,3 +34,6 @@
 # accepts POST (unlike its GET-handler siblings in this file) — -X POST is required or curl's
 # default GET gets a silent 405.
 0 5 * * * curl -fsS --retry 3 -X POST -H "Authorization: Bearer $CRON_SECRET" "$APP_INTERNAL_URL/api/cron/search-index"
+# Shared credits wallet (ilmai.study + ilmai.online): once a day tops FREE-tier wallets up to the daily target,
+# expires finished plan-credit periods and releases stale reservations. Safe to re-run (one top-up per user per UTC day).
+5 0 * * * curl -fsS --retry 3 -H "Authorization: Bearer $CRON_SECRET" "$APP_INTERNAL_URL/api/cron/wallet-daily"
