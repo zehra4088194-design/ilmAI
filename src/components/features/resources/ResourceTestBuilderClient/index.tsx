@@ -13,7 +13,7 @@ type Analysis = {
   documentType: string;
   topics: string[];
   detectedSections: string[];
-  available: { mcq: number; short: number; long: number };
+  available: { mcq: number; short: number; long: number; numerical: number };
 };
 
 /**
@@ -28,7 +28,7 @@ export function ResourceTestBuilderClient({ kind, resourceId }: { kind: Protecte
   const [analysisLabel, setAnalysisLabel] = useState('Content analysis');
   const [analyzing, setAnalyzing] = useState(true);
   const [generating, setGenerating] = useState(false);
-  const [counts, setCounts] = useState({ mcq: 0, short: 0, long: 0 });
+  const [counts, setCounts] = useState({ mcq: 0, short: 0, long: 0, numerical: 0 });
 
   useEffect(() => {
     let cancelled = false;
@@ -42,13 +42,14 @@ export function ResourceTestBuilderClient({ kind, resourceId }: { kind: Protecte
         const json = await response.json();
         if (cancelled) return;
         if (!response.ok || json.status === 'error') throw new Error(json.error || 'The file could not be analyzed.');
-        setAnalysis(json.data);
+        setAnalysis({...json.data,available:{...json.data.available,numerical:json.provider==='approved-syllabus'?Math.max(0,Math.min(20,Number(json.data.available?.numerical)||0)):0}});
         setAnalysisLabel(json.provider === 'approved-syllabus' ? 'Approved syllabus questions' : json.fallbackUsed ? 'Source-grounded analysis' : 'Content analysis');
         if (json.fallbackUsed) toast.info('The content analysis was completed using the available source material.');
         setCounts({
           mcq: Math.min(30, json.data.available.mcq),
           short: Math.min(5, json.data.available.short),
           long: Math.min(2, json.data.available.long),
+          numerical: 0,
         });
       } catch (error) {
         if (!cancelled) toast.error(error instanceof Error ? error.message : 'The file could not be analyzed.');
@@ -62,7 +63,7 @@ export function ResourceTestBuilderClient({ kind, resourceId }: { kind: Protecte
   }, [kind, resourceId]);
 
   const generateTest = async () => {
-    if (counts.mcq + counts.short + counts.long === 0) {
+    if (counts.mcq + counts.short + counts.long + counts.numerical === 0) {
       toast.error('Select at least one question.');
       return;
     }
@@ -119,7 +120,7 @@ export function ResourceTestBuilderClient({ kind, resourceId }: { kind: Protecte
             </div>
 
             {(() => {
-              const availableTypes = (['mcq', 'short', 'long'] as const).filter((type) => analysis.available[type] > 0);
+              const availableTypes = (['mcq', 'short', 'long', 'numerical'] as const).filter((type) => analysis.available[type] > 0);
               if (availableTypes.length === 0) {
                 return (
                   <p className="text-muted-foreground text-sm">
@@ -127,9 +128,9 @@ export function ResourceTestBuilderClient({ kind, resourceId }: { kind: Protecte
                   </p>
                 );
               }
-              const typeLabel = { mcq: 'MCQs', short: 'short questions', long: 'long questions' } as const;
+              const typeLabel = { mcq: 'MCQs', short: 'short questions', long: 'long questions', numerical: 'numericals' } as const;
               const gridColsClass =
-                availableTypes.length === 3 ? 'sm:grid-cols-3' : availableTypes.length === 2 ? 'sm:grid-cols-2' : '';
+                availableTypes.length === 4 ? 'sm:grid-cols-2' : availableTypes.length === 3 ? 'sm:grid-cols-3' : availableTypes.length === 2 ? 'sm:grid-cols-2' : '';
               return (
                 <div className={cn('grid grid-cols-1 gap-3', gridColsClass)}>
                   {availableTypes.map((type) => (
