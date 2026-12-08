@@ -3,6 +3,7 @@ import {selectSyllabusQuestions,type SyllabusQuestion} from './policy';
 import {parseSyllabusImport} from './import';
 const q=(id:string,node_id:string,question_type:SyllabusQuestion['question_type']='mcq'):SyllabusQuestion=>({id,node_id,question_type,question_text:'Same wording',options:['A','B'],correct_index:0,model_answer:'',explanation:'',marks:1,difficulty:'MEDIUM'});
 describe('approved syllabus selection',()=>{
+ it('selects numericals independently and defaults older requests to zero',()=>{const pool=[q('n','n1','numerical'),q('s','n1','short')];expect(selectSyllabusQuestions(pool,{mcq:0,short:1,long:0}).selected.map(x=>x.id)).toEqual(['s']);expect(selectSyllabusQuestions(pool,{mcq:0,short:0,long:0,numerical:1}).selected.map(x=>x.id)).toEqual(['n']);expect(selectSyllabusQuestions(pool,{mcq:0,short:0,long:0,numerical:2}).shortages).toEqual({numerical:1});});
  it('preserves independent copies across nodes and separates question types',()=>{const x=selectSyllabusQuestions([q('a','n1'),q('b','n2'),q('c','n1','short')],{mcq:2,short:1,long:0},()=>0);expect(x.selected.map(q=>q.id).sort()).toEqual(['a','b','c']);expect(x.shortages).toEqual({});});
  it('reports a shortage without a fallback or repeat',()=>{const x=selectSyllabusQuestions([q('a','n1')],{mcq:2,short:0,long:1});expect(x.shortages).toEqual({mcq:1,long:1});expect(x.selected).toHaveLength(1);});
 });

@@ -122,7 +122,7 @@ export async function POST(req: NextRequest) {
     const letterCount = letterIsManual ? 0 : count(body.letterCount, 3, 20);
     const vocabCount = vocabIsManual ? 0 : count(body.vocabCount, 5, 30);
     const grammarCount = grammarIsManual ? 0 : count(body.grammarCount, 3, 20);
-    const numericalCount = numericalIsManual ? 0 : count(body.numericalCount, 5, 20);
+    const numericalCount = numericalIsManual ? 0 : count(body.numericalCount, smartSyllabusEnabled()?0:5, 20);
     const difficultyRaw = String(body.difficulty || '').toUpperCase();
     const difficulty: DifficultyFilter = VALID_DIFFICULTIES.has(difficultyRaw)
       ? (difficultyRaw as DifficultyFilter)

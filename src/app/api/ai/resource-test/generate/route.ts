@@ -77,13 +77,14 @@ async function post(req: NextRequest) {
     const isMcqOnlySource = resource.contentSection === 'mcq';
     const shortCount = isMcqOnlySource ? 0 : count(body.counts?.short, 15);
     const longCount = isMcqOnlySource ? 0 : count(body.counts?.long, 8);
-    if (mcqCount + shortCount + longCount === 0) {
+    const numericalCount = smartSyllabusEnabled()&&!isMcqOnlySource?count(body.counts?.numerical,20):0;
+    if (mcqCount + shortCount + longCount + numericalCount === 0) {
       return NextResponse.json({ status: 'error', error: 'Select at least one question.' }, { status: 400 });
     }
     if (smartSyllabusEnabled()) {
       const bank=await approvedResourcePool(kind,body.id);
       if(!bank)return NextResponse.json({status:'error',error:syllabusRequiredMessage},{status:409});
-      const {selected,shortages}=resourceSelection(bank.questions,{mcq:mcqCount,short:shortCount,long:longCount});
+      const {selected,shortages}=resourceSelection(bank.questions,{mcq:mcqCount,short:shortCount,long:longCount,numerical:numericalCount});
       if(Object.keys(shortages).length)return NextResponse.json({status:'error',error:'Not enough approved questions. Skipped topics are excluded.',shortages},{status:409});
       const limit=await checkFileTestLimit(user.id,resource.tier);if(!limit.success)return NextResponse.json({status:'error',error:'File-based test limit reached.'},{status:429});
       const attempt=await createApprovedAttempt(user.id,bank.binding.book_id,selected,body.id);
