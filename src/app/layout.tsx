@@ -97,6 +97,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       suppressHydrationWarning
     >
       <head>
+        <meta name="monetag" content="113fa10344f6dba92eacdd9e70f0cc7a" />
         <Script id="service-worker-register" nonce={nonce} strategy="beforeInteractive">
           {process.env.NODE_ENV === 'production'
             ? `if ('serviceWorker' in navigator) {
