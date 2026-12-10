@@ -16,7 +16,6 @@ import { BossQuizCard } from '@/components/features/dashboard/BossQuizCard';
 import { OpportunityDeadlinesCard } from '@/components/features/dashboard/OpportunityDeadlinesCard';
 import { Button } from '@/components/ui/button';
 import { ParentConnectPrompt } from '@/components/features/parent/ParentConnectPrompt';
-import { InstallAppButton } from '@/components/features/dashboard/InstallAppButton';
 import { StudyBuddyCard } from '@/components/features/dashboard/StudyBuddyCard';
 import { SmartAdCard } from '@/components/features/ads/SmartAdCard';
 import { InstitutionQuickAccess } from '@/components/features/institution/InstitutionQuickAccess';
@@ -43,8 +42,7 @@ export default async function DashboardPage() {
     return (
       <div className="space-y-6">
         <UniversityDashboard profile={profile} />
-        <InstallAppButton />
-        <SmartAdCard slot="store_products" googleAdSlot="1339708149" fluidFormat={false} />
+        <SmartAdCard slot="store_products" />
         {!approvedParentLink && <ParentConnectPrompt />}
         <InstitutionQuickAccess />
       </div>
@@ -154,7 +152,6 @@ export default async function DashboardPage() {
         streak={profile?.streak || 0}
         institutionName={profile?.sponsored_institution_name}
       />
-      <InstallAppButton />
       {profile?.subscription_tier === 'FREE' && (
         <div className="flex flex-col gap-3 rounded-2xl border border-violet-500/30 bg-gradient-to-r from-violet-600/15 via-indigo-500/10 to-cyan-500/10 p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -168,7 +165,7 @@ export default async function DashboardPage() {
           </Button>
         </div>
       )}
-      <SmartAdCard slot="store_products" googleAdSlot="1339708149" fluidFormat={false} />
+      <SmartAdCard slot="store_products" />
       <InstitutionQuickAccess />
       {!approvedParentLink && <ParentConnectPrompt />}
       <StudyBuddyCard myStreak={profile?.streak || 0} />
