@@ -1,161 +1,56 @@
 'use client';
-
-import { useEffect, useRef, useState } from 'react';
-import { CheckCircle2, Loader2, RefreshCw } from 'lucide-react';
+import { useEffect,useRef,useState } from 'react';
+import { CheckCircle2,Loader2 } from 'lucide-react';
+import { readCookieConsent } from '@/lib/utils/cookieConsent';
 import type { AdPlacement } from '@/lib/ads/constants';
-
-type Banner = { id: string; title: string; imageUrl: string; clickHref: string };
-
-const TOTAL_ADS = 5;
-const AD_DURATION_MS = 3000;
-
-/**
- * FREE-plan gate for Teacher Test Studio.
- *
- * The teacher sees five real ilmAI.store product creatives, one at a time, for exactly 3 seconds
- * each. That makes the complete gate 15 seconds. The gate never silently unlocks when the store
- * feed is empty: the teacher gets a retry action instead.
- *
- * The server endpoint may still receive the placement name "teacher_test_gate" from older callers;
- * for this gate we intentionally resolve that placement to the live store_products feed so newly
- * published products are automatically eligible without a second ad-management workflow.
- */
-export function AdGateSequence({ slot, onComplete }: { slot: AdPlacement; onComplete: () => void }) {
-  const [banners, setBanners] = useState<Banner[] | undefined>(undefined);
-  const [step, setStep] = useState(0);
-  const [retryKey, setRetryKey] = useState(0);
-  const [remainingSeconds, setRemainingSeconds] = useState(3);
-  const trackedImpressions = useRef<Set<string>>(new Set());
-  const completedRef = useRef(false);
-
-  useEffect(() => {
-    let cancelled = false;
-    setBanners(undefined);
-    setStep(0);
-    setRemainingSeconds(3);
-
-    // Teacher free-test ads are always first-party store products.
-    const effectiveSlot = slot === 'teacher_test_gate' ? 'store_products' : slot;
-    fetch(`/api/ads/banners?slot=${effectiveSlot}&limit=${TOTAL_ADS}`)
-      .then((response) => (response.ok ? response.json() : { banners: [] }))
-      .then((json) => {
-        if (!cancelled) setBanners(Array.isArray(json.banners) ? json.banners : []);
-      })
-      .catch(() => {
-        if (!cancelled) setBanners([]);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [slot, retryKey]);
-
-  const finish = () => {
-    if (completedRef.current) return;
-    completedRef.current = true;
-    onComplete();
-  };
-
-  const current = banners && banners.length ? banners[step % banners.length] : null;
-
-  useEffect(() => {
-    if (!current || trackedImpressions.current.has(`${step}-${current.id}`)) return;
-    trackedImpressions.current.add(`${step}-${current.id}`);
-    fetch('/api/ads/impression', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ bannerId: current.id }),
-      keepalive: true,
-    }).catch(() => {});
-  }, [current, step]);
-
-  // Exactly 3 seconds per creative; there is deliberately no skip button.
-  useEffect(() => {
-    if (!current) return;
-    setRemainingSeconds(3);
-    const startedAt = Date.now();
-    const tick = window.setInterval(() => {
-      const elapsed = Date.now() - startedAt;
-      setRemainingSeconds(Math.max(0, Math.ceil((AD_DURATION_MS - elapsed) / 1000)));
-    }, 100);
-    const timer = window.setTimeout(() => {
-      setStep((value) => {
-        const next = value + 1;
-        if (next >= TOTAL_ADS) {
-          finish();
-          return value;
-        }
-        return next;
-      });
-    }, AD_DURATION_MS);
-
-    return () => {
-      window.clearInterval(tick);
-      window.clearTimeout(timer);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [current, step]);
-
-  if (banners === undefined) {
-    return (
-      <div className="flex items-center justify-center gap-2 rounded-lg border border-dashed p-8 text-sm text-muted-foreground">
-        <Loader2 className="h-4 w-4 animate-spin" />
-        Loading store ad...
-      </div>
-    );
-  }
-
-  if (!current) {
-    return (
-      <div className="space-y-3 rounded-lg border border-amber-500/40 bg-amber-500/5 p-5 text-center">
-        <p className="text-sm font-semibold">Store ads are temporarily unavailable.</p>
-        <p className="text-xs text-muted-foreground">We need five store ads before a free test can be generated. Nothing is unlocked early.</p>
-        <button
-          type="button"
-          onClick={() => setRetryKey((value) => value + 1)}
-          className="mx-auto inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold hover:bg-muted"
-        >
-          <RefreshCw className="h-3.5 w-3.5" />
-          Retry store ads
-        </button>
-      </div>
-    );
-  }
-
-  return (
-    <div className="space-y-3 rounded-lg border border-dashed p-4">
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-sm font-semibold">Free plan: watch 5 store ads to unlock this paper</p>
-        <div className="flex items-center gap-1" aria-label={`Ad ${step + 1} of ${TOTAL_ADS}`}>
-          {Array.from({ length: TOTAL_ADS }).map((_, index) => (
-            <span
-              key={index}
-              className={`h-1.5 w-5 rounded-full transition-colors ${
-                index < step ? 'bg-emerald-500' : index === step ? 'bg-amber-400' : 'bg-muted'
-              }`}
-            />
-          ))}
-        </div>
-      </div>
-
-      <p className="text-center text-[10px] text-muted-foreground select-none">
-        Store ad {step + 1} of {TOTAL_ADS} · next ad in {remainingSeconds}s
-      </p>
-      <div className="bg-muted/30 flex min-h-32 items-center justify-center overflow-hidden rounded-lg sm:min-h-40">
-        <a href={current.clickHref} target="_blank" rel="noopener noreferrer" className="block w-full">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={current.imageUrl} alt={current.title} className="max-h-36 w-full object-contain sm:max-h-44" />
-        </a>
-      </div>
-    </div>
-  );
+type Banner={id:string;title:string;imageUrl:string;clickHref:string};
+const DURATION=3000;
+async function gate(body:unknown){
+ const response=await fetch('/api/teacher/tests/ad-gate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+ const data=await response.json();if(!response.ok)throw Error(data.error||'Promotion unavailable');return data;
 }
-
-export function AdGateComplete() {
-  return (
-    <div className="flex items-center gap-2 rounded-lg border border-emerald-500/40 bg-emerald-500/5 p-4 text-sm font-semibold text-emerald-600">
-      <CheckCircle2 className="h-4 w-4" />
-      5 store ads viewed — you can generate your test paper now.
-    </div>
-  );
+export function AdGateSequence({onComplete}: {slot:AdPlacement;onComplete:(token:string)=>void}){
+ const [banners,setBanners]=useState<Banner[]>([]);
+ const [token,setToken]=useState('');
+ const [step,setStep]=useState(0);
+ const [ready,setReady]=useState(false);
+ const [elapsed,setElapsed]=useState(0);
+ const [busy,setBusy]=useState(false);
+ const [error,setError]=useState('');
+ const complete=useRef(onComplete);complete.current=onComplete;
+ const current=banners[step];
+ async function start(){
+  setBusy(true);setError('');setBanners([]);setToken('');setStep(0);setReady(false);setElapsed(0);
+  try{const data=await gate({action:'start'});setBanners(data.banners);setToken(data.token);}
+  catch(e){setError(e instanceof Error?e.message:'Promotion unavailable');}
+  finally{setBusy(false);}
+ }
+ useEffect(()=>{
+  if(!ready||!current||busy||elapsed>=DURATION)return;
+  let last=performance.now();
+  const timer=window.setInterval(()=>{const now=performance.now();const delta=Math.min(200,now-last);last=now;if(document.visibilityState==='visible'&&document.hasFocus())setElapsed(v=>Math.min(DURATION,v+delta));},100);
+  return()=>window.clearInterval(timer);
+ },[ready,current,busy,elapsed>=DURATION]);
+ async function advance(){
+  if(!current||!ready||elapsed<DURATION||busy)return;
+  setBusy(true);setError('');
+  try{const data=await gate({action:'advance',token,adId:current.id});if(data.complete){complete.current(data.token);return;}setToken(data.token);setStep(v=>v+1);setReady(false);setElapsed(0);}
+  catch(e){setError(e instanceof Error?e.message:'Promotion unavailable');setBanners([]);}
+  finally{setBusy(false);}
+ }
+ return <div className="space-y-3 rounded-xl border p-4 print:hidden">
+  <p className="font-semibold text-sm">Free paper: view 2 ilmAI.store promotions</p><p className="text-xs text-muted-foreground">Three seconds each. No ad click or purchase required. Keep this tab visible.</p>
+  {error&&<p role="alert" className="text-sm text-muted-foreground">{error}</p>}
+  {!current?<button type="button" disabled={busy} className="rounded-lg border px-3 py-2 text-sm" onClick={()=>void start()}>{busy?<Loader2 className="h-4 w-4 animate-spin"/>:'Start / retry promotions'}</button>:<>
+   <p className="text-xs">Promotion {step+1} of 2 · {Math.max(0,Math.ceil((DURATION-elapsed)/1000))}s</p>
+   <div className="mx-auto max-w-[280px] overflow-hidden rounded-lg border p-2">
+    {/* eslint-disable-next-line @next/next/no-img-element */}
+    <img key={current.id} src={current.imageUrl} alt={current.title} className="mx-auto h-36 max-w-full object-contain" onLoad={()=>setReady(true)} onError={()=>{setError('Image unavailable. Please retry.');setBanners([]);}}/>
+    <p className="text-center text-xs">{current.title}</p>
+    {readCookieConsent()?.marketing&&<a className="block text-center text-xs underline" href={current.clickHref} target="_blank" rel="noopener noreferrer">View product (optional)</a>}
+   </div>
+   <button type="button" disabled={!ready||elapsed<DURATION||busy} className="rounded-lg border px-3 py-2 text-sm disabled:opacity-50" onClick={()=>void advance()}>{busy?'Checking…':step===1?'Unlock editable paper':'Next promotion'}</button>
+  </>}
+ </div>;
 }
+export function AdGateComplete(){return <div className="flex items-center gap-2 rounded-lg border p-3 text-sm"><CheckCircle2 className="h-4 w-4"/>Two promotions completed — generate your free editable paper.</div>;}

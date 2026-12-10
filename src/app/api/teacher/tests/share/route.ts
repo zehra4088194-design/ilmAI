@@ -26,6 +26,7 @@ export async function POST(req: NextRequest) {
     db.from('teacher_classes').select('id, teacher_id, name').eq('id', classId).maybeSingle(),
   ]);
   if (!test || test.created_by !== user.id) return NextResponse.json({ error: 'Test access denied.' }, { status: 403 });
+  if(test.paper_snapshot?.draftRevision===true)return NextResponse.json({error:'Private edited drafts are PDF-only. Share the original approved paper instead.'},{status:409});
   if (!klass || klass.teacher_id !== user.id)
     return NextResponse.json({ error: 'Class access denied.' }, { status: 403 });
 

@@ -32,6 +32,16 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
       return NextResponse.json({ error: 'This test paper does not belong to your account.' }, { status: 403 });
     }
 
+    if(data.paper_snapshot?.draftRevision===true){
+      if(data.created_by!==user.id)return NextResponse.json({error:'Private draft access denied.'},{status:403});
+      const originalId=data.paper_snapshot.originalTestId;
+      const {data:source,error:sourceError}=await ((supabase as any).from('teacher_generated_tests') as any)
+        .select('id,created_by,paper_snapshot').eq('id',originalId).eq('created_by',user.id).maybeSingle();
+      if(sourceError||!source||source.paper_snapshot?.draftRevision)return NextResponse.json({error:'Original paper unavailable.'},{status:409});
+      if(smartSyllabusEnabled()&&!await approvedPaper(source.paper_snapshot))return NextResponse.json({error:syllabusRequiredMessage},{status:409});
+      return NextResponse.json({data:{...source.paper_snapshot,testId:data.id,originalTestId:originalId,draftRevision:true,editorDraft:data.paper_snapshot.editorDraft}},{headers:{'Cache-Control':'private, no-store'}});
+    }
+
   if (smartSyllabusEnabled() && !await approvedPaper(data.paper_snapshot)) return NextResponse.json({error:syllabusRequiredMessage},{status:409});
     return NextResponse.json({ data: { ...data.paper_snapshot, testId: data.id } });
   } catch (error) {

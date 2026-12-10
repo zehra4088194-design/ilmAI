@@ -16,6 +16,7 @@ export async function buildCompetitionTemplate(options: {
   questionCount: number;
   title: string;
 }): Promise<{ template: CompetitionTemplate; subjectName: string; chapterName: string }> {
+  if(smartSyllabusEnabled())throw new Error('Ranked competition attempts require the approved server-scored flow. Use Smart Syllabus practice until it is available.');
   const paper = await generateChapterQuestionPaper({
     subjectId: options.subjectId,
     chapterId: options.chapterId,

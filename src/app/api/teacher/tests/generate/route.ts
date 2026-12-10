@@ -1,3 +1,4 @@
+import { completedAdTicket } from '@/lib/teacher/ad-gate';
 import { smartSyllabusEnabled } from '@/lib/syllabus/policy';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
@@ -84,7 +85,7 @@ export async function POST(req: NextRequest) {
     ) as PlanTier;
 
     const body = await req.json();
-    if(smartSyllabusEnabled() && Object.entries(body).some(([key,val])=>key.startsWith('manual')&&Array.isArray(val)&&val.length>0))return NextResponse.json({error:'Manual questions are disabled in Smart Syllabus mode. Use the approved question bank.'},{status:409});
+    if(Object.entries(body).some(([key,val])=>key.startsWith('manual')&&Array.isArray(val)))return NextResponse.json({error:'Manual questions are disabled in Smart Syllabus mode. Use the approved question bank.'},{status:409});
     if (!body.gradeLevel || !body.subjectId || !body.chapterId) {
       return NextResponse.json({ error: 'Select a class, subject, and chapter.' }, { status: 400 });
     }
@@ -96,13 +97,14 @@ export async function POST(req: NextRequest) {
       hidePlatformBranding: body.hidePlatformBranding,
     });
 
-    // FREE teachers must trigger the ad flow client-side first; the client
-    // sends adAcknowledged once the house ad banner has been shown/interacted with.
-    if (branding.requiresAdGate && body.adAcknowledged !== true) {
-      return NextResponse.json(
-        { error: 'AD_REQUIRED', message: 'Watch the ad to generate a free test paper.' },
-        { status: 402 }
-      );
+    // A client boolean never unlocks a free paper. Verify the signed, timed house-promotion ticket.
+    const ticket = branding.requiresAdGate ? completedAdTicket(body.adTicket,user.id) : null;
+    if (branding.requiresAdGate && !ticket) return NextResponse.json({error:'AD_REQUIRED',message:'Complete two store promotions.'},{status:402});
+    if(ticket){
+      const db=createServiceClient();
+      const {data:used,error}=await (db.from('teacher_generated_tests') as any).select('id').eq('id',ticket.id).maybeSingle();
+      if(error)return NextResponse.json({error:'Could not verify promotion ticket.'},{status:503});
+      if(used)return NextResponse.json({error:'AD_REQUIRED',message:'Complete a fresh promotion sequence.'},{status:402});
     }
 
     // "Custom" mode (per-type Auto/Manual in TeacherTestStudio) — a manualX array present means
@@ -119,9 +121,9 @@ export async function POST(req: NextRequest) {
     const mcqCount = mcqIsManual ? 0 : count(body.mcqCount, 5, 100);
     const shortCount = shortIsManual ? 0 : count(body.shortCount, 5, 50);
     const longCount = longIsManual ? 0 : count(body.longCount, 2, 20);
-    const letterCount = letterIsManual ? 0 : count(body.letterCount, 3, 20);
-    const vocabCount = vocabIsManual ? 0 : count(body.vocabCount, 5, 30);
-    const grammarCount = grammarIsManual ? 0 : count(body.grammarCount, 3, 20);
+    const letterCount = letterIsManual ? 0 : count(body.letterCount, 0, 20);
+    const vocabCount = vocabIsManual ? 0 : count(body.vocabCount, 0, 30);
+    const grammarCount = grammarIsManual ? 0 : count(body.grammarCount, 0, 20);
     const numericalCount = numericalIsManual ? 0 : count(body.numericalCount, smartSyllabusEnabled()?0:5, 20);
     const difficultyRaw = String(body.difficulty || '').toUpperCase();
     const difficulty: DifficultyFilter = VALID_DIFFICULTIES.has(difficultyRaw)
@@ -132,6 +134,7 @@ export async function POST(req: NextRequest) {
     const paper = await generateChapterQuestionPaper({
       subjectId: body.subjectId,
       chapterId: body.chapterId,
+      bookId: typeof body.bookId==='string'?body.bookId:undefined,
       board: typeof body.board==='string'?body.board:undefined,
       syllabusNodeId: typeof body.syllabusNodeId==='string'?body.syllabusNodeId:undefined,
       gradeLevel: String(body.gradeLevel).slice(0, 30),
@@ -187,7 +190,7 @@ export async function POST(req: NextRequest) {
     }
 
     const totalMarks =
-      paper.mcqs.length +
+      paper.mcqs.reduce((sum,question)=>sum+(question.marks??1),0) +
       paper.shortQuestions.reduce((sum, question) => sum + question.marks, 0) +
       paper.longQuestions.reduce((sum, question) => sum + question.marks, 0) +
       paper.letterQuestions.reduce((sum, question) => sum + question.marks, 0) +
@@ -241,6 +244,7 @@ export async function POST(req: NextRequest) {
       const db = createServiceClient();
       const { data: inserted, error: insertError } = await (db.from('teacher_generated_tests') as any)
         .insert({
+          ...(ticket ? {id:ticket.id} : {}),
           created_by: user.id,
           subject_id: body.subjectId,
           chapter_id: body.chapterId,
@@ -274,7 +278,7 @@ export async function POST(req: NextRequest) {
             test_id: testId,
             section: 'MCQ',
             position: index,
-            marks: 1,
+            marks: q.marks??1,
             question_snapshot: q,
           })),
           ...paper.shortQuestions.map((q, index) => ({
@@ -334,6 +338,7 @@ export async function POST(req: NextRequest) {
       }
     } catch (error) {
       console.warn('Teacher test persistence skipped:', error);
+      if(ticket)return NextResponse.json({error:'Could not save this free paper or ticket already used. Complete a fresh promotion sequence.'},{status:409});
     }
 
     return NextResponse.json({ data: { ...responseData, testId } });

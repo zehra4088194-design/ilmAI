@@ -22,7 +22,7 @@ export async function GET(req: NextRequest) {
     const limit = Math.min(Math.max(Number(req.nextUrl.searchParams.get('limit')) || 20, 1), 50);
     const { data, error } = await ((supabase as any).from('teacher_generated_tests') as any)
       .select(
-        'id, title, institution_name, subject_id, chapter_id, grade_level, theme, difficulty, mcq_count, short_count, long_count, total_marks, duration_minutes, plan_tier, created_at, subjects(name), chapters(name)'
+        'id, title, institution_name, subject_id, chapter_id, grade_level, theme, difficulty, mcq_count, short_count, long_count, total_marks, duration_minutes, plan_tier, created_at, draft_revision:paper_snapshot->>draftRevision, subjects(name), chapters(name)'
       )
       .eq('created_by', user.id)
       .order('created_at', { ascending: false })
@@ -44,6 +44,7 @@ export async function GET(req: NextRequest) {
         durationMinutes: row.duration_minutes,
         planTier: row.plan_tier,
         createdAt: row.created_at,
+        draftRevision: row.draft_revision === 'true' || row.draft_revision === true,
       })),
     });
   } catch (error) {

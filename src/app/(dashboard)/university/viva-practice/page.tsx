@@ -1,12 +1,2 @@
-import { Metadata } from 'next';
-import { createClient } from '@/lib/supabase/server';
-import { UniversityToolClient } from '@/components/features/university/UniversityToolClient';
-
-export const metadata: Metadata = { title: 'Viva Practice' };
-
-export default async function VivaPracticePage() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  const { data: profile } = await supabase.from('profiles').select('university_courses, preferred_output_style').eq('id', user!.id).single();
-  return <UniversityToolClient tool="viva" title="Viva Preparation Mode" description="Practice basic, intermediate and difficult viva questions with short model answers and follow-ups." defaultSubject={profile?.university_courses?.[0] || ''} defaultStyle={profile?.preferred_output_style || 'simple'} />;
-}
+import Link from 'next/link';
+export default function Page(){return <section className="mx-auto max-w-3xl space-y-4 rounded-xl border p-6"><h1 className="text-xl font-bold">Approved university questions</h1><p className="text-sm text-muted-foreground">An approved university question bank has not been uploaded for this module. Existing questions are archived; school questions will not be substituted.</p><Link href="/university-hub" className="inline-block rounded-lg border px-4 py-2">University Hub</Link></section>;}

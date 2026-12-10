@@ -1,5 +1,7 @@
 'use client';
 
+import { ManagedPageAds } from '@/components/features/ads/ManagedPageAds';
+
 import { useEffect, useState, type ReactNode } from 'react';
 import { DashboardNavbar } from '@/components/layout/DashboardNavbar';
 import { DashboardSidebar } from '@/components/layout/DashboardSidebar';
@@ -50,7 +52,7 @@ export function DashboardShell({ children, branding }: { children: ReactNode; br
           onToggleDesktopSidebar={toggleDesktopSidebar}
         />
         <main className="mt-16 min-w-0 flex-1 p-3 pb-24 sm:p-4 sm:pb-6 md:p-6 lg:p-8">
-          {children}
+          <ManagedPageAds>{children}</ManagedPageAds>
         </main>
         <DashboardFooter />
       </div>

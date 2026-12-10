@@ -1,5 +1,7 @@
 'use client';
 
+import { ManagedPageAds } from '@/components/features/ads/ManagedPageAds';
+
 import Link from 'next/link';
 import { BookOpen, House, LibraryBig, LogIn } from 'lucide-react';
 import { SideChatWidget } from '@/components/features/ai-selector/SideChatWidget';
@@ -40,7 +42,7 @@ export function PublicResourceShell({ children }: { children: React.ReactNode })
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-7xl px-3 py-6 sm:px-6 sm:py-8">{children}</main>
+      <main className="mx-auto max-w-7xl px-3 py-6 sm:px-6 sm:py-8"><ManagedPageAds>{children}</ManagedPageAds></main>
       <LandingFooter />
       <SideChatWidget />
     </div>
