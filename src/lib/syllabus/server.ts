@@ -17,11 +17,17 @@ export async function assertApprovedQuestions(ids:string[]){
 
 /** Saved tests may only be reused if the exact question snapshot remains approved. */
 export async function approvedPaper(snapshot:any){
- const items=['mcqs','shortQuestions','longQuestions','letterQuestions','vocabQuestions','grammarQuestions','numericalQuestions','extraQuestions'].flatMap(k=>Array.isArray(snapshot?.[k])?snapshot[k]:[]);
- if(!items.length||items.some(q=>typeof q.syllabusQuestionId!=='string'))return false;
- const ids=items.map(q=>q.syllabusQuestionId);const {data,error}=await syllabusDb().from('smart_syllabus_active_questions').select('id,question_type,question_text,options,correct_index,model_answer,marks').in('id',ids);
- if(error||data?.length!==new Set(ids).size)return false;const byId=new Map<string,any>(data.map((q:any)=>[q.id,q]));
- return items.every(q=>{const active=byId.get(q.syllabusQuestionId);return active&&active.question_text===q.q&&(active.question_type==='mcq'?JSON.stringify(active.options)===JSON.stringify(q.opts)&&active.correct_index===q.correct:active.model_answer===q.modelAnswer&&active.marks===q.marks);});
+ if(!snapshot||snapshot.draftRevision===true||snapshot.teacherDraft===true)return false;
+ const sectionTypes={mcqs:'mcq',shortQuestions:'short',longQuestions:'long',numericalQuestions:'numerical'} as const;
+ if(['letterQuestions','vocabQuestions','grammarQuestions','extraQuestions'].some(k=>Array.isArray(snapshot[k])&&snapshot[k].length))return false;
+ const items=Object.entries(sectionTypes).flatMap(([k,type])=>Array.isArray(snapshot[k])?snapshot[k].map((q:any)=>({q,type})):[]);
+ if(!items.length||items.length>200||items.some(({q})=>typeof q?.syllabusQuestionId!=='string'||q.teacherEdited||q.parts?.length))return false;
+ const ids=items.map(({q})=>q.syllabusQuestionId);
+ if(new Set(ids).size!==ids.length)return false;
+ const {data,error}=await syllabusDb().from('smart_syllabus_active_questions').select('id,question_type,question_text,options,correct_index,model_answer,marks,explanation').in('id',ids);
+ if(error||data?.length!==ids.length)return false;
+ const byId=new Map<string,any>(data.map((q:any)=>[q.id,q]));
+ return items.every(({q,type})=>{const row=byId.get(q.syllabusQuestionId);return row&&row.question_type===type&&row.question_text===q.q&&(type==='mcq'?JSON.stringify(row.options)===JSON.stringify(q.opts)&&row.correct_index===q.correct&&row.marks===(q.marks??1)&&row.explanation===q.exp:row.model_answer===q.modelAnswer&&row.marks===q.marks);});
 }
 
 /** Display chapters and siblings in upload order, rather than lexical chapter-10 before chapter-2. */

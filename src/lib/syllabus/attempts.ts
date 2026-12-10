@@ -11,8 +11,8 @@ export async function createApprovedAttempt(userId:string,bookId:string,question
  const {data,error}=await syllabusDb().from('smart_syllabus_attempts').insert({user_id:userId,book_id:bookId,question_ids:questions.map(q=>q.id),question_snapshot:questions.map(snapshot),source_resource_id:resourceId??null}).select('id').single();
  if(error||!data)throw Error('Unable to save approved test');return {attemptId:data.id,questions:publicQuestions(questions)};
 }
-export async function loadApprovedAttempt(userId:string,id:string){
- const db=syllabusDb();const {data:a,error}=await db.from('smart_syllabus_attempts').select('*').eq('id',id).eq('user_id',userId).is('submitted_at',null).maybeSingle();
+export async function loadApprovedAttempt(userId:string,id:string,allowSubmitted=false){
+ const db=syllabusDb();let attemptQuery=db.from('smart_syllabus_attempts').select('*').eq('id',id).eq('user_id',userId);if(!allowSubmitted)attemptQuery=attemptQuery.is('submitted_at',null);const {data:a,error}=await attemptQuery.maybeSingle();
  if(error||!a||!Array.isArray(a.question_snapshot)||!Array.isArray(a.question_ids)||!a.question_ids.length)throw Error('Attempt unavailable; start a new test');
  if(a.source_resource_id){const resource=await getProtectedResource(userId,'library',a.source_resource_id,'light');if(!resource||resource.tier==='FREE')throw Error('Resource access is no longer available');}
  // Re-read the current approved view. When the source resource is remapped or a

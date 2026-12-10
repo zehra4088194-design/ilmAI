@@ -1,3 +1,4 @@
+import { approvedPaper } from '@/lib/syllabus/server';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { createServiceClient } from '@/lib/supabase/service';
@@ -23,6 +24,7 @@ export async function POST(req: NextRequest) {
   if (share.due_at && new Date(share.due_at).getTime() < Date.now()) return NextResponse.json({ error: 'This test is past its deadline.' }, { status: 410 });
 
   const test = Array.isArray(share.teacher_generated_tests) ? share.teacher_generated_tests[0] : share.teacher_generated_tests;
+  if(!await approvedPaper(test?.paper_snapshot))return NextResponse.json({error:'The syllabus changed; ask your teacher to assign a new approved test.'},{status:409});
   const questions = [
     ...(test?.paper_snapshot?.mcqs || []), ...(test?.paper_snapshot?.shortQuestions || []), ...(test?.paper_snapshot?.longQuestions || []),
     ...(test?.paper_snapshot?.letterQuestions || []), ...(test?.paper_snapshot?.vocabQuestions || []), ...(test?.paper_snapshot?.grammarQuestions || []),
@@ -31,8 +33,8 @@ export async function POST(req: NextRequest) {
   const mcqs = questions.filter((q: any) => Array.isArray(q.opts) && q.opts.length >= 2);
   let mcqScore = 0;
   for (let i = 0; i < mcqs.length; i++) {
-    const key = mcqs[i].id || String(i);
-    if (Number(answers[key]) === Number(mcqs[i].correct)) mcqScore += Number(mcqs[i].marks || 1);
+    const key = 'mcq:'+i;
+    if (typeof answers[key]==='number' && answers[key] === mcqs[i].correct) mcqScore += Number(mcqs[i].marks || 1);
   }
   const mcqTotal = mcqs.reduce((sum: number, q: any) => sum + Number(q.marks || 1), 0);
 
@@ -43,14 +45,14 @@ export async function POST(req: NextRequest) {
       completed_at: new Date().toISOString(),
       score: mcqScore,
       correct_count: mcqs.filter((_: any, i: number) => {
-        const key = mcqs[i].id || String(i);
-        return Number(answers[key]) === Number(mcqs[i].correct);
+        const key = 'mcq:'+i;
+        return typeof answers[key]==='number' && answers[key] === mcqs[i].correct;
       }).length,
       incorrect_count: mcqs.filter((_: any, i: number) => {
-        const key = mcqs[i].id || String(i);
-        return answers[key] !== undefined && Number(answers[key]) !== Number(mcqs[i].correct);
+        const key = 'mcq:'+i;
+        return answers[key] !== undefined && answers[key] !== mcqs[i].correct;
       }).length,
-      skipped_count: mcqs.filter((_: any, i: number) => answers[mcqs[i].id || String(i)] === undefined).length,
+      skipped_count: mcqs.filter((_: any, i: number) => answers['mcq:'+i] === undefined).length,
     }).eq('id', share.quiz_session_id).eq('user_id', user.id);
   }
   const { error: shareError } = await service.from('teacher_test_shares').update({
