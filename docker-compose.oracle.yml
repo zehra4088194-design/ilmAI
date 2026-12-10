@@ -49,6 +49,7 @@ services:
       - 'traefik.http.services.ilm-ai-web.loadbalancer.server.port=3000'
     environment:
       NODE_ENV: production
+      SMART_SYLLABUS_ENABLED: ${SMART_SYLLABUS_ENABLED:-true}
       NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:?}
       NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY:?}
       SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:?}

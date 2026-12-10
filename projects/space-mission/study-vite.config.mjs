@@ -15,6 +15,7 @@ export default defineConfig({
   base: '/project-experiences/' + slug + '/',
   plugins: [tailwindcss(), react()],
   resolve: { alias: { '@': resolve(project, 'src') }, dedupe: ['react', 'react-dom'] },
+  css: { postcss: { plugins: [] } },
   publicDir: false,
   appType: 'mpa',
   envDir: false,
