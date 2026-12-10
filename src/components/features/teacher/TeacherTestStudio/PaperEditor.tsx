@@ -1,0 +1,48 @@
+'use client';
+
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { clonePaper,recalculatePaper,editMcq,editWritten,draftErrors,writtenSections,sectionLabels,sectionLimits,type WrittenSection } from '@/lib/teacher/paper-draft';
+import type { Paper,Question,Mcq } from './types';
+import { TestPaper } from './TestPaper';
+
+export function PaperEditor({ original }: { original:Paper }) {
+ const [draft,setDraft]=useState(()=>clonePaper(original));
+ const [preview,setPreview]=useState(false);
+ const [dirty,setDirty]=useState(false);
+ const update=(fn:(p:Paper)=>Paper)=>{setDraft(p=>recalculatePaper({...fn(p),teacherDraft:true}));setDirty(true);setPreview(false);};
+ const errors=draftErrors(draft);
+ function patchMcq(i:number,patch:Partial<Mcq>){update(p=>({...p,mcqs:p.mcqs.map((q,j)=>j===i?editMcq(q,patch):q)}));}
+ function patchWritten(k:WrittenSection,i:number,patch:Partial<Question>){update(p=>({...p,[k]:p[k].map((q,j)=>i===j?editWritten(q,patch):q)}));}
+ function addWritten(k:WrittenSection){update(p=>({...p,[k]:[...p[k],{q:'',marks:3,modelAnswer:'',keyPoints:[],teacherEdited:true}]}));}
+ function move<T>(list:T[],i:number,d:number){const next=list.slice();const j=i+d;if(j>=0&&j<next.length)[next[i],next[j]]=[next[j],next[i]];return next;}
+ function reset(){if(!dirty||window.confirm('Discard edits and restore the original generated paper?')){setDraft(clonePaper(original));setDirty(false);setPreview(false);}}
+ return <section className="space-y-4">
+  <div className="space-y-4 rounded-xl border bg-card p-4 print:hidden">
+   <div className="flex flex-wrap items-start justify-between gap-2"><div><h2 className="text-lg font-bold">Edit your test paper</h2><p className="text-xs text-muted-foreground">Private working copy. The approved question bank and original saved paper are unchanged. Edits are not saved to test history; export before leaving.</p></div><div className="font-semibold">{draft.totalMarks} marks</div></div>
+   <div className="grid gap-3 sm:grid-cols-2"><label className="text-sm">Paper title<Input maxLength={120} value={draft.title} onChange={e=>update(p=>({...p,title:e.target.value}))}/></label><label className="text-sm">Time (minutes)<Input type="number" min={1} max={240} value={draft.timeAllowed} onChange={e=>update(p=>({...p,timeAllowed:Number(e.target.value)}))}/></label></div>
+   <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={draft.includeAnswerKey} onChange={e=>update(p=>({...p,includeAnswerKey:e.target.checked}))}/>Include reviewed teacher answer key in PDF</label>
+   <div className="space-y-3"><div className="flex items-center justify-between"><h3 className="font-semibold">MCQs ({draft.mcqs.length})</h3><Button type="button" variant="outline" size="sm" disabled={draft.mcqs.length>=100} onClick={()=>update(p=>({...p,mcqs:[...p.mcqs,{q:'',opts:['','','',''],correct:-1,exp:'',teacherEdited:true}]}))}>Add MCQ</Button></div>
+    {draft.mcqs.map((q,i)=><div key={i} className="space-y-2 rounded-lg border p-3"><div className="flex flex-wrap items-center gap-2 text-sm"><strong>Question {i+1}</strong>{q.teacherEdited&&<span className="text-xs text-muted-foreground">Teacher edited</span>}<Button size="sm" variant="outline" disabled={!i} onClick={()=>update(p=>({...p,mcqs:move(p.mcqs,i,-1)}))}>Up</Button><Button size="sm" variant="outline" disabled={i===draft.mcqs.length-1} onClick={()=>update(p=>({...p,mcqs:move(p.mcqs,i,1)}))}>Down</Button><Button size="sm" variant="outline" onClick={()=>update(p=>({...p,mcqs:p.mcqs.filter((_,j)=>i!==j)}))}>Remove</Button></div>
+     <Textarea aria-label={'MCQ '+(i+1)} value={q.q} maxLength={1000} onChange={e=>patchMcq(i,{q:e.target.value})}/>
+     {q.opts.map((o,j)=><label key={j} className="flex items-center gap-2 text-sm"><input type="radio" name={'answer-'+i} checked={q.correct===j} onChange={()=>patchMcq(i,{correct:j})}/>{String.fromCharCode(65+j)}<Input aria-label={'Option '+String.fromCharCode(65+j)} value={o} maxLength={300} onChange={e=>patchMcq(i,{opts:q.opts.map((v,k)=>k===j?e.target.value:v)})}/></label>)}
+     <label className="text-xs">Explanation<Textarea value={q.exp} maxLength={1000} onChange={e=>patchMcq(i,{exp:e.target.value})}/></label>
+    </div>)}
+   </div>
+   {writtenSections.map(k=><div key={k} className="space-y-3 border-t pt-3"><div className="flex items-center justify-between"><h3 className="font-semibold">{sectionLabels[k]} ({draft[k].length})</h3><Button size="sm" variant="outline" disabled={draft[k].length>=sectionLimits[k]} onClick={()=>addWritten(k)}>Add question</Button></div>
+    {draft[k].map((q,i)=><div key={i} className="space-y-2 rounded-lg border p-3"><div className="flex flex-wrap items-center gap-2 text-sm"><strong>Question {i+1}</strong>{q.teacherEdited&&<span className="text-xs text-muted-foreground">Teacher edited</span>}<Button size="sm" variant="outline" disabled={!i} onClick={()=>update(p=>({...p,[k]:move(p[k],i,-1)}))}>Up</Button><Button size="sm" variant="outline" disabled={i===draft[k].length-1} onClick={()=>update(p=>({...p,[k]:move(p[k],i,1)}))}>Down</Button><Button size="sm" variant="outline" onClick={()=>update(p=>({...p,[k]:p[k].filter((_,j)=>i!==j)}))}>Remove</Button></div>
+     <Textarea aria-label={sectionLabels[k]+' '+(i+1)} value={q.q} maxLength={3000} onChange={e=>patchWritten(k,i,{q:e.target.value})}/>
+     <label className="text-xs">Marks<Input type="number" min={1} max={100} disabled={!!q.parts?.length} value={q.marks} onChange={e=>patchWritten(k,i,{marks:Number(e.target.value),teacherEdited:true})}/></label>
+     {(q.parts??[]).map((part,j)=><div key={j} className="space-y-2 rounded-md border p-2"><div className="flex items-center justify-between text-sm">Part ({String.fromCharCode(97+j)})<Button size="sm" variant="outline" onClick={()=>patchWritten(k,i,{parts:q.parts!.filter((_,a)=>a!==j),teacherEdited:true,modelAnswer:'',keyPoints:[]})}>Remove part</Button></div><Textarea aria-label={'Part '+(j+1)} value={part.q} maxLength={2000} onChange={e=>patchWritten(k,i,{parts:q.parts!.map((v,a)=>a===j?{...v,q:e.target.value,answer:''}:v),teacherEdited:true,modelAnswer:'',keyPoints:[]})}/><label className="text-xs">Part marks<Input type="number" min={1} max={50} value={part.marks} onChange={e=>patchWritten(k,i,{parts:q.parts!.map((v,a)=>a===j?{...v,marks:Number(e.target.value)}:v),teacherEdited:true})}/></label><label className="text-xs">Part answer<Textarea value={part.answer} maxLength={3000} onChange={e=>patchWritten(k,i,{parts:q.parts!.map((v,a)=>a===j?{...v,answer:e.target.value}:v),teacherEdited:true})}/></label></div>)}
+     <Button size="sm" variant="outline" disabled={(q.parts?.length??0)>=12} onClick={()=>patchWritten(k,i,{parts:[...(q.parts??[]),{q:'',marks:1,answer:''}],teacherEdited:true,modelAnswer:'',keyPoints:[]})}>Add part / juz</Button>
+     <label className="text-xs">Model answer<Textarea value={q.modelAnswer} maxLength={3000} onChange={e=>patchWritten(k,i,{modelAnswer:e.target.value})}/></label>
+    </div>)}
+   </div>)}
+   {errors.length>0&&<div role="alert" className="rounded-lg border p-3 text-sm text-muted-foreground">{errors.slice(0,5).map(e=><p key={e}>{e}</p>)}{errors.length>5&&<p>And {errors.length-5} more.</p>}</div>}
+   <div className="flex flex-wrap gap-2"><Button variant="outline" onClick={reset}>Restore original</Button><Button disabled={errors.length>0} onClick={()=>setPreview(true)}>Preview final paper</Button>{preview&&<Button disabled={errors.length>0} onClick={()=>window.print()}>Print / Save PDF</Button>}</div>
+  </div>
+  {preview&&errors.length===0&&<TestPaper paper={draft}/>}
+ </section>;
+}

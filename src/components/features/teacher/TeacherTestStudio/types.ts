@@ -6,6 +6,8 @@ export type PlanTier = 'FREE' | 'PRO' | 'ELITE';
 export type PaperTheme = 'classic' | 'modern' | 'minimal';
 export type DifficultyChoice = 'MIXED' | 'EASY' | 'MEDIUM' | 'HARD' | 'EXPERT';
 
+export type QuestionPart = { q: string; marks: number; answer: string };
+
 export type Question = {
   q: string;
   marks: number;
@@ -14,8 +16,11 @@ export type Question = {
   guide?: string;
   difficulty?: string | null;
   subtype?: string;
+  parts?: QuestionPart[];
+  syllabusQuestionId?: string;
+  teacherEdited?: boolean;
 };
-export type Mcq = { q: string; opts: string[]; correct: number; exp: string; difficulty?: string | null };
+export type Mcq = { q: string; opts: string[]; correct: number; exp: string; difficulty?: string | null; syllabusQuestionId?: string; teacherEdited?: boolean };
 
 export type ResolvedBranding = {
   forceIlmAiWatermark: boolean;
@@ -61,6 +66,7 @@ export type Paper = {
     extra: number;
   };
   testId?: string | null;
+  teacherDraft?: boolean;
 };
 
 export type TestHistoryRow = {

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { FileDown, History, Loader2, Plus, RefreshCw, Sparkles, Trash2 } from 'lucide-react';
+import { History, Loader2, Plus, RefreshCw, Sparkles, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -12,7 +12,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils/cn';
 import { AdGateComplete, AdGateSequence } from './AdGateSequence';
-import { TestPaper } from './TestPaper';
+import { PaperEditor } from './PaperEditor';
 import {
   formatGrade,
   EXTRA_TYPES_BY_PROFILE,
@@ -139,7 +139,8 @@ export function TeacherTestStudio({
 
   // FREE plan: a lightweight ad-gate. The banner is shown; the teacher must
   // acknowledge it before each generation. PRO/ELITE never see this.
-  const [adAcknowledged, setAdAcknowledged] = useState(false);
+  const [adTicket, setAdTicket] = useState<string | null>(null);
+  const adAcknowledged = Boolean(adTicket);
 
   // PRO/ELITE custom branding — auto-applied whenever there's a saved institution name/logo to
   // use (school-admin's org, or a plain teacher's own profile), so a PRO/ELITE user never has to
@@ -159,6 +160,7 @@ export function TeacherTestStudio({
 
   const [loading, setLoading] = useState(false);
   const [paper, setPaper] = useState<Paper | null>(null);
+  const [draftVersion, setDraftVersion] = useState(0);
 
   // Previous tests
   const [history, setHistory] = useState<TestHistoryRow[]>([]);
@@ -190,6 +192,7 @@ export function TeacherTestStudio({
       const json = await response.json();
       if (!response.ok) throw new Error(json.error || 'Could not load this test paper.');
       setPaper(json.data);
+      setDraftVersion(v=>v+1);
       toast.success('Loaded a previous paper.');
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Could not load this test paper.');
@@ -224,7 +227,7 @@ export function TeacherTestStudio({
       return;
     }
     if (planTier === 'FREE' && !adAcknowledged) {
-      toast.error('Please watch all 5 ads below, then tap "Generate test".');
+      toast.error('Please watch both 2 store ads below, then tap "Generate test".');
       return;
     }
     const emptyManualSection = SECTION_KEYS.find((key) => isManualSection(key) && manualListLength[key] === 0);
@@ -254,7 +257,7 @@ export function TeacherTestStudio({
           theme,
           difficulty,
           includeAnswerKey,
-          adAcknowledged: planTier === 'FREE' ? adAcknowledged : undefined,
+          adTicket: planTier === 'FREE' ? adTicket : undefined,
           customHeader: canUseCustomBranding && useCustomBranding ? customHeader : undefined,
           customWatermarkText: canUseCustomBranding && useCustomBranding ? customWatermarkText : undefined,
           customWatermarkImageUrl: canUseCustomBranding && useCustomBranding ? customWatermarkImageUrl : undefined,
@@ -277,12 +280,13 @@ export function TeacherTestStudio({
       });
       const json = await response.json();
       if (response.status === 402) {
-        toast.error('Please watch all 5 ads below to generate your free test paper.');
-        setAdAcknowledged(false);
+        toast.error('Please watch both 2 store ads below to generate your free test paper.');
+        setAdTicket(null);
         return;
       }
       if (!response.ok) throw new Error(json.error || 'The test could not be generated.');
       setPaper(json.data);
+      setDraftVersion(v=>v+1);
       if (json.data.testId) {
         setHistory((prev) => [
           {
@@ -328,7 +332,7 @@ export function TeacherTestStudio({
     } finally {
       setLoading(false);
       // Require a fresh ad view for the next generation on FREE.
-      if (planTier === 'FREE') setAdAcknowledged(false);
+      if (planTier === 'FREE') setAdTicket(null);
     }
   }
 
@@ -651,7 +655,7 @@ export function TeacherTestStudio({
               {adAcknowledged ? (
                 <AdGateComplete />
               ) : (
-                <AdGateSequence slot="teacher_test_gate" onComplete={() => setAdAcknowledged(true)} />
+                <AdGateSequence slot="teacher_test_gate" onComplete={setAdTicket} />
               )}
             </div>
           )}
@@ -670,24 +674,13 @@ export function TeacherTestStudio({
               ) : (
                 <Sparkles className="h-4 w-4" />
               )}
-              {paper ? 'Generate another random paper' : 'Generate test'}
+              {paper ? 'Generate another draft' : 'Generate editable paper'}
             </Button>
           </div>
         </CardContent>
       </Card>
 
-      {paper && (
-        <>
-          <div className="flex items-center justify-between gap-3 print:hidden">
-            <p className="text-muted-foreground text-sm">Built from approved chapter materials.</p>
-            <Button onClick={() => window.print()}>
-              <FileDown className="h-4 w-4" />
-              Print / Save PDF
-            </Button>
-          </div>
-          <TestPaper paper={paper} />
-        </>
-      )}
+      {paper && <PaperEditor key={draftVersion} original={paper} />}
 
       {!historyLoading && history.length > 0 && (
         <Card className="print:hidden">

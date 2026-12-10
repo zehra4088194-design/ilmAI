@@ -1,3 +1,4 @@
+import { completedAdTicket } from '@/lib/teacher/ad-gate';
 import { smartSyllabusEnabled } from '@/lib/syllabus/policy';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
@@ -96,13 +97,14 @@ export async function POST(req: NextRequest) {
       hidePlatformBranding: body.hidePlatformBranding,
     });
 
-    // FREE teachers must trigger the ad flow client-side first; the client
-    // sends adAcknowledged once the house ad banner has been shown/interacted with.
-    if (branding.requiresAdGate && body.adAcknowledged !== true) {
-      return NextResponse.json(
-        { error: 'AD_REQUIRED', message: 'Watch the ad to generate a free test paper.' },
-        { status: 402 }
-      );
+    // A client boolean never unlocks a free paper. Verify the signed, timed house-promotion ticket.
+    const ticket = branding.requiresAdGate ? completedAdTicket(body.adTicket,user.id) : null;
+    if (branding.requiresAdGate && !ticket) return NextResponse.json({error:'AD_REQUIRED',message:'Complete two store promotions.'},{status:402});
+    if(ticket){
+      const db=createServiceClient();
+      const {data:used,error}=await (db.from('teacher_generated_tests') as any).select('id').eq('id',ticket.id).maybeSingle();
+      if(error)return NextResponse.json({error:'Could not verify promotion ticket.'},{status:503});
+      if(used)return NextResponse.json({error:'AD_REQUIRED',message:'Complete a fresh promotion sequence.'},{status:402});
     }
 
     // "Custom" mode (per-type Auto/Manual in TeacherTestStudio) — a manualX array present means
@@ -241,6 +243,7 @@ export async function POST(req: NextRequest) {
       const db = createServiceClient();
       const { data: inserted, error: insertError } = await (db.from('teacher_generated_tests') as any)
         .insert({
+          ...(ticket ? {id:ticket.id} : {}),
           created_by: user.id,
           subject_id: body.subjectId,
           chapter_id: body.chapterId,
@@ -334,6 +337,7 @@ export async function POST(req: NextRequest) {
       }
     } catch (error) {
       console.warn('Teacher test persistence skipped:', error);
+      if(ticket)return NextResponse.json({error:'Could not save this free paper or ticket already used. Complete a fresh promotion sequence.'},{status:409});
     }
 
     return NextResponse.json({ data: { ...responseData, testId } });
