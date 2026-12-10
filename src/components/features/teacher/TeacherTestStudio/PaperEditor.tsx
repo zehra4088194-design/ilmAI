@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect,useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -8,20 +8,26 @@ import { clonePaper,recalculatePaper,editMcq,editWritten,draftErrors,writtenSect
 import type { Paper,Question,Mcq } from './types';
 import { TestPaper } from './TestPaper';
 
-export function PaperEditor({ original }: { original:Paper }) {
- const [draft,setDraft]=useState(()=>clonePaper(original));
+export function PaperEditor({ original,onSaved,onDirty }: { original:Paper;onSaved:()=>void;onDirty:(value:boolean)=>void }) {
+ const [draft,setDraft]=useState(()=>clonePaper(original.editorDraft??original));
  const [preview,setPreview]=useState(false);
  const [dirty,setDirty]=useState(false);
+ const [saving,setSaving]=useState(false);
+ const [notice,setNotice]=useState('');
+ const [sourceId,setSourceId]=useState(original.testId??null);
+ useEffect(()=>{onDirty(dirty);},[dirty,onDirty]);
+ useEffect(()=>{if(!dirty)return;const warn=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue='';};window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn);},[dirty]);
+ async function save(){if(!sourceId||saving)return;setSaving(true);setNotice('');try{const response=await fetch('/api/teacher/tests/'+encodeURIComponent(sourceId)+'/drafts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(draft)});const data=await response.json();if(!response.ok)throw Error(data.error||'Could not save draft');setSourceId(data.id);setDirty(false);setNotice('New private revision saved. Original paper unchanged.');onSaved();}catch(e){setNotice(e instanceof Error?e.message:'Could not save draft');}finally{setSaving(false);}}
  const update=(fn:(p:Paper)=>Paper)=>{setDraft(p=>recalculatePaper({...fn(p),teacherDraft:true}));setDirty(true);setPreview(false);};
  const errors=draftErrors(draft);
  function patchMcq(i:number,patch:Partial<Mcq>){update(p=>({...p,mcqs:p.mcqs.map((q,j)=>j===i?editMcq(q,patch):q)}));}
  function patchWritten(k:WrittenSection,i:number,patch:Partial<Question>){update(p=>({...p,[k]:p[k].map((q,j)=>i===j?editWritten(q,patch):q)}));}
  function addWritten(k:WrittenSection){update(p=>({...p,[k]:[...p[k],{q:'',marks:3,modelAnswer:'',keyPoints:[],teacherEdited:true}]}));}
  function move<T>(list:T[],i:number,d:number){const next=list.slice();const j=i+d;if(j>=0&&j<next.length)[next[i],next[j]]=[next[j],next[i]];return next;}
- function reset(){if(!dirty||window.confirm('Discard edits and restore the original generated paper?')){setDraft(clonePaper(original));setDirty(false);setPreview(false);}}
+ function reset(){if(!dirty||window.confirm('Discard edits and restore the original generated paper?')){setDraft(clonePaper(original));setDirty(true);setPreview(false);}}
  return <section className="space-y-4">
   <div className="space-y-4 rounded-xl border bg-card p-4 print:hidden">
-   <div className="flex flex-wrap items-start justify-between gap-2"><div><h2 className="text-lg font-bold">Edit your test paper</h2><p className="text-xs text-muted-foreground">Private working copy. The approved question bank and original saved paper are unchanged. Edits are not saved to test history; export before leaving.</p></div><div className="font-semibold">{draft.totalMarks} marks</div></div>
+   <div className="flex flex-wrap items-start justify-between gap-2"><div><h2 className="text-lg font-bold">Edit your test paper</h2><p className="text-xs text-muted-foreground">Private working copy. The approved question bank and original saved paper are unchanged. Save a new private revision without overwriting your original. Customized papers are PDF-only.</p></div><div className="font-semibold">{draft.totalMarks} marks</div></div>
    <div className="grid gap-3 sm:grid-cols-2"><label className="text-sm">Paper title<Input maxLength={120} value={draft.title} onChange={e=>update(p=>({...p,title:e.target.value}))}/></label><label className="text-sm">Time (minutes)<Input type="number" min={1} max={240} value={draft.timeAllowed} onChange={e=>update(p=>({...p,timeAllowed:Number(e.target.value)}))}/></label></div>
    <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={draft.includeAnswerKey} onChange={e=>update(p=>({...p,includeAnswerKey:e.target.checked}))}/>Include reviewed teacher answer key in PDF</label>
    <div className="space-y-3"><div className="flex items-center justify-between"><h3 className="font-semibold">MCQs ({draft.mcqs.length})</h3><Button type="button" variant="outline" size="sm" disabled={draft.mcqs.length>=100} onClick={()=>update(p=>({...p,mcqs:[...p.mcqs,{q:'',opts:['','','',''],correct:-1,exp:'',teacherEdited:true}]}))}>Add MCQ</Button></div>
@@ -41,7 +47,9 @@ export function PaperEditor({ original }: { original:Paper }) {
     </div>)}
    </div>)}
    {errors.length>0&&<div role="alert" className="rounded-lg border p-3 text-sm text-muted-foreground">{errors.slice(0,5).map(e=><p key={e}>{e}</p>)}{errors.length>5&&<p>And {errors.length-5} more.</p>}</div>}
-   <div className="flex flex-wrap gap-2"><Button variant="outline" onClick={reset}>Restore original</Button><Button disabled={errors.length>0} onClick={()=>setPreview(true)}>Preview final paper</Button>{preview&&<Button disabled={errors.length>0} onClick={()=>window.print()}>Print / Save PDF</Button>}</div>
+   <div className="flex flex-wrap gap-2"><Button variant="outline" onClick={reset}>Restore original</Button><Button variant="outline" disabled={!sourceId||saving||!dirty} onClick={()=>void save()}>{saving?'Saving…':'Save new revision'}</Button><Button disabled={errors.length>0} onClick={()=>setPreview(true)}>Preview final paper</Button>{preview&&<Button disabled={errors.length>0} onClick={()=>window.print()}>Print / Save PDF</Button>}</div>
+   {notice&&<p role="status" className="text-sm">{notice}</p>}
+   {!sourceId&&<p className="text-xs text-muted-foreground">Original could not be saved on the server. You can edit and print, but cloud revisions are unavailable.</p>}
   </div>
   {preview&&errors.length===0&&<TestPaper paper={draft}/>}
  </section>;

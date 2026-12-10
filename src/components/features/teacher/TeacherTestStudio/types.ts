@@ -67,6 +67,10 @@ export type Paper = {
   };
   testId?: string | null;
   teacherDraft?: boolean;
+  /** Saved working copy metadata; the top-level original remains canonical. */
+  editorDraft?: Paper;
+  draftRevision?: boolean;
+  originalTestId?: string;
 };
 
 export type TestHistoryRow = {
@@ -83,6 +87,7 @@ export type TestHistoryRow = {
   durationMinutes: number;
   planTier: PlanTier;
   createdAt: string;
+  draftRevision?: boolean;
 };
 
 export function formatGrade(value: string) {

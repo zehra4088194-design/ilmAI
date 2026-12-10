@@ -161,6 +161,8 @@ export function TeacherTestStudio({
   const [loading, setLoading] = useState(false);
   const [paper, setPaper] = useState<Paper | null>(null);
   const [draftVersion, setDraftVersion] = useState(0);
+  const [draftDirty,setDraftDirty]=useState(false);
+  async function refreshPaperHistory(){try{const response=await fetch('/api/teacher/tests/history?limit=10',{cache:'no-store'});const json=await response.json();if(response.ok)setHistory(json.data||[]);}catch{/* current paper remains usable */}}
 
   // Previous tests
   const [history, setHistory] = useState<TestHistoryRow[]>([]);
@@ -186,6 +188,7 @@ export function TeacherTestStudio({
   }, []);
 
   async function loadPreviousTest(id: string) {
+    if(draftDirty&&!window.confirm('Discard unsaved edits and open another paper?'))return;
     setLoadingTestId(id);
     try {
       const response = await fetch(`/api/teacher/tests/${id}`);
@@ -193,6 +196,7 @@ export function TeacherTestStudio({
       if (!response.ok) throw new Error(json.error || 'Could not load this test paper.');
       setPaper(json.data);
       setDraftVersion(v=>v+1);
+      setDraftDirty(false);
       toast.success('Loaded a previous paper.');
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Could not load this test paper.');
@@ -222,6 +226,7 @@ export function TeacherTestStudio({
   };
 
   async function generate() {
+    if(draftDirty&&!window.confirm('Discard unsaved edits and generate another paper?'))return;
     if (!subjectId || !chapterId) {
       toast.error('Select a class, subject, and chapter.');
       return;
@@ -287,6 +292,7 @@ export function TeacherTestStudio({
       if (!response.ok) throw new Error(json.error || 'The test could not be generated.');
       setPaper(json.data);
       setDraftVersion(v=>v+1);
+      setDraftDirty(false);
       if (json.data.testId) {
         setHistory((prev) => [
           {
@@ -680,7 +686,7 @@ export function TeacherTestStudio({
         </CardContent>
       </Card>
 
-      {paper && <PaperEditor key={draftVersion} original={paper} />}
+      {paper && <PaperEditor key={draftVersion} original={paper} onSaved={()=>void refreshPaperHistory()} onDirty={setDraftDirty} />}
 
       {!historyLoading && history.length > 0 && (
         <Card className="print:hidden">
