@@ -1,5 +1,6 @@
-export const smartSyllabusEnabled = () => process.env.SMART_SYLLABUS_ENABLED === 'true';
-export const syllabusRequiredMessage = 'This legacy question source is unavailable in Smart Syllabus mode. Select an approved book, chapter or sub-topic from Smart Syllabus.';
+/** The approved question bank is now mandatory. Deployment flags cannot reopen the legacy bank. */
+export const smartSyllabusEnabled = (): boolean => true;
+export const syllabusRequiredMessage = 'Only approved Smart Syllabus questions are available. Choose an approved book or topic at /syllabus. If there is no matching bank, ask an administrator to upload and approve it.';
 export type SyllabusQuestion = {id:string;node_id:string;question_type:'mcq'|'short'|'long'|'numerical';question_text:string;options:string[];correct_index:number|null;model_answer:string;explanation:string;marks:number;difficulty:string};
 export const questionTypes = ['mcq','short','long','numerical'] as const;
 export type Counts = Record<'mcq'|'short'|'long',number> & {numerical?:number};

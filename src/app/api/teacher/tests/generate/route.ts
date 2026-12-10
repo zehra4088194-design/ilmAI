@@ -85,7 +85,7 @@ export async function POST(req: NextRequest) {
     ) as PlanTier;
 
     const body = await req.json();
-    if(smartSyllabusEnabled() && Object.entries(body).some(([key,val])=>key.startsWith('manual')&&Array.isArray(val)&&val.length>0))return NextResponse.json({error:'Manual questions are disabled in Smart Syllabus mode. Use the approved question bank.'},{status:409});
+    if(Object.entries(body).some(([key,val])=>key.startsWith('manual')&&Array.isArray(val)))return NextResponse.json({error:'Manual questions are disabled in Smart Syllabus mode. Use the approved question bank.'},{status:409});
     if (!body.gradeLevel || !body.subjectId || !body.chapterId) {
       return NextResponse.json({ error: 'Select a class, subject, and chapter.' }, { status: 400 });
     }
@@ -121,9 +121,9 @@ export async function POST(req: NextRequest) {
     const mcqCount = mcqIsManual ? 0 : count(body.mcqCount, 5, 100);
     const shortCount = shortIsManual ? 0 : count(body.shortCount, 5, 50);
     const longCount = longIsManual ? 0 : count(body.longCount, 2, 20);
-    const letterCount = letterIsManual ? 0 : count(body.letterCount, 3, 20);
-    const vocabCount = vocabIsManual ? 0 : count(body.vocabCount, 5, 30);
-    const grammarCount = grammarIsManual ? 0 : count(body.grammarCount, 3, 20);
+    const letterCount = letterIsManual ? 0 : count(body.letterCount, 0, 20);
+    const vocabCount = vocabIsManual ? 0 : count(body.vocabCount, 0, 30);
+    const grammarCount = grammarIsManual ? 0 : count(body.grammarCount, 0, 20);
     const numericalCount = numericalIsManual ? 0 : count(body.numericalCount, smartSyllabusEnabled()?0:5, 20);
     const difficultyRaw = String(body.difficulty || '').toUpperCase();
     const difficulty: DifficultyFilter = VALID_DIFFICULTIES.has(difficultyRaw)
@@ -134,6 +134,7 @@ export async function POST(req: NextRequest) {
     const paper = await generateChapterQuestionPaper({
       subjectId: body.subjectId,
       chapterId: body.chapterId,
+      bookId: typeof body.bookId==='string'?body.bookId:undefined,
       board: typeof body.board==='string'?body.board:undefined,
       syllabusNodeId: typeof body.syllabusNodeId==='string'?body.syllabusNodeId:undefined,
       gradeLevel: String(body.gradeLevel).slice(0, 30),
@@ -189,7 +190,7 @@ export async function POST(req: NextRequest) {
     }
 
     const totalMarks =
-      paper.mcqs.length +
+      paper.mcqs.reduce((sum,question)=>sum+(question.marks??1),0) +
       paper.shortQuestions.reduce((sum, question) => sum + question.marks, 0) +
       paper.longQuestions.reduce((sum, question) => sum + question.marks, 0) +
       paper.letterQuestions.reduce((sum, question) => sum + question.marks, 0) +
@@ -277,7 +278,7 @@ export async function POST(req: NextRequest) {
             test_id: testId,
             section: 'MCQ',
             position: index,
-            marks: 1,
+            marks: q.marks??1,
             question_snapshot: q,
           })),
           ...paper.shortQuestions.map((q, index) => ({

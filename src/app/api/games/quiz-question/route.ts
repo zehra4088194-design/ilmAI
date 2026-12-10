@@ -1,8 +1,7 @@
-import { smartSyllabusEnabled, syllabusRequiredMessage } from '@/lib/syllabus/policy';
+import { readAll,syllabusDb } from '@/lib/syllabus/server';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { createServiceClient } from '@/lib/supabase/service';
-import { getCorrectOptionIndex, normalizeQuestionOptions } from '@/lib/diagnostic/questions';
 import { getPlatformSettings } from '@/lib/platform-settings/server';
 import { getPlanFromSettings } from '@/lib/platform-settings/shared';
 import type { SubscriptionTier } from '@/types';
@@ -24,7 +23,6 @@ function matchesScienceGroup(
 }
 
 export async function GET(req: NextRequest) {
-  if (smartSyllabusEnabled()) return NextResponse.json({error:syllabusRequiredMessage},{status:409});
   const supabase = await createClient();
   const {
     data: { user },
@@ -67,42 +65,17 @@ export async function GET(req: NextRequest) {
     .map((id) => id.trim())
     .filter(Boolean)
     .slice(0, 20);
-  // questions now live in the standalone question-bank project, which has its own
-  // subjects/chapters copies (same IDs) so this embedded join still works.
-  const questionBank = createServiceClient() as any;
-  let query = questionBank
-    .from('questions')
-    .select('id, text, options, correct_answer, subject_id, chapter_id, subjects(name), chapters(name)')
-    .in('subject_id', subjectIds)
-    .eq('type', 'MCQ')
-    .order('is_verified', { ascending: false })
-    .limit(200);
-  if (excludedIds.length) query = query.not('id', 'in', `(${excludedIds.join(',')})`);
-  const { data: rows, error } = await query;
-  if (error) return NextResponse.json({ error: 'Questions could not be loaded.' }, { status: 500 });
-
-  const questions = (rows || [])
-    .map((row: any) => ({
-      row,
-      options: normalizeQuestionOptions(row.options),
-      correctIndex: getCorrectOptionIndex(row.options, row.correct_answer),
-    }))
-    .filter((item: any) => item.options.length >= 2 && item.correctIndex !== null);
-  if (!questions.length) {
-    return NextResponse.json({ error: 'No ready MCQs were found for your class and selected subjects.' }, { status: 404 });
-  }
-
-  const selected = questions[Math.floor(Math.random() * questions.length)]!;
-  const subject = Array.isArray(selected.row.subjects) ? selected.row.subjects[0] : selected.row.subjects;
-  const chapter = Array.isArray(selected.row.chapters) ? selected.row.chapters[0] : selected.row.chapters;
-  return NextResponse.json({
-    question: {
-      id: selected.row.id,
-      text: selected.row.text,
-      options: selected.options,
-      correctIndex: selected.correctIndex,
-      subjectName: subject?.name || 'Subject',
-      chapterName: chapter?.name || 'Chapter',
-    },
-  });
+  try {
+    const books=await readAll<{id:string;subject_id:string}>(()=>syllabusDb().from('smart_syllabus_books').select('id,subject_id').in('subject_id',subjectIds).eq('board',profile.board).eq('grade_level',profile.grade_level).order('id'));
+    if(!books.length)return NextResponse.json({error:'No approved syllabus book exists for your class and board.'},{status:404});
+    const bookById=new Map(books.map(b=>[b.id,b]));
+    const excluded=new Set(excludedIds);
+    const rows=await readAll<{id:string;node_id:string;book_id:string;question_text:string;options:string[];correct_index:number|null}>(()=>syllabusDb().from('smart_syllabus_active_questions').select('id,node_id,book_id,question_text,options,correct_index').in('book_id',books.map(b=>b.id)).eq('question_type','mcq').order('id'));
+    const pool=rows.filter(q=>!excluded.has(q.id)&&Array.isArray(q.options)&&q.options.length>=2&&q.correct_index!==null&&q.correct_index>=0&&q.correct_index<q.options.length);
+    if(!pool.length)return NextResponse.json({error:'No more approved MCQs for your class.'},{status:404});
+    const q=pool[Math.floor(Math.random()*pool.length)]!;
+    const {data:node}=await syllabusDb().from('smart_syllabus_tree').select('title').eq('id',q.node_id).maybeSingle();
+    const subject=(subjects||[]).find((s:any)=>s.id===bookById.get(q.book_id)?.subject_id);
+    return NextResponse.json({question:{id:q.id,text:q.question_text,options:q.options,correctIndex:q.correct_index,subjectName:subject?.name||'Subject',chapterName:node?.title||'Approved topic'}});
+  } catch{return NextResponse.json({error:'Approved questions could not be loaded.'},{status:503});}
 }

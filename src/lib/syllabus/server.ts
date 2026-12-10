@@ -7,7 +7,7 @@ export async function readAll<T=any>(make:()=>any,cap=50000):Promise<T[]>{
  throw Error('Syllabus query exceeded safe limit');
 }
 export async function syllabusPool(bookId:string,nodeId?:string|null){
- const db=syllabusDb();if(nodeId){const {data,error}=await db.from('smart_syllabus_tree').select('effective_enabled').eq('book_id',bookId).eq('id',nodeId).maybeSingle();if(error||!data||!data.effective_enabled)throw Error('Selected topic is skipped or unavailable');}
+ const db=syllabusDb();const {data:book,error:bookError}=await db.from('smart_syllabus_books').select('id').eq('id',bookId).maybeSingle();if(bookError||!book)throw Error('Selected book is unavailable');if(nodeId){const {data,error}=await db.from('smart_syllabus_tree').select('effective_enabled').eq('book_id',bookId).eq('id',nodeId).maybeSingle();if(error||!data||!data.effective_enabled)throw Error('Selected topic is skipped or unavailable');}
  return readAll<SyllabusQuestion>(()=>{let q=db.from('smart_syllabus_active_questions').select('id,node_id,question_type,question_text,options,correct_index,model_answer,explanation,marks,difficulty').eq('book_id',bookId).order('id');if(nodeId)q=q.contains('ancestor_ids',[nodeId]);return q;});
 }
 export async function generateSyllabusTest(bookId:string,nodeId:string|null,counts:Counts){return selectSyllabusQuestions(await syllabusPool(bookId,nodeId),counts);}

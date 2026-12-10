@@ -109,6 +109,15 @@ export function TeacherTestStudio({
     [selectedSubject?.content_profile]
   );
   const [chapterId, setChapterId] = useState('');
+  const [syllabusBooks,setSyllabusBooks]=useState<Array<{id:string;title:string;subject_id:string;grade_level:string;board:string}>>([]);
+  const [syllabusNodes,setSyllabusNodes]=useState<Array<{id:string;title:string;number:string|null;depth:number;chapter_id:string|null;ancestor_ids:string[];effective_enabled:boolean}>>([]);
+  const [bookId,setBookId]=useState('');
+  const [syllabusNodeId,setSyllabusNodeId]=useState('');
+  const [syllabusError,setSyllabusError]=useState('');
+  useEffect(()=>{let active=true;fetch('/api/syllabus'+(bookId?'?bookId='+encodeURIComponent(bookId):''),{cache:'no-store'}).then(async res=>{const json=await res.json();if(!res.ok)throw Error(json.error||'Syllabus unavailable');if(active){setSyllabusBooks(json.books||[]);setSyllabusNodes(json.nodes||[]);setSyllabusError('');}}).catch(e=>{if(active)setSyllabusError(e.message);});return()=>{active=false;};},[bookId]);
+  const rootNode=syllabusNodes.find(n=>n.chapter_id===chapterId&&n.effective_enabled);
+  const selectedBook=syllabusBooks.find(b=>b.id===bookId);
+
   const [institutionName, setInstitutionName] = useState(initialInstitutionName || '');
   const [title, setTitle] = useState('Chapter Assessment');
   const [mcqCount, setMcqCount] = useState(5);
@@ -117,7 +126,7 @@ export function TeacherTestStudio({
   const [letterCount, setLetterCount] = useState(3);
   const [vocabCount, setVocabCount] = useState(5);
   const [grammarCount, setGrammarCount] = useState(3);
-  const [numericalCount, setNumericalCount] = useState(5);
+  const [numericalCount, setNumericalCount] = useState(0);
   const [timeAllowed, setTimeAllowed] = useState(45);
   const [theme, setTheme] = useState<PaperTheme>('classic');
   const [difficulty, setDifficulty] = useState<DifficultyChoice>('MIXED');
@@ -227,7 +236,7 @@ export function TeacherTestStudio({
 
   async function generate() {
     if(draftDirty&&!window.confirm('Discard unsaved edits and generate another paper?'))return;
-    if (!subjectId || !chapterId) {
+    if (!bookId || !subjectId || !chapterId || !rootNode) {
       toast.error('Select a class, subject, and chapter.');
       return;
     }
@@ -249,14 +258,17 @@ export function TeacherTestStudio({
           subjectId,
           chapterId,
           gradeLevel,
+          bookId,
+          board:selectedBook?.board,
+          syllabusNodeId:syllabusNodeId||undefined,
           institutionName,
           title,
           mcqCount,
           shortCount,
           longCount,
-          letterCount,
-          vocabCount,
-          grammarCount,
+          letterCount:0,
+          vocabCount:0,
+          grammarCount:0,
           numericalCount,
           timeAllowed,
           theme,
@@ -363,199 +375,39 @@ export function TeacherTestStudio({
           <Field label="Paper title">
             <Input value={title} onChange={(event) => setTitle(event.target.value)} />
           </Field>
-          <Field label="Subject">
-            <select
-              className="border-input bg-card h-10 w-full rounded-lg border px-3 text-sm"
-              value={subjectId}
-              onChange={(event) => {
-                setSubjectId(event.target.value);
-                setChapterId('');
-              }}
-            >
-              {filteredSubjects.map((subject) => (
-                <option key={subject.id} value={subject.id}>
-                  {subject.name}
-                </option>
-              ))}
+          <Field label="Approved syllabus book">
+            <select className="border-input bg-card h-10 w-full rounded-lg border px-3 text-sm" value={bookId} onChange={e=>{const b=syllabusBooks.find(x=>x.id===e.target.value);setBookId(e.target.value);setSubjectId(b?.subject_id||'');setGradeLevel(b?.grade_level||'');setChapterId('');setSyllabusNodeId('');setSyllabusNodes([]);}}>
+              <option value="">Select class, subject and book</option>
+              {syllabusBooks.map(b=><option key={b.id} value={b.id}>{b.title} · {b.grade_level} · {b.board}</option>)}
             </select>
           </Field>
-          <Field label="Class">
-            <select
-              className="border-input bg-card h-10 w-full rounded-lg border px-3 text-sm"
-              value={gradeLevel}
-              onChange={(event) => {
-                const nextGrade = event.target.value;
-                const nextSubject = subjects.find(
-                  (subject) => !subject.grade_levels?.length || subject.grade_levels.includes(nextGrade)
-                );
-                setGradeLevel(nextGrade);
-                setSubjectId(nextSubject?.id || '');
-                setChapterId('');
-              }}
-            >
-              {gradeLevels.map((grade) => (
-                <option key={grade} value={grade}>
-                  {formatGrade(grade)}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field label="Chapter">
-            <select
-              className="border-input bg-card h-10 w-full rounded-lg border px-3 text-sm"
-              value={chapterId}
-              onChange={(event) => setChapterId(event.target.value)}
-            >
+          <Field label="Approved chapter">
+            <select className="border-input bg-card h-10 w-full rounded-lg border px-3 text-sm" value={chapterId} disabled={!bookId} onChange={e=>{setChapterId(e.target.value);setSyllabusNodeId('');}}>
               <option value="">Select chapter</option>
-              {filteredChapters.map((chapter) => (
-                <option key={chapter.id} value={chapter.id}>
-                  {chapter.name}
-                </option>
-              ))}
+              {syllabusNodes.filter(n=>n.chapter_id).map(n=><option key={n.id} value={n.chapter_id!} disabled={!n.effective_enabled}>{n.number||''} {n.title}{n.effective_enabled?'':' — Skipped'}</option>)}
             </select>
           </Field>
+          <Field label="Topic / sub-topic / exercise / juz">
+            <select className="border-input bg-card h-10 w-full rounded-lg border px-3 text-sm" value={syllabusNodeId} disabled={!rootNode} onChange={e=>setSyllabusNodeId(e.target.value)}>
+              <option value="">Entire selected chapter</option>
+              {rootNode&&syllabusNodes.filter(n=>n.id!==rootNode.id&&n.ancestor_ids?.includes(rootNode.id)).map(n=><option key={n.id} value={n.id} disabled={!n.effective_enabled}>{'  '.repeat(Math.min(n.depth,8))}{n.number||''} {n.title}{n.effective_enabled?'':' — Skipped'}</option>)}
+            </select>
+          </Field>
+          {syllabusError&&<p role="alert" className="text-sm">{syllabusError}</p>}
           <div className="lg:col-span-2">
             <NumberField label="Minutes" value={timeAllowed} max={240} onChange={setTimeAllowed} />
           </div>
 
-          <div className="flex items-center justify-between lg:col-span-2">
-            <Label>Questions</Label>
-            <div className="bg-muted flex rounded-lg p-0.5 text-xs font-semibold">
-              {(['auto', 'custom'] as const).map((m) => (
-                <button
-                  key={m}
-                  type="button"
-                  onClick={() => setBuilderMode(m)}
-                  className={cn(
-                    'rounded-md px-3 py-1.5 transition-colors',
-                    builderMode === m ? 'bg-card shadow-sm' : 'text-muted-foreground'
-                  )}
-                >
-                  {m === 'auto' ? 'Auto' : 'Custom'}
-                </button>
-              ))}
+          <div className="space-y-2 lg:col-span-2">
+            <Label>Approved questions</Label>
+            <p className="text-xs text-muted-foreground">Only approved source questions from enabled topics are selected. Add or edit custom questions in the private editor after generation.</p>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <NumberField label="MCQs" value={mcqCount} max={100} onChange={setMcqCount}/>
+              <NumberField label="Short" value={shortCount} max={50} onChange={setShortCount}/>
+              <NumberField label="Long" value={longCount} max={20} onChange={setLongCount}/>
+              <NumberField label="Numericals" value={numericalCount} max={20} onChange={setNumericalCount}/>
             </div>
           </div>
-
-          {builderMode === 'auto' ? (
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:col-span-2">
-              <NumberField label="MCQs" value={mcqCount} max={100} onChange={setMcqCount} />
-              <NumberField label="Short" value={shortCount} max={50} onChange={setShortCount} />
-              <NumberField label="Long" value={longCount} max={20} onChange={setLongCount} />
-              {extraTypes.map((type) => {
-                const stateMap = {
-                  letter: [letterCount, setLetterCount, 20] as const,
-                  vocab: [vocabCount, setVocabCount, 30] as const,
-                  grammar: [grammarCount, setGrammarCount, 20] as const,
-                  numerical: [numericalCount, setNumericalCount, 20] as const,
-                };
-                const [value, setter, max] = stateMap[type.key];
-                return <NumberField key={type.key} label={type.label} value={value} max={max} onChange={setter} />;
-              })}
-            </div>
-          ) : (
-            <div className="space-y-3 lg:col-span-2">
-              <p className="text-muted-foreground text-xs">
-                Each section can stay Auto (the AI picks from the chapter bank) or switch to Manual to write your own
-                questions — pick as many as you want per section.
-              </p>
-              <SectionBuilder
-                label="MCQs"
-                mode={sectionMode.mcq}
-                onModeChange={(m) => setSectionMode((s) => ({ ...s, mcq: m }))}
-                autoValue={mcqCount}
-                autoMax={100}
-                onAutoChange={setMcqCount}
-              >
-                <ManualMcqEditor items={manualMcqs} onChange={setManualMcqs} />
-              </SectionBuilder>
-              <SectionBuilder
-                label="Short questions"
-                mode={sectionMode.short}
-                onModeChange={(m) => setSectionMode((s) => ({ ...s, short: m }))}
-                autoValue={shortCount}
-                autoMax={50}
-                onAutoChange={setShortCount}
-              >
-                <ManualQuestionEditor items={manualShorts} onChange={setManualShorts} defaultMarks={3} />
-              </SectionBuilder>
-              <SectionBuilder
-                label="Long questions"
-                mode={sectionMode.long}
-                onModeChange={(m) => setSectionMode((s) => ({ ...s, long: m }))}
-                autoValue={longCount}
-                autoMax={20}
-                onAutoChange={setLongCount}
-              >
-                <ManualQuestionEditor items={manualLongs} onChange={setManualLongs} defaultMarks={8} allowSubParts />
-              </SectionBuilder>
-              {extraTypes.map((type) => {
-                if (type.key === 'letter')
-                  return (
-                    <SectionBuilder
-                      key="letter"
-                      label={type.label}
-                      mode={sectionMode.letter}
-                      onModeChange={(m) => setSectionMode((s) => ({ ...s, letter: m }))}
-                      autoValue={letterCount}
-                      autoMax={20}
-                      onAutoChange={setLetterCount}
-                    >
-                      <ManualQuestionEditor items={manualLetters} onChange={setManualLetters} defaultMarks={3} allowSubParts />
-                    </SectionBuilder>
-                  );
-                if (type.key === 'vocab')
-                  return (
-                    <SectionBuilder
-                      key="vocab"
-                      label={type.label}
-                      mode={sectionMode.vocab}
-                      onModeChange={(m) => setSectionMode((s) => ({ ...s, vocab: m }))}
-                      autoValue={vocabCount}
-                      autoMax={30}
-                      onAutoChange={setVocabCount}
-                    >
-                      <ManualVocabEditor items={manualVocab} onChange={setManualVocab} />
-                    </SectionBuilder>
-                  );
-                if (type.key === 'grammar')
-                  return (
-                    <SectionBuilder
-                      key="grammar"
-                      label={type.label}
-                      mode={sectionMode.grammar}
-                      onModeChange={(m) => setSectionMode((s) => ({ ...s, grammar: m }))}
-                      autoValue={grammarCount}
-                      autoMax={20}
-                      onAutoChange={setGrammarCount}
-                    >
-                      <ManualQuestionEditor items={manualGrammar} onChange={setManualGrammar} defaultMarks={3} />
-                    </SectionBuilder>
-                  );
-                return (
-                  <SectionBuilder
-                    key="numerical"
-                    label={type.label}
-                    mode={sectionMode.numerical}
-                    onModeChange={(m) => setSectionMode((s) => ({ ...s, numerical: m }))}
-                    autoValue={numericalCount}
-                    autoMax={20}
-                    onAutoChange={setNumericalCount}
-                  >
-                    <ManualQuestionEditor items={manualNumericals} onChange={setManualNumericals} defaultMarks={5} allowSubParts />
-                  </SectionBuilder>
-                );
-              })}
-              <div className="rounded-lg border p-3">
-                <p className="mb-2 text-sm font-semibold">Additional questions</p>
-                <p className="text-muted-foreground mb-2 text-xs">
-                  Anything that doesn&apos;t fit the sections above — always written by you, since there&apos;s no
-                  chapter bank to auto-pick these from.
-                </p>
-                <ManualQuestionEditor items={manualExtras} onChange={setManualExtras} defaultMarks={5} allowSubParts />
-              </div>
-            </div>
-          )}
           <Field label="Difficulty">
             <select
               className="border-input bg-card h-10 w-full rounded-lg border px-3 text-sm"
@@ -671,7 +523,7 @@ export function TeacherTestStudio({
               variant="gradient"
               className="ml-auto"
               onClick={generate}
-              disabled={loading || (planTier === 'FREE' && !adAcknowledged)}
+              disabled={loading || !bookId || !rootNode || (planTier === 'FREE' && !adAcknowledged)}
             >
               {loading ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
