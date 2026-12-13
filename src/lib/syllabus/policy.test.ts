@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {selectSyllabusQuestions,type SyllabusQuestion} from './policy';
+import {selectSyllabusQuestions,type SyllabusQuestion,summarizeChapterAvailability,combineChapterCounts,validateChapterScope} from './policy';
 import {parseSyllabusImport} from './import';
 const q=(id:string,node_id:string,question_type:SyllabusQuestion['question_type']='mcq'):SyllabusQuestion=>({id,node_id,question_type,question_text:'Same wording',options:['A','B'],correct_index:0,model_answer:'',explanation:'',marks:1,difficulty:'MEDIUM'});
 describe('approved syllabus selection',()=>{
@@ -11,4 +11,16 @@ const book={title:'Example',subjectId:'4e205622-12f5-4f72-8e3d-ef72e1100990',gra
 describe('import format',()=>{
  it('keeps child paths and independent question keys',()=>{const question={key:'q1',type:'mcq',text:'Same wording',options:['A','B'],correctIndex:1};const x=parseSyllabusImport({book,nodes:[{key:'c1',title:'Chapter',children:[{key:'s1',title:'First',questions:[question],children:[{key:'t1',title:'Nested',questions:[question]}]}]}]});expect(x.nodes.map(n=>n.path)).toEqual(['c1','c1/s1','c1/s1/t1']);expect(x.questionCount).toBe(2);});
  it('rejects ambiguous sibling keys and invalid MCQ answers',()=>{expect(()=>parseSyllabusImport({book,nodes:[{key:'a',title:'A'},{key:'a',title:'B'}]})).toThrow();expect(()=>parseSyllabusImport({book,nodes:[{key:'a',title:'A',questions:[{key:'q',type:'mcq',text:'A',options:['A','B'],correctIndex:2}]}]})).toThrow();});
+});
+
+describe('chapter-only test selection',()=>{
+ it('counts active questions at their root and combines selected chapters without duplicates',()=>{
+  const counts=summarizeChapterAvailability([{id:'a',ancestor_ids:['c1','t1'],question_type:'mcq'},{id:'a',ancestor_ids:['c1','t1'],question_type:'mcq'},{id:'b',ancestor_ids:['c2','t2'],question_type:'short'},{id:'c',ancestor_ids:['c3'],question_type:'long'}]);
+  expect(combineChapterCounts(['c1','c2','c1'],counts)).toEqual({mcq:1,short:1,long:0,numerical:0});
+ });
+ it('rejects child nodes, disabled roots, foreign roots, and empty selections',()=>{
+  const rows=[{id:'c1',parent_id:null,effective_enabled:true},{id:'t1',parent_id:'c1',effective_enabled:true},{id:'c2',parent_id:null,effective_enabled:false}];
+  expect(validateChapterScope(['c1','c1'],rows)).toEqual(['c1']);
+  for(const ids of [[],['c2'],['t1'],['foreign'],['c1','c2']])expect(()=>validateChapterScope(ids,rows)).toThrow();
+ });
 });

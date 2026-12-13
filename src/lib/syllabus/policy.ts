@@ -12,3 +12,29 @@ export function selectSyllabusQuestions(pool:SyllabusQuestion[],counts:Counts,ra
  }
  return {selected,shortages};
 }
+
+export type ChapterCounts = Record<(typeof questionTypes)[number],number>;
+export const emptyChapterCounts=():ChapterCounts=>({mcq:0,short:0,long:0,numerical:0});
+export type ChapterScopeRow={id:string;parent_id:string|null;effective_enabled:boolean};
+export function validateChapterScope(ids:string[],rows:ChapterScopeRow[]):string[]{
+ const unique=[...new Set(ids)];
+ if(!unique.length||unique.length>100)throw Error('Select at least one chapter (maximum 100)');
+ const allowed=new Set(rows.filter(r=>r.parent_id===null&&r.effective_enabled).map(r=>r.id));
+ if(unique.some(id=>!allowed.has(id)))throw Error('A selected chapter is excluded or does not belong to this subject');
+ return unique;
+}
+export function summarizeChapterAvailability(rows:{id:string;ancestor_ids:string[];question_type:string}[]):Record<string,ChapterCounts>{
+ const counts:Record<string,ChapterCounts>={};
+ const seen=new Set<string>();
+ for(const row of rows){
+  const root=row.ancestor_ids?.[0],type=row.question_type as keyof ChapterCounts;
+  if(!root||!questionTypes.includes(type)||seen.has(row.id))continue;
+  seen.add(row.id);const count=counts[root]??(counts[root]=emptyChapterCounts());count[type]++;
+ }
+ return counts;
+}
+export function combineChapterCounts(ids:string[],availability:Record<string,ChapterCounts>):ChapterCounts{
+ const total=emptyChapterCounts();
+ for(const id of new Set(ids))for(const t of questionTypes)total[t]+=availability[id]?.[t]??0;
+ return total;
+}
