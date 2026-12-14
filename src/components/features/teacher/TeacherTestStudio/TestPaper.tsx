@@ -95,12 +95,10 @@ function McqBlock({ question, index }: { question: Mcq; index: number }) {
 }
 
 function SubjectiveBlock({ question, index }: { question: Question; index: number }) {
-  return (
-    <p className="mb-2.5 break-inside-avoid text-xs leading-5 font-semibold whitespace-pre-wrap">
-      {index + 1}. <InlineMath text={question.q} />{' '}
-      <span className="float-right font-normal">[{question.marks}]</span>
-    </p>
-  );
+  return <div className="mb-2.5 break-inside-avoid text-xs leading-5 whitespace-pre-wrap">
+    <p className="font-semibold">{index + 1}. <InlineMath text={question.q} /> <span className="float-right font-normal">[{question.marks}]</span></p>
+    {question.parts?.map((part,i)=><p key={i} className="ml-4 mt-1">({String.fromCharCode(97+i)}) <InlineMath text={part.q} /> <span className="float-right">[{part.marks}]</span></p>)}
+  </div>;
 }
 
 function AnswerKey({ paper }: { paper: Paper }) {
@@ -124,6 +122,7 @@ function AnswerKey({ paper }: { paper: Paper }) {
               text={
                 question.modelAnswer ||
                 question.keyPoints.join(' ') ||
+                (question.parts?.length ? question.parts.map((part,i)=>'('+String.fromCharCode(97+i)+') '+part.answer).join('\n') : '') ||
                 'Model answer not available — mark from the chapter source.'
               }
             />

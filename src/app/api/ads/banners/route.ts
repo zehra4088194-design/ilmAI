@@ -25,7 +25,7 @@ export async function GET(req: NextRequest) {
 
   let audience: string | null = null;
   if (user) {
-    const { data: profile } = await supabase
+    const { data: profile, error: profileError } = await supabase
       .from('profiles')
       .select('role, subscription_tier')
       .eq('id', user.id)
@@ -33,7 +33,7 @@ export async function GET(req: NextRequest) {
     // Same rule AdSense enforced: PRO/ELITE never see promotional banners — no layout shift, no
     // wasted space for a paying user. A guest (no profile at all) is treated as FREE, same as
     // every other FREE-gated feature in the app.
-    if (profile?.subscription_tier === 'PRO' || profile?.subscription_tier === 'ELITE') {
+    if (profileError || !profile || profile.subscription_tier !== 'FREE' || profile.role === 'admin') {
       return NextResponse.json({ banners: [] });
     }
     audience = profile?.role || null;

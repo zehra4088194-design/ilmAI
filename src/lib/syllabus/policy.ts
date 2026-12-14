@@ -1,4 +1,5 @@
-export const smartSyllabusEnabled = () => process.env.SMART_SYLLABUS_ENABLED === 'true';
+/** Mandatory approved source. The legacy environment flag cannot reopen archived question banks. */
+export const smartSyllabusEnabled = (): boolean => true;
 export const syllabusRequiredMessage = 'This legacy question source is unavailable in Smart Syllabus mode. Select an approved book, chapter or sub-topic from Smart Syllabus.';
 export type SyllabusQuestion = {id:string;node_id:string;question_type:'mcq'|'short'|'long'|'numerical';question_text:string;options:string[];correct_index:number|null;model_answer:string;explanation:string;marks:number;difficulty:string};
 export const questionTypes = ['mcq','short','long','numerical'] as const;
@@ -47,4 +48,14 @@ export function capChapterCounts(requested:ChapterCounts,available:ChapterCounts
 }
 export class SyllabusShortageError extends Error{
  constructor(public shortages:Partial<Counts>){super('Not enough approved questions for the selected chapters. Reduce the requested counts or choose more chapters.');this.name='SyllabusShortageError';}
+}
+
+/** Count all active ancestor scopes without double-counting repeated question IDs. */
+export function summarizeNodeAvailability(rows:{id:string;ancestor_ids:string[];question_type:string}[]):Record<string,ChapterCounts>{
+ const counts:Record<string,ChapterCounts>={};const seen=new Set<string>();
+ for(const row of rows){const type=row.question_type as keyof ChapterCounts;if(seen.has(row.id)||!questionTypes.includes(type))continue;seen.add(row.id);for(const id of new Set(row.ancestor_ids??[])){const c=counts[id]??(counts[id]=emptyChapterCounts());c[type]++;}}
+ return counts;
+}
+export function topicBelongsToSelection(node:{id:string;effective_enabled:boolean;ancestor_ids:string[]}|null|undefined,chapterIds:string[]):boolean{
+ return chapterIds.length===1&&!!node&&node.effective_enabled&&node.ancestor_ids.includes(chapterIds[0]!);
 }

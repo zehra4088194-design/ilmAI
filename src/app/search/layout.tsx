@@ -1,3 +1,4 @@
+import { ManagedPageAds } from '@/components/features/ads/ManagedPageAds';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
@@ -7,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function SearchLayout({ children }: { children: React.ReactNode }) {
-  return children;
+  return <ManagedPageAds>{children}</ManagedPageAds>;
 }

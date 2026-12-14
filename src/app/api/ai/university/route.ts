@@ -159,6 +159,7 @@ async function post(req: NextRequest) {
 
     const body = await req.json();
     const tool = cleanString(body.tool, 'essay');
+    if(tool==='viva')return NextResponse.json({status:'error',error:'No approved university syllabus bank is available yet.'},{status:409});
     if (!TOOL_LABELS[tool])
       return NextResponse.json({ status: 'error', error: 'Invalid university tool' }, { status: 400 });
 
@@ -209,6 +210,8 @@ async function post(req: NextRequest) {
       );
     }
 
+    // Other university writing tools remain available, but may not emit unsourced viva question sets.
+    delete data.vivaQuestions;
     await consumeUniversityFeatureCredits(user.id, tier, `university_${tool}`);
     let saved = true;
     const title = cleanString(body.topic, TOOL_LABELS[tool]).split('\nInstruction:')[0].slice(0, 180);

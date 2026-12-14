@@ -1,3 +1,4 @@
+import { completedAdTicket } from '@/lib/teacher/ad-gate';
 import { smartSyllabusEnabled, SyllabusShortageError } from '@/lib/syllabus/policy';
 import { NextRequest, NextResponse } from 'next/server';
 import {z} from 'zod';
@@ -85,10 +86,10 @@ export async function POST(req: NextRequest) {
     ) as PlanTier;
 
     const body = await req.json();
-    if(smartSyllabusEnabled() && Object.entries(body).some(([key,val])=>key.startsWith('manual')&&Array.isArray(val)&&val.length>0))return NextResponse.json({error:'Manual questions are disabled in Smart Syllabus mode. Use the approved question bank.'},{status:409});
+    if(Object.entries(body).some(([key,val])=>key.startsWith('manual')&&Array.isArray(val)))return NextResponse.json({error:'Manual questions are disabled in Smart Syllabus mode. Use the approved question bank.'},{status:409});
     const smart=smartSyllabusEnabled();
     const scopeRequested=body.syllabusBookId!==undefined||body.syllabusChapterIds!==undefined;
-    const scope=scopeRequested?z.object({syllabusBookId:z.string().uuid(),syllabusChapterIds:z.array(z.string().uuid()).min(1).max(100)}).safeParse(body):null;
+    const scope=scopeRequested?z.object({syllabusBookId:z.string().uuid(),syllabusChapterIds:z.array(z.string().uuid()).min(1).max(100),syllabusNodeId:z.string().uuid().optional()}).safeParse(body):null;
     if(scopeRequested&&(!smart||!scope?.success))return NextResponse.json({error:'Invalid syllabus chapter selection'},{status:400});
     if(!body.gradeLevel||!body.subjectId||(!scope?.success&&!body.chapterId))return NextResponse.json({error:'Select a class, subject, and chapter.'},{status:400});
 
@@ -99,13 +100,14 @@ export async function POST(req: NextRequest) {
       hidePlatformBranding: body.hidePlatformBranding,
     });
 
-    // FREE teachers must trigger the ad flow client-side first; the client
-    // sends adAcknowledged once the house ad banner has been shown/interacted with.
-    if (branding.requiresAdGate && body.adAcknowledged !== true) {
-      return NextResponse.json(
-        { error: 'AD_REQUIRED', message: 'Watch the ad to generate a free test paper.' },
-        { status: 402 }
-      );
+    // A client boolean never unlocks a free paper. Verify the signed, timed house-promotion ticket.
+    const ticket = branding.requiresAdGate ? completedAdTicket(body.adTicket,user.id) : null;
+    if (branding.requiresAdGate && !ticket) return NextResponse.json({error:'AD_REQUIRED',message:'Complete two store promotions.'},{status:402});
+    if(ticket){
+      const db=createServiceClient();
+      const {data:used,error}=await (db.from('teacher_generated_tests') as any).select('id').eq('id',ticket.id).maybeSingle();
+      if(error)return NextResponse.json({error:'Could not verify promotion ticket.'},{status:503});
+      if(used)return NextResponse.json({error:'AD_REQUIRED',message:'Complete a fresh promotion sequence.'},{status:402});
     }
 
     // "Custom" mode (per-type Auto/Manual in TeacherTestStudio) — a manualX array present means
@@ -245,6 +247,7 @@ export async function POST(req: NextRequest) {
       const db = createServiceClient();
       const { data: inserted, error: insertError } = await (db.from('teacher_generated_tests') as any)
         .insert({
+          ...(ticket?{id:ticket.id}:{}),
           created_by: user.id,
           subject_id: body.subjectId,
           chapter_id: paper.syllabusBookId ? paper.legacyChapterIds?.[0]??null : body.chapterId,

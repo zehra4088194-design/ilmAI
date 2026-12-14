@@ -1,8 +1,3 @@
-import { Metadata } from 'next';
-import { DiagnosticClient } from '@/components/features/diagnostic/DiagnosticClient';
-
-export const metadata: Metadata = { title: 'Starting Diagnostic' };
-
-export default function DiagnosticPage() {
-  return <DiagnosticClient />;
-}
+import { SyllabusStudyHub } from '@/components/features/syllabus/SyllabusStudyHub';
+export const metadata={title:"Syllabus Self-assessment"};
+export default function Page(){return <SyllabusStudyHub mode="diagnostic"/>;}

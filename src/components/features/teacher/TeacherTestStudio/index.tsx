@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { FileDown, History, Loader2, Plus, RefreshCw, Sparkles, Trash2 } from 'lucide-react';
+import { History, Loader2, Plus, RefreshCw, Sparkles, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -13,7 +13,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils/cn';
 import { combineChapterCounts, emptyChapterCounts, capChapterCounts, type ChapterCounts } from '@/lib/syllabus/policy';
 import { AdGateComplete, AdGateSequence } from './AdGateSequence';
-import { TestPaper } from './TestPaper';
+import { PaperEditor } from './PaperEditor';
 import {
   formatGrade,
   EXTRA_TYPES_BY_PROFILE,
@@ -51,7 +51,7 @@ const EMPTY_SECTION_MODE: Record<SectionKey, SectionMode> = {
 };
 
 type SmartBook={id:string;subject_id:string;grade_level:string;board:string;title:string};
-type SmartRoot={id:string;parent_id:string|null;title:string;number:string|null;effective_enabled:boolean};
+type SmartRoot={id:string;parent_id:string|null;title:string;number:string|null;effective_enabled:boolean;depth:number;ancestor_ids:string[]};
 type SmartCatalog={bookId:string;nodes:SmartRoot[];availability:Record<string,ChapterCounts>};
 const TEACHER_CAPS:ChapterCounts={mcq:100,short:50,long:20,numerical:20};
 const availableTotal=(counts:ChapterCounts)=>Object.values(counts).reduce((a,b)=>a+b,0);
@@ -99,20 +99,23 @@ export function TeacherTestStudio({
   const [catalogError,setCatalogError]=useState('');
   const [catalogBusy,setCatalogBusy]=useState(false);
   const [chapterIds,setChapterIds]=useState<string[]>([]);
+  const [topicId,setTopicId]=useState('');
   useEffect(()=>{
     if(!smart||!bookId){setSmartCatalog(null);setCatalogBusy(false);setCatalogError('');return;}
     let live=true;setCatalogBusy(true);setCatalogError('');
-    fetch('/api/syllabus?chaptersOnly=1&bookId='+encodeURIComponent(bookId),{cache:'no-store'}).then(async response=>{
+    fetch('/api/syllabus?bookId='+encodeURIComponent(bookId),{cache:'no-store'}).then(async response=>{
       const json=await response.json();if(!response.ok)throw Error(json.error||'Unable to load approved chapters');
-      if(live)setSmartCatalog({bookId,nodes:(json.nodes??[]).filter((n:SmartRoot)=>n.parent_id===null),availability:json.availability??{}});
+      if(live)setSmartCatalog({bookId,nodes:(json.nodes??[]),availability:json.availability??{}});
     }).catch(e=>{if(live){setSmartCatalog(null);setCatalogError(e instanceof Error?e.message:'Unable to load approved chapters');}}).finally(()=>{if(live)setCatalogBusy(false);});
     return()=>{live=false;};
   },[smart,bookId]);
   const catalog=smartCatalog?.bookId===bookId?smartCatalog:null;
-  const roots=catalog?.nodes??[];
+  const roots=(catalog?.nodes??[]).filter(n=>n.parent_id===null);
   const usable=roots.filter(n=>n.effective_enabled&&availableTotal(catalog?.availability[n.id]??emptyChapterCounts())>0);
   const selectedIds=chapterIds.filter(id=>usable.some(n=>n.id===id));
-  const available=combineChapterCounts(selectedIds,catalog?.availability??{});
+  const topics=selectedIds.length===1?(catalog?.nodes??[]).filter(n=>n.id!==selectedIds[0]&&n.ancestor_ids?.includes(selectedIds[0]!)):[];
+  const activeTopic=topics.find(n=>n.id===topicId&&n.effective_enabled&&availableTotal(catalog?.availability[n.id]??emptyChapterCounts())>0);
+  const available=activeTopic?(catalog?.availability[activeTopic.id]??emptyChapterCounts()):combineChapterCounts(selectedIds,catalog?.availability??{});
   const filteredChapters = useMemo(
     () =>
       chapters.filter(
@@ -161,7 +164,8 @@ export function TeacherTestStudio({
 
   // FREE plan: a lightweight ad-gate. The banner is shown; the teacher must
   // acknowledge it before each generation. PRO/ELITE never see this.
-  const [adAcknowledged, setAdAcknowledged] = useState(false);
+  const [adTicket,setAdTicket]=useState<string|null>(null);
+  const adAcknowledged=Boolean(adTicket);
 
   // PRO/ELITE custom branding — auto-applied whenever there's a saved institution name/logo to
   // use (school-admin's org, or a plain teacher's own profile), so a PRO/ELITE user never has to
@@ -181,6 +185,9 @@ export function TeacherTestStudio({
 
   const [loading, setLoading] = useState(false);
   const [paper, setPaper] = useState<Paper | null>(null);
+  const [draftVersion,setDraftVersion]=useState(0);
+  const [draftDirty,setDraftDirty]=useState(false);
+  async function refreshPaperHistory(){try{const r=await fetch('/api/teacher/tests/history?limit=10',{cache:'no-store'});const j=await r.json();if(r.ok)setHistory(j.data||[]);}catch{/* preserve current paper */}}
 
   // Previous tests
   const [history, setHistory] = useState<TestHistoryRow[]>([]);
@@ -206,12 +213,13 @@ export function TeacherTestStudio({
   }, []);
 
   async function loadPreviousTest(id: string) {
+    if(draftDirty&&!window.confirm('Discard unsaved edits and open another paper?'))return;
     setLoadingTestId(id);
     try {
       const response = await fetch(`/api/teacher/tests/${id}`);
       const json = await response.json();
       if (!response.ok) throw new Error(json.error || 'Could not load this test paper.');
-      setPaper(json.data);
+      setPaper(json.data);setDraftVersion(v=>v+1);setDraftDirty(false);
       toast.success('Loaded a previous paper.');
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Could not load this test paper.');
@@ -223,8 +231,8 @@ export function TeacherTestStudio({
   const isManualSection = (key: SectionKey) => !smart && builderMode === 'custom' && sectionMode[key] === 'manual';
   const smartCounts=capChapterCounts({mcq:mcqCount,short:shortCount,long:longCount,numerical:numericalCount},available,TEACHER_CAPS);
   const ready=smart?!!bookId&&!!catalog&&!catalogBusy&&!catalogError&&selectedIds.length>0&&availableTotal(smartCounts)>0:!!subjectId&&!!chapterId;
-  function resetSelection(){setChapterId('');setChapterIds([]);setEditionId('');setSmartCatalog(null);setPaper(null);}
-  function changeChapters(ids:string[]){setChapterIds(ids);setPaper(null);}
+  function resetSelection(){setTopicId('');setChapterId('');setChapterIds([]);setEditionId('');setSmartCatalog(null);/* preserve current draft while changing next-paper selection */}
+  function changeChapters(ids:string[]){setTopicId('');setChapterIds(ids);/* preserve current draft while changing next-paper selection */}
 
   const manualListLength: Record<SectionKey, number> = {
     mcq: manualMcqs.length,
@@ -246,12 +254,13 @@ export function TeacherTestStudio({
   };
 
   async function generate() {
+    if(draftDirty&&!window.confirm('Discard unsaved edits and generate another paper?'))return;
     if (!subjectId || !gradeLevel || !ready) {
       toast.error('Select a class, subject, and chapter.');
       return;
     }
     if (planTier === 'FREE' && !adAcknowledged) {
-      toast.error('Please watch all 5 ads below, then tap "Generate test".');
+      toast.error('Please watch both store promotions below, then tap "Generate test".');
       return;
     }
     const emptyManualSection = SECTION_KEYS.find((key) => isManualSection(key) && manualListLength[key] === 0);
@@ -269,6 +278,7 @@ export function TeacherTestStudio({
           chapterId: smart?undefined:chapterId,
           syllabusBookId: smart?bookId:undefined,
           syllabusChapterIds: smart?selectedIds:undefined,
+          syllabusNodeId:smart?activeTopic?.id:undefined,
           gradeLevel,
           institutionName,
           title,
@@ -283,7 +293,7 @@ export function TeacherTestStudio({
           theme,
           difficulty,
           includeAnswerKey,
-          adAcknowledged: planTier === 'FREE' ? adAcknowledged : undefined,
+          adTicket: planTier === 'FREE' ? adTicket : undefined,
           customHeader: canUseCustomBranding && useCustomBranding ? customHeader : undefined,
           customWatermarkText: canUseCustomBranding && useCustomBranding ? customWatermarkText : undefined,
           customWatermarkImageUrl: canUseCustomBranding && useCustomBranding ? customWatermarkImageUrl : undefined,
@@ -306,12 +316,12 @@ export function TeacherTestStudio({
       });
       const json = await response.json();
       if (response.status === 402) {
-        toast.error('Please watch all 5 ads below to generate your free test paper.');
-        setAdAcknowledged(false);
+        toast.error('Please watch both store promotions below to generate your free test paper.');
+        setAdTicket(null);
         return;
       }
       if (!response.ok) throw new Error(json.error || 'The test could not be generated.');
-      setPaper(json.data);
+      setPaper(json.data);setDraftVersion(v=>v+1);setDraftDirty(false);
       if (json.data.testId) {
         setHistory((prev) => [
           {
@@ -356,7 +366,7 @@ export function TeacherTestStudio({
     } finally {
       setLoading(false);
       // Require a fresh ad view for the next generation on FREE.
-      if (planTier === 'FREE') setAdAcknowledged(false);
+      if (planTier === 'FREE') setAdTicket(null);
     }
   }
 
@@ -396,7 +406,7 @@ export function TeacherTestStudio({
             </select>
           </Field>
           {smart?<>
-            {editions.length>1&&<Field label="Book / board"><select className="border-input bg-card h-10 w-full rounded-lg border px-3 text-sm" value={editionId} disabled={loading} onChange={e=>{setEditionId(e.target.value);setChapterIds([]);setSmartCatalog(null);setPaper(null);}}><option value="">Select edition</option>{editions.map(b=><option key={b.id} value={b.id}>{b.title} · {b.board}</option>)}</select></Field>}
+            {editions.length>1&&<Field label="Book / board"><select className="border-input bg-card h-10 w-full rounded-lg border px-3 text-sm" value={editionId} disabled={loading} onChange={e=>{setEditionId(e.target.value);setTopicId('');setChapterIds([]);setSmartCatalog(null);/* preserve current draft while changing next-paper selection */}}><option value="">Select edition</option>{editions.map(b=><option key={b.id} value={b.id}>{b.title} · {b.board}</option>)}</select></Field>}
             <div className="space-y-2 lg:col-span-2">
               <div className="flex items-center justify-between gap-2"><Label>Chapters</Label>{usable.length>0&&<div className="flex gap-2"><Button type="button" size="sm" variant="outline" disabled={loading||catalogBusy} onClick={()=>changeChapters(usable.map(n=>n.id))}>Select all</Button><Button type="button" size="sm" variant="outline" disabled={loading} onClick={()=>changeChapters([])}>Clear</Button></div>}</div>
               {!bookId?<p className="text-muted-foreground text-sm">Choose your class and subject first.</p>:catalogBusy||!catalog&&!catalogError?<p className="text-muted-foreground text-sm">Loading approved question counts…</p>:catalogError?<p role="alert" className="text-sm text-destructive">{catalogError}</p>:<div className="max-h-72 overflow-auto rounded-lg border divide-y">{roots.length?roots.map(n=>{
@@ -404,6 +414,7 @@ export function TeacherTestStudio({
                 return <label key={n.id} className={cn('flex items-start gap-3 p-3 text-sm',!enabled&&'opacity-60')}><input type="checkbox" className="mt-1" checked={selectedIds.includes(n.id)} disabled={!enabled||loading} onChange={e=>changeChapters(e.target.checked?[...new Set([...selectedIds,n.id])]:selectedIds.filter(id=>id!==n.id))}/><span><span className="block font-medium" dir="auto">{n.title}</span><span className="text-xs text-muted-foreground">{!n.effective_enabled?'Excluded or unavailable':!availableTotal(c)?'No approved questions yet':c.mcq+' MCQ · '+c.short+' short · '+c.long+' long · '+c.numerical+' numerical'}</span></span></label>;
               }):<p className="p-3 text-sm text-muted-foreground">No syllabus chapters found.</p>}</div>}
               {catalog&&!usable.length&&<p role="status" className="text-sm text-muted-foreground">This book has no approved questions yet. Excluded and unreviewed questions are not used.</p>}
+              {selectedIds.length===1&&<Field label="Topic / sub-topic / exercise / juz (optional)"><select className="border-input bg-card h-10 w-full rounded-lg border px-3 text-sm" value={activeTopic?.id??''} disabled={loading} onChange={e=>setTopicId(e.target.value)}><option value="">Entire selected chapter</option>{topics.map(n=><option key={n.id} value={n.id} disabled={!n.effective_enabled||!availableTotal(catalog?.availability[n.id]??emptyChapterCounts())}>{'  '.repeat(Math.min(n.depth,8))}{n.number||''} {n.title}{!n.effective_enabled?' — Skipped':!availableTotal(catalog?.availability[n.id]??emptyChapterCounts())?' — No approved questions':''}</option>)}</select></Field>}
               {!!selectedIds.length&&<p className="text-xs text-muted-foreground">{selectedIds.length} chapter(s) selected. Only included topics contribute questions.</p>}
             </div>
           </>:<Field label="Chapter"><select className="border-input bg-card h-10 w-full rounded-lg border px-3 text-sm" value={chapterId} onChange={e=>setChapterId(e.target.value)}><option value="">Select chapter</option>{filteredChapters.map(chapter=><option key={chapter.id} value={chapter.id}>{chapter.name}</option>)}</select></Field>}
@@ -660,7 +671,7 @@ export function TeacherTestStudio({
               {adAcknowledged ? (
                 <AdGateComplete />
               ) : (
-                <AdGateSequence slot="teacher_test_gate" onComplete={() => setAdAcknowledged(true)} />
+                <AdGateSequence slot="teacher_test_gate" onComplete={setAdTicket} />
               )}
             </div>
           )}
@@ -679,24 +690,13 @@ export function TeacherTestStudio({
               ) : (
                 <Sparkles className="h-4 w-4" />
               )}
-              {paper ? 'Generate another random paper' : 'Generate test'}
+              {paper ? 'Generate another draft' : 'Generate editable paper'}
             </Button>
           </div>
         </CardContent>
       </Card>
 
-      {paper && (
-        <>
-          <div className="flex items-center justify-between gap-3 print:hidden">
-            <p className="text-muted-foreground text-sm">Built from approved chapter materials.</p>
-            <Button onClick={() => window.print()}>
-              <FileDown className="h-4 w-4" />
-              Print / Save PDF
-            </Button>
-          </div>
-          <TestPaper paper={paper} />
-        </>
-      )}
+      {paper && <PaperEditor key={draftVersion} original={paper} onSaved={()=>void refreshPaperHistory()} onDirty={setDraftDirty}/>}
 
       {!historyLoading && history.length > 0 && (
         <Card className="print:hidden">

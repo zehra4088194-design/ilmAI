@@ -26,6 +26,8 @@ export async function GET(req: NextRequest) {
         .eq('user_id', user.id)
         .maybeSingle();
       if (error) throw error;
+      if(data?.tool==='viva')return NextResponse.json({status:'error',error:'Legacy viva questions are archived until an approved university bank is available.'},{status:409});
+      if(data?.result_json&&typeof data.result_json==='object')delete data.result_json.vivaQuestions;
       if (!data) return NextResponse.json({ status: 'error', error: 'Saved work not found.' }, { status: 404 });
       return NextResponse.json({
         status: 'success',

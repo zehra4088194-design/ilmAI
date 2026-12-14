@@ -1,3 +1,4 @@
+import { approvedPaper } from '@/lib/syllabus/server';
 import { notFound, redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { createServiceClient } from '@/lib/supabase/service';
@@ -20,6 +21,7 @@ export default async function SharedTeacherTestPage({ params }: { params: Promis
   if (!share || share.student_id !== user.id) notFound();
   const test = Array.isArray(share.teacher_generated_tests) ? share.teacher_generated_tests[0] : share.teacher_generated_tests;
   const snapshot = test?.paper_snapshot || {};
+  if(!await approvedPaper(snapshot))return <main className="mx-auto max-w-3xl p-6"><h1 className="text-xl font-bold">Assigned test unavailable</h1><p className="mt-2">The approved syllabus changed or this is a legacy paper. Ask your teacher to assign a new approved test.</p></main>;
   const questions = [
     ...(snapshot.mcqs || []), ...(snapshot.shortQuestions || []), ...(snapshot.longQuestions || []),
     ...(snapshot.letterQuestions || []), ...(snapshot.vocabQuestions || []), ...(snapshot.grammarQuestions || []),
@@ -30,7 +32,7 @@ export default async function SharedTeacherTestPage({ params }: { params: Promis
       <SharedTeacherTestClient
         shareId={share.id}
         title={test?.title || 'Teacher Test'}
-        questions={questions}
+        questions={questions.map((q:any)=>({q:q.q,marks:q.marks, ...(Array.isArray(q.opts)?{opts:q.opts}:{})}))}
         dueAt={share.due_at || null}
         alreadyCompleted={share.status === 'completed'}
       />

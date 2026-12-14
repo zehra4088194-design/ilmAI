@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { readCookieConsent, type CookieConsentPreferences } from '@/lib/utils/cookieConsent';
@@ -13,6 +13,8 @@ interface HouseAdBannerProps {
   /** e.g. a subject name like "Chemistry" on a subject-scoped page — prefers matching banners,
    * never restricts to only them (see selectActiveBanners' fallback in lib/ads/queries.ts). */
   categoryContext?: string | null;
+  fixedIndex?: number;
+  managed?: boolean;
 }
 
 const ROTATE_MS = 3000;
@@ -25,7 +27,13 @@ const ROTATE_MS = 3000;
  * /api/ads/click/[id] so a click_id exists before the ilmai.store redirect, and fires a
  * fire-and-forget impression bump the first time it's shown.
  */
-export function HouseAdBanner({ slot, className = '', categoryContext }: HouseAdBannerProps) {
+export const ManagedAdContext = createContext(false);
+export function HouseAdBanner(props:HouseAdBannerProps) {
+ const managed=useContext(ManagedAdContext);
+ if(managed&&!props.managed)return null;
+ return <HouseAdBannerContent {...props}/>;
+}
+function HouseAdBannerContent({ slot, className = '', categoryContext, fixedIndex }: HouseAdBannerProps) {
   const [banners, setBanners] = useState<Banner[] | undefined>(undefined);
   const [index, setIndex] = useState(0);
   const [direction, setDirection] = useState(1);
@@ -58,7 +66,8 @@ export function HouseAdBanner({ slot, className = '', categoryContext }: HouseAd
       .then((response) => (response.ok ? response.json() : { banners: [] }))
       .then((json) => {
         if (cancelled) return;
-        setBanners(Array.isArray(json.banners) ? json.banners : []);
+        const list:Banner[]=Array.isArray(json.banners)?json.banners:[];
+        setBanners(fixedIndex===undefined?list:list.filter((_,i)=>i===fixedIndex));
         setLoadedIds(new Set());
         setIndex(0);
       })
@@ -68,7 +77,7 @@ export function HouseAdBanner({ slot, className = '', categoryContext }: HouseAd
     return () => {
       cancelled = true;
     };
-  }, [slot, categoryContext, preferences?.marketing]);
+  }, [slot, categoryContext, preferences?.marketing, fixedIndex]);
 
   // Preload every banner off-DOM as soon as the list arrives — not just the current one — so
   // rotating to the next banner every 3s never re-triggers the same load flash; by the time its
@@ -135,7 +144,7 @@ export function HouseAdBanner({ slot, className = '', categoryContext }: HouseAd
     // centered, aspect-locked box looks intentional (like a product card) no matter what shape
     // the uploaded image actually is — kept deliberately modest (not full-width, not the biggest
     // thing on the page) since this shares the page with real content, not an ad-first layout.
-    <div className={`mx-auto w-full max-w-[160px] overflow-hidden ${className}`}>
+    <div className={`mx-auto w-full max-w-[200px] overflow-hidden ${className}`}>
       <p className="text-[10px] text-muted-foreground text-center mb-1 select-none">Promoted</p>
       <div className="bg-muted/30 relative aspect-square w-full overflow-hidden rounded-lg">
         <AnimatePresence initial={false} custom={direction} mode="popLayout">

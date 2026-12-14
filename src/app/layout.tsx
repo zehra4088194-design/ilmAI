@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from 'next';
-import Script from 'next/script';
 import { Inter, Geist_Mono, Caveat, Kalam } from 'next/font/google';
-import { cookies, headers } from 'next/headers';
+import { cookies } from 'next/headers';
 import '@/styles/globals.css';
 import 'katex/dist/katex.min.css';
 import { Providers } from '@/providers';
@@ -67,8 +66,6 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const requestHeaders = await headers();
-  const nonce = requestHeaders.get('x-nonce') || undefined;
   const cookieStore = await cookies();
   const initialTheme = parseAppTheme(cookieStore.get(THEME_COOKIE_NAME)?.value);
   const savedLocale = cookieStore.get(LOCALE_COOKIE_NAME)?.value;
@@ -87,24 +84,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     }
   }
 
-  // Opt-in only; never load advertising on auth, checkout or administrative pages.
-  // Legacy PWA registration is retired; keep advertising disabled during migration.
-  let showMonetag = false;
-  const adPath = requestHeaders.get('x-invoke-path');
-  const monetagZone = process.env.MONETAG_ZONE_ID || '322489';
-  if (process.env.MONETAG_ENABLED === 'true' && process.env.MONETAG_MIGRATION_COMPLETE === 'true' && /^\d+$/.test(monetagZone) && adPath === '/dashboard') {
-    try {
-      const supabase = await createClient();
-      const { data: { user } } = await supabase.auth.getUser();
-      if (user) {
-        const { data: profile, error } = await supabase.from('profiles')
-          .select('subscription_tier, role').eq('id', user.id).maybeSingle();
-        showMonetag = !error && !!profile && String(profile.subscription_tier).toUpperCase() === 'FREE' && String(profile.role).toLowerCase() === 'student';
-      }
-    } catch {
-      // Fail closed: a profile lookup failure must not show ads or break the page.
-    }
-  }
+  // Advertising is rendered only in controlled first-party banner placements.
 
   return (
     <html
@@ -116,11 +96,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       suppressHydrationWarning
     >
       <head>
-        <meta name="monetag" content="113fa10344f6dba92eacdd9e70f0cc7a" />
-        {showMonetag && (
-          <Script id="monetag-wise-tag" src="https://quge5.com/88/tag.min.js"
-            data-zone={monetagZone} data-cfasync="false" nonce={nonce} strategy="afterInteractive" />
-        )}
         <link
           id="ilm-ai-theme-stylesheet"
           rel="stylesheet"

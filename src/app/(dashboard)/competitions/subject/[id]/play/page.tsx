@@ -1,17 +1,2 @@
-import { Metadata } from 'next';
-import { CompetitionPlayClient } from '@/components/features/competitions/CompetitionPlayClient';
-
-export const metadata: Metadata = { title: 'Subject Championship' };
-
-export default async function SubjectChampionshipPlayPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  return (
-    <div className="mx-auto max-w-3xl">
-      <CompetitionPlayClient
-        startUrl={`/api/boss-quiz/${id}/start`}
-        completeUrl={`/api/boss-quiz/${id}/complete`}
-        redirectUrl={`/competitions/subject/${id}`}
-      />
-    </div>
-  );
-}
+import Link from 'next/link';
+export default function Page(){return <section className="mx-auto max-w-3xl space-y-4 rounded-xl border p-6"><h1 className="text-xl font-bold">Ranked quiz unavailable</h1><p className="text-sm text-muted-foreground">Ranked competition scoring has not yet migrated to approved server-side attempts. Practice from the approved syllabus instead.</p><Link href="/syllabus" className="inline-block rounded-lg border px-4 py-2">Open Smart Syllabus</Link></section>;}

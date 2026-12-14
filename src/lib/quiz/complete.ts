@@ -1,4 +1,5 @@
 import { after } from 'next/server';
+import { smartSyllabusEnabled,syllabusRequiredMessage } from '@/lib/syllabus/policy';
 import { recomputeDigitalTwin, shouldRecomputeDigitalTwin } from '@/lib/digital-twin/recompute';
 import { awardCoins } from '@/lib/gamification/coins';
 import { COINS_PER_QUIZ_COMPLETION, XP_PER_CORRECT_QUIZ_ANSWER } from '@/lib/gamification/constants';
@@ -97,6 +98,7 @@ export async function completeQuizSession(
   rawSession: unknown,
   idempotencyKey?: string | null
 ): Promise<CompleteQuizResult> {
+  if(smartSyllabusEnabled())return {ok:false,status:409,body:{status:'error',error:syllabusRequiredMessage}};
   const session = rawSession as QuizSession;
   if (!session?.subjectId || !session.questions?.length) {
     return { ok: false, status: 400, body: { status: 'error', error: 'Invalid quiz session' } };
