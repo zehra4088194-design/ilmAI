@@ -1,3 +1,5 @@
+import { paperBankPool } from '@/lib/teacher/paper-bank';
+import { draftBankIds,draftReferencesAvailable } from '@/lib/teacher/paper-bank-policy';
 import { approvedPaper } from '@/lib/syllabus/server';
 import { smartSyllabusEnabled, syllabusRequiredMessage } from '@/lib/syllabus/policy';
 import { NextRequest, NextResponse } from 'next/server';
@@ -39,6 +41,9 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
         .select('id,created_by,paper_snapshot').eq('id',originalId).eq('created_by',user.id).maybeSingle();
       if(sourceError||!source||source.paper_snapshot?.draftRevision)return NextResponse.json({error:'Original paper unavailable.'},{status:409});
       if(smartSyllabusEnabled()&&!await approvedPaper(source.paper_snapshot))return NextResponse.json({error:syllabusRequiredMessage},{status:409});
+      const draft=data.paper_snapshot.editorDraft;
+      if(!draft)return NextResponse.json({error:'Saved revision unavailable.'},{status:409});
+      if(draftBankIds(draft).length&&!draftReferencesAvailable(draft,await paperBankPool(source.paper_snapshot)))return NextResponse.json({error:'A question in this draft is no longer approved. Generate a new paper.'},{status:409});
       return NextResponse.json({data:{...source.paper_snapshot,testId:data.id,originalTestId:originalId,draftRevision:true,editorDraft:data.paper_snapshot.editorDraft}},{headers:{'Cache-Control':'private, no-store'}});
     }
 

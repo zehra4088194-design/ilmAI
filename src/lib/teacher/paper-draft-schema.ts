@@ -7,7 +7,7 @@ const written=z.object({q:text(3000),marks:z.number().int().min(0).max(100),keyP
 const mcq=z.object({q:text(1000),opts:z.array(text(300)).min(2).max(4),correct:z.number().int().min(-1).max(3),exp:text(1000),syllabusQuestionId:text(100).optional()});
 export const DraftInput=z.object({title:text(120),timeAllowed:z.number().int().min(0).max(240),includeAnswerKey:z.boolean(),mcqs:z.array(mcq).max(100),shortQuestions:z.array(written).max(50),longQuestions:z.array(written).max(20),letterQuestions:z.array(written).max(20),vocabQuestions:z.array(written).max(30),grammarQuestions:z.array(written).max(20),numericalQuestions:z.array(written).max(20),extraQuestions:z.array(written).max(20)});
 type Input=z.infer<typeof DraftInput>;
-/** Retain only provenance matching the server's original. Arbitrary teacher edits are never bank records. */
+/** Retain only provenance from a server-validated source. Arbitrary teacher edits are never bank records. */
 export function makeSavedDraft(source:Paper,input:Input):Paper{
  const draft:Paper={...source,title:input.title.trim()||'Untitled draft',timeAllowed:input.timeAllowed,includeAnswerKey:input.includeAnswerKey,teacherDraft:true,mcqs:[]};
  delete draft.editorDraft;delete draft.draftRevision;delete draft.originalTestId;

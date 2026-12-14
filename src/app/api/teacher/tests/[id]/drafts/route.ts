@@ -1,3 +1,5 @@
+import { paperBankPool } from '@/lib/teacher/paper-bank';
+import { draftBankIds,extendBankSource,draftReferencesAvailable } from '@/lib/teacher/paper-bank-policy';
 import { NextRequest,NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { createServiceClient } from '@/lib/supabase/service';
@@ -35,7 +37,12 @@ export async function POST(req:NextRequest,{params}:{params:Promise<{id:string}>
   if(!parsed.success)return json({error:'Some draft fields are invalid. Check question text, parts and marks.'},400);
   const tier=(['PRO','ELITE'].includes(String(profile.subscription_tier))?profile.subscription_tier:'FREE') as PlanTier;
   const canonical=source.paper_snapshot as Paper;
-  const draft=makeSavedDraft(canonical,parsed.data);
+  const ids=draftBankIds(parsed.data);
+  // An editor-selected question may extend the private draft, but only if the
+  // server can verify it against the current original book/chapter/topic scope.
+  const pool=ids.length?await paperBankPool(canonical):[];
+  if(ids.length&&!draftReferencesAvailable(parsed.data,pool))return json({error:'A selected bank question is excluded, moved or no longer approved. Remove it or regenerate.'},409);
+  const draft=makeSavedDraft(extendBankSource(canonical,pool.filter(q=>ids.includes(q.id))),parsed.data);
   draft.planTier=tier;
   draft.branding=resolveTestBranding(tier,canonical.branding);
   delete draft.testId;
