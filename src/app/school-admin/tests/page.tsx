@@ -1,3 +1,4 @@
+import { syllabusDb,readAll } from '@/lib/syllabus/server';
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { AdminPageHeader } from '@/components/features/institution-admin/AdminPageHeader';
@@ -29,13 +30,15 @@ export default async function SchoolAdminTestsPage() {
       .order('order_index'),
   ]);
 
+  const smartBooks=await readAll<{id:string;subject_id:string;grade_level:string;board:string;title:string}>(()=>syllabusDb().from('smart_syllabus_books').select('id,subject_id,grade_level,board,title').order('id'));
   return (
     <div className="space-y-6">
       <AdminPageHeader
         title="Test Studio"
-        description="Build an AI-generated test paper from the chapter question bank, branded with your school's name, then print or save it as a PDF."
+        description="Build an editable test paper from approved Smart Syllabus chapters, then preview and export."
       />
       <TeacherTestStudio
+        smartBooks={smartBooks}
         subjects={(subjects as any) || []}
         chapters={(chapters as any) || []}
         planTier={planTier}

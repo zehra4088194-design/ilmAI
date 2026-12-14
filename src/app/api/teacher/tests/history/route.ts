@@ -22,7 +22,7 @@ export async function GET(req: NextRequest) {
     const limit = Math.min(Math.max(Number(req.nextUrl.searchParams.get('limit')) || 20, 1), 50);
     const { data, error } = await ((supabase as any).from('teacher_generated_tests') as any)
       .select(
-        'id, title, institution_name, subject_id, chapter_id, grade_level, theme, difficulty, mcq_count, short_count, long_count, total_marks, duration_minutes, plan_tier, created_at, draft_revision:paper_snapshot->>draftRevision, subjects(name), chapters(name)'
+        'id, title, institution_name, subject_id, chapter_id, grade_level, theme, difficulty, mcq_count, short_count, long_count, total_marks, duration_minutes, plan_tier, created_at, snapshot_chapter_name:paper_snapshot->chapter->>name, draft_revision:paper_snapshot->>draftRevision, subjects(name), chapters(name)'
       )
       .eq('created_by', user.id)
       .order('created_at', { ascending: false })
@@ -35,7 +35,7 @@ export async function GET(req: NextRequest) {
         title: row.title,
         institutionName: row.institution_name,
         subjectName: row.subjects?.name || '',
-        chapterName: row.chapters?.name || '',
+        chapterName: row.snapshot_chapter_name || row.chapters?.name || '',
         gradeLevel: row.grade_level,
         theme: row.theme,
         difficulty: row.difficulty,
@@ -44,7 +44,7 @@ export async function GET(req: NextRequest) {
         durationMinutes: row.duration_minutes,
         planTier: row.plan_tier,
         createdAt: row.created_at,
-        draftRevision: row.draft_revision === 'true' || row.draft_revision === true,
+        draftRevision: row.draft_revision==='true'||row.draft_revision===true,
       })),
     });
   } catch (error) {

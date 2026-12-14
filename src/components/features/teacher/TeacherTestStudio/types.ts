@@ -55,6 +55,9 @@ export type Paper = {
   // add", so unlike every other section above, this one has no Auto counterpart or count.
   extraQuestions: Question[];
   sourceCount: number;
+  syllabusBookId?:string;
+  syllabusChapterIds?:string[];
+  legacyChapterIds?:string[];
   requestedCounts: {
     mcq: number;
     short: number;

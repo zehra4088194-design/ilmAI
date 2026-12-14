@@ -76,8 +76,8 @@ export async function POST(req: NextRequest) {
         needsSession.map((studentId: string) => ({
           user_id: studentId,
           subject_id: snapshot.subject?.id || null,
-          chapter_ids: snapshot.chapter?.id ? [snapshot.chapter.id] : [],
-          questions,
+          chapter_ids: snapshot.syllabusBookId ? (Array.isArray(snapshot.legacyChapterIds)?snapshot.legacyChapterIds:[]) : snapshot.chapter?.id ? [snapshot.chapter.id] : [],
+          questions:questions.map((q:any)=>({q:q.q,marks:q.marks,syllabusQuestionId:q.syllabusQuestionId,...(Array.isArray(q.opts)?{opts:q.opts}:{})})),
           current_index: 0,
           answers: {},
           status: 'NOT_STARTED',
