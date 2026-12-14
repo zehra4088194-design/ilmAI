@@ -49,6 +49,7 @@ export type ChapterQuestionPaper = {
   sourceCount: number;
   syllabusBookId?:string;
   syllabusChapterIds?:string[];
+  syllabusNodeId?:string;
   legacyChapterIds?:string[];
 };
 
@@ -76,11 +77,11 @@ async function approvedChapterPaper(options:GenerateOptions):Promise<ChapterQues
  if(subjectError||!subject)throw Error('Invalid subject');
  let bookId:string,grade:string,chapter:{id:string;name:string},rootIds:string[],legacyChapterIds:string[],pool:Awaited<ReturnType<typeof syllabusPool>>;
  if(options.syllabusBookId||options.syllabusChapterIds){
-  if(!options.syllabusBookId||!options.syllabusChapterIds?.length||options.syllabusNodeId)throw Error('Select a subject and one or more syllabus chapters');
+  if(!options.syllabusBookId||!options.syllabusChapterIds?.length)throw Error('Select a subject and one or more syllabus chapters');
   const {data:book,error}=await db.from('smart_syllabus_books').select('id,subject_id,grade_level,board').eq('id',options.syllabusBookId).maybeSingle();
   if(error||!book||book.subject_id!==subject.id||book.grade_level!==options.gradeLevel||(options.board&&book.board!==options.board))throw Error('Invalid book for the selected class and subject');
   bookId=book.id;grade=book.grade_level;rootIds=[...new Set(options.syllabusChapterIds)];
-  pool=await syllabusChapterPool(bookId,rootIds);
+  pool=await syllabusChapterPool(bookId,rootIds,options.syllabusNodeId);
   const roots=await readAll<{id:string;title:string;chapter_id:string|null;sort_order:number}>(()=>db.from('smart_syllabus_tree').select('id,title,chapter_id,sort_order').eq('book_id',bookId).is('parent_id',null).is('retired_at',null).eq('effective_enabled',true).in('id',rootIds).order('sort_order').order('id'));
   if(roots.length!==rootIds.length)throw Error('Selected syllabus chapters changed; refresh and try again');
   chapter={id:roots[0].id,name:roots.map(r=>r.title).join(' · ')};
@@ -103,7 +104,7 @@ async function approvedChapterPaper(options:GenerateOptions):Promise<ChapterQues
  if(Object.keys(shortages).length)throw new SyllabusShortageError(shortages);
  if(!selected.length)throw Error('Select at least one available question');
  const written=(q:any)=>({q:q.question_text,marks:q.marks,keyPoints:[],modelAnswer:q.model_answer,guide:q.explanation,difficulty:q.difficulty,syllabusQuestionId:q.id});
- return {subject:{id:subject.id,name:subject.name},chapter,gradeLevel:grade,syllabusBookId:bookId,syllabusChapterIds:rootIds,legacyChapterIds,mcqs:selected.filter(q=>q.question_type==='mcq').map(q=>({q:q.question_text,opts:q.options,correct:q.correct_index!,exp:q.explanation,difficulty:q.difficulty,syllabusQuestionId:q.id})),shortQuestions:selected.filter(q=>q.question_type==='short').map(written),longQuestions:selected.filter(q=>q.question_type==='long').map(written),letterQuestions:[],vocabQuestions:[],grammarQuestions:[],numericalQuestions:selected.filter(q=>q.question_type==='numerical').map(written),extraQuestions:[],sourceCount:rootIds.length};
+ return {subject:{id:subject.id,name:subject.name},chapter,gradeLevel:grade,syllabusBookId:bookId,syllabusChapterIds:rootIds,syllabusNodeId:options.syllabusNodeId,legacyChapterIds,mcqs:selected.filter(q=>q.question_type==='mcq').map(q=>({q:q.question_text,opts:q.options,correct:q.correct_index!,exp:q.explanation,difficulty:q.difficulty,syllabusQuestionId:q.id})),shortQuestions:selected.filter(q=>q.question_type==='short').map(written),longQuestions:selected.filter(q=>q.question_type==='long').map(written),letterQuestions:[],vocabQuestions:[],grammarQuestions:[],numericalQuestions:selected.filter(q=>q.question_type==='numerical').map(written),extraQuestions:[],sourceCount:rootIds.length};
 }
 export async function generateChapterQuestionPaper(options: GenerateOptions): Promise<ChapterQuestionPaper> {
   return approvedChapterPaper(options);

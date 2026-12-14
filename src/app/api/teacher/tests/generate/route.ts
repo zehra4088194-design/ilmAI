@@ -89,7 +89,7 @@ export async function POST(req: NextRequest) {
     if(Object.entries(body).some(([key,val])=>key.startsWith('manual')&&Array.isArray(val)))return NextResponse.json({error:'Manual questions are disabled in Smart Syllabus mode. Use the approved question bank.'},{status:409});
     const smart=smartSyllabusEnabled();
     const scopeRequested=body.syllabusBookId!==undefined||body.syllabusChapterIds!==undefined;
-    const scope=scopeRequested?z.object({syllabusBookId:z.string().uuid(),syllabusChapterIds:z.array(z.string().uuid()).min(1).max(100)}).safeParse(body):null;
+    const scope=scopeRequested?z.object({syllabusBookId:z.string().uuid(),syllabusChapterIds:z.array(z.string().uuid()).min(1).max(100),syllabusNodeId:z.string().uuid().optional()}).safeParse(body):null;
     if(scopeRequested&&(!smart||!scope?.success))return NextResponse.json({error:'Invalid syllabus chapter selection'},{status:400});
     if(!body.gradeLevel||!body.subjectId||(!scope?.success&&!body.chapterId))return NextResponse.json({error:'Select a class, subject, and chapter.'},{status:400});
 

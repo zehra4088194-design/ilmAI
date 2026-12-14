@@ -49,3 +49,13 @@ export function capChapterCounts(requested:ChapterCounts,available:ChapterCounts
 export class SyllabusShortageError extends Error{
  constructor(public shortages:Partial<Counts>){super('Not enough approved questions for the selected chapters. Reduce the requested counts or choose more chapters.');this.name='SyllabusShortageError';}
 }
+
+/** Count all active ancestor scopes without double-counting repeated question IDs. */
+export function summarizeNodeAvailability(rows:{id:string;ancestor_ids:string[];question_type:string}[]):Record<string,ChapterCounts>{
+ const counts:Record<string,ChapterCounts>={};const seen=new Set<string>();
+ for(const row of rows){const type=row.question_type as keyof ChapterCounts;if(seen.has(row.id)||!questionTypes.includes(type))continue;seen.add(row.id);for(const id of new Set(row.ancestor_ids??[])){const c=counts[id]??(counts[id]=emptyChapterCounts());c[type]++;}}
+ return counts;
+}
+export function topicBelongsToSelection(node:{id:string;effective_enabled:boolean;ancestor_ids:string[]}|null|undefined,chapterIds:string[]):boolean{
+ return chapterIds.length===1&&!!node&&node.effective_enabled&&node.ancestor_ids.includes(chapterIds[0]!);
+}

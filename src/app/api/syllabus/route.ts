@@ -24,8 +24,8 @@ export async function POST(req:NextRequest){
  const counts=mode==='wholeGroup'?{mcq:0,short:0,long:0,numerical:0}:z.object({mcq:z.number().int().min(0).max(50),short:z.number().int().min(0).max(30),long:z.number().int().min(0).max(20),numerical:z.number().int().min(0).max(20).default(0)}).parse(body.counts);if(mode==='individual'&&!questionTypes.some(t=>counts[t]>0))return bad('Select at least one question type');
  const bookId=z.string().uuid().parse(body.bookId),nodeId=body.nodeId?z.string().uuid().parse(body.nodeId):null;
  const chapterIds=body.chapterIds===undefined?null:z.array(z.string().uuid()).min(1).max(100).parse(body.chapterIds);
- if(chapterIds&&nodeId)return bad('Choose chapters or a legacy topic, not both');
- const {selected,shortages}=mode==='wholeGroup'?{selected:await generateCompleteQuestionGroup(bookId,nodeId,chapterIds),shortages:{}}:chapterIds?selectSyllabusQuestions(await syllabusChapterPool(bookId,chapterIds),counts):await generateSyllabusTest(bookId,nodeId,counts);if(Object.keys(shortages).length)return NextResponse.json({error:'Not enough approved questions; disabled topics are skipped.',shortages},{status:409});
+ if(chapterIds&&nodeId&&chapterIds.length!==1)return bad('Choose a single chapter to narrow by topic');
+ const {selected,shortages}=mode==='wholeGroup'?{selected:await generateCompleteQuestionGroup(bookId,nodeId,chapterIds),shortages:{}}:chapterIds?selectSyllabusQuestions(await syllabusChapterPool(bookId,chapterIds,nodeId),counts):await generateSyllabusTest(bookId,nodeId,counts);if(Object.keys(shortages).length)return NextResponse.json({error:'Not enough approved questions; disabled topics are skipped.',shortages},{status:409});
  const {data:p}=await auth.from('profiles').select('subscription_tier').eq('id',user.id).single();if(!(await checkQuizLimit(user.id,(p?.subscription_tier||'FREE') as SubscriptionTier)).success)return bad('Daily test limit reached',429);
  return NextResponse.json(await createApprovedAttempt(user.id,bookId,selected));
  }catch(e){return bad(e instanceof Error?e.message:'Unable to generate test',409);}

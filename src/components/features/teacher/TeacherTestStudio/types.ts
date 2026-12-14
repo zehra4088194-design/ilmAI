@@ -57,6 +57,7 @@ export type Paper = {
   sourceCount: number;
   syllabusBookId?:string;
   syllabusChapterIds?:string[];
+  syllabusNodeId?:string;
   legacyChapterIds?:string[];
   requestedCounts: {
     mcq: number;
