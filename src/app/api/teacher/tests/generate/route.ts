@@ -1,5 +1,6 @@
-import { smartSyllabusEnabled } from '@/lib/syllabus/policy';
+import { smartSyllabusEnabled, SyllabusShortageError } from '@/lib/syllabus/policy';
 import { NextRequest, NextResponse } from 'next/server';
+import {z} from 'zod';
 import { createClient } from '@/lib/supabase/server';
 import { createServiceClient } from '@/lib/supabase/service';
 import { generateChapterQuestionPaper, type BankMcq, type BankSubjectiveQuestion } from '@/lib/tests/chapter-question-bank';
@@ -85,9 +86,11 @@ export async function POST(req: NextRequest) {
 
     const body = await req.json();
     if(smartSyllabusEnabled() && Object.entries(body).some(([key,val])=>key.startsWith('manual')&&Array.isArray(val)&&val.length>0))return NextResponse.json({error:'Manual questions are disabled in Smart Syllabus mode. Use the approved question bank.'},{status:409});
-    if (!body.gradeLevel || !body.subjectId || !body.chapterId) {
-      return NextResponse.json({ error: 'Select a class, subject, and chapter.' }, { status: 400 });
-    }
+    const smart=smartSyllabusEnabled();
+    const scopeRequested=body.syllabusBookId!==undefined||body.syllabusChapterIds!==undefined;
+    const scope=scopeRequested?z.object({syllabusBookId:z.string().uuid(),syllabusChapterIds:z.array(z.string().uuid()).min(1).max(100)}).safeParse(body):null;
+    if(scopeRequested&&(!smart||!scope?.success))return NextResponse.json({error:'Invalid syllabus chapter selection'},{status:400});
+    if(!body.gradeLevel||!body.subjectId||(!scope?.success&&!body.chapterId))return NextResponse.json({error:'Select a class, subject, and chapter.'},{status:400});
 
     const branding = resolveTestBranding(planTier, {
       customHeader: body.customHeader,
@@ -119,9 +122,9 @@ export async function POST(req: NextRequest) {
     const mcqCount = mcqIsManual ? 0 : count(body.mcqCount, 5, 100);
     const shortCount = shortIsManual ? 0 : count(body.shortCount, 5, 50);
     const longCount = longIsManual ? 0 : count(body.longCount, 2, 20);
-    const letterCount = letterIsManual ? 0 : count(body.letterCount, 3, 20);
-    const vocabCount = vocabIsManual ? 0 : count(body.vocabCount, 5, 30);
-    const grammarCount = grammarIsManual ? 0 : count(body.grammarCount, 3, 20);
+    const letterCount = smart||letterIsManual ? 0 : count(body.letterCount, 3, 20);
+    const vocabCount = smart||vocabIsManual ? 0 : count(body.vocabCount, 5, 30);
+    const grammarCount = smart||grammarIsManual ? 0 : count(body.grammarCount, 3, 20);
     const numericalCount = numericalIsManual ? 0 : count(body.numericalCount, smartSyllabusEnabled()?0:5, 20);
     const difficultyRaw = String(body.difficulty || '').toUpperCase();
     const difficulty: DifficultyFilter = VALID_DIFFICULTIES.has(difficultyRaw)
@@ -131,7 +134,8 @@ export async function POST(req: NextRequest) {
 
     const paper = await generateChapterQuestionPaper({
       subjectId: body.subjectId,
-      chapterId: body.chapterId,
+      chapterId: typeof body.chapterId==='string'?body.chapterId:'',
+      ...(scope?.success?scope.data:{}),
       board: typeof body.board==='string'?body.board:undefined,
       syllabusNodeId: typeof body.syllabusNodeId==='string'?body.syllabusNodeId:undefined,
       gradeLevel: String(body.gradeLevel).slice(0, 30),
@@ -243,7 +247,7 @@ export async function POST(req: NextRequest) {
         .insert({
           created_by: user.id,
           subject_id: body.subjectId,
-          chapter_id: body.chapterId,
+          chapter_id: paper.syllabusBookId ? paper.legacyChapterIds?.[0]??null : body.chapterId,
           grade_level: String(body.gradeLevel).slice(0, 30),
           title,
           institution_name: institutionName || null,
@@ -333,11 +337,13 @@ export async function POST(req: NextRequest) {
         }
       }
     } catch (error) {
-      console.warn('Teacher test persistence skipped:', error);
+      console.warn('Teacher test persistence failed:', error);
+      return NextResponse.json({error:'The paper could not be saved. Please try again.'},{status:503});
     }
 
     return NextResponse.json({ data: { ...responseData, testId } });
   } catch (error) {
+    if(error instanceof SyllabusShortageError)return NextResponse.json({error:error.message,shortages:error.shortages},{status:409});
     console.error('Teacher test generation failed:', error);
     return NextResponse.json(
       { error: error instanceof Error ? error.message : 'The test could not be generated.' },

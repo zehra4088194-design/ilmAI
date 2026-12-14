@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {selectSyllabusQuestions,type SyllabusQuestion,summarizeChapterAvailability,combineChapterCounts,validateChapterScope} from './policy';
+import {selectSyllabusQuestions,type SyllabusQuestion,summarizeChapterAvailability,combineChapterCounts,validateChapterScope,capChapterCounts} from './policy';
 import {parseSyllabusImport} from './import';
 const q=(id:string,node_id:string,question_type:SyllabusQuestion['question_type']='mcq'):SyllabusQuestion=>({id,node_id,question_type,question_text:'Same wording',options:['A','B'],correct_index:0,model_answer:'',explanation:'',marks:1,difficulty:'MEDIUM'});
 describe('approved syllabus selection',()=>{
@@ -22,5 +22,16 @@ describe('chapter-only test selection',()=>{
   const rows=[{id:'c1',parent_id:null,effective_enabled:true},{id:'t1',parent_id:'c1',effective_enabled:true},{id:'c2',parent_id:null,effective_enabled:false}];
   expect(validateChapterScope(['c1','c1'],rows)).toEqual(['c1']);
   for(const ids of [[],['c2'],['t1'],['foreign'],['c1','c2']])expect(()=>validateChapterScope(ids,rows)).toThrow();
+ });
+});
+
+describe('teacher approved count handling',()=>{
+ it('never requests a hidden or unavailable category',()=>{
+  expect(capChapterCounts({mcq:5,short:5,long:2,numerical:5},{mcq:8,short:3,long:0,numerical:0},{mcq:100,short:50,long:20,numerical:20})).toEqual({mcq:5,short:3,long:0,numerical:0});
+ });
+ it('prefers the chosen difficulty without making an otherwise sufficient pool short',()=>{
+  const pool=[{...q('easy','n1'),difficulty:'EASY'},{...q('hard','n1'),difficulty:'HARD'}];
+  expect(selectSyllabusQuestions(pool,{mcq:1,short:0,long:0},()=>0.99,'HARD').selected.map(x=>x.id)).toEqual(['hard']);
+  expect(selectSyllabusQuestions(pool,{mcq:2,short:0,long:0},()=>0.99,'HARD').shortages).toEqual({});
  });
 });
