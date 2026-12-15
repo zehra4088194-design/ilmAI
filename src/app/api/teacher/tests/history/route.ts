@@ -22,7 +22,7 @@ export async function GET(req: NextRequest) {
     const limit = Math.min(Math.max(Number(req.nextUrl.searchParams.get('limit')) || 20, 1), 50);
     const { data, error } = await ((supabase as any).from('teacher_generated_tests') as any)
       .select(
-        'id, title, institution_name, subject_id, chapter_id, grade_level, theme, difficulty, mcq_count, short_count, long_count, total_marks, duration_minutes, plan_tier, created_at, snapshot_chapter_name:paper_snapshot->chapter->>name, subjects(name), chapters(name)'
+        'id, title, institution_name, subject_id, chapter_id, grade_level, theme, difficulty, mcq_count, short_count, long_count, total_marks, duration_minutes, plan_tier, created_at, snapshot_chapter_name:paper_snapshot->chapter->>name, numerical:paper_snapshot->numericalQuestions, letters:paper_snapshot->letterQuestions, vocab:paper_snapshot->vocabQuestions, grammar:paper_snapshot->grammarQuestions, extra:paper_snapshot->extraQuestions, subjects(name), chapters(name)'
       )
       .eq('created_by', user.id)
       .order('created_at', { ascending: false })
@@ -40,6 +40,7 @@ export async function GET(req: NextRequest) {
         theme: row.theme,
         difficulty: row.difficulty,
         counts: { mcq: row.mcq_count, short: row.short_count, long: row.long_count },
+        totalQuestions: Number(row.mcq_count||0)+Number(row.short_count||0)+Number(row.long_count||0)+[row.numerical,row.letters,row.vocab,row.grammar,row.extra].reduce((sum:number,section:unknown)=>sum+(Array.isArray(section)?section.length:0),0),
         totalMarks: row.total_marks,
         durationMinutes: row.duration_minutes,
         planTier: row.plan_tier,

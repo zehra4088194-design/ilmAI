@@ -14,6 +14,7 @@ import { cn } from '@/lib/utils/cn';
 import { combineChapterCounts, emptyChapterCounts, capChapterCounts, defaultChapterCounts, type ChapterCounts } from '@/lib/syllabus/policy';
 import { AdGateComplete, AdGateSequence } from './AdGateSequence';
 import { TestPaper } from './TestPaper';
+import { paperQuestions } from '@/lib/teacher/shared-paper';
 import {
   formatGrade,
   EXTRA_TYPES_BY_PROFILE,
@@ -330,6 +331,7 @@ export function TeacherTestStudio({
               short: json.data.shortQuestions.length,
               long: json.data.longQuestions.length,
             },
+            totalQuestions:paperQuestions(json.data).length,
             totalMarks: json.data.totalMarks,
             durationMinutes: json.data.timeAllowed,
             planTier: json.data.planTier,
@@ -338,15 +340,7 @@ export function TeacherTestStudio({
           ...prev,
         ]);
       }
-      const actual =
-        json.data.mcqs.length +
-        json.data.shortQuestions.length +
-        json.data.longQuestions.length +
-        (json.data.letterQuestions?.length || 0) +
-        (json.data.vocabQuestions?.length || 0) +
-        (json.data.grammarQuestions?.length || 0) +
-        (json.data.numericalQuestions?.length || 0) +
-        (json.data.extraQuestions?.length || 0);
+      const actual=paperQuestions(json.data).length;
       // manualExtras has no "requested" count of its own (no Auto counterpart to fall short
       // against) — whatever made it through sanitization is folded straight into `requested` too.
       const requested=Object.values(json.data.requestedCounts||{}).reduce<number>((sum,value)=>sum+Number(value||0),0);
@@ -718,7 +712,7 @@ export function TeacherTestStudio({
                     <p className="font-semibold">{row.title}</p>
                     <p className="text-muted-foreground text-xs">
                       {row.subjectName} &middot; {row.chapterName} &middot; {formatGrade(row.gradeLevel)} &middot;{' '}
-                      {row.counts.mcq + row.counts.short + row.counts.long} questions &middot; {row.totalMarks} marks
+                      {row.totalQuestions ?? (row.counts.mcq + row.counts.short + row.counts.long)} questions &middot; {row.totalMarks} marks
                     </p>
                   </div>
                   <Button
