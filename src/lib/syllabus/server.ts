@@ -44,3 +44,14 @@ export async function chapterAvailability(bookId:string){
  const rows=await readAll<{id:string;ancestor_ids:string[];question_type:string}>(()=>db.from('smart_syllabus_active_questions').select('id,ancestor_ids,question_type').eq('book_id',bookId).order('id'));
  return summarizeChapterAvailability(rows);
 }
+
+export type SelectableSyllabusBook={id:string;title:string;grade_level:string;board:string;subject_id:string};
+/** Hide fully disabled editions from the chapter-only learner/teacher selectors. */
+export async function selectableSyllabusBooks():Promise<SelectableSyllabusBook[]>{
+ const db=syllabusDb();
+ const [books,roots]=await Promise.all([
+  readAll<SelectableSyllabusBook>(()=>db.from('smart_syllabus_books').select('id,title,grade_level,board,subject_id').order('title').order('id')),
+  readAll<{id:string;book_id:string}>(()=>db.from('smart_syllabus_tree').select('id,book_id').is('parent_id',null).is('retired_at',null).eq('effective_enabled',true).order('id')),
+ ]);
+ const enabled=new Set(roots.map(r=>r.book_id));return books.filter(b=>enabled.has(b.id));
+}

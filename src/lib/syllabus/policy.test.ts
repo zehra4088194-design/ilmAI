@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {selectSyllabusQuestions,type SyllabusQuestion,summarizeChapterAvailability,combineChapterCounts,validateChapterScope,capChapterCounts} from './policy';
+import {selectSyllabusQuestions,type SyllabusQuestion,summarizeChapterAvailability,combineChapterCounts,validateChapterScope,capChapterCounts,defaultChapterCounts} from './policy';
 import {parseSyllabusImport} from './import';
 const q=(id:string,node_id:string,question_type:SyllabusQuestion['question_type']='mcq'):SyllabusQuestion=>({id,node_id,question_type,question_text:'Same wording',options:['A','B'],correct_index:0,model_answer:'',explanation:'',marks:1,difficulty:'MEDIUM'});
 describe('approved syllabus selection',()=>{
@@ -33,5 +33,26 @@ describe('teacher approved count handling',()=>{
   const pool=[{...q('easy','n1'),difficulty:'EASY'},{...q('hard','n1'),difficulty:'HARD'}];
   expect(selectSyllabusQuestions(pool,{mcq:1,short:0,long:0},()=>0.99,'HARD').selected.map(x=>x.id)).toEqual(['hard']);
   expect(selectSyllabusQuestions(pool,{mcq:2,short:0,long:0},()=>0.99,'HARD').shortages).toEqual({});
+ });
+});
+
+describe('available defaults on fresh chapter selection',()=>{
+ const student={mcq:10,short:0,long:0,numerical:0};
+ const teacher={mcq:5,short:5,long:2,numerical:5};
+ const limits={mcq:50,short:30,long:20,numerical:20};
+ it('makes numerical-only chapters immediately usable in both studios',()=>{
+  const pool={mcq:0,short:0,long:0,numerical:3};
+  expect(defaultChapterCounts(pool,student,limits)).toEqual(pool);
+  expect(defaultChapterCounts(pool,teacher,limits)).toEqual(pool);
+ });
+ it('makes short-only and long-only chapters usable without asking for nonexistent MCQs',()=>{
+  expect(defaultChapterCounts({mcq:0,short:2,long:0,numerical:0},student,limits)).toEqual({mcq:0,short:2,long:0,numerical:0});
+  expect(defaultChapterCounts({mcq:0,short:0,long:6,numerical:0},student,limits)).toEqual({mcq:0,short:0,long:5,numerical:0});
+ });
+ it('caps suggested counts to the pool and preserves explicit zero requests',()=>{
+  expect(defaultChapterCounts({mcq:3,short:8,long:1,numerical:0},teacher,limits)).toEqual({mcq:3,short:5,long:1,numerical:0});
+  const zero={mcq:0,short:0,long:0,numerical:0};
+  expect(defaultChapterCounts(zero,teacher,limits)).toEqual(zero);
+  expect(capChapterCounts(zero,{mcq:9,short:0,long:0,numerical:8},limits)).toEqual(zero);
  });
 });

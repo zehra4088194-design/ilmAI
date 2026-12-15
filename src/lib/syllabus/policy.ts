@@ -48,3 +48,12 @@ export function capChapterCounts(requested:ChapterCounts,available:ChapterCounts
 export class SyllabusShortageError extends Error{
  constructor(public shortages:Partial<Counts>){super('Not enough approved questions for the selected chapters. Reduce the requested counts or choose more chapters.');this.name='SyllabusShortageError';}
 }
+
+/** Choose usable defaults for a fresh chapter selection, even if it has no MCQs. */
+export function defaultChapterCounts(available:ChapterCounts,preferred:ChapterCounts,limits:ChapterCounts):ChapterCounts{
+ const result=capChapterCounts(preferred,available,limits);
+ if(questionTypes.some(t=>result[t]>0))return result;
+ const first=questionTypes.find(t=>available[t]>0&&limits[t]>0);
+ if(first)result[first]=Math.min(5,available[first],limits[first]);
+ return result;
+}
