@@ -5,7 +5,7 @@ import { createClient } from '@/lib/supabase/server';
 import { TeacherTestStudio } from '@/components/features/teacher/TeacherTestStudio';
 import { Button } from '@/components/ui/button';
 import { smartSyllabusEnabled } from '@/lib/syllabus/policy';
-import { syllabusDb, readAll } from '@/lib/syllabus/server';
+import { selectableSyllabusBooks } from '@/lib/syllabus/server';
 import { isTeacherAuthorized } from '@/lib/teacher/authorization';
 
 export const metadata: Metadata = { title: 'Teacher Test Studio' };
@@ -23,7 +23,7 @@ export default async function TeacherTestsPage() {
     supabase.from('chapters').select('id, subject_id, name, order_index, grade_levels').eq('is_active', true).order('order_index'),
   ]);
 
-  const smartBooks = smartSyllabusEnabled() ? await readAll<{id:string;subject_id:string;grade_level:string;board:string;title:string}>(()=>syllabusDb().from('smart_syllabus_books').select('id,subject_id,grade_level,board,title').order('id')) : undefined;
+  const smartBooks = smartSyllabusEnabled() ? await selectableSyllabusBooks() : undefined;
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       <div className="print:hidden flex flex-wrap items-end justify-between gap-3">

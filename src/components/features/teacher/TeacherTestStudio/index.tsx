@@ -11,9 +11,10 @@ import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils/cn';
-import { combineChapterCounts, emptyChapterCounts, capChapterCounts, type ChapterCounts } from '@/lib/syllabus/policy';
+import { combineChapterCounts, emptyChapterCounts, capChapterCounts, defaultChapterCounts, type ChapterCounts } from '@/lib/syllabus/policy';
 import { AdGateComplete, AdGateSequence } from './AdGateSequence';
 import { TestPaper } from './TestPaper';
+import { paperQuestions } from '@/lib/teacher/shared-paper';
 import {
   formatGrade,
   EXTRA_TYPES_BY_PROFILE,
@@ -54,6 +55,7 @@ type SmartBook={id:string;subject_id:string;grade_level:string;board:string;titl
 type SmartRoot={id:string;parent_id:string|null;title:string;number:string|null;effective_enabled:boolean};
 type SmartCatalog={bookId:string;nodes:SmartRoot[];availability:Record<string,ChapterCounts>};
 const TEACHER_CAPS:ChapterCounts={mcq:100,short:50,long:20,numerical:20};
+const TEACHER_DEFAULTS:ChapterCounts={mcq:5,short:5,long:2,numerical:5};
 const availableTotal=(counts:ChapterCounts)=>Object.values(counts).reduce((a,b)=>a+b,0);
 
 const THEME_OPTIONS: { value: PaperTheme; label: string; blurb: string }[] = [
@@ -99,6 +101,7 @@ export function TeacherTestStudio({
   const [catalogError,setCatalogError]=useState('');
   const [catalogBusy,setCatalogBusy]=useState(false);
   const [chapterIds,setChapterIds]=useState<string[]>([]);
+  const [smartRequested,setSmartRequested]=useState<ChapterCounts|null>(null);
   useEffect(()=>{
     if(!smart||!bookId){setSmartCatalog(null);setCatalogBusy(false);setCatalogError('');return;}
     let live=true;setCatalogBusy(true);setCatalogError('');
@@ -221,10 +224,10 @@ export function TeacherTestStudio({
   }
 
   const isManualSection = (key: SectionKey) => !smart && builderMode === 'custom' && sectionMode[key] === 'manual';
-  const smartCounts=capChapterCounts({mcq:mcqCount,short:shortCount,long:longCount,numerical:numericalCount},available,TEACHER_CAPS);
+  const smartCounts=smartRequested?capChapterCounts(smartRequested,available,TEACHER_CAPS):defaultChapterCounts(available,TEACHER_DEFAULTS,TEACHER_CAPS);
   const ready=smart?!!bookId&&!!catalog&&!catalogBusy&&!catalogError&&selectedIds.length>0&&availableTotal(smartCounts)>0:!!subjectId&&!!chapterId;
-  function resetSelection(){setChapterId('');setChapterIds([]);setEditionId('');setSmartCatalog(null);setPaper(null);}
-  function changeChapters(ids:string[]){setChapterIds(ids);setPaper(null);}
+  function resetSelection(){setChapterId('');setChapterIds([]);setEditionId('');setSmartCatalog(null);setSmartRequested(null);setPaper(null);}
+  function changeChapters(ids:string[]){setChapterIds(ids);setSmartRequested(null);setPaper(null);}
 
   const manualListLength: Record<SectionKey, number> = {
     mcq: manualMcqs.length,
@@ -328,6 +331,7 @@ export function TeacherTestStudio({
               short: json.data.shortQuestions.length,
               long: json.data.longQuestions.length,
             },
+            totalQuestions:paperQuestions(json.data).length,
             totalMarks: json.data.totalMarks,
             durationMinutes: json.data.timeAllowed,
             planTier: json.data.planTier,
@@ -336,15 +340,7 @@ export function TeacherTestStudio({
           ...prev,
         ]);
       }
-      const actual =
-        json.data.mcqs.length +
-        json.data.shortQuestions.length +
-        json.data.longQuestions.length +
-        (json.data.letterQuestions?.length || 0) +
-        (json.data.vocabQuestions?.length || 0) +
-        (json.data.grammarQuestions?.length || 0) +
-        (json.data.numericalQuestions?.length || 0) +
-        (json.data.extraQuestions?.length || 0);
+      const actual=paperQuestions(json.data).length;
       // manualExtras has no "requested" count of its own (no Auto counterpart to fall short
       // against) — whatever made it through sanitization is folded straight into `requested` too.
       const requested=Object.values(json.data.requestedCounts||{}).reduce<number>((sum,value)=>sum+Number(value||0),0);
@@ -396,7 +392,7 @@ export function TeacherTestStudio({
             </select>
           </Field>
           {smart?<>
-            {editions.length>1&&<Field label="Book / board"><select className="border-input bg-card h-10 w-full rounded-lg border px-3 text-sm" value={editionId} disabled={loading} onChange={e=>{setEditionId(e.target.value);setChapterIds([]);setSmartCatalog(null);setPaper(null);}}><option value="">Select edition</option>{editions.map(b=><option key={b.id} value={b.id}>{b.title} · {b.board}</option>)}</select></Field>}
+            {editions.length>1&&<Field label="Book / board"><select className="border-input bg-card h-10 w-full rounded-lg border px-3 text-sm" value={editionId} disabled={loading} onChange={e=>{setEditionId(e.target.value);setChapterIds([]);setSmartCatalog(null);setSmartRequested(null);setPaper(null);}}><option value="">Select edition</option>{editions.map(b=><option key={b.id} value={b.id}>{b.title} · {b.board}</option>)}</select></Field>}
             <div className="space-y-2 lg:col-span-2">
               <div className="flex items-center justify-between gap-2"><Label>Chapters</Label>{usable.length>0&&<div className="flex gap-2"><Button type="button" size="sm" variant="outline" disabled={loading||catalogBusy} onClick={()=>changeChapters(usable.map(n=>n.id))}>Select all</Button><Button type="button" size="sm" variant="outline" disabled={loading} onClick={()=>changeChapters([])}>Clear</Button></div>}</div>
               {!bookId?<p className="text-muted-foreground text-sm">Choose your class and subject first.</p>:catalogBusy||!catalog&&!catalogError?<p className="text-muted-foreground text-sm">Loading approved question counts…</p>:catalogError?<p role="alert" className="text-sm text-destructive">{catalogError}</p>:<div className="max-h-72 overflow-auto rounded-lg border divide-y">{roots.length?roots.map(n=>{
@@ -432,10 +428,11 @@ export function TeacherTestStudio({
 
           {smart?<div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:col-span-2">
             {(['mcq','short','long','numerical'] as const).map(t=>{
-              const fields={mcq:['MCQs',setMcqCount],short:['Short',setShortCount],long:['Long',setLongCount],numerical:['Numericals',setNumericalCount]} as const;
-              const [label,setter]=fields[t],max=Math.min(TEACHER_CAPS[t],available[t]);
-              return <div key={t}><NumberField label={label} value={smartCounts[t]} max={max} disabled={loading||!selectedIds.length||max===0} onChange={n=>setter(Math.max(0,Math.min(max,Math.floor(n)||0)))}/><p className="text-xs text-muted-foreground mt-1">Available: {available[t]}</p></div>;
+              const labels={mcq:'MCQs',short:'Short',long:'Long',numerical:'Numericals'};
+              const label=labels[t],max=Math.min(TEACHER_CAPS[t],available[t]);
+              return <div key={t}><NumberField label={label} value={smartCounts[t]} max={max} disabled={loading||!selectedIds.length||max===0} onChange={n=>setSmartRequested({...smartCounts,[t]:Math.max(0,Math.min(max,Math.floor(n)||0))})}/><p className="text-xs text-muted-foreground mt-1">Available: {available[t]}</p></div>;
             })}
+            {!!selectedIds.length&&<p className="col-span-full text-xs text-muted-foreground">Counts are limited to the approved pool. <button type="button" className="underline" disabled={loading} onClick={()=>setSmartRequested(null)}>Use suggested counts</button></p>}
           </div>:builderMode === 'auto' ? (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:col-span-2">
               <NumberField label="MCQs" value={mcqCount} max={100} onChange={setMcqCount} />
@@ -715,7 +712,7 @@ export function TeacherTestStudio({
                     <p className="font-semibold">{row.title}</p>
                     <p className="text-muted-foreground text-xs">
                       {row.subjectName} &middot; {row.chapterName} &middot; {formatGrade(row.gradeLevel)} &middot;{' '}
-                      {row.counts.mcq + row.counts.short + row.counts.long} questions &middot; {row.totalMarks} marks
+                      {row.totalQuestions ?? (row.counts.mcq + row.counts.short + row.counts.long)} questions &middot; {row.totalMarks} marks
                     </p>
                   </div>
                   <Button

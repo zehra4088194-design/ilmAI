@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { createServiceClient } from '@/lib/supabase/service';
+import { paperQuestions,scoreSharedMcqs } from '@/lib/teacher/shared-paper';
+import { approvedPaper } from '@/lib/syllabus/server';
+import { smartSyllabusEnabled,syllabusRequiredMessage } from '@/lib/syllabus/policy';
 
 export async function POST(req: NextRequest) {
   const supabase = await createClient();
@@ -9,7 +12,7 @@ export async function POST(req: NextRequest) {
 
   const body = await req.json();
   const shareId = String(body.shareId || '');
-  const answers = body.answers && typeof body.answers === 'object' ? body.answers : {};
+  const answers = body.answers && typeof body.answers === 'object' && !Array.isArray(body.answers) ? body.answers : {};
   if (!shareId) return NextResponse.json({ error: 'Share id is required.' }, { status: 400 });
 
   const service = createServiceClient() as any;
@@ -23,18 +26,11 @@ export async function POST(req: NextRequest) {
   if (share.due_at && new Date(share.due_at).getTime() < Date.now()) return NextResponse.json({ error: 'This test is past its deadline.' }, { status: 410 });
 
   const test = Array.isArray(share.teacher_generated_tests) ? share.teacher_generated_tests[0] : share.teacher_generated_tests;
-  const questions = [
-    ...(test?.paper_snapshot?.mcqs || []), ...(test?.paper_snapshot?.shortQuestions || []), ...(test?.paper_snapshot?.longQuestions || []),
-    ...(test?.paper_snapshot?.letterQuestions || []), ...(test?.paper_snapshot?.vocabQuestions || []), ...(test?.paper_snapshot?.grammarQuestions || []),
-    ...(test?.paper_snapshot?.numericalQuestions || []), ...(test?.paper_snapshot?.extraQuestions || []),
-  ];
-  const mcqs = questions.filter((q: any) => Array.isArray(q.opts) && q.opts.length >= 2);
-  let mcqScore = 0;
-  for (let i = 0; i < mcqs.length; i++) {
-    const key = mcqs[i].id || String(i);
-    if (Number(answers[key]) === Number(mcqs[i].correct)) mcqScore += Number(mcqs[i].marks || 1);
-  }
-  const mcqTotal = mcqs.reduce((sum: number, q: any) => sum + Number(q.marks || 1), 0);
+  const snapshot=test?.paper_snapshot;
+  if(smartSyllabusEnabled()&&!await approvedPaper(snapshot))return NextResponse.json({error:syllabusRequiredMessage},{status:409});
+  const questions=paperQuestions(snapshot);
+  if(!questions.length)return NextResponse.json({error:'This test has no questions.'},{status:409});
+  const {mcqScore,mcqTotal,correctCount,incorrectCount,skippedCount,writtenPending}=scoreSharedMcqs(questions,answers);
 
   if (share.quiz_session_id) {
     await service.from('quiz_sessions').update({
@@ -42,15 +38,9 @@ export async function POST(req: NextRequest) {
       status: 'COMPLETED',
       completed_at: new Date().toISOString(),
       score: mcqScore,
-      correct_count: mcqs.filter((_: any, i: number) => {
-        const key = mcqs[i].id || String(i);
-        return Number(answers[key]) === Number(mcqs[i].correct);
-      }).length,
-      incorrect_count: mcqs.filter((_: any, i: number) => {
-        const key = mcqs[i].id || String(i);
-        return answers[key] !== undefined && Number(answers[key]) !== Number(mcqs[i].correct);
-      }).length,
-      skipped_count: mcqs.filter((_: any, i: number) => answers[mcqs[i].id || String(i)] === undefined).length,
+      correct_count: correctCount,
+      incorrect_count: incorrectCount,
+      skipped_count: skippedCount,
     }).eq('id', share.quiz_session_id).eq('user_id', user.id);
   }
   const { error: shareError } = await service.from('teacher_test_shares').update({
@@ -60,5 +50,5 @@ export async function POST(req: NextRequest) {
   }).eq('id', shareId).eq('student_id', user.id);
   if (shareError) return NextResponse.json({ error: shareError.message }, { status: 500 });
 
-  return NextResponse.json({ submitted: true, mcqScore, mcqTotal, writtenPending: questions.length > mcqs.length });
+  return NextResponse.json({ submitted: true, mcqScore, mcqTotal, writtenPending });
 }

@@ -73,6 +73,7 @@ export type TestHistoryRow = {
   theme: PaperTheme;
   difficulty: DifficultyChoice;
   counts: { mcq: number; short: number; long: number };
+  totalQuestions?: number;
   totalMarks: number;
   durationMinutes: number;
   planTier: PlanTier;

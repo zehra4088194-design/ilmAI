@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 import { TeacherTestShareForm } from '@/components/features/teacher/TeacherTestShareForm';
+import { isTeacherAuthorized } from '@/lib/teacher/authorization';
 
 export const metadata: Metadata = { title: 'Share Test | Teacher' };
 
@@ -10,8 +11,7 @@ export default async function TeacherTestSharePage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect('/login');
-  const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).maybeSingle();
-  if (!profile || !['teacher', 'admin'].includes(String(profile.role))) redirect('/dashboard');
+  if (!(await isTeacherAuthorized(supabase,user.id))) redirect('/dashboard');
 
   const [{ data: tests }, { data: classes }] = await Promise.all([
     supabase.from('teacher_generated_tests').select('id, title, created_at, total_marks').eq('created_by', user.id).order('created_at', { ascending: false }).limit(50),
