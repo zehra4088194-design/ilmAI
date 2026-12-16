@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {selectSyllabusQuestions,type SyllabusQuestion,summarizeChapterAvailability,combineChapterCounts,validateChapterScope,capChapterCounts,defaultChapterCounts} from './policy';
+import {selectSyllabusQuestions,type SyllabusQuestion,summarizeChapterAvailability,combineChapterCounts,validateChapterScope,capChapterCounts,defaultChapterCounts,alpExcluded,alpReviewHeld,canBulkApprove} from './policy';
 import {parseSyllabusImport} from './import';
 const q=(id:string,node_id:string,question_type:SyllabusQuestion['question_type']='mcq'):SyllabusQuestion=>({id,node_id,question_type,question_text:'Same wording',options:['A','B'],correct_index:0,model_answer:'',explanation:'',marks:1,difficulty:'MEDIUM'});
 describe('approved syllabus selection',()=>{
@@ -54,5 +54,16 @@ describe('available defaults on fresh chapter selection',()=>{
   const zero={mcq:0,short:0,long:0,numerical:0};
   expect(defaultChapterCounts(zero,teacher,limits)).toEqual(zero);
   expect(capChapterCounts(zero,{mcq:9,short:0,long:0,numerical:8},limits)).toEqual(zero);
+ });
+});
+
+describe('ALP review protection',()=>{
+ it('blocks excluded and held records from bulk approval even with no other review flags',()=>{
+  const ok={reviewReasons:[],alp2027:{excluded:false,reviewHold:false}};
+  expect(canBulkApprove(ok)).toBe(true);
+  expect(canBulkApprove({reviewReasons:[]})).toBe(true);
+  for(const meta of [{reviewReasons:[],alp2027:{excluded:true}},{reviewReasons:[],alp2027:{reviewHold:true}},{reviewReasons:[],alp2027:{excluded:'true'}},{reviewReasons:['needs review']},null])expect(canBulkApprove(meta)).toBe(false);
+  expect(alpExcluded({alp2027:{excluded:true}})).toBe(true);
+  expect(alpReviewHeld({alp2027:{reviewHold:'true'}})).toBe(true);
  });
 });
