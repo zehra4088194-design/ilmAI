@@ -57,3 +57,9 @@ export function defaultChapterCounts(available:ChapterCounts,preferred:ChapterCo
  if(first)result[first]=Math.min(5,available[first],limits[first]);
  return result;
 }
+
+/** ALP holds require individual review; explicitly excluded questions cannot be approved. */
+export type SyllabusReviewMetadata={alp2027?:{excluded?:boolean|string;reviewHold?:boolean|string};reviewReasons?:unknown[]};
+export const alpExcluded=(meta:SyllabusReviewMetadata|null|undefined)=>String(meta?.alp2027?.excluded)==='true';
+export const alpReviewHeld=(meta:SyllabusReviewMetadata|null|undefined)=>String(meta?.alp2027?.reviewHold)==='true';
+export const canBulkApprove=(meta:SyllabusReviewMetadata|null|undefined)=>!alpExcluded(meta)&&!alpReviewHeld(meta)&&Array.isArray(meta?.reviewReasons)&&meta.reviewReasons.length===0;
