@@ -7,6 +7,9 @@ android {
         minSdk 26
         targetSdk 36
         versionCode Integer.parseInt(providers.gradleProperty('studyVersionCode').orElse('3').get())
+        def testKey = System.getenv("STUDY_RC_TEST_KEY") ?: ""
+        if (!testKey.matches("test_[A-Za-z0-9_]+")) testKey = ""
+        buildConfigField 'String', 'RC_TEST_KEY', '"' + testKey + '"'
         versionName '0.3.0'
         buildConfigField 'String', 'SUPABASE_URL', '"https://bvbipddsowwivuynuuuu.supabase.co"'
         buildConfigField 'String', 'SUPABASE_KEY', '"sb_publishable_G9iGDu8ANBo5IIvRnbCXKA_L8HX6AeN"'
@@ -40,6 +43,7 @@ android {
 }
 
 dependencies {
+    implementation 'androidx.activity:activity:1.10.1'
     implementation 'com.google.android.gms:play-services-ads:25.5.0'
     implementation 'com.google.android.ump:user-messaging-platform:4.0.0'
     implementation 'com.revenuecat.purchases:purchases:10.15.1'

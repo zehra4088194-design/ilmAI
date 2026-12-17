@@ -11,9 +11,9 @@ export async function GET(request: Request) {
     const ctx=await authenticateMobile(request);
     if (!ctx) return mobileJson({error:'Login required'},401);
     const id=ctx.user.id;
-    if (!(await shouldUseWallet(id))) return mobileJson({id,available:null,adEligible:false});
+    const shared=await shouldUseWallet(id);
     const start=Date.now();
-    const balance=await getCreditBalances(id);
+    const balance=shared?await getCreditBalances(id):null;
     const snapshot={id, available: balance?.available ?? null, frozen:balance?.frozen ?? true};
     // The high-frequency balance path is read only. Never create a wallet here.
     if (!new URL(request.url).searchParams.has('verify')) return mobileJson(snapshot);

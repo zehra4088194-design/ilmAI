@@ -31,6 +31,15 @@ jobs:
         run: |
           sum=$(curl --fail --silent --show-error --location https://services.gradle.org/distributions/gradle-8.13-bin.zip.sha256)
           gradle wrapper --gradle-version 8.13 --distribution-type bin --gradle-distribution-sha256-sum "$sum"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Bundle the two local 3D lessons
+        run: |
+          cd ..
+          npm run build:projects
+          mkdir -p android-study/app/src/main/assets
+          cp -R public/project-experiences android-study/app/src/main/assets/
       - name: Build native APK and unsigned bundle
         run: ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest :app:assembleDebug :app:bundleRelease
       - uses: actions/upload-artifact@v4
@@ -39,6 +48,7 @@ jobs:
           path: |
             android-study/app/build/outputs/apk/debug/*.apk
             android-study/app/build/outputs/bundle/release/*.aab
+            android-study/app/src/main/assets/project-experiences/
             android-study/gradlew
             android-study/gradlew.bat
             android-study/gradle/wrapper/*
