@@ -1,0 +1,102 @@
+name: Native Study Android
+on:
+  pull_request:
+    paths: ['android-study/**', '.github/workflows/study-android.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: study-android-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  rewards:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate two-reward transactions on disposable PostgreSQL
+        run: |
+          docker run -d --name rewards-check -e POSTGRES_PASSWORD=ci-only postgres:17
+          trap 'docker rm -f rewards-check >/dev/null 2>&1' EXIT
+          for i in $(seq 1 60); do docker exec rewards-check pg_isready -U postgres && break; sleep 1; done
+          cat database/review/rewards-fixture.sql database/review/study-paper-rewards.sql database/review/rewards-check.sql | docker exec -i rewards-check psql -U postgres -v ON_ERROR_STOP=1
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: android-study
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+          cache-read-only: true
+      - name: Prepare Gradle wrapper
+        run: |
+          sum=$(curl --fail --silent --show-error --location https://services.gradle.org/distributions/gradle-8.13-bin.zip.sha256)
+          gradle wrapper --gradle-version 8.13 --distribution-type bin --gradle-distribution-sha256-sum "$sum"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Bundle the two local 3D lessons
+        run: |
+          cd ..
+          npm run build:projects
+          mkdir -p android-study/app/src/main/assets
+          cp -R public/project-experiences android-study/app/src/main/assets/
+      - name: Build native APK and unsigned bundle
+        run: ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest :app:assembleDebug :app:bundleRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: study-android-review
+          path: |
+            android-study/app/build/outputs/apk/debug/*.apk
+            android-study/app/build/outputs/bundle/release/*.aab
+            android-study/app/src/main/assets/project-experiences/
+            android-study/gradlew
+            android-study/gradlew.bat
+            android-study/gradle/wrapper/*
+          retention-days: 7
+          if-no-files-found: error
+      - name: Android lint
+        run: ./gradlew --no-daemon :app:lintDebug
+
+      - name: Emulator smoke tests
+        timeout-minutes: 12
+        run: |
+          set -eu
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          if test -e /dev/kvm; then sudo chgrp $(id -gn) /dev/kvm && sudo chmod g+rw /dev/kvm; fi
+          sdkmanager 'system-images;android-35;google_apis;x86_64' 'emulator'
+          echo no | avdmanager create avd -f -n study_ci -k 'system-images;android-35;google_apis;x86_64' --device pixel_6
+          emulator -avd study_ci -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -camera-front none >/tmp/study-emulator.log 2>&1 &
+          trap 'adb emu kill || true' EXIT
+          for i in $(seq 1 120); do
+            if adb shell getprop sys.boot_completed 2>/dev/null | grep -q 1; then break; fi
+            sleep 2
+          done
+          adb shell input keyevent 82
+          ./gradlew --no-daemon connectedDebugAndroidTest
+          adb shell am start -W -n study.ilmai.mobile/.MainActivity
+          sleep 3
+          adb exec-out screencap -p > sign-in.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: study-device-checks
+          path: |
+            android-study/sign-in.png
+            android-study/app/build/reports/androidTests/
+            android-study/app/build/reports/tests/
+            android-study/app/build/reports/lint-results-debug.txt
+          retention-days: 7
+          if-no-files-found: ignore
