@@ -1,0 +1,944 @@
+diff --git a/database/migrations/026_source_question_banks.sql b/database/migrations/026_source_question_banks.sql
+new file mode 100644
+index 0000000..41f0b6c
+--- /dev/null
++++ b/database/migrations/026_source_question_banks.sql
+@@ -0,0 +1,120 @@
++-- Draft for coordinated release, AFTER 025. No content import or production writes here.
++BEGIN;
++ALTER TABLE public.smart_syllabus_nodes ADD COLUMN IF NOT EXISTS source_metadata jsonb;
++ALTER TABLE public.smart_syllabus_nodes ADD COLUMN IF NOT EXISTS retired_at timestamptz;
++ALTER TABLE public.smart_syllabus_questions ADD COLUMN IF NOT EXISTS source_metadata jsonb;
++ALTER TABLE public.smart_syllabus_questions ADD COLUMN IF NOT EXISTS retired_at timestamptz;
++ALTER TABLE public.smart_syllabus_books ADD COLUMN IF NOT EXISTS source_bank_managed boolean NOT NULL DEFAULT false;
++ALTER TABLE public.smart_syllabus_attempts ADD COLUMN IF NOT EXISTS question_snapshot jsonb;
++ALTER TABLE public.smart_syllabus_attempts ADD COLUMN IF NOT EXISTS source_resource_id uuid;
++CREATE TABLE IF NOT EXISTS public.smart_syllabus_resource_bindings (
++  book_id uuid NOT NULL REFERENCES public.smart_syllabus_books(id) ON DELETE CASCADE,
++  source_filename text NOT NULL,
++  resource_id uuid NOT NULL UNIQUE REFERENCES public.library_resources(id) ON DELETE RESTRICT,
++  chapter_id uuid NOT NULL REFERENCES public.chapters(id) ON DELETE RESTRICT,
++  source_type text NOT NULL CHECK(source_type IN ('mcq','short','long')),
++  PRIMARY KEY(book_id,source_filename)
++);
++ALTER TABLE public.smart_syllabus_resource_bindings ENABLE ROW LEVEL SECURITY;
++REVOKE ALL ON public.smart_syllabus_resource_bindings FROM PUBLIC,anon,authenticated;
++GRANT SELECT,INSERT,UPDATE,DELETE ON public.smart_syllabus_resource_bindings TO service_role;
++CREATE INDEX IF NOT EXISTS smart_syllabus_question_source ON public.smart_syllabus_questions((source_metadata->>'sourceFile')) WHERE retired_at IS NULL;
++-- Preserve original view column order (including ancestor_ids/effective_enabled/depth).
++CREATE OR REPLACE VIEW public.smart_syllabus_tree WITH (security_invoker=true) AS
++ WITH RECURSIVE tree AS (
++  SELECT n.id,n.book_id,n.parent_id,n.path_key,n.number,n.title,n.sort_order,n.chapter_id,n.enabled,
++   ARRAY[n.id] AS ancestor_ids,n.enabled AND n.retired_at IS NULL AS effective_enabled,0 AS depth,n.source_metadata,n.retired_at
++  FROM public.smart_syllabus_nodes n WHERE n.parent_id IS NULL
++  UNION ALL
++  SELECT n.id,n.book_id,n.parent_id,n.path_key,n.number,n.title,n.sort_order,n.chapter_id,n.enabled,
++   t.ancestor_ids||n.id,t.effective_enabled AND n.enabled AND n.retired_at IS NULL,t.depth+1,n.source_metadata,n.retired_at
++  FROM public.smart_syllabus_nodes n JOIN tree t ON n.book_id=t.book_id AND n.parent_id=t.id WHERE NOT n.id=ANY(t.ancestor_ids)
++ ) SELECT * FROM tree;
++REVOKE ALL ON public.smart_syllabus_tree FROM PUBLIC,anon,authenticated;
++GRANT SELECT ON public.smart_syllabus_tree TO service_role;
++-- Retain the existing view's column order; append new metadata fields at the end.
++CREATE OR REPLACE VIEW public.smart_syllabus_active_questions WITH (security_invoker=true) AS
++ SELECT q.id,q.node_id,q.source_key,q.question_type,q.question_text,q.options,q.correct_index,q.model_answer,q.explanation,q.marks,q.difficulty,q.approved,t.book_id,t.ancestor_ids,q.source_metadata,q.retired_at
++ FROM public.smart_syllabus_questions q JOIN public.smart_syllabus_tree t ON t.id=q.node_id
++ WHERE t.effective_enabled AND q.approved AND q.retired_at IS NULL;
++REVOKE ALL ON public.smart_syllabus_active_questions FROM PUBLIC,anon,authenticated;
++GRANT SELECT ON public.smart_syllabus_active_questions TO service_role;
++CREATE OR REPLACE VIEW public.smart_syllabus_resource_questions WITH (security_invoker=true) AS
++ SELECT b.resource_id,b.source_filename,q.* FROM public.smart_syllabus_resource_bindings b
++ JOIN public.smart_syllabus_active_questions q ON q.book_id=b.book_id AND q.source_metadata->>'sourceFile'=b.source_filename
++ JOIN public.smart_syllabus_books book ON book.id=b.book_id
++ JOIN public.library_resources r ON r.id=b.resource_id AND r.subject_id=book.subject_id AND r.grade_level::text=book.grade_level
++  AND (r.board IS NULL OR r.board::text=book.board) AND r.chapter_id=b.chapter_id AND r.content_section=b.source_type;
++REVOKE ALL ON public.smart_syllabus_resource_questions FROM PUBLIC,anon,authenticated;
++GRANT SELECT ON public.smart_syllabus_resource_questions TO service_role;
++-- One explicitly selected book, all source records and confirmed resource links in ONE transaction.
++-- Missing records are retired, not deleted; existing attempts and foreign keys survive.
++CREATE OR REPLACE FUNCTION public.replace_source_question_bank(p_book jsonb,p_nodes jsonb,p_bindings jsonb)
++RETURNS uuid LANGUAGE plpgsql SECURITY INVOKER SET search_path='' AS $$
++DECLARE b uuid; link jsonb; target uuid; mapped_chapter uuid; v_subject uuid; v_grade text; v_board text;
++BEGIN
++ v_subject:=(p_book->>'subjectId')::uuid; v_grade:=p_book->>'grade'; v_board:=p_book->>'board';
++ IF jsonb_typeof(p_nodes) IS DISTINCT FROM 'array' OR jsonb_array_length(p_nodes)=0 OR jsonb_typeof(p_bindings) IS DISTINCT FROM 'array' OR jsonb_array_length(p_bindings)=0 THEN RAISE EXCEPTION 'Empty source bank'; END IF;
++ PERFORM pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(v_subject::text||':'||v_grade||':'||v_board,0));
++ -- Do not silently create a parallel book under the legacy numeric grade alias.
++ IF EXISTS(SELECT 1 FROM public.smart_syllabus_books x WHERE x.subject_id=v_subject AND x.grade_level=regexp_replace(v_grade,'^GRADE_','') AND x.grade_level<>v_grade AND x.board=v_board) THEN
++  RAISE EXCEPTION 'Reconcile the existing numeric-grade syllabus book with the canonical grade before replacement';
++ END IF;
++ -- Never silently leave another legacy book active for this exact subject/class/board.
++ IF EXISTS(SELECT 1 FROM public.smart_syllabus_books x WHERE x.subject_id=v_subject AND x.grade_level=v_grade AND x.board=v_board AND x.title<>p_book->>'title') THEN
++  RAISE EXCEPTION 'Another book exists for this scope. Select its exact title before replacement';
++ END IF;
++ -- Validate all bindings against the actual scoped library resource, not filename guessing.
++ FOR link IN SELECT value FROM jsonb_array_elements(p_bindings) LOOP
++  target:=(link->>'resourceId')::uuid; mapped_chapter:=(link->>'chapterId')::uuid;
++  IF NOT EXISTS(SELECT 1 FROM public.library_resources r JOIN public.chapters c ON c.id=r.chapter_id
++     WHERE r.id=target AND r.subject_id=v_subject AND r.grade_level::text=v_grade
++       AND (r.board IS NULL OR r.board::text=v_board) AND r.chapter_id=mapped_chapter AND c.subject_id=v_subject
++       AND c.order_index=(link->>'chapter')::integer AND r.content_section=link->>'sourceType') THEN
++   RAISE EXCEPTION 'Invalid or changed resource mapping for %',link->>'filename';
++  END IF;
++ END LOOP;
++ IF (SELECT count(DISTINCT value->>'filename') FROM jsonb_array_elements(p_bindings))<>jsonb_array_length(p_bindings)
++    OR (SELECT count(DISTINCT value->>'resourceId') FROM jsonb_array_elements(p_bindings))<>jsonb_array_length(p_bindings) THEN RAISE EXCEPTION 'Duplicate source/resource bindings'; END IF;
++ -- Validate all record membership and chapter roots before modifying content.
++ IF EXISTS(WITH nodes AS MATERIALIZED (SELECT value AS item FROM jsonb_array_elements(p_nodes)),
++   bindings AS MATERIALIZED (SELECT value AS link FROM jsonb_array_elements(p_bindings)),
++   records AS MATERIALIZED (SELECT item, q FROM nodes CROSS JOIN LATERAL jsonb_array_elements(item->'questions') q)
++   SELECT 1 FROM records r LEFT JOIN bindings l ON l.link->>'filename'=r.q->'source'->>'sourceFile'
++   LEFT JOIN nodes root ON root.item->>'path'=split_part(r.item->>'path','/',1)
++   WHERE r.q->'source' IS NULL OR r.q->'source'->>'recordId' IS DISTINCT FROM r.q->>'key'
++    OR l.link IS NULL OR lower(r.q->'source'->>'originalType') IS DISTINCT FROM l.link->>'sourceType'
++    OR split_part(r.item->>'path','/',1) IS DISTINCT FROM 'chapter-'||(l.link->>'chapter')
++    OR root.item->>'chapterId' IS DISTINCT FROM l.link->>'chapterId'
++ ) THEN RAISE EXCEPTION 'One or more source records have invalid resource membership'; END IF;
++ IF EXISTS(SELECT 1 FROM jsonb_array_elements(p_bindings) l WHERE NOT EXISTS(
++   SELECT 1 FROM jsonb_array_elements(p_nodes) i CROSS JOIN LATERAL jsonb_array_elements(i->'questions') q WHERE q->'source'->>'sourceFile'=l->>'filename')) THEN RAISE EXCEPTION 'Source mapping has no records'; END IF;
++ IF EXISTS(SELECT 1 FROM jsonb_array_elements(p_nodes) i CROSS JOIN LATERAL jsonb_array_elements(i->'questions') q GROUP BY q->>'key' HAVING count(*)>1) THEN RAISE EXCEPTION 'Duplicate source record'; END IF;
++ b:=public.import_smart_syllabus(p_book,p_nodes);
++ UPDATE public.smart_syllabus_books SET source_bank_managed=true WHERE id=b;
++ -- Serialize changes to this book and preserve approval only for unchanged source metadata.
++ WITH incoming AS MATERIALIZED (
++   SELECT sn.id AS node_id,q FROM jsonb_array_elements(p_nodes) i
++   JOIN public.smart_syllabus_nodes sn ON sn.book_id=b AND sn.path_key=i->>'path'
++   CROSS JOIN LATERAL jsonb_array_elements(i->'questions') q
++ ) UPDATE public.smart_syllabus_questions x SET approved=x.approved AND x.retired_at IS NULL AND x.source_metadata IS NOT DISTINCT FROM incoming.q->'source',source_metadata=incoming.q->'source',retired_at=NULL
++ FROM incoming WHERE x.node_id=incoming.node_id AND x.source_key=incoming.q->>'key';
++ WITH incoming AS MATERIALIZED (SELECT i->>'path' AS path,iq->>'key' AS source_key FROM jsonb_array_elements(p_nodes) i CROSS JOIN LATERAL jsonb_array_elements(i->'questions') iq)
++ UPDATE public.smart_syllabus_questions x SET approved=false,retired_at=COALESCE(x.retired_at,now())
++ FROM public.smart_syllabus_nodes sn WHERE sn.book_id=b AND x.node_id=sn.id AND NOT EXISTS(
++   SELECT 1 FROM incoming iq WHERE iq.path=sn.path_key AND iq.source_key=x.source_key);
++ UPDATE public.smart_syllabus_nodes sn SET enabled=sn.enabled AND sn.retired_at IS NULL,source_metadata=i->'source',retired_at=NULL
++ FROM jsonb_array_elements(p_nodes) i WHERE sn.book_id=b AND sn.path_key=i->>'path';
++ UPDATE public.smart_syllabus_nodes sn SET enabled=false,retired_at=COALESCE(sn.retired_at,now()) WHERE sn.book_id=b AND NOT EXISTS(SELECT 1 FROM jsonb_array_elements(p_nodes) i WHERE i->>'path'=sn.path_key);
++ -- Do not silently detach a previously managed resource when the new file is incomplete.
++ IF EXISTS(SELECT 1 FROM public.smart_syllabus_resource_bindings old WHERE old.book_id=b AND NOT EXISTS(SELECT 1 FROM jsonb_array_elements(p_bindings) l WHERE l->>'resourceId'=old.resource_id::text)) THEN RAISE EXCEPTION 'Replacement omits a previously linked resource'; END IF;
++ DELETE FROM public.smart_syllabus_resource_bindings WHERE book_id=b;
++ FOR link IN SELECT value FROM jsonb_array_elements(p_bindings) LOOP
++  INSERT INTO public.smart_syllabus_resource_bindings(book_id,source_filename,resource_id,chapter_id,source_type)
++  VALUES(b,link->>'filename',(link->>'resourceId')::uuid,(link->>'chapterId')::uuid,link->>'sourceType');
++ END LOOP;
++ RETURN b;
++END;$$;
++REVOKE ALL ON FUNCTION public.replace_source_question_bank(jsonb,jsonb,jsonb) FROM PUBLIC,anon,authenticated;
++GRANT EXECUTE ON FUNCTION public.replace_source_question_bank(jsonb,jsonb,jsonb) TO service_role;
++COMMIT;
+diff --git a/database/migrations/rollback/026_source_question_banks_down.sql b/database/migrations/rollback/026_source_question_banks_down.sql
+new file mode 100644
+index 0000000..6ff6bd1
+--- /dev/null
++++ b/database/migrations/rollback/026_source_question_banks_down.sql
+@@ -0,0 +1,36 @@
++-- Guarded rollback: never discard imported content, resource mappings or retirement history.
++-- If a source import has been committed, restore the verified pre-cutover backup or
++-- use an owner-approved data-preserving reverse migration instead of running this file.
++BEGIN;
++DO $$ BEGIN
++ IF EXISTS(SELECT 1 FROM public.smart_syllabus_books WHERE source_bank_managed)
++ OR EXISTS(SELECT 1 FROM public.smart_syllabus_questions WHERE source_metadata IS NOT NULL OR retired_at IS NOT NULL)
++ OR EXISTS(SELECT 1 FROM public.smart_syllabus_nodes WHERE source_metadata IS NOT NULL OR retired_at IS NOT NULL)
++ OR EXISTS(SELECT 1 FROM public.smart_syllabus_resource_bindings)
++ OR EXISTS(SELECT 1 FROM public.smart_syllabus_attempts WHERE question_snapshot IS NOT NULL OR source_resource_id IS NOT NULL) THEN
++  RAISE EXCEPTION 'Source bank content exists; rollback requires data-preserving plan';
++ END IF;
++END $$;
++DROP VIEW public.smart_syllabus_resource_questions;
++DROP FUNCTION public.replace_source_question_bank(jsonb,jsonb,jsonb);
++DROP TABLE public.smart_syllabus_resource_bindings;
++DROP VIEW public.smart_syllabus_active_questions;
++DROP VIEW public.smart_syllabus_tree;
++ALTER TABLE public.smart_syllabus_questions DROP COLUMN retired_at,DROP COLUMN source_metadata;
++ALTER TABLE public.smart_syllabus_nodes DROP COLUMN retired_at,DROP COLUMN source_metadata;
++ALTER TABLE public.smart_syllabus_books DROP COLUMN source_bank_managed;
++ALTER TABLE public.smart_syllabus_attempts DROP COLUMN question_snapshot,DROP COLUMN source_resource_id;
++CREATE VIEW public.smart_syllabus_tree WITH (security_invoker=true) AS
++ WITH RECURSIVE tree AS (
++  SELECT n.*, ARRAY[n.id] AS ancestor_ids,n.enabled AS effective_enabled,0 AS depth FROM public.smart_syllabus_nodes n WHERE n.parent_id IS NULL
++  UNION ALL
++  SELECT n.*,t.ancestor_ids||n.id,t.effective_enabled AND n.enabled,t.depth+1 FROM public.smart_syllabus_nodes n JOIN tree t ON n.book_id=t.book_id AND n.parent_id=t.id WHERE NOT n.id=ANY(t.ancestor_ids)
++ ) SELECT * FROM tree;
++REVOKE ALL ON public.smart_syllabus_tree FROM PUBLIC,anon,authenticated;
++GRANT SELECT ON public.smart_syllabus_tree TO service_role;
++CREATE VIEW public.smart_syllabus_active_questions WITH (security_invoker=true) AS
++ SELECT q.*,t.book_id,t.ancestor_ids FROM public.smart_syllabus_questions q
++ JOIN public.smart_syllabus_tree t ON t.id=q.node_id WHERE t.effective_enabled AND q.approved;
++REVOKE ALL ON public.smart_syllabus_active_questions FROM PUBLIC,anon,authenticated;
++GRANT SELECT ON public.smart_syllabus_active_questions TO service_role;
++COMMIT;
+diff --git a/database/migrations/verification/026_source_question_banks_check.sql b/database/migrations/verification/026_source_question_banks_check.sql
+new file mode 100644
+index 0000000..722729f
+--- /dev/null
++++ b/database/migrations/verification/026_source_question_banks_check.sql
+@@ -0,0 +1,9 @@
++-- Read-only postflight, after approved 025/026 migration. All anomaly counts must be zero.
++SELECT 'retired_questions_active' AS check_name,count(*) AS anomalies FROM public.smart_syllabus_active_questions WHERE retired_at IS NOT NULL
++UNION ALL SELECT 'retired_nodes_enabled',count(*) FROM public.smart_syllabus_tree WHERE retired_at IS NOT NULL AND effective_enabled
++UNION ALL SELECT 'resource_scope_mismatch',count(*) FROM public.smart_syllabus_resource_bindings x
++ JOIN public.smart_syllabus_books b ON b.id=x.book_id JOIN public.library_resources r ON r.id=x.resource_id
++ WHERE r.subject_id IS DISTINCT FROM b.subject_id OR r.grade_level::text IS DISTINCT FROM b.grade_level OR (r.board IS NOT NULL AND r.board::text IS DISTINCT FROM b.board) OR r.chapter_id IS DISTINCT FROM x.chapter_id OR r.content_section IS DISTINCT FROM x.source_type
++UNION ALL SELECT 'unmapped_active_source_questions',count(*) FROM public.smart_syllabus_active_questions q JOIN public.smart_syllabus_books b ON b.id=q.book_id WHERE b.source_bank_managed AND q.source_metadata IS NOT NULL AND NOT EXISTS(SELECT 1 FROM public.smart_syllabus_resource_bindings x WHERE x.book_id=q.book_id AND x.source_filename=q.source_metadata->>'sourceFile')
++UNION ALL SELECT 'client_view_access',CASE WHEN has_table_privilege('anon','public.smart_syllabus_resource_questions','SELECT') OR has_table_privilege('authenticated','public.smart_syllabus_resource_questions','SELECT') THEN 1 ELSE 0 END
++UNION ALL SELECT 'client_replace_access',CASE WHEN has_function_privilege('anon','public.replace_source_question_bank(jsonb,jsonb,jsonb)','EXECUTE') OR has_function_privilege('authenticated','public.replace_source_question_bank(jsonb,jsonb,jsonb)','EXECUTE') THEN 1 ELSE 0 END;
+diff --git a/scripts/inspect-source-bank.mjs b/scripts/inspect-source-bank.mjs
+new file mode 100644
+index 0000000..448b5eb
+--- /dev/null
++++ b/scripts/inspect-source-bank.mjs
+@@ -0,0 +1,6 @@
++// Read-only dry run: never imports, exports question text, or contacts Supabase.
++import { readFileSync } from 'node:fs';
++import { parseSourceBank } from '../src/lib/syllabus/source-bank.ts';
++if(process.argv.length!==3)throw new Error('Usage: node --experimental-strip-types scripts/inspect-source-bank.mjs path/to/bank.txt');
++const {nodes,files,...summary}=parseSourceBank(readFileSync(process.argv[2],'utf8'));
++console.log(JSON.stringify({...summary,sourceFileCount:files.length,sourceFiles:files},null,2));
+diff --git a/scripts/test-source-bank.mjs b/scripts/test-source-bank.mjs
+new file mode 100644
+index 0000000..c073cb4
+--- /dev/null
++++ b/scripts/test-source-bank.mjs
+@@ -0,0 +1,59 @@
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { parseSourceBank } from '../src/lib/syllabus/source-bank.ts';
++
++const item=(id,filename,type,body,mapping='Strong text match')=>`[${id}] Original number: 1 | Source type: ${type} | Source section: Exercise\nSource file: ${filename} | source lines 2–5\nMapping: ${mapping}\nSOURCE QUESTION AND ANSWER / OPTIONS (original wording):\n${body}\n`;
++const a=item('C01-M-001','ch1_mcq.txt','MCQ','1. Example?\n(a) first (b) second (c) third (d) Both (a) and (b)\nSupplied correct option: D');
++const b=item('C01-S-001','ch1_short.txt','Short','Q1. Same wording?\nAns. Source answer');
++const c=item('C01-S-002','ch1_short.txt','Short','Q1. Same wording?\nAns. Different source answer','Provisional mapping');
++const d=item('C01-S-003','ch1_short.txt','Short','Q1. Longer question?\nAns. See Q1.\nResolved source reference: C01-S-001');
++const fixture=`INVENTORY: 4 source question occurrences from 2 TXT files.
++CHAPTER 1: Example
++A. CATEGORIZED QUESTION BANK — ACTUAL TEXTBOOK TOPIC HIERARCHY
++------------------------------
++1.1 Parent   [TOPIC ID: 01-T001]
++Path: 1.1 Parent
++Textbook printed page(s): 1, 2
++Primary source questions: 1
++[MCQ QUESTIONS — 1]
++${a}
++------------------------------
++Child A   [TOPIC ID: 01-T002]
++Path: 1.1 Parent > Child A
++Textbook printed page(s): 1
++Primary source questions: 1
++[SHORT QUESTIONS — 1]
++${b}
++------------------------------
++Child B   [TOPIC ID: 01-T003]
++Path: 1.1 Parent > Child B
++Textbook printed page(s): 2
++Primary source questions: 2
++Related source records (full text appears only in their primary topic): C01-S-001
++[SHORT QUESTIONS — 1]
++${c}
++[INQUISITIVE QUESTIONS — 1]
++${d}
++B. FULL CHECKED TEXTBOOK SOURCE
++${a}
++`;
++const flatten=nodes=>nodes.flatMap(n=>[...n.questions,...flatten(n.children)]);
++test('preserves nested topics, independent occurrences, source type, raw answer and embedded MCQ references',()=>{
++ const r=parseSourceBank(fixture),q=flatten(r.nodes);assert.equal(r.topicCount,3);assert.equal(r.chapterCount,1);assert.deepEqual(r.counts,{mcq:1,short:2,long:1});assert.equal(q.length,4);
++ assert.equal(q[0].options[3],'Both (a) and (b)');assert.equal(q[0].correctIndex,3);assert.equal(q[1].text,q[2].text);assert.notEqual(q[1].key,q[2].key);assert.notEqual(q[1].source.topicId,q[2].source.topicId);assert.equal(q[3].source.originalType,'Short');assert.equal(q[3].type,'long');assert.equal(q[3].source.resolvedReferences[0],'C01-S-001');assert.equal(r.reviewCount,1);assert.deepEqual(r.nodes[0].children[0].children[1].source.relatedRecords,['C01-S-001']);assert.equal(q[0].source.lineStart,2);assert.equal(q[0].source.lineEnd,5);assert.equal(r.files.find(x=>x.filename==='ch1_short.txt').count,3);
++});
++for(const [name,modify,pattern] of [
++ ['missing MCQ key',s=>s.replace('Supplied correct option: D',''),/MCQ key/],
++ ['duplicate record',s=>s.replace('C01-S-002','C01-S-001'),/duplicate record/],
++ ['invalid parent',s=>s.replace('Path: 1.1 Parent > Child B','Path: Wrong parent > Child B'),/topic path/],
++ ['bad count',s=>s.replace('INVENTORY: 4','INVENTORY: 5'),/inventory count/],
++ ['incorrect category count',s=>s.replace('[MCQ QUESTIONS — 1]','[MCQ QUESTIONS — 2]'),/category count/],
++ ['truncated file',s=>s.split('B. FULL CHECKED TEXTBOOK SOURCE')[0],/reference section boundary/],
++ ['invalid source range',s=>s.replace('source lines 2–5','source lines 5–2'),/invalid source range/],
++])test('rejects '+name,()=>assert.throws(()=>parseSourceBank(modify(fixture)),pattern));
++if(process.env.ILMAI_SOURCE_BANK_TEST_FILE)test('read-only full source inventory, unique IDs, keys and source provenance',()=>{
++ const raw=readFileSync(process.env.ILMAI_SOURCE_BANK_TEST_FILE,'utf8'),r=parseSourceBank(raw),q=flatten(r.nodes);
++ const expected=raw.match(/^INVENTORY:\s*(\d+) source question occurrences from (\d+) TXT files\./m);assert.ok(expected);assert.equal(r.questionCount,Number(expected[1]));assert.equal(r.files.length,Number(expected[2]));assert.equal(new Set(q.map(x=>x.key)).size,q.length);assert.ok(q.every(x=>x.source.originalBody&&x.source.lineEnd>=x.source.lineStart));assert.ok(q.filter(x=>x.type==='mcq').every(x=>x.options.length===4&&x.correctIndex>=0&&x.correctIndex<4));
++ console.log(JSON.stringify({chapters:r.chapterCount,topics:r.topicCount,questions:r.questionCount,files:r.files.length,counts:r.counts,review:r.reviewCount,references:r.resolvedReferenceCount,inquisitive:r.inquisitiveCount}));
++});
+diff --git a/src/app/(admin)/admin/syllabus/page.tsx b/src/app/(admin)/admin/syllabus/page.tsx
+index b93c54d..e7f97cf 100644
+--- a/src/app/(admin)/admin/syllabus/page.tsx
++++ b/src/app/(admin)/admin/syllabus/page.tsx
+@@ -1,17 +1,19 @@
+ 'use client';
+ import {useEffect,useState} from 'react';
++import {SourceBankUpload} from '@/components/features/syllabus/SourceBankUpload';
+ const box='rounded-xl border bg-card p-4 space-y-3';
+ const button='rounded-lg border px-3 py-2 disabled:opacity-50';
+ const api=async (path:string,body?:unknown)=>{const r=await fetch('/api/admin/syllabus'+path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:undefined);const j=await r.json();if(!r.ok)throw Error(j.error||'Request failed');return j;};
+ export default function SmartSyllabusAdmin(){
+- const [data,setData]=useState<any>({books:[],nodes:[],questions:[],subjects:[],legacy:[]}),[book,setBook]=useState(''),[node,setNode]=useState(''),[upload,setUpload]=useState(''),[legacy,setLegacy]=useState(''),[kind,setKind]=useState('mcq'),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
++ const [data,setData]=useState<any>({books:[],nodes:[],questions:[],subjects:[],legacy:[]}),[book,setBook]=useState(''),[node,setNode]=useState(''),[upload,setUpload]=useState(''),[legacy,setLegacy]=useState(''),[kind,setKind]=useState('mcq'),[topicSearch,setTopicSearch]=useState(''),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
+  const load=async(b=book,n=node,old='')=>{const q=new URLSearchParams();if(b)q.set('bookId',b);if(n)q.set('nodeId',n);if(old)q.set('legacy',old);setData(await api('?'+q));};
+  useEffect(()=>{let current=true;const q=new URLSearchParams();if(book)q.set('bookId',book);if(node)q.set('nodeId',node);api('?'+q).then(d=>{if(current)setData(d);}).catch(e=>{if(current)setMessage(e.message);});return()=>{current=false;};},[book,node]);
+  const mutate=async(body:unknown)=>{setBusy(true);setMessage('');try{const res=await api('',body);if(res.bookId){setBook(res.bookId);setNode('');setMessage(`Imported ${res.nodes} topics and ${res.questions} questions. New content is disabled pending approval.`);await load(res.bookId,'');}else{await load();setMessage('Saved. Disabled topics and descendants are skipped.');}}catch(e){setMessage(e instanceof Error?e.message:'Request failed');}finally{setBusy(false);}};
+  const current=data.nodes.find((n:any)=>n.id===node);
+  const example={book:{title:'Book title',subjectId:data.subjects[0]?.id||'SUBJECT_UUID',grade:'11',board:'BOARD'},nodes:[{key:'chapter-1',title:'Chapter title',number:'1',children:[{key:'topic-1',title:'Topic title',number:'1.1',questions:[{key:'mcq-1',type:'mcq',text:'Example question?',options:['Option A','Option B'],correctIndex:0,marks:1}]}]}]};
+  return <main className="max-w-6xl mx-auto space-y-5 p-4"><header><h1 className="text-2xl font-bold">Smart Syllabus</h1><p className="text-muted-foreground">Review each book, chapter, topic, sub-topic and question independently. A child cannot be active while an ancestor is disabled.</p></header>{message&&<p role="status" className="rounded-lg border p-3">{message}</p>}
++ <SourceBankUpload subjects={data.subjects} onImported={(id,msg)=>{setBook(id);setNode('');setMessage(msg);void load(id,'').catch(e=>setMessage(e.message));}} />
+  <section className={box}><h2 className="font-semibold">Import a hierarchical question bank</h2><p className="text-sm">Upload JSON with stable keys, actual titles and separate mcq, short or long questions. Chapter roots may include chapterId to link existing chapter tests. Re-import preserves approvals only for unchanged content; no legacy questions are copied automatically.</p><div className="flex flex-wrap gap-2"><input type="file" accept=".json,application/json" onChange={async e=>{const file=e.target.files?.[0];if(file){if(file.size>12000000){setMessage('File too large');return;}setUpload(await file.text());}}}/><button className={button} onClick={()=>setUpload(JSON.stringify(example,null,2))}>Load example format</button></div><textarea aria-label="JSON import" className="w-full min-h-40 rounded-lg border bg-background p-2 font-mono text-xs" value={upload} onChange={e=>setUpload(e.target.value)}/><button className={button} disabled={busy||!upload.trim()} onClick={()=>{try{void mutate({action:'import',payload:JSON.parse(upload)});}catch{setMessage('Invalid JSON');}}}>Import disabled content</button><details><summary>Subject IDs for import</summary>{data.subjects.map((s:any)=><p key={s.id} className="text-xs break-all">{s.name}: {s.id}</p>)}</details></section>
+- <div className="grid lg:grid-cols-2 gap-4"><section className={box}><label className="block font-semibold">Book<select className="w-full rounded-lg border bg-background p-2" value={book} onChange={e=>{setBook(e.target.value);setNode('');}}><option value="">Choose a book</option>{data.books.map((b:any)=><option key={b.id} value={b.id}>{b.title} · {b.grade_level} · {b.board}</option>)}</select></label><div className="space-y-2 max-h-[700px] overflow-auto">{data.nodes.map((n:any)=><div key={n.id} style={{marginLeft:Math.min(n.depth,8)*10}} className={'rounded-lg border p-2 '+(node===n.id?'border-primary':'')}><button onClick={()=>setNode(n.id)} className="block text-left font-medium">{n.number} {n.title}</button><p className="text-xs text-muted-foreground">{n.effective_enabled?'Active':'Skipped'}{n.enabled&&!n.effective_enabled?' (ancestor disabled)':''}</p><div className="flex flex-wrap gap-2 items-center"><label><input type="checkbox" checked={n.enabled} disabled={busy} onChange={e=>void mutate({action:'toggle',id:n.id,enabled:e.target.checked})}/> {n.enabled?'Yes':'No'}</label><button className="text-xs underline" disabled={busy} onClick={()=>void mutate({action:'enablePath',id:n.id})}>Enable path</button></div></div>)}</div></section>
+- <section className={box}><h2 className="font-semibold">{current?`${current.title} questions`:'Choose a topic'}</h2>{current&&<><div className="flex flex-wrap gap-2">{['mcq','short','long'].map(t=><button className={button} aria-pressed={kind===t} key={t} onClick={()=>setKind(t)}>{t.toUpperCase()} ({data.questions.filter((q:any)=>q.question_type===t).length})</button>)}</div><div className="space-y-2 max-h-[600px] overflow-auto">{data.questions.filter((q:any)=>q.question_type===kind).map((q:any)=><article className="rounded-lg border p-3" key={q.id}><p>{q.question_text}</p>{q.question_type==='mcq'?<ol>{q.options.map((v:string,i:number)=><li key={i} className={i===q.correct_index?'font-semibold text-primary':''}>{i+1}. {v}</li>)}</ol>:<p className="text-sm text-muted-foreground">{q.model_answer}</p>}<label className="block mt-2"><input type="checkbox" checked={q.approved} disabled={busy} onChange={e=>void mutate({action:'approve',id:q.id,approved:e.target.checked})}/> Approved</label></article>)}</div><h3 className="font-semibold">Map existing questions</h3><p className="text-sm">Search old questions for this subject, copy into the selected topic and explicitly approve the copy. The destination chapter must match.</p><div className="flex gap-2"><input className="min-w-0 flex-1 rounded-lg border bg-background p-2" placeholder="Search legacy questions" value={legacy} onChange={e=>setLegacy(e.target.value)}/><button className={button} disabled={!legacy.trim()||busy} onClick={()=>load(book,node,legacy).catch(e=>setMessage(e.message))}>Search</button></div>{data.legacy.map((q:any)=><div key={q.id} className="rounded border p-2"><p>{q.text}</p><button className={button} disabled={busy} onClick={()=>void mutate({action:'mapLegacy',id:q.id,nodeId:node})}>Copy for approval</button></div>)}</>}</section></div></main>;
++ <div className="grid lg:grid-cols-2 gap-4"><section className={box}><label className="block font-semibold">Book<select className="w-full rounded-lg border bg-background p-2" value={book} onChange={e=>{setBook(e.target.value);setNode('');}}><option value="">Choose a book</option>{data.books.map((b:any)=><option key={b.id} value={b.id}>{b.title} · {b.grade_level} · {b.board}</option>)}</select></label><input aria-label="Search topics" className="w-full rounded-lg border bg-background p-2" placeholder="Search topic or sub-topic" value={topicSearch} onChange={e=>setTopicSearch(e.target.value)}/><div className="space-y-2 max-h-[700px] overflow-auto">{data.nodes.filter((n:any)=>!topicSearch||`${n.number||''} ${n.title} ${n.source_metadata?.path||''}`.toLowerCase().includes(topicSearch.toLowerCase())).map((n:any)=><div key={n.id} style={{marginLeft:Math.min(n.depth,8)*10}} className={'rounded-lg border p-2 '+(node===n.id?'border-primary':'')}><button onClick={()=>setNode(n.id)} className="block text-left font-medium">{n.source_metadata?.printedPages&&<span className="block text-[10px] text-muted-foreground">Pages {n.source_metadata.printedPages}</span>}{n.title}</button><p className="text-xs text-muted-foreground">{n.retired_at?'Retired':n.effective_enabled?'Active':'Skipped'}{n.enabled&&!n.effective_enabled?' (ancestor disabled)':''}</p><div className="flex flex-wrap gap-2 items-center"><label><input type="checkbox" checked={n.enabled&&!n.retired_at} disabled={busy||!!n.retired_at} onChange={e=>void mutate({action:'toggle',id:n.id,enabled:e.target.checked})}/> {n.enabled?'Yes':'No'}</label><button className="text-xs underline" disabled={busy||!!n.retired_at} onClick={()=>void mutate({action:'enablePath',id:n.id})}>Enable path</button></div></div>)}</div></section>
++ <section className={box}><h2 className="font-semibold">{current?`${current.title} questions`:'Choose a topic'}</h2>{current&&<><div className="flex flex-wrap gap-2">{['mcq','short','long'].map(t=><button className={button} aria-pressed={kind===t} key={t} onClick={()=>setKind(t)}>{t.toUpperCase()} ({data.questions.filter((q:any)=>q.question_type===t).length})</button>)}</div><div className="space-y-2 max-h-[600px] overflow-auto">{data.questions.filter((q:any)=>q.question_type===kind).map((q:any)=><article className="rounded-lg border p-3" key={q.id}><p>{q.question_text}</p>{q.source_metadata&&<details className="mt-2 text-xs text-muted-foreground"><summary>{q.source_metadata.recordId} · {q.source_metadata.sourceFile} · lines {q.source_metadata.lineStart}–{q.source_metadata.lineEnd} · {q.source_metadata.mapping}</summary><p>{q.source_metadata.topicPath}</p><p>{q.source_metadata.originalType} / {q.source_metadata.originalSection} / {q.source_metadata.category}</p>{q.source_metadata.reviewReasons?.length>0&&<p className="font-semibold">Review: {q.source_metadata.reviewReasons.join('; ')}</p>}<pre className="whitespace-pre-wrap break-words">{q.source_metadata.metadata?.join('\n')}{'\n'}{q.source_metadata.originalBody}</pre></details>}{q.retired_at&&<p className="text-xs font-semibold text-muted-foreground">Retired — excluded from all approved tests</p>}{q.question_type==='mcq'?<ol>{q.options.map((v:string,i:number)=><li key={i} className={i===q.correct_index?'font-semibold text-primary':''}>{i+1}. {v}</li>)}</ol>:<p className="text-sm text-muted-foreground">{q.model_answer}</p>}<label className="block mt-2"><input type="checkbox" checked={q.approved&&!q.retired_at} disabled={busy||!!q.retired_at} onChange={e=>void mutate({action:'approve',id:q.id,approved:e.target.checked})}/> Approved</label></article>)}</div><button className={button} disabled={busy||!data.questions.some((q:any)=>q.question_type===kind&&!q.retired_at&&q.source_metadata&&q.source_metadata.reviewReasons?.length===0&&!q.approved)} onClick={()=>void mutate({action:'approveReviewed',nodeId:node,type:kind})}>Approve unflagged {kind.toUpperCase()} questions in this topic</button><h3 className="font-semibold">Map existing questions</h3><p className="text-sm">Search old questions for this subject, copy into the selected topic and explicitly approve the copy. The destination chapter must match.</p><div className="flex gap-2"><input className="min-w-0 flex-1 rounded-lg border bg-background p-2" placeholder="Search legacy questions" value={legacy} onChange={e=>setLegacy(e.target.value)}/><button className={button} disabled={!legacy.trim()||busy} onClick={()=>load(book,node,legacy).catch(e=>setMessage(e.message))}>Search</button></div>{data.legacy.map((q:any)=><div key={q.id} className="rounded border p-2"><p>{q.text}</p><button className={button} disabled={busy} onClick={()=>void mutate({action:'mapLegacy',id:q.id,nodeId:node})}>Copy for approval</button></div>)}</>}</section></div></main>;
+ }
+diff --git a/src/app/(dashboard)/syllabus/page.tsx b/src/app/(dashboard)/syllabus/page.tsx
+index 7bd225d..9afd6a3 100644
+--- a/src/app/(dashboard)/syllabus/page.tsx
++++ b/src/app/(dashboard)/syllabus/page.tsx
+@@ -3,6 +3,7 @@ import {useEffect,useState} from 'react';
+ const btn='rounded-lg bg-primary px-4 py-2 text-primary-foreground disabled:opacity-50';
+ export default function SmartSyllabusPage(){
+  const [data,setData]=useState<any>({books:[],nodes:[]}),[book,setBook]=useState(''),[node,setNode]=useState(''),[counts,setCounts]=useState({mcq:10,short:0,long:0}),[test,setTest]=useState<any>(null),[answers,setAnswers]=useState<Record<string,number|string>>({}),[result,setResult]=useState<any>(null),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
++ useEffect(()=>{const id=new URLSearchParams(window.location.search).get('attemptId');if(!id)return;let active=true;setBusy(true);fetch('/api/syllabus?attemptId='+encodeURIComponent(id),{cache:'no-store'}).then(async r=>{const j=await r.json();if(!r.ok)throw Error(j.error||'Attempt unavailable');if(active){setBook(j.bookId);setTest(j);setAnswers({});setResult(null);}}).catch(e=>{if(active)setMessage(e.message);}).finally(()=>{if(active)setBusy(false);});return()=>{active=false;};},[]);
+  useEffect(()=>{let active=true;fetch('/api/syllabus'+(book?'?bookId='+encodeURIComponent(book):'')).then(async r=>{const j=await r.json();if(!r.ok)throw Error(j.error);if(active)setData(j);}).catch(e=>{if(active)setMessage(e.message);});return()=>{active=false;};},[book]);
+  async function run(body:unknown,submit=false){setBusy(true);setMessage('');try{const r=await fetch('/api/syllabus',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json();if(!r.ok)throw Error(j.error+(j.shortages?' Missing: '+Object.entries(j.shortages).map(([t,n])=>`${t}: ${n}`).join(', '):''));if(submit)setResult(j.result);else{setTest(j);setAnswers({});setResult(null);}}catch(e){setMessage(e instanceof Error?e.message:'Unable to complete request');}finally{setBusy(false);}}
+  return <main className="mx-auto max-w-4xl p-4 space-y-5"><header><h1 className="text-2xl font-bold">Smart Syllabus</h1><p className="text-muted-foreground">Create a test from a full book or a specific chapter, topic or sub-topic. Only approved questions from active topics are included.</p></header>{message&&<p role="alert" className="rounded-lg border p-3">{message}</p>}
+diff --git a/src/app/api/admin/syllabus/route.ts b/src/app/api/admin/syllabus/route.ts
+index 152b99e..b6db6de 100644
+--- a/src/app/api/admin/syllabus/route.ts
++++ b/src/app/api/admin/syllabus/route.ts
+@@ -1,8 +1,9 @@
+ import { NextRequest,NextResponse } from 'next/server';
+ import { z } from 'zod';
+ import { requireAdminUser } from '@/lib/admin/auth';
++import { prepareSourceBank, replaceSourceBank } from '@/lib/syllabus/source-bank-server';
+ import { parseSyllabusImport } from '@/lib/syllabus/import';
+-import { syllabusDb,readAll } from '@/lib/syllabus/server';
++import { syllabusDb,readAll,orderedSyllabusTree } from '@/lib/syllabus/server';
+ const uuid=z.string().uuid();
+ const bad=(error:string,status=400)=>NextResponse.json({error},{status});
+ export async function GET(req:NextRequest){
+@@ -11,18 +12,21 @@ export async function GET(req:NextRequest){
+  const books=await readAll(()=>db.from('smart_syllabus_books').select('*').order('title').order('id'));
+  const nodes=bookId?await readAll(()=>db.from('smart_syllabus_tree').select('*').eq('book_id',uuid.parse(bookId)).order('path_key')):[];
+  const questions=nodeId?await readAll(()=>db.from('smart_syllabus_questions').select('*').eq('node_id',uuid.parse(nodeId)).order('question_type').order('id')):[];
+- const subjects=await readAll(()=>db.from('subjects').select('id,name').order('name').order('id'));
++ const subjects=await readAll(()=>db.from('subjects').select('id,name,grade_levels,boards').order('name').order('id'));
+  let old:any[]=[];if(legacy&&bookId){const book=books.find((b:any)=>b.id===bookId);if(book){const {data,error}=await db.from('questions').select('id,text,type,chapter_id').eq('subject_id',book.subject_id).in('type',['MCQ','SHORT','LONG']).ilike('text',`%${legacy.slice(0,100)}%`).limit(50);if(error)throw Error(error.message);old=data??[];}}
+- return NextResponse.json({books,nodes,questions,subjects,legacy:old});
++ return NextResponse.json({books,nodes:orderedSyllabusTree(nodes as any[]),questions,subjects,legacy:old});
+  }catch(e){return bad(e instanceof Error?e.message:'Unable to load syllabus',503);}
+ }
+ export async function POST(req:NextRequest){
+  if(!await requireAdminUser())return bad('Forbidden',403);
+  try{const raw=await req.text();if(raw.length>12_000_000)return bad('Import too large',413);const body=JSON.parse(raw);const db=syllabusDb();
+- if(body.action==='import'){const parsed=parseSyllabusImport(body.payload);const {data,error}=await db.rpc('import_smart_syllabus',{p_book:parsed.book,p_nodes:parsed.nodes});if(error)throw Error(error.message);return NextResponse.json({ok:true,bookId:data,nodes:parsed.nodes.length,questions:parsed.questionCount});}
+- if(body.action==='toggle'||body.action==='enablePath'){const id=uuid.parse(body.id);const {data,error}=await db.from('smart_syllabus_tree').select('ancestor_ids').eq('id',id).single();if(error||!data)throw Error('Unknown topic');const enabled=body.action==='enablePath'?true:z.boolean().parse(body.enabled);const {error:updateError}=await db.from('smart_syllabus_nodes').update({enabled}).in('id',body.action==='enablePath'?data.ancestor_ids:[id]);if(updateError)throw Error(updateError.message);}
+- else if(body.action==='approve'){const {error}=await db.from('smart_syllabus_questions').update({approved:z.boolean().parse(body.approved)}).eq('id',uuid.parse(body.id));if(error)throw Error(error.message);}
+- else if(body.action==='mapLegacy'){const id=uuid.parse(body.id),nodeId=uuid.parse(body.nodeId);const [{data:q,error:qe},{data:n,error:ne}]=await Promise.all([db.from('questions').select('*').eq('id',id).single(),db.from('smart_syllabus_tree').select('id,book_id,ancestor_ids').eq('id',nodeId).single()]);if(qe||ne||!q||!n)throw Error('Question or destination not found');const {data:b,error:be}=await db.from('smart_syllabus_books').select('subject_id').eq('id',n.book_id).single();if(be||!b||b.subject_id!==q.subject_id)throw Error('Question subject does not match book');const {data:roots,error:re}=await db.from('smart_syllabus_nodes').select('chapter_id').in('id',n.ancestor_ids).not('chapter_id','is',null);if(re||!roots?.some((x:any)=>x.chapter_id===q.chapter_id))throw Error('Map the destination chapter first; it must match the legacy question');const type=String(q.type).toLowerCase();if(!['mcq','short','long'].includes(type))throw Error('Unsupported legacy question type');const rawOptions=Array.isArray(q.options)?q.options:[];const options=rawOptions.map((o:any)=>String(o?.text??o));const answer=q.correct_answer;const rawAnswer=typeof answer==='object'&&answer&&!Array.isArray(answer)?answer.id??answer.answer??answer.correct:answer;const correctIndex=type==='mcq'?rawOptions.findIndex((o:any,i:number)=>String(o?.id??String.fromCharCode(97+i)).toLowerCase()===String(rawAnswer).toLowerCase()||options[i]===String(rawAnswer)):null;if(type==='mcq'&&(correctIndex===null||correctIndex<0))throw Error('Review the legacy MCQ answer before importing');const {error}=await db.from('smart_syllabus_questions').upsert({node_id:nodeId,source_key:`legacy:${id}`,question_type:type,question_text:q.text,options,correct_index:correctIndex,model_answer:type==='mcq'?'':Array.isArray(answer)?answer.map(String).join('\n'):String(rawAnswer??''),explanation:q.explanation??'',marks:Number(q.marks)||1,difficulty:q.difficulty||'MEDIUM',approved:false},{onConflict:'node_id,source_key'});if(error)throw Error(error.message);}
++ if(body.action==='previewSource'){const {parsed,files}=await prepareSourceBank(body.raw,body.book);return NextResponse.json({files,counts:parsed.counts,questions:parsed.questionCount,topics:parsed.topicCount,chapters:parsed.chapterCount,reviewCount:parsed.reviewCount,inquisitiveCount:parsed.inquisitiveCount});}
++ if(body.action==='replaceSource'){if(body.confirm!==true)return bad('Confirm replacement explicitly');return NextResponse.json(await replaceSourceBank(body.raw,body.book,body.links));}
++ if(body.action==='import'){const parsed=parseSyllabusImport(body.payload);const {data:existing,error:lookupError}=await db.from('smart_syllabus_books').select('id,source_bank_managed').eq('subject_id',parsed.book.subjectId).in('grade_level',[parsed.book.grade,parsed.book.grade.replace(/^GRADE_/,'')]).eq('board',parsed.book.board).eq('source_bank_managed',true).limit(1).maybeSingle();if(lookupError)throw Error(lookupError.message);if(existing?.source_bank_managed)throw Error('Use source-bank replacement for this book.');if(parsed.nodes.some(n=>n.source||(n.questions as any[]).some(q=>q.source)))throw Error('Use source-bank import to validate resource mappings.');const {data,error}=await db.rpc('import_smart_syllabus',{p_book:parsed.book,p_nodes:parsed.nodes});if(error)throw Error(error.message);return NextResponse.json({ok:true,bookId:data,nodes:parsed.nodes.length,questions:parsed.questionCount});}
++ if(body.action==='toggle'||body.action==='enablePath'){const id=uuid.parse(body.id);const {data,error}=await db.from('smart_syllabus_tree').select('ancestor_ids').eq('id',id).is('retired_at',null).single();if(error||!data)throw Error('Unknown topic');const enabled=body.action==='enablePath'?true:z.boolean().parse(body.enabled);const {error:updateError}=await db.from('smart_syllabus_nodes').update({enabled}).in('id',body.action==='enablePath'?data.ancestor_ids:[id]).is('retired_at',null);if(updateError)throw Error(updateError.message);}
++ else if(body.action==='approve'){const {data,error}=await db.from('smart_syllabus_questions').update({approved:z.boolean().parse(body.approved)}).eq('id',uuid.parse(body.id)).is('retired_at',null).select('id').maybeSingle();if(error||!data)throw Error(error?.message||'Retired or missing question');}
++ else if(body.action==='approveReviewed'){const nodeId=uuid.parse(body.nodeId),type=z.enum(['mcq','short','long']).parse(body.type);const {error}=await db.from('smart_syllabus_questions').update({approved:true}).eq('node_id',nodeId).eq('question_type',type).is('retired_at',null).eq('source_metadata->reviewReasons','[]');if(error)throw Error(error.message);}
++ else if(body.action==='mapLegacy'){const id=uuid.parse(body.id),nodeId=uuid.parse(body.nodeId);const [{data:q,error:qe},{data:n,error:ne}]=await Promise.all([db.from('questions').select('*').eq('id',id).single(),db.from('smart_syllabus_tree').select('id,book_id,ancestor_ids').eq('id',nodeId).is('retired_at',null).single()]);if(qe||ne||!q||!n)throw Error('Question or destination not found');const {data:b,error:be}=await db.from('smart_syllabus_books').select('subject_id').eq('id',n.book_id).single();if(be||!b||b.subject_id!==q.subject_id)throw Error('Question subject does not match book');const {data:roots,error:re}=await db.from('smart_syllabus_nodes').select('chapter_id').in('id',n.ancestor_ids).not('chapter_id','is',null);if(re||!roots?.some((x:any)=>x.chapter_id===q.chapter_id))throw Error('Map the destination chapter first; it must match the legacy question');const type=String(q.type).toLowerCase();if(!['mcq','short','long'].includes(type))throw Error('Unsupported legacy question type');const rawOptions=Array.isArray(q.options)?q.options:[];const options=rawOptions.map((o:any)=>String(o?.text??o));const answer=q.correct_answer;const rawAnswer=typeof answer==='object'&&answer&&!Array.isArray(answer)?answer.id??answer.answer??answer.correct:answer;const correctIndex=type==='mcq'?rawOptions.findIndex((o:any,i:number)=>String(o?.id??String.fromCharCode(97+i)).toLowerCase()===String(rawAnswer).toLowerCase()||options[i]===String(rawAnswer)):null;if(type==='mcq'&&(correctIndex===null||correctIndex<0))throw Error('Review the legacy MCQ answer before importing');const {error}=await db.from('smart_syllabus_questions').upsert({node_id:nodeId,source_key:`legacy:${id}`,question_type:type,question_text:q.text,options,correct_index:correctIndex,model_answer:type==='mcq'?'':Array.isArray(answer)?answer.map(String).join('\n'):String(rawAnswer??''),explanation:q.explanation??'',marks:Number(q.marks)||1,difficulty:q.difficulty||'MEDIUM',approved:false,retired_at:null,source_metadata:null},{onConflict:'node_id,source_key'});if(error)throw Error(error.message);}
+  else return bad('Unknown action');return NextResponse.json({ok:true});
+  }catch(e){return bad(e instanceof Error?e.message:'Unable to update syllabus');}
+ }
+diff --git a/src/app/api/ai/resource-test/analyze/route.ts b/src/app/api/ai/resource-test/analyze/route.ts
+index 4adb156..555df3c 100644
+--- a/src/app/api/ai/resource-test/analyze/route.ts
++++ b/src/app/api/ai/resource-test/analyze/route.ts
+@@ -1,3 +1,5 @@
++import { smartSyllabusEnabled, syllabusRequiredMessage } from '@/lib/syllabus/policy';
++import { approvedResourcePool, resourceAnalysis } from '@/lib/syllabus/resource-bank';
+ import { meteredRoute } from '@/lib/wallet/metering-context';
+ import { NextRequest, NextResponse } from 'next/server';
+ import { createClient } from '@/lib/supabase/server';
+@@ -35,6 +37,11 @@ async function post(req: NextRequest) {
+         { status: 403 }
+       );
+     }
++    if (smartSyllabusEnabled()) {
++      const bank=await approvedResourcePool(kind,id);
++      if(!bank)return NextResponse.json({status:'error',error:syllabusRequiredMessage},{status:409});
++      return NextResponse.json({status:'success',data:resourceAnalysis(bank.questions),provider:'approved-syllabus',fallbackUsed:false,cached:false});
++    }
+     const context = await fetchResourceContext(resource);
+     const artifactKey = createArtifactKey('resource-analysis', { prompt: 3, kind, id, title: resource.title, context });
+     const cached = await readAiArtifact<{ parsed: Analysis; provider: string; fallbackUsed: boolean }>(artifactKey);
+diff --git a/src/app/api/ai/resource-test/generate/route.ts b/src/app/api/ai/resource-test/generate/route.ts
+index 33a34a0..7af27e7 100644
+--- a/src/app/api/ai/resource-test/generate/route.ts
++++ b/src/app/api/ai/resource-test/generate/route.ts
+@@ -1,3 +1,5 @@
++import { approvedResourcePool, resourceSelection } from '@/lib/syllabus/resource-bank';
++import { createApprovedAttempt } from '@/lib/syllabus/attempts';
+ import { smartSyllabusEnabled, syllabusRequiredMessage } from '@/lib/syllabus/policy';
+ import { meteredRoute } from '@/lib/wallet/metering-context';
+ import { NextRequest, NextResponse } from 'next/server';
+@@ -47,7 +49,6 @@ function selectRandomPaper(bank: FullTestPaper, counts: { mcq: number; short: nu
+ }
+ 
+ async function post(req: NextRequest) {
+-  if (smartSyllabusEnabled()) return NextResponse.json({error:syllabusRequiredMessage},{status:409});
+   try {
+     const supabase = await createClient();
+     const {
+@@ -79,6 +80,15 @@ async function post(req: NextRequest) {
+     if (mcqCount + shortCount + longCount === 0) {
+       return NextResponse.json({ status: 'error', error: 'Select at least one question.' }, { status: 400 });
+     }
++    if (smartSyllabusEnabled()) {
++      const bank=await approvedResourcePool(kind,body.id);
++      if(!bank)return NextResponse.json({status:'error',error:syllabusRequiredMessage},{status:409});
++      const {selected,shortages}=resourceSelection(bank.questions,{mcq:mcqCount,short:shortCount,long:longCount});
++      if(Object.keys(shortages).length)return NextResponse.json({status:'error',error:'Not enough approved questions. Skipped topics are excluded.',shortages},{status:409});
++      const limit=await checkFileTestLimit(user.id,resource.tier);if(!limit.success)return NextResponse.json({status:'error',error:'File-based test limit reached.'},{status:429});
++      const attempt=await createApprovedAttempt(user.id,bank.binding.book_id,selected,body.id);
++      return NextResponse.json({status:'success',data:{smartSyllabus:true,attemptId:attempt.attemptId,resourceTitle:resource.title,fallbackUsed:false},provider:'approved-syllabus'});
++    }
+     const context = await fetchResourceContext(resource);
+     const artifactKey = createArtifactKey('resource-test', {
+       prompt: 3,
+diff --git a/src/app/api/resources/questions/route.ts b/src/app/api/resources/questions/route.ts
+index 136140d..9eb26ad 100644
+--- a/src/app/api/resources/questions/route.ts
++++ b/src/app/api/resources/questions/route.ts
+@@ -2,7 +2,8 @@ import { smartSyllabusEnabled, syllabusRequiredMessage } from '@/lib/syllabus/po
+ import { NextRequest, NextResponse } from 'next/server';
+ import { createClient } from '@/lib/supabase/server';
+ import { createServiceClient } from '@/lib/supabase/service';
+-import { getResourceForProcessing } from '@/lib/resources/server';
++import { approvedResourcePool } from '@/lib/syllabus/resource-bank';
++import { getResourceForProcessing, getProtectedResource } from '@/lib/resources/server';
+ import type { ProtectedResourceKind } from '@/lib/resources/server';
+ import { filterHighQualitySourceMcqs, shuffleSourceQuestions } from '@/lib/resources/source-fallback';
+ import { queueResourceContextProcessing } from '@/lib/resources/processing';
+@@ -11,7 +12,6 @@ import { selectEffectiveSubscription } from '@/lib/payments/subscription-access'
+ const KINDS = new Set<ProtectedResourceKind>(['library', 'past-paper', 'college-resource', 'university-resource']);
+ 
+ export async function GET(req: NextRequest) {
+-  if (smartSyllabusEnabled()) return NextResponse.json({error:syllabusRequiredMessage},{status:409});
+   const supabase = await createClient();
+   const {
+     data: { user },
+@@ -56,6 +56,17 @@ export async function GET(req: NextRequest) {
+   if (!KINDS.has(kind) || !id)
+     return NextResponse.json({ status: 'error', error: 'The resource reference is invalid' }, { status: 400 });
+ 
++  if (smartSyllabusEnabled()) {
++    try {
++      const resource = await getProtectedResource(user.id, kind, id, 'light');
++      if (!resource) return NextResponse.json({status:'error',error:'The resource was not found.'},{status:404});
++      if (resource.tier === 'FREE') return NextResponse.json({status:'error',error:'Chapter MCQs are available on PRO and ELITE plans.'},{status:403});
++      const bank = await approvedResourcePool(kind,id);
++      if (!bank) return NextResponse.json({status:'error',error:syllabusRequiredMessage},{status:409});
++      const questions=shuffleSourceQuestions(bank.questions.filter(q=>q.question_type==='mcq').map(q=>({q:q.question_text,opts:q.options,correct:q.correct_index!,exp:q.explanation,syllabusQuestionId:q.id}))).slice(0,30);
++      return NextResponse.json({status:'success',data:{questions,approvedBank:true}});
++    } catch { return NextResponse.json({status:'error',error:'Approved questions could not be loaded.'},{status:503}); }
++  }
+   const resource = await getResourceForProcessing(kind, id);
+   if (!resource) return NextResponse.json({ status: 'error', error: 'The resource was not found.' }, { status: 404 });
+   // resource_mcq_sets now lives in the standalone question-bank project (service-role
+diff --git a/src/app/api/syllabus/route.ts b/src/app/api/syllabus/route.ts
+index abc601d..1d81077 100644
+--- a/src/app/api/syllabus/route.ts
++++ b/src/app/api/syllabus/route.ts
+@@ -4,20 +4,19 @@ import {createClient} from '@/lib/supabase/server';
+ import {checkQuizLimit} from '@/lib/rate-limit';
+ import type {SubscriptionTier} from '@/types';
+ import {smartSyllabusEnabled,questionTypes} from '@/lib/syllabus/policy';
+-import {syllabusDb,readAll,generateSyllabusTest,assertApprovedQuestions} from '@/lib/syllabus/server';
++import {createApprovedAttempt,loadApprovedAttempt,publicQuestions} from '@/lib/syllabus/attempts';
++import {syllabusDb,readAll,generateSyllabusTest,orderedSyllabusTree} from '@/lib/syllabus/server';
+ const bad=(error:string,status=400)=>NextResponse.json({error},{status});
+ export async function GET(req:NextRequest){
+  if(!smartSyllabusEnabled())return bad('Smart Syllabus is not active yet',503);
+  const auth=await createClient();const {data:{user}}=await auth.auth.getUser();if(!user)return bad('Login required',401);
+- try{const db=syllabusDb(),id=req.nextUrl.searchParams.get('bookId');const books=await readAll(()=>db.from('smart_syllabus_books').select('id,title,grade_level,board').order('title').order('id'));const nodes=id?await readAll(()=>db.from('smart_syllabus_tree').select('id,parent_id,path_key,title,number,depth,effective_enabled').eq('book_id',z.string().uuid().parse(id)).order('path_key')):[];return NextResponse.json({books,nodes});}catch{return bad('Unable to load syllabus',503);}
++ try{const db=syllabusDb(),attemptId=req.nextUrl.searchParams.get('attemptId');if(attemptId){const {attempt,questions}=await loadApprovedAttempt(user.id,z.string().uuid().parse(attemptId));return NextResponse.json({attemptId:attempt.id,bookId:attempt.book_id,questions:publicQuestions(questions)});}const id=req.nextUrl.searchParams.get('bookId');const books=await readAll(()=>db.from('smart_syllabus_books').select('id,title,grade_level,board').order('title').order('id'));const nodes=id?await readAll(()=>db.from('smart_syllabus_tree').select('id,parent_id,path_key,title,number,sort_order,depth,effective_enabled').is('retired_at',null).eq('book_id',z.string().uuid().parse(id)).order('path_key')):[];return NextResponse.json({books,nodes:orderedSyllabusTree(nodes as any[])});}catch(e){return req.nextUrl.searchParams.has('attemptId')?bad(e instanceof Error?e.message:'Attempt unavailable; start a new test',409):bad('Unable to load syllabus',503);}
+ }
+ export async function POST(req:NextRequest){
+  if(!smartSyllabusEnabled())return bad('Smart Syllabus is not active yet',503);
+  const auth=await createClient();const {data:{user}}=await auth.auth.getUser();if(!user)return bad('Login required',401);const db=syllabusDb();
+  try{const body=await req.json();if(body.action==='submit'){
+- const {data:a,error}=await db.from('smart_syllabus_attempts').select('*').eq('id',z.string().uuid().parse(body.attemptId)).eq('user_id',user.id).is('submitted_at',null).single();if(error||!a)return bad('Attempt unavailable',404);
+- if(!await assertApprovedQuestions(a.question_ids))return bad('This test contains skipped questions. Start a new test.',409);
+- const {data:qs,error:qe}=await db.from('smart_syllabus_active_questions').select('id,question_type,correct_index,model_answer,explanation,marks').in('id',a.question_ids);if(qe||qs.length!==a.question_ids.length)return bad('Syllabus changed; start a new test',409);
++ const {attempt:a,questions:qs}=await loadApprovedAttempt(user.id,z.string().uuid().parse(body.attemptId));
+  const answers=z.record(z.string(),z.union([z.number().int(),z.string().max(20000)])).parse(body.answers??{});const details=qs.map((q:any)=>({id:q.id,correct:q.question_type==='mcq'?answers[q.id]===q.correct_index:null,correctIndex:q.correct_index,modelAnswer:q.model_answer,explanation:q.explanation,marks:q.marks}));
+  const result={details,score:details.filter((d:any)=>d.correct===true).reduce((n:number,d:any)=>n+d.marks,0),total:qs.filter((q:any)=>q.question_type==='mcq').reduce((n:number,q:any)=>n+q.marks,0)};
+  const {data:updated,error:ue}=await db.from('smart_syllabus_attempts').update({submitted_at:new Date().toISOString(),result}).eq('id',a.id).eq('user_id',user.id).is('submitted_at',null).select('id').maybeSingle();if(ue||!updated)return bad('Attempt already submitted',409);return NextResponse.json({result});}
+@@ -25,6 +24,6 @@ export async function POST(req:NextRequest){
+  const bookId=z.string().uuid().parse(body.bookId),nodeId=body.nodeId?z.string().uuid().parse(body.nodeId):null;
+  const {selected,shortages}=await generateSyllabusTest(bookId,nodeId,counts);if(Object.keys(shortages).length)return NextResponse.json({error:'Not enough approved questions; disabled topics are skipped.',shortages},{status:409});
+  const {data:p}=await auth.from('profiles').select('subscription_tier').eq('id',user.id).single();if(!(await checkQuizLimit(user.id,(p?.subscription_tier||'FREE') as SubscriptionTier)).success)return bad('Daily test limit reached',429);
+- const {data:a,error}=await db.from('smart_syllabus_attempts').insert({user_id:user.id,book_id:bookId,question_ids:selected.map(q=>q.id)}).select('id').single();if(error||!a)throw Error('Unable to save attempt');return NextResponse.json({attemptId:a.id,questions:selected.map(({id,question_type,question_text,options,marks})=>({id,question_type,question_text,options,marks}))});
++ return NextResponse.json(await createApprovedAttempt(user.id,bookId,selected));
+  }catch(e){return bad(e instanceof Error?e.message:'Unable to generate test',409);}
+ }
+diff --git a/src/components/features/resources/ResourceTestBuilderClient/index.tsx b/src/components/features/resources/ResourceTestBuilderClient/index.tsx
+index de11192..0492626 100644
+--- a/src/components/features/resources/ResourceTestBuilderClient/index.tsx
++++ b/src/components/features/resources/ResourceTestBuilderClient/index.tsx
+@@ -43,7 +43,7 @@ export function ResourceTestBuilderClient({ kind, resourceId }: { kind: Protecte
+         if (cancelled) return;
+         if (!response.ok || json.status === 'error') throw new Error(json.error || 'The file could not be analyzed.');
+         setAnalysis(json.data);
+-        setAnalysisLabel(json.fallbackUsed ? 'Source-grounded analysis' : 'Content analysis');
++        setAnalysisLabel(json.provider === 'approved-syllabus' ? 'Approved syllabus questions' : json.fallbackUsed ? 'Source-grounded analysis' : 'Content analysis');
+         if (json.fallbackUsed) toast.info('The content analysis was completed using the available source material.');
+         setCounts({
+           mcq: Math.min(30, json.data.available.mcq),
+@@ -75,6 +75,10 @@ export function ResourceTestBuilderClient({ kind, resourceId }: { kind: Protecte
+       });
+       const json = await response.json();
+       if (!response.ok || json.status === 'error') throw new Error(json.error || 'The test could not be generated.');
++      if (json.data.smartSyllabus && typeof json.data.attemptId === 'string') {
++        router.push('/syllabus?attemptId=' + encodeURIComponent(json.data.attemptId));
++        return;
++      }
+       window.sessionStorage.setItem('ilm-ai-resource-test', JSON.stringify(json.data));
+       if (json.data.fallbackUsed) toast.info('Your test was completed using the available source content.');
+       router.push('/full-test?source=resource');
+diff --git a/src/components/features/syllabus/SourceBankUpload.tsx b/src/components/features/syllabus/SourceBankUpload.tsx
+new file mode 100644
+index 0000000..79bbb32
+--- /dev/null
++++ b/src/components/features/syllabus/SourceBankUpload.tsx
+@@ -0,0 +1,47 @@
++'use client';
++import {useState} from 'react';
++type Subject={id:string;name:string;grade_levels?:string[];boards?:string[]};
++type Candidate={id:string;title:string;chapterId:string;chapterTitle:string};
++type Preview={questions:number;topics:number;chapters:number;reviewCount:number;inquisitiveCount:number;counts:{mcq:number;short:number;long:number};files:{filename:string;chapter:number;chapterTitle:string;sourceType:string;count:number;candidates:Candidate[]}[]};
++const field='w-full rounded-lg border bg-background p-2';
++const button='rounded-lg border px-3 py-2 disabled:opacity-50';
++export function SourceBankUpload({subjects,onImported}:{subjects:Subject[];onImported:(id:string,message:string)=>void}){
++ const [raw,setRaw]=useState(''),[fileName,setFileName]=useState(''),[subjectId,setSubjectId]=useState(''),[title,setTitle]=useState(''),[grade,setGrade]=useState(''),[board,setBoard]=useState('');
++ const [preview,setPreview]=useState<Preview|null>(null),[links,setLinks]=useState<Record<string,string>>({}),[confirm,setConfirm]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
++ const subject=subjects.find(s=>s.id===subjectId);
++ const invalidate=()=>{setPreview(null);setLinks({});setConfirm(false);setMessage('');};
++ const book={title,subjectId,grade,board};
++ async function send(action:'previewSource'|'replaceSource'){
++  setBusy(true);setMessage('');
++  try{
++   const response=await fetch('/api/admin/syllabus',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,raw,book,links,confirm})});
++   const data=await response.json();if(!response.ok)throw Error(data.error||'Import failed');
++   if(action==='previewSource'){
++    setPreview(data);setLinks(Object.fromEntries((data as Preview).files.filter(f=>f.candidates.length===1).map(f=>[f.filename,f.candidates[0]!.id])));setConfirm(false);
++   }else{onImported(data.bookId,`Imported ${data.questions} source records, ${data.nodes} nodes and ${data.files} resource links. Retired older records are excluded; review and enable the new content.`);setPreview(null);setRaw('');setFileName('');setConfirm(false);}
++  }catch(e){setMessage(e instanceof Error?e.message:'Unable to process file');}
++  finally{setBusy(false);}
++ }
++ const complete=!!preview&&preview.files.every(f=>!!links[f.filename])&&new Set(Object.values(links)).size===preview.files.length;
++ return <section className="rounded-xl border bg-card p-4 space-y-4">
++  <header><h2 className="font-semibold">Source question bank (.txt)</h2><p className="text-sm text-muted-foreground">Preview the complete categorized question bank. Every original occurrence keeps its own topic, source filename, line range, wording and answer. Textbook reference material is not re-imported as questions.</p></header>
++  <div className="grid gap-3 sm:grid-cols-2">
++   <label>Subject<select className={field} disabled={busy} value={subjectId} onChange={e=>{setSubjectId(e.target.value);setGrade('');setBoard('');invalidate();}}><option value="">Select subject</option>{subjects.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
++   <label>Class<select className={field} disabled={busy} value={grade} onChange={e=>{setGrade(e.target.value);invalidate();}}><option value="">Select class</option>{(subject?.grade_levels??[]).filter(g=>/^GRADE_(9|10|11|12)$/.test(g)).map(g=><option key={g} value={g}>{g.replace('GRADE_','Class ')}</option>)}</select></label>
++   <label>Board<select className={field} disabled={busy} value={board} onChange={e=>{setBoard(e.target.value);invalidate();}}><option value="">Select board</option>{(subject?.boards??[]).map(b=><option key={b} value={b}>{b}</option>)}</select></label>
++   <label>Book title<input className={field} disabled={busy} value={title} onChange={e=>{setTitle(e.target.value);invalidate();}} placeholder="Exact existing book title for replacement" /></label>
++  </div>
++  <label className="block">Question bank TXT<input className={field} type="file" accept=".txt,text/plain" disabled={busy} onChange={async e=>{const file=e.target.files?.[0];invalidate();setRaw('');setFileName('');if(file){if(file.size>10_000_000){setMessage('TXT exceeds 10 MB.');return;}try{setRaw(await file.text());setFileName(file.name);}catch{setMessage('Unable to read TXT file');}}}} /></label>
++  {fileName&&<p className="text-xs text-muted-foreground break-all">{fileName}</p>}
++  <button className={button} disabled={busy||!raw||!subjectId||!grade||!board||!title.trim()} onClick={()=>void send('previewSource')}>Preview source &amp; resource mappings</button>
++  {message&&<p role="alert" className="text-sm">{message}</p>}
++  {preview&&<div className="space-y-3 rounded-lg border p-3">
++   <p className="font-medium">{preview.questions} records · {preview.chapters} chapters · {preview.topics} headings · {preview.files.length} source files</p>
++   <p className="text-sm">{preview.counts.mcq} MCQs · {preview.counts.short} shorts · {preview.counts.long} longs (including {preview.inquisitiveCount} inquisitive). {preview.reviewCount} records have review flags.</p>
++   <p className="text-sm text-muted-foreground">Confirm the exact existing resource for each original file. Ambiguous or missing links must be resolved before replacement. Original source type may differ from the final question category.</p>
++   <div className="max-h-[36rem] overflow-auto space-y-2">{preview.files.map(f=><label className="block rounded border p-2 text-sm" key={f.filename}><span className="font-medium break-all">{f.filename}</span><span className="block text-xs text-muted-foreground">Chapter {f.chapter}: {f.chapterTitle} · {f.sourceType} source · {f.count} records</span><select className={field} value={links[f.filename]||''} disabled={busy} onChange={e=>{setLinks(l=>({...l,[f.filename]:e.target.value}));setConfirm(false);}}><option value="">{f.candidates.length?'Choose exact resource':'No matching resource — resolve in Library first'}</option>{f.candidates.map(c=><option key={c.id} value={c.id}>{c.chapterTitle} — {c.title}</option>)}</select></label>)}</div>
++   <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={confirm} disabled={busy||!complete} onChange={e=>setConfirm(e.target.checked)}/> I verified these mappings and want to replace this exact book's active bank. Missing old records will be retired, not deleted. New/changed records require approval; disabled topics stay skipped.</label>
++   <button className={button} disabled={busy||!complete||!confirm} onClick={()=>void send('replaceSource')}>Replace question bank</button>
++  </div>}
++ </section>;
++}
+diff --git a/src/lib/resources/processing.ts b/src/lib/resources/processing.ts
+index 825dd34..849b57b 100644
+--- a/src/lib/resources/processing.ts
++++ b/src/lib/resources/processing.ts
+@@ -1,3 +1,5 @@
++import { smartSyllabusEnabled } from '@/lib/syllabus/policy';
++import { resourceBinding } from '@/lib/syllabus/resource-bank';
+ import { createServiceClient } from '@/lib/supabase/service';
+ import { fetchResourceContext, getResourceForProcessing, type ProtectedResourceKind } from '@/lib/resources/server';
+ import { buildResourceSourceTest } from '@/lib/resources/source-fallback';
+@@ -11,6 +13,7 @@ async function persistResourceMcqs(
+   context: string,
+   contentProfile: ContentProfile | null = null
+ ) {
++  if (smartSyllabusEnabled() && await resourceBinding(kind,resourceId)) return; // Canonical bank replaces old derived questions.
+   const paper = buildResourceSourceTest(title, context, { mcq: 100, short: 50, long: 20 });
+   const questions = paper.mcqs.slice(0, 100);
+   const shortQuestions = paper.shortQs.slice(0, 50);
+diff --git a/src/lib/syllabus/attempts.ts b/src/lib/syllabus/attempts.ts
+new file mode 100644
+index 0000000..611cdce
+--- /dev/null
++++ b/src/lib/syllabus/attempts.ts
+@@ -0,0 +1,28 @@
++import 'server-only';
++import { syllabusDb } from './server';
++import { getProtectedResource } from '@/lib/resources/server';
++import type { SyllabusQuestion } from './policy';
++// The whole immutable question/answer snapshot stays in the service-only DB.
++// Client responses intentionally exclude the answer and source answer references.
++function snapshot(q:SyllabusQuestion){return {id:q.id,node_id:q.node_id,question_type:q.question_type,question_text:q.question_text,options:q.options,correct_index:q.correct_index,model_answer:q.model_answer,explanation:q.explanation,marks:q.marks,difficulty:q.difficulty};}
++export function publicQuestions(questions:SyllabusQuestion[]){return questions.map(({id,question_type,question_text,options,marks})=>({id,question_type,question_text,options,marks}));}
++export async function createApprovedAttempt(userId:string,bookId:string,questions:SyllabusQuestion[],resourceId?:string){
++ if(!questions.length)throw Error('No approved questions');
++ const {data,error}=await syllabusDb().from('smart_syllabus_attempts').insert({user_id:userId,book_id:bookId,question_ids:questions.map(q=>q.id),question_snapshot:questions.map(snapshot),source_resource_id:resourceId??null}).select('id').single();
++ if(error||!data)throw Error('Unable to save approved test');return {attemptId:data.id,questions:publicQuestions(questions)};
++}
++export async function loadApprovedAttempt(userId:string,id:string){
++ const db=syllabusDb();const {data:a,error}=await db.from('smart_syllabus_attempts').select('*').eq('id',id).eq('user_id',userId).is('submitted_at',null).maybeSingle();
++ if(error||!a||!Array.isArray(a.question_snapshot)||!Array.isArray(a.question_ids)||!a.question_ids.length)throw Error('Attempt unavailable; start a new test');
++ if(a.source_resource_id){const resource=await getProtectedResource(userId,'library',a.source_resource_id,'light');if(!resource||resource.tier==='FREE')throw Error('Resource access is no longer available');}
++ // Re-read the current approved view. When the source resource is remapped or a
++ // node is skipped, the exact old attempt cannot be started or submitted again.
++ let query=db.from(a.source_resource_id?'smart_syllabus_resource_questions':'smart_syllabus_active_questions').select('id,node_id,question_type,question_text,options,correct_index,model_answer,explanation,marks,difficulty').eq('book_id',a.book_id).in('id',a.question_ids);
++ if(a.source_resource_id)query=query.eq('resource_id',a.source_resource_id);
++ const {data,error:qe}=await query;if(qe||!data||data.length!==a.question_ids.length)throw Error('Syllabus changed; skipped questions require a new test');
++ const byId=new Map<string,SyllabusQuestion>(data.map((q:SyllabusQuestion)=>[q.id,q]));
++ const questions:SyllabusQuestion[]=a.question_ids.map((qid:string)=>byId.get(qid)!);
++ const old=new Map<string,SyllabusQuestion>(a.question_snapshot.map((q:SyllabusQuestion)=>[q.id,q]));
++ if(questions.some(q=>!q||!old.has(q.id)||JSON.stringify(snapshot(q))!==JSON.stringify(snapshot(old.get(q.id)!))))throw Error('Question content changed; start a new test');
++ return {attempt:a,questions};
++}
+diff --git a/src/lib/syllabus/import.ts b/src/lib/syllabus/import.ts
+index 05c2cf3..d642800 100644
+--- a/src/lib/syllabus/import.ts
++++ b/src/lib/syllabus/import.ts
+@@ -1,8 +1,10 @@
+ import { z } from 'zod';
+ const nonempty=z.string().trim().min(1).max(20000);
+ const key=z.string().trim().min(1).max(100).regex(/^[a-zA-Z0-9_.-]+$/);
+-const question=z.object({key,type:z.enum(['mcq','short','long']),text:nonempty,options:z.array(nonempty).max(6).default([]),correctIndex:z.number().int().nonnegative().optional(),answer:z.string().max(20000).default(''),explanation:z.string().max(20000).default(''),marks:z.number().int().min(1).max(100).default(1),difficulty:z.enum(['EASY','MEDIUM','HARD','EXPERT']).default('MEDIUM')}).strict().superRefine((q,ctx)=>{if(q.type==='mcq'&&(q.options.length<2||q.correctIndex===undefined||q.correctIndex>=q.options.length))ctx.addIssue({code:'custom',message:'MCQs need options and a valid zero-based correctIndex'});});
+-const nodeFields=z.object({key,title:z.string().trim().min(1).max(500),number:z.string().max(100).optional(),chapterId:z.string().uuid().optional(),questions:z.array(question).max(2000).default([]),children:z.array(z.unknown()).default([])}).strict();
++const sourceMeta=z.object({recordId:key,originalNumber:z.string().max(100),originalType:z.string().max(100),originalSection:z.string().max(300),category:z.string().max(100),sourceFile:z.string().min(1).max(240),lineStart:z.number().int().positive(),lineEnd:z.number().int().positive(),mapping:z.string().max(200),topicId:key,topicPath:z.string().max(10000),metadata:z.array(z.string().max(20000)).max(100),originalBody:z.string().max(20000),reviewReasons:z.array(z.string().max(300)).max(50),resolvedReferences:z.array(key).max(100)}).strict();
++const question=z.object({source:sourceMeta.optional(),key,type:z.enum(['mcq','short','long']),text:nonempty,options:z.array(nonempty).max(6).default([]),correctIndex:z.number().int().nonnegative().optional(),answer:z.string().max(20000).default(''),explanation:z.string().max(20000).default(''),marks:z.number().int().min(1).max(100).default(1),difficulty:z.enum(['EASY','MEDIUM','HARD','EXPERT']).default('MEDIUM')}).strict().superRefine((q,ctx)=>{if(q.type==='mcq'&&(q.options.length<2||q.correctIndex===undefined||q.correctIndex>=q.options.length))ctx.addIssue({code:'custom',message:'MCQs need options and a valid zero-based correctIndex'});});
++const topicSource=z.object({topicId:key,path:z.string().max(10000),printedPages:z.string().max(1000),primaryCount:z.number().int().nonnegative(),relatedRecords:z.array(key).max(20000)}).strict();
++const nodeFields=z.object({source:topicSource.optional(),key,title:z.string().trim().min(1).max(500),number:z.string().max(100).optional(),chapterId:z.string().uuid().optional(),questions:z.array(question).max(2000).default([]),children:z.array(z.unknown()).default([])}).strict();
+ const rootSchema=z.object({book:z.object({title:z.string().trim().min(1).max(500),subjectId:z.string().uuid(),grade:z.string().trim().min(1).max(30),board:z.string().trim().min(1).max(100)}).strict(),nodes:z.array(z.unknown()).min(1)}).strict();
+ export function parseSyllabusImport(payload:unknown){
+  const data=rootSchema.parse(payload);const nodes:Record<string,unknown>[]=[];let questionCount=0;
+@@ -14,7 +16,7 @@ export function parseSyllabusImport(payload:unknown){
+    const path=parentPath?`${parentPath}/${n.key}`:n.key;
+    const qkeys=new Set<string>(); for(const q of n.questions){if(qkeys.has(q.key))throw Error('Duplicate question key within '+path);qkeys.add(q.key);}
+    questionCount+=n.questions.length;if(nodes.length>=5000||questionCount>20000)throw Error('Import too large; use separate book files');
+-   nodes.push({path,parentPath,number:n.number??null,title:n.title,chapterId:n.chapterId??null,order,questions:n.questions});
++   nodes.push({path,parentPath,number:n.number??null,title:n.title,chapterId:n.chapterId??null,order,source:n.source,questions:n.questions});
+    walk(n.children,path,depth+1);
+   });
+  }
+diff --git a/src/lib/syllabus/resource-bank.ts b/src/lib/syllabus/resource-bank.ts
+new file mode 100644
+index 0000000..dc243bb
+--- /dev/null
++++ b/src/lib/syllabus/resource-bank.ts
+@@ -0,0 +1,19 @@
++import 'server-only';
++import { syllabusDb, readAll } from './server';
++import { selectSyllabusQuestions, type SyllabusQuestion, type Counts } from './policy';
++export type ResourceBinding={book_id:string;resource_id:string;source_filename:string;source_type:string};
++export type ApprovedResourceQuestion=SyllabusQuestion & {source_filename:string;source_metadata?:{topicPath?:string;recordId?:string;lineStart?:number;lineEnd?:number}};
++export async function resourceBinding(kind:string,id:string):Promise<ResourceBinding|null>{
++ if(kind!=='library')return null;
++ const {data,error}=await syllabusDb().from('smart_syllabus_resource_bindings').select('book_id,resource_id,source_filename,source_type').eq('resource_id',id).maybeSingle();
++ if(error)throw Error('Approved resource binding unavailable');return data??null;
++}
++export async function approvedResourcePool(kind:string,id:string){
++ const binding=await resourceBinding(kind,id);if(!binding)return null;
++ const questions=await readAll<ApprovedResourceQuestion>(()=>syllabusDb().from('smart_syllabus_resource_questions').select('id,node_id,question_type,question_text,options,correct_index,model_answer,explanation,marks,difficulty,source_filename,source_metadata').eq('resource_id',id).order('id'));
++ return {binding,questions};
++}
++export function resourceAnalysis(questions:ApprovedResourceQuestion[]){
++ return {documentType:'approved source question bank',topics:[...new Set(questions.map(q=>q.source_metadata?.topicPath).filter((v):v is string=>!!v))],detectedSections:['Approved questions only'],available:{mcq:Math.min(30,questions.filter(q=>q.question_type==='mcq').length),short:Math.min(15,questions.filter(q=>q.question_type==='short').length),long:Math.min(8,questions.filter(q=>q.question_type==='long').length)}};
++}
++export function resourceSelection(questions:ApprovedResourceQuestion[],counts:Counts){return selectSyllabusQuestions(questions,counts);}
+diff --git a/src/lib/syllabus/server.ts b/src/lib/syllabus/server.ts
+index 3f5c473..8d4a8e6 100644
+--- a/src/lib/syllabus/server.ts
++++ b/src/lib/syllabus/server.ts
+@@ -23,3 +23,9 @@ export async function approvedPaper(snapshot:any){
+  if(error||data?.length!==new Set(ids).size)return false;const byId=new Map<string,any>(data.map((q:any)=>[q.id,q]));
+  return items.every(q=>{const active=byId.get(q.syllabusQuestionId);return active&&active.question_text===q.q&&(active.question_type==='mcq'?JSON.stringify(active.options)===JSON.stringify(q.opts)&&active.correct_index===q.correct:active.model_answer===q.modelAnswer&&active.marks===q.marks);});
+ }
++
++/** Display chapters and siblings in upload order, rather than lexical chapter-10 before chapter-2. */
++export function orderedSyllabusTree<T extends {id:string;parent_id:string|null;sort_order:number}>(rows:T[]):T[]{
++ const children=new Map<string|null,T[]>();for(const row of rows){const siblings=children.get(row.parent_id)??[];siblings.push(row);children.set(row.parent_id,siblings);}
++ const result:T[]=[],seen=new Set<string>();const visit=(parent:string|null)=>{for(const row of (children.get(parent)??[]).sort((a,b)=>a.sort_order-b.sort_order||a.id.localeCompare(b.id))){if(seen.has(row.id))continue;seen.add(row.id);result.push(row);visit(row.id);}};visit(null);return result;
++}
+diff --git a/src/lib/syllabus/source-bank-server.ts b/src/lib/syllabus/source-bank-server.ts
+new file mode 100644
+index 0000000..6b4dfa1
+--- /dev/null
++++ b/src/lib/syllabus/source-bank-server.ts
+@@ -0,0 +1,39 @@
++import 'server-only';
++import { z } from 'zod';
++import { parseSourceBank, type SourceFile, type SourceNode } from './source-bank';
++import { parseSyllabusImport } from './import';
++import { syllabusDb, readAll } from './server';
++
++const bookSchema=z.object({title:z.string().trim().min(1).max(500),subjectId:z.string().uuid(),grade:z.string().regex(/^GRADE_(9|10|11|12)$/),board:z.string().trim().min(1).max(100)}).strict();
++type ResourceRow = {id:string;title:string;chapter_id:string;content_section:string;board:string|null};
++type ChapterRow = {id:string;name:string;order_index:number;grade_levels:string[];boards:string[]};
++export async function prepareSourceBank(raw:unknown,bookInput:unknown){
++  const book=bookSchema.parse(bookInput);
++  const parsed=parseSourceBank(z.string().min(1).max(12_000_000).parse(raw));
++  const db=syllabusDb();
++  const {data:subject,error}=await db.from('subjects').select('id,grade_levels,boards').eq('id',book.subjectId).single();
++  if(error||!subject||!subject.grade_levels?.includes(book.grade)||!subject.boards?.includes(book.board))throw Error('Select a valid subject/class/board.');
++  const chapters=await readAll<ChapterRow>(()=>db.from('chapters').select('id,name,order_index,grade_levels,boards').eq('subject_id',book.subjectId).contains('grade_levels',[book.grade]).order('order_index').order('id'));
++  const chapterById=new Map(chapters.filter(c=>!c.boards?.length||c.boards.includes(book.board)).map(c=>[c.id,c]));
++  const resources=await readAll<ResourceRow>(()=>db.from('library_resources').select('id,title,chapter_id,content_section,board').eq('subject_id',book.subjectId).eq('grade_level',book.grade).in('content_section',['mcq','short','long']).order('id'));
++  const files=parsed.files.map((file:SourceFile)=>({ ...file,chapterTitle:parsed.nodes.find(n=>n.number===String(file.chapter))?.title??'',
++    candidates:resources.filter(r=>(r.board===null||r.board===book.board)&&r.content_section===file.sourceType&&chapterById.get(r.chapter_id)?.order_index===file.chapter).map(r=>({id:r.id,title:r.title,chapterId:r.chapter_id,chapterTitle:chapterById.get(r.chapter_id)?.name??''})) }));
++  return {book,parsed,files};
++}
++export async function replaceSourceBank(raw:unknown,bookInput:unknown,linksInput:unknown){
++  const {book,parsed,files}=await prepareSourceBank(raw,bookInput);
++  const links=z.record(z.string().min(1),z.string().uuid()).parse(linksInput);
++  if(Object.keys(links).length!==files.length||new Set(Object.values(links)).size!==files.length)throw Error('Confirm exactly one distinct existing resource per source file.');
++  const chapterIds=new Map<number,string>();
++  const bindings=files.map(f=>{
++    const resource=f.candidates.find(c=>c.id===links[f.filename]);
++    if(!resource)throw Error('Missing or changed mapping for '+f.filename);
++    const previous=chapterIds.get(f.chapter);if(previous&&previous!==resource.chapterId)throw Error('Sources for one chapter must use the same existing chapter.');
++    chapterIds.set(f.chapter,resource.chapterId);
++    return {filename:f.filename,resourceId:resource.id,chapter:f.chapter,chapterId:resource.chapterId,sourceType:f.sourceType};
++  });
++  const roots:SourceNode[]=parsed.nodes.map(n=>{const chapterId=chapterIds.get(Number(n.number));if(!chapterId)throw Error('Missing chapter mapping for '+n.title);return {...n,chapterId};});
++  const flattened=parseSyllabusImport({book,nodes:roots});
++  const {data,error}=await syllabusDb().rpc('replace_source_question_bank',{p_book:book,p_nodes:flattened.nodes,p_bindings:bindings});
++  if(error)throw Error(error.message);return {ok:true,bookId:data,nodes:flattened.nodes.length,questions:flattened.questionCount,files:bindings.length,reviewCount:parsed.reviewCount};
++}
+diff --git a/src/lib/syllabus/source-bank.ts b/src/lib/syllabus/source-bank.ts
+new file mode 100644
+index 0000000..c1a7d45
+--- /dev/null
++++ b/src/lib/syllabus/source-bank.ts
+@@ -0,0 +1,140 @@
++/** Parser for the supplied source-question-bank export. No network, AI or DB calls. */
++export type QuestionType = 'mcq' | 'short' | 'long';
++export type SourceQuestion = {
++  key: string; type: QuestionType; text: string; options: string[]; correctIndex?: number;
++  answer: string; explanation: string; marks: number; difficulty: 'MEDIUM';
++  source: { recordId: string; originalNumber: string; originalType: string; originalSection: string;
++    category: string; sourceFile: string; lineStart: number; lineEnd: number;
++    mapping: string; topicId: string; topicPath: string; metadata: string[];
++    originalBody: string; reviewReasons: string[]; resolvedReferences: string[] };
++};
++export type TopicSource = { topicId: string; path: string; printedPages: string; primaryCount: number; relatedRecords: string[] };
++export type SourceNode = { key: string; title: string; number?: string; chapterId?: string; source?: TopicSource; questions: SourceQuestion[]; children: SourceNode[] };
++export type SourceFile = { filename: string; chapter: number; sourceType: QuestionType; count: number };
++export type SourceBank = { nodes: SourceNode[]; files: SourceFile[]; counts: Record<QuestionType, number>; topicCount: number; questionCount: number; reviewCount: number; chapterCount: number; inquisitiveCount: number; resolvedReferenceCount: number };
++const record = /^\[([A-Za-z0-9_.-]+)\] Original number: (.*?) \| Source type: (.*?) \| Source section: (.*)$/;
++const topic = /^\s*(.*?)\s+\[TOPIC ID: ([A-Za-z0-9_.-]+)\]\s*$/;
++const section = /^\[(MCQ|SHORT|LONG|INQUISITIVE) QUESTIONS\s+[—–-]\s+(\d+)\]$/;
++const bodyMarker = 'SOURCE QUESTION AND ANSWER / OPTIONS (original wording):';
++const stripNumber = (s: string) => s.replace(/^\s*(?:Q(?:uestion)?\s*)?\d+\s*[.):\-]\s*/i, '').trim();
++function fail(message: string): never { throw new Error('Source bank: ' + message); }
++function parseQuestion(header: RegExpMatchArray, lines: string[], category: string, topicId: string, path: string): SourceQuestion {
++  const [, key, originalNumber, originalType, originalSection] = header;
++  const split = lines.indexOf(bodyMarker);
++  if (split < 0) fail(`${key} is missing its question/answer marker`);
++  const metadata = lines.slice(0, split).map(x => x.trim()).filter(Boolean);
++  const body = lines.slice(split + 1).join('\n').trim();
++  const f = metadata.find(x => x.startsWith('Source file: '))?.match(/^Source file: (.+?) \| source lines? (\d+)(?:[–—-](\d+))?$/);
++  if (!f || !/^[^/\\\x00-\x1f]{1,240}\.txt$/i.test(f[1]!)) fail(`${key} has an invalid source filename/range`);
++  const lineStart = Number(f[2]), lineEnd = Number(f[3] ?? f[2]);
++  if (!Number.isSafeInteger(lineStart) || !Number.isSafeInteger(lineEnd) || lineStart < 1 || lineEnd < lineStart) fail(`${key} has an invalid source range`);
++  const mapping = metadata.find(x => x.startsWith('Mapping: '))?.slice(9);
++  if (!mapping) fail(`${key} has no mapping status`);
++  const type: QuestionType = category === 'MCQ' ? 'mcq' : category === 'SHORT' ? 'short' : 'long';
++  const reviewReasons: string[] = [];
++  if (!['Strong text match', 'Reviewed mapping'].includes(mapping)) reviewReasons.push(mapping);
++  if (metadata.some(x => /^Source\/(?:mapping|verification) note:|^Source verification note:/.test(x))) reviewReasons.push('Source note');
++  const resolvedReferences = [...body.matchAll(/^Resolved source reference: ([A-Za-z0-9_.-]+)\b/gm)].map(x => x[1]!);
++  let text = '', answer = '', options: string[] = [], correctIndex: number | undefined;
++  if (type === 'mcq') {
++    const k = body.match(/^Supplied correct option:\s*([A-D])\s*$/im);
++    if (!k || k.index === undefined) fail(`${key} has no valid supplied MCQ key`);
++    correctIndex = k[1]!.toUpperCase().charCodeAt(0) - 65;
++    const original = body.slice(0, k.index).trim();
++    // Pick one ordered A/B/C/D marker sequence. Parenthesized references inside
++    // options (e.g. "Both (a) and (b)") are retained in the option text.
++    const markers = [...original.matchAll(/\(([a-d])\)|^\s*([a-d])[.)]\s+/gim)];
++    const selected: RegExpMatchArray[] = []; let next = 0;
++    for (const m of markers) {
++      if ((m[1] ?? m[2])!.toLowerCase().charCodeAt(0) - 97 === next) { selected.push(m); next++; if (next === 4) break; }
++    }
++    if (selected.length !== 4) fail(`${key} has no complete four-option sequence`);
++    text = stripNumber(original.slice(0, selected[0]!.index));
++    options = selected.map((m, i) => original.slice(m.index! + m[0].length, selected[i+1]?.index ?? original.length)
++      .replace(/^\s*(?:Answer|Ans\.?|Correct answer|Key)\s*[:.]\s*[A-D](?:\s*\([^\n]*\))?\s*$/gim, '').trim());
++    if (options.some(x => !x)) fail(`${key} has an empty option`);
++    const inline = original.match(/^\s*(?:Answer|Ans\.?|Correct answer|Key)\s*[:.]\s*([A-D])\b/im);
++    if (inline && inline[1]!.toUpperCase() !== k[1]!.toUpperCase()) reviewReasons.push('Conflicting source answer keys');
++    if (new Set(options).size !== 4) reviewReasons.push('Repeated option wording');
++  } else {
++    const explicit = body.match(/^\s*(?:Ans(?:wer)?\s*[.:]|Resolved source reference:)/im);
++    // Some source long answers have no Ans. marker; their first line is the
++    // question and the remaining lines are the supplied answer. Mark for review.
++    let boundary = explicit?.index ?? body.indexOf('\n');
++    if (boundary < 0) { boundary = body.length; reviewReasons.push('No separate supplied answer'); }
++    if (!explicit) reviewReasons.push('Answer boundary needs review');
++    text = stripNumber(body.slice(0, boundary));
++    answer = body.slice(boundary).trim().replace(/^Ans(?:wer)?\s*[.:]\s*/i, '');
++    if (/\b(?:see|refer to)\s+(?:Q\.?\s*\d|question\s+\d)/i.test(answer) && !resolvedReferences.length) reviewReasons.push('Unresolved source answer reference');
++    if (!answer) reviewReasons.push('Empty supplied answer');
++  }
++  if (!text) fail(`${key} has an empty question`);
++  return { key: key!, type, text, options, correctIndex, answer, explanation: '', marks: type === 'mcq' ? 1 : type === 'short' ? 3 : 8, difficulty: 'MEDIUM',
++    source: { recordId: key!, originalNumber: originalNumber!, originalType: originalType!, originalSection: originalSection!, category,
++      sourceFile: f[1]!, lineStart, lineEnd, mapping, topicId, topicPath: path, metadata, originalBody: body, reviewReasons, resolvedReferences } };
++}
++export function parseSourceBank(raw: string): SourceBank {
++  if (raw.length > 12_000_000) fail('file exceeds the 12 MB character limit');
++  const lines = raw.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').split('\n');
++  const roots: SourceNode[] = [], files = new Map<string, SourceFile>(), recordIds = new Set<string>(), topicIds = new Set<string>();
++  const counts = {mcq: 0, short: 0, long: 0};
++  let chapter: { number: number; title: string } | undefined, root: SourceNode | undefined;
++  let inBank = false, paths = new Map<string, SourceNode>();
++  let current: SourceNode | undefined, currentPath = '', currentTopicId = '', category = '';
++  let expectedGroup = -1, groupCount = 0, expectedTopic = -1, topicQuestionCount = 0;
++  let pending: {header: RegExpMatchArray; lines: string[]} | undefined;
++  let reviewCount = 0, inquisitiveCount = 0, resolvedReferenceCount = 0;
++  const finishRecord = () => {
++    if (!pending) return;
++    if (!current || !chapter || !category) fail('question outside a topic/category');
++    const q = parseQuestion(pending.header,pending.lines,category,currentTopicId,currentPath);
++    if (recordIds.has(q.key)) fail('duplicate record ID ' + q.key);
++    recordIds.add(q.key); current.questions.push(q); counts[q.type]++; groupCount++; topicQuestionCount++;
++    if (q.source.reviewReasons.length) reviewCount++;
++    if (category === 'INQUISITIVE') inquisitiveCount++;
++    if (q.source.resolvedReferences.length) resolvedReferenceCount++;
++    const sourceType = q.source.originalType.toLowerCase() as QuestionType;
++    if (!['mcq','short','long'].includes(sourceType)) fail('unknown original source type ' + sourceType);
++    const old = files.get(q.source.sourceFile);
++    if (old && (old.chapter !== chapter.number || old.sourceType !== sourceType)) fail('conflicting source filename ' + q.source.sourceFile);
++    files.set(q.source.sourceFile,{filename:q.source.sourceFile,chapter:chapter.number,sourceType,count:(old?.count ?? 0)+1});
++    pending = undefined;
++  };
++  const finishGroup = () => { finishRecord(); if (expectedGroup !== -1 && groupCount !== expectedGroup) fail(`category count mismatch at ${currentTopicId}: ${groupCount}/${expectedGroup}`); expectedGroup=-1;groupCount=0;category=''; };
++  const finishTopic = () => { finishGroup(); if(expectedTopic!==-1&&topicQuestionCount!==expectedTopic) fail(`topic count mismatch at ${currentTopicId}: ${topicQuestionCount}/${expectedTopic}`); expectedTopic=-1;topicQuestionCount=0;current=undefined; };
++  for(let i=0;i<lines.length;i++) {
++    const line=lines[i]!;
++    if (!inBank) {
++      const c=line.match(/^CHAPTER\s+(\d+)\s*:\s*(.+)$/i);
++      if(c) chapter={number:Number(c[1]),title:c[2]!};
++      if(/^A\. CATEGORIZED QUESTION BANK\b/.test(line)){
++        if(!chapter || !Number.isSafeInteger(chapter.number) || chapter.number < 1 || roots.some(x=>x.number===String(chapter!.number))) fail('missing/duplicate chapter heading');
++        root={key:`chapter-${chapter.number}`,title:chapter.title,number:String(chapter.number),questions:[],children:[]}; roots.push(root); paths=new Map();inBank=true;
++      }
++      continue;
++    }
++    if(/^B\. FULL CHECKED TEXTBOOK SOURCE\b/.test(line)){finishTopic();inBank=false;continue;}
++    if(/^[-=]{20,}\s*$/.test(line)){finishRecord();continue;}
++    const t=line.match(topic);
++    if(t){
++      finishTopic(); currentTopicId=t[2]!; if(topicIds.has(currentTopicId))fail('duplicate topic ID '+currentTopicId);topicIds.add(currentTopicId);
++      const pathLine=lines[++i]?.match(/^Path: (.+)$/);if(!pathLine)fail('missing topic path '+currentTopicId);
++      currentPath=pathLine[1]!; const parentPath=currentPath.includes(' > ')?currentPath.slice(0,currentPath.lastIndexOf(' > ')):null;
++      const parent=parentPath?paths.get(parentPath):root; if(!parent||paths.has(currentPath))fail('invalid/duplicate topic path '+currentPath);
++      const title=t[1]!.trim(); const number=title.match(/^(\d+(?:\.\d+)+)(?:\s|[-:])/);
++      current={key:currentTopicId,title,source:{topicId:currentTopicId,path:currentPath,printedPages:'',primaryCount:0,relatedRecords:[]},questions:[],children:[]};if(number)current.number=number[1];
++      parent.children.push(current);paths.set(currentPath,current);continue;
++    }
++    const count=line.match(/^Primary source questions: (\d+)/);if(count&&!pending){expectedTopic=Number(count[1]);if(current?.source)current.source.primaryCount=expectedTopic;continue;}
++    if(current?.source&&!pending&&line.startsWith('Textbook printed page(s): ')){current.source.printedPages=line.slice('Textbook printed page(s): '.length);continue;}
++    if(current?.source&&!pending&&line.startsWith('Related source records (full text appears only in their primary topic): ')){current.source.relatedRecords=line.split(': ').slice(1).join(': ').split(',').map(x=>x.trim()).filter(Boolean);continue;}
++    const group=line.match(section);if(group){finishGroup();category=group[1]!;expectedGroup=Number(group[2]);continue;}
++    const h=line.match(record);if(h){finishRecord();pending={header:h,lines:[]};continue;}
++    if(pending)pending.lines.push(line);
++  }
++  if(inBank)fail('missing textbook reference section boundary');
++  const declared=raw.match(/^INVENTORY:\s*(\d+) source question occurrences from (\d+) TXT files\./m);
++  if(!roots.length||!recordIds.size||!declared||Number(declared[1])!==recordIds.size||Number(declared[2])!==files.size)fail('inventory count mismatch or missing inventory');
++  if(recordIds.size>20000||topicIds.size+roots.length>5000)fail('import exceeds safe limits');
++  return {nodes:roots,files:[...files.values()].sort((a,b)=>a.chapter-b.chapter||a.filename.localeCompare(b.filename)),counts,topicCount:topicIds.size,questionCount:recordIds.size,chapterCount:roots.length,reviewCount,inquisitiveCount,resolvedReferenceCount};
++}
+diff --git a/src/lib/tests/chapter-question-bank.ts b/src/lib/tests/chapter-question-bank.ts
+index 38ff819..cb34738 100644
+--- a/src/lib/tests/chapter-question-bank.ts
++++ b/src/lib/tests/chapter-question-bank.ts
+@@ -148,7 +148,8 @@ async function approvedChapterPaper(options:GenerateOptions):Promise<ChapterQues
+  const allowed=new Set(books.filter((b:any)=>(!options.gradeLevel||b.grade_level===options.gradeLevel)&&(!options.board||b.board===options.board)).map((b:any)=>b.id));
+  const matching=roots.filter((x:any)=>allowed.has(x.book_id));if(matching.length!==1)throw Error('Choose an unambiguous approved syllabus chapter or book in Smart Syllabus');
+  const root=matching[0];let nodeId=root.id;if(options.syllabusNodeId){const {data:n,error}=await db.from('smart_syllabus_tree').select('id').eq('id',options.syllabusNodeId).eq('book_id',root.book_id).contains('ancestor_ids',[root.id]).maybeSingle();if(error||!n)throw Error('Invalid sub-topic');nodeId=n.id;}
+- const {selected}=selectSyllabusQuestions(await syllabusPool(root.book_id,nodeId),{mcq:options.mcqCount,short:options.shortCount,long:options.longCount});
++ const {selected,shortages}=selectSyllabusQuestions(await syllabusPool(root.book_id,nodeId),{mcq:options.mcqCount,short:options.shortCount,long:options.longCount});
++ if(Object.keys(shortages).length)throw Error('Not enough approved questions for the selected topics: '+JSON.stringify(shortages));
+  const written=(q:any)=>({q:q.question_text,marks:q.marks,keyPoints:[],modelAnswer:q.model_answer,guide:q.explanation,difficulty:q.difficulty,syllabusQuestionId:q.id});
+  return {subject:{id:subject.id,name:subject.name},chapter:{id:chapter.id,name:chapter.name},gradeLevel:options.gradeLevel||books.find((b:any)=>b.id===root.book_id)?.grade_level||'',mcqs:selected.filter(q=>q.question_type==='mcq').map(q=>({q:q.question_text,opts:q.options,correct:q.correct_index!,exp:q.explanation,difficulty:q.difficulty,syllabusQuestionId:q.id})),shortQuestions:selected.filter(q=>q.question_type==='short').map(written),longQuestions:selected.filter(q=>q.question_type==='long').map(written),letterQuestions:[],vocabQuestions:[],grammarQuestions:[],numericalQuestions:[],extraQuestions:[],sourceCount:1};
+ }
+diff --git a/tests/db/source_question_bank_fixture.sql b/tests/db/source_question_bank_fixture.sql
+new file mode 100644
+index 0000000..8231f2b
+--- /dev/null
++++ b/tests/db/source_question_bank_fixture.sql
+@@ -0,0 +1,64 @@
++\set ON_ERROR_STOP on
++-- Disposable PostgreSQL 15+ only. Never run on Supabase production.
++DO $$ BEGIN
++ IF current_database() !~ '^ilmai_source_bank_test($|_)' OR to_regclass('public.subjects') IS NOT NULL OR to_regnamespace('auth') IS NOT NULL THEN
++  RAISE EXCEPTION 'Use a new empty disposable ilmai_source_bank_test database';
++ END IF;
++END $$;
++DO $$ BEGIN
++ IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname='anon') THEN CREATE ROLE anon NOLOGIN; END IF;
++ IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname='authenticated') THEN CREATE ROLE authenticated NOLOGIN; END IF;
++ IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname='service_role') THEN CREATE ROLE service_role NOLOGIN BYPASSRLS; END IF;
++END $$;
++CREATE SCHEMA auth;
++CREATE TABLE auth.users(id uuid PRIMARY KEY);
++CREATE TABLE public.subjects(id uuid PRIMARY KEY);
++CREATE TABLE public.chapters(id uuid PRIMARY KEY,subject_id uuid REFERENCES public.subjects(id),order_index integer NOT NULL);
++CREATE TABLE public.library_resources(id uuid PRIMARY KEY,subject_id uuid REFERENCES public.subjects(id),grade_level text,board text,chapter_id uuid REFERENCES public.chapters(id),content_section text);
++\ir ../../database/migrations/025_smart_syllabus.sql
++\ir ../../database/migrations/026_source_question_banks.sql
++INSERT INTO public.subjects VALUES('10000000-0000-0000-0000-000000000001');
++INSERT INTO public.chapters VALUES('20000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000001',1);
++INSERT INTO public.library_resources VALUES
++ ('30000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000001','GRADE_11',NULL,'20000000-0000-0000-0000-000000000001','short'),
++ ('30000000-0000-0000-0000-000000000002','10000000-0000-0000-0000-000000000001','GRADE_10',NULL,'20000000-0000-0000-0000-000000000001','short');
++DO $$
++DECLARE
++ book jsonb := '{"title":"Fixture","subjectId":"10000000-0000-0000-0000-000000000001","grade":"GRADE_11","board":"TEST"}';
++ root jsonb := '{"path":"chapter-1","parentPath":null,"title":"Chapter 1","number":"1","order":0,"chapterId":"20000000-0000-0000-0000-000000000001","questions":[]}';
++ qa jsonb := '{"key":"A","type":"short","text":"Same text?","answer":"Source A","options":[],"marks":3,"difficulty":"MEDIUM","source":{"recordId":"A","sourceFile":"ch1_short.txt","originalType":"Short","reviewReasons":[]}}';
++ qb jsonb := '{"key":"B","type":"short","text":"Same text?","answer":"Source B","options":[],"marks":3,"difficulty":"MEDIUM","source":{"recordId":"B","sourceFile":"ch1_short.txt","originalType":"Short","reviewReasons":[]}}';
++ links jsonb := '[{"filename":"ch1_short.txt","resourceId":"30000000-0000-0000-0000-000000000001","chapterId":"20000000-0000-0000-0000-000000000001","chapter":1,"sourceType":"short"}]';
++ b uuid; old_id uuid; a_id uuid; nodes jsonb; active_count int;
++BEGIN
++ b:=public.import_smart_syllabus(book,jsonb_build_array(root,jsonb_build_object('path','chapter-1/old','parentPath','chapter-1','title','Old','order',0,'questions',jsonb_build_array(qa))));
++ SELECT id INTO old_id FROM public.smart_syllabus_questions WHERE source_key='A';
++ UPDATE public.smart_syllabus_nodes SET enabled=true;
++ UPDATE public.smart_syllabus_questions SET approved=true;
++ nodes:=jsonb_build_array(root,jsonb_build_object('path','chapter-1/parent','parentPath','chapter-1','title','Parent','order',0,'questions','[]'::jsonb),jsonb_build_object('path','chapter-1/parent/a','parentPath','chapter-1/parent','title','A','order',0,'questions',jsonb_build_array(qa)),jsonb_build_object('path','chapter-1/parent/b','parentPath','chapter-1/parent','title','B','order',1,'questions',jsonb_build_array(qb)));
++ IF public.replace_source_question_bank(book,nodes,links)<>b THEN RAISE EXCEPTION 'Book identity changed'; END IF;
++ IF NOT EXISTS(SELECT 1 FROM public.smart_syllabus_questions WHERE id=old_id AND retired_at IS NOT NULL AND NOT approved) THEN RAISE EXCEPTION 'Old record not retained/retired'; END IF;
++ IF EXISTS(SELECT 1 FROM public.smart_syllabus_active_questions) THEN RAISE EXCEPTION 'New nodes/questions activated without approval'; END IF;
++ UPDATE public.smart_syllabus_nodes SET enabled=true WHERE retired_at IS NULL;
++ UPDATE public.smart_syllabus_questions SET approved=true WHERE retired_at IS NULL;
++ IF (SELECT count(*) FROM public.smart_syllabus_resource_questions)<>2 THEN RAISE EXCEPTION 'Independent duplicate records or resource mapping lost'; END IF;
++ SELECT id INTO a_id FROM public.smart_syllabus_active_questions WHERE source_key='A';
++ UPDATE public.smart_syllabus_nodes SET enabled=false WHERE path_key='chapter-1/parent/b';
++ IF (SELECT count(*) FROM public.smart_syllabus_resource_questions)<>1 OR NOT EXISTS(SELECT 1 FROM public.smart_syllabus_resource_questions WHERE id=a_id) THEN RAISE EXCEPTION 'B toggle affected A'; END IF;
++ UPDATE public.smart_syllabus_nodes SET enabled=false WHERE path_key='chapter-1/parent';
++ IF EXISTS(SELECT 1 FROM public.smart_syllabus_resource_questions) THEN RAISE EXCEPTION 'Parent toggle did not skip descendants'; END IF;
++ PERFORM public.replace_source_question_bank(book,nodes,links);
++ IF EXISTS(SELECT 1 FROM public.smart_syllabus_resource_questions) THEN RAISE EXCEPTION 'Reimport reset disabled parent'; END IF;
++ UPDATE public.smart_syllabus_nodes SET enabled=true WHERE path_key='chapter-1/parent';
++ IF (SELECT count(*) FROM public.smart_syllabus_resource_questions)<>1 OR NOT EXISTS(SELECT 1 FROM public.smart_syllabus_resource_questions WHERE id=a_id) THEN RAISE EXCEPTION 'Unchanged reimport lost approval/ID or B disabled state'; END IF;
++ BEGIN
++  PERFORM public.replace_source_question_bank(book,nodes,jsonb_set(links,'{0,resourceId}','"30000000-0000-0000-0000-000000000002"'));
++  RAISE EXCEPTION 'WRONG_GRADE_ACCEPTED';
++ EXCEPTION WHEN OTHERS THEN IF SQLERRM='WRONG_GRADE_ACCEPTED' THEN RAISE; END IF; END;
++ IF (SELECT count(*) FROM public.smart_syllabus_resource_questions)<>1 THEN RAISE EXCEPTION 'Invalid mapping changed prior bank'; END IF;
++ nodes:=jsonb_set(nodes,'{2,questions,0,answer}','"Changed answer"');
++ PERFORM public.replace_source_question_bank(book,nodes,links);
++ IF EXISTS(SELECT 1 FROM public.smart_syllabus_resource_questions) OR NOT EXISTS(SELECT 1 FROM public.smart_syllabus_questions WHERE id=a_id AND NOT approved) THEN RAISE EXCEPTION 'Changed answer retained approval'; END IF;
++ IF has_table_privilege('authenticated','public.smart_syllabus_resource_questions','SELECT') OR has_function_privilege('authenticated','public.replace_source_question_bank(jsonb,jsonb,jsonb)','EXECUTE') THEN RAISE EXCEPTION 'Client can access privileged source bank'; END IF;
++ RAISE NOTICE 'Source bank fixture assertions passed';
++END $$;

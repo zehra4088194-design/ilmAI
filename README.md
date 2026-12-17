@@ -1,74 +1,80 @@
-# ilm AI
+# ilmAI local release handoff — 6 Dec 2026
 
-AI-powered study platform for school, college, and university students. It includes structured resources, themed PDF readers, AI tutoring and tests, OCR, parent/student linking, study buddies, subscriptions, and institution reporting.
+## Contents and exact bases
 
-## Local development
+- `ilmAI-remaining-study.patch`: actual 23-file incremental patch for Study review head `92240067d4b891b0c606649f80dad1352f481b7e` (PR #4). Do NOT apply directly to older main.
+- `export_full_patches.py`: optional local exporter for both cumulative patches, using the exact already-pushed review commits. No remote writes or SQL. It creates temporary detached worktrees and checks full patch applicability; Python 3 and Git required. The exporter was syntax-checked here, not run against full remote clones in this environment.
+- `parser-test-results.txt`: actual Node test output (9 passing).
+- `REMAINING.md`: scope, limitations and required release checks.
 
-```powershell
-& 'C:\Program Files\nodejs\npm.cmd' install
-Copy-Item .env.local.example .env.local
-node scripts/check-env.js
-& 'C:\Program Files\nodejs\npm.cmd' run dev
+Study main base: `7f836eea19345aa4bb5b3f53354da59018e30d05`.
+Online main base: `06670773fe0f31d32b67791de054d74986f7a1db`.
+Online review head: `1dc5b24cefe3861271ca5552e42b770ba1048c4a` (PR #8).
+
+## Fast path: use the already-pushed integrated review branches
+
+Run from clean local clones. Commit or stash your own unrelated work first. Substitute the actual absolute path to this extracted patch.
+
+Study:
+
+```bash
+git fetch origin
+git switch -c local/combined-study 92240067d4b891b0c606649f80dad1352f481b7e
+git apply --check /path/to/ilmAI-remaining-study.patch
+git apply /path/to/ilmAI-remaining-study.patch
+git diff --check
 ```
 
-The web app can run without Redis in a single-process development or beta deployment. The private AI gateway and OCR service are required only for features that use them.
+Online (no new Study syllabus-specific changes needed):
 
-## Production architecture
-
-```text
-Browser / PWA / future Android wrapper
-  -> Oracle Always Free VM + Coolify
-     -> Next.js standalone web container
-     -> private Node AI gateway with provider rotation/fallback
-     -> private Tesseract/OCRmyPDF service
-     -> private persistent Valkey
-     -> private cron scheduler
-     -> managed Supabase: Postgres, Auth, Storage, Realtime
+```bash
+git fetch origin
+git switch -c local/combined-online 1dc5b24cefe3861271ca5552e42b770ba1048c4a
 ```
 
-The app uses a Node.js standalone Docker image because several API routes require the Node runtime, document libraries, image processing, or server-side file handling. `docker-compose.oracle.yml` starts all five production services on the same private Docker network; only the `web` service receives a public domain.
+The two review branches contain the previous combined audit implementation; this patch adds the new source-bank work to Study. Do not merge PR #3 separately over the combined Study branch without checking history; its project integration is already included there.
 
-The current 2 OCPU/12 GB Oracle VM uses one web replica, one OCR worker, strict upload/page limits, and a 4 GB swap file. These limits prevent the OCR worker from exhausting the host but are not unlimited production capacity.
+## Optional: export two standalone full patches for older main clones
 
-## Optional free-tier services
-
-Supabase remains the source of truth. These integrations are additive and automatically fall back to the existing app behavior when they are not configured:
-
-- Sentry captures application errors with PII, replay, and high-volume tracing disabled by default.
-- Firebase Cloud Messaging adds background web notifications and reuses the same token table for the future Android app.
-- Cloudflare R2 stores new YouTube thumbnail caches and generated resource context sidecars; existing Supabase Storage objects remain valid.
-- Algolia can offload public catalog search. Keep `ALGOLIA_ENABLED=false` until `POST /api/cron/search-index` succeeds with the cron bearer token.
-- UptimeRobot needs no SDK. Monitor `/api/health` every five minutes; use `/api/health/ready` as a separate dependency-status monitor.
-
-All of these products have usage-limited free tiers. R2 and some production Algolia account options can require billing details, so provider budget alerts and hard quota controls should be configured before enabling them.
-
-## Deployment
-
-**Deployment source of truth: Oracle Always Free VM + Coolify.**  
-This repository is designed to run in Coolify on the Oracle VM using `docker-compose.oracle.yml`. Do not treat Vercel as the production hosting platform or deployment target for this project.
-
-1. In Coolify, create a Docker Compose resource from this repository's `main` branch.
-2. Set the base directory to `/` and the compose file to `docker-compose.oracle.yml`.
-3. Copy `.env.oracle.example` into Coolify and replace every required placeholder.
-4. Attach the HTTPS domain only to service `web`, port `3000`.
-5. Keep `ai-gateway`, `ocr`, `valkey`, and `cron` private.
-6. Update Supabase Auth Site URL and redirect URLs to the production HTTPS domain.
-
-See [docs/ORACLE_COOLIFY_DEPLOYMENT.md](docs/ORACLE_COOLIFY_DEPLOYMENT.md) for deployment steps and [services/ai-gateway/README.md](services/ai-gateway/README.md) for provider variables.
-
-## Data and file safety
-
-Raw AI keys remain only in the gateway secret store. Supabase resource buckets remain private. The OCR service uses a temporary directory and deletes it after every job. Free users read resources through authenticated server routes; no design can make a PDF impossible to capture by a determined browser user, so access checks, short-lived URLs, and watermarking are used instead.
-
-## Main directories
-
-```text
-src/app/             Next.js pages and API routes
-src/components/      Feature and UI components
-src/lib/             AI, OCR, Supabase, payments, limits, and utilities
-services/ocr/        Private printed OCR service
-services/ai-gateway/ Private Coolify AI provider gateway
-services/cron/       Optional local/container maintenance scheduler
-supabase/migrations/ Database migrations and policies
-scripts/             Validation, seeding, and maintenance scripts
+```bash
+python export_full_patches.py --study /path/to/ilmAI --online /path/to/ilmai.online
 ```
+
+On Windows use `py -3` if needed and quote paths containing spaces. The script writes `full-patches/ilmAI-study-full.patch` and `full-patches/ilmAI-online-full.patch` and checks each against its pinned main base. It does not change your current working files or push. Apply **either** the exported full patch on its matching main base **or** the incremental patch on Study review; not both. Full patch output includes previous branch changes, but not the lockfile repair below until you perform it and create a new diff. A newer base needs a reviewed merge/rebase, not force-apply.
+
+## Fix the observed Study CI dependency failure
+
+The actual CI log for Study review head says `Missing: lru-cache@11.5.4 from lock file` in the nested project `npm ci`. Repair the Space lock with the same Node/npm toolchain as CI and commit the resulting lock diff. Do not bypass npm ci with an uncontrolled install in the production build.
+
+```bash
+npm --prefix projects/space-mission install --package-lock-only --ignore-scripts --no-audit --no-fund
+npm --prefix projects/space-mission ci --include=dev --no-audit --no-fund
+npm ci
+npm run typecheck
+npm run test -- --run
+node --experimental-strip-types --test scripts/test-source-bank.mjs
+npm run build
+npm run test:projects
+```
+
+For a local, read-only check of the provided TXT (not an import):
+
+```bash
+node --experimental-strip-types scripts/inspect-source-bank.mjs "/path/to/Biology_11_Source_Question_Bank_By_Subtopic (1).txt"
+```
+
+On a disposable PostgreSQL 15+ instance only, create a fresh empty database named `ilmai_source_bank_test` and execute `psql -X -v ON_ERROR_STOP=1 -d ilmai_source_bank_test -f tests/db/source_question_bank_fixture.sql`. The fixture explicitly rejects existing application schemas and wrong database names. It is a test, not a production migration. The script has not been executed in this environment.
+
+Follow the review branch's coordinated release instructions and actual package scripts for the remaining Study gateway, full app and wallet/Online test suites. For Online run its locked install, typecheck, tests and production build. Latest Online PR CI passed; rerun after local integration.
+
+## How the replacement works, after verified deployment
+
+Admin > Smart Syllabus > Source question bank (.txt). Choose the exact existing book title, subject, grade and board. Preview. The parser requires the categorized section/inventory, actual nested paths, record IDs, source file names, line ranges and supplied answers. It ignores the textbook reference section as a source of new questions. Resolve the resource mapping list, then explicitly confirm replacement. All links and records for the book are committed atomically. If an old numeric-grade alias or a different title would create two competing books, replacement fails rather than guessing.
+
+New/changed records need approval. Existing unchanged records retain approvals, and existing topic toggles persist. Missing prior rows are retired, not hard-deleted. Explicit legacy re-mapping remains available for approved chapter-matching questions; it is not automatic. Source filenames link original resource type, even if its actual categorized question type differs (e.g. an Inquisitive long from a shorts file). Identical wording in different nodes remains independent; related-topic references are metadata only. The three question categories are separate. Unflagged records can be approved per topic/type; flagged records require review. Default marks are 1/3/8 and difficulty MEDIUM for records without explicit exam metadata; review these defaults before production use. Source wording and original metadata are preserved, not fact-checked or rewritten. No file contents or answers from the real Biology bank are embedded in the patch.
+
+With the coordinated `SMART_SYLLABUS_ENABLED=true` mode, mapped resource tests/analysis and chapter questions read the canonical active bank, not the legacy resource cache. Resource full tests open a stored, server-side attempt that is revalidated before loading/submission. Missing/disabled material produces a shortage or an error, not an AI-generated substitute. Prior legacy cache rows remain for rollback/history; with the feature flag OFF the previous legacy paths remain available. Keep flags off until cutover is verified. Do not delete existing PDFs or entire question/resource tables.
+
+## Production gate
+
+Read `docs/COORDINATED_RELEASE.md` in Study PR #4. Obtain restorable DB backup and owner review/approval of exact migration SQL before applying production migrations. New migration 026 follows 025 and includes guarded rollback plus read-only postflight. Do not replay historical SQL. Test the migration and the complete combined release in a disposable environment first. No Biology content has been uploaded/imported, no live SQL has run, and no GitHub changes were made in this turn. This package is not a deployment command.
