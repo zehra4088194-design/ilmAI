@@ -179,7 +179,7 @@ public final class MainActivity extends androidx.activity.ComponentActivity {
     }
     @Override protected void onActivityResult(int rc,int result,Intent data){
         super.onActivityResult(rc,result,data);Consumer<Uri> cb=picked;picked=null;
-        if(result==RESULT_OK&&data!=null&&data.getData()!=null&&cb!=null&&profile!=null&&rc==73)cb.accept(data.getData());
+        if(result==RESULT_OK&&data!=null&&data.getData()!=null&&cb!=null&&rc==73)cb.accept(data.getData());
     }
 
     void login(){

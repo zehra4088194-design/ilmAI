@@ -249,7 +249,7 @@ final class Practice {
             .append("   [").append(x.marks).append("]\n\n");
         TextPaint p=new TextPaint(Paint.ANTI_ALIAS_FLAG);p.setColor(0xff192035);p.setTextSize(12);
         StaticLayout layout=StaticLayout.Builder.obtain(body,0,body.length(),p,505).setLineSpacing(3,1).setIncludePad(true).build();
-        try(PdfDocument doc=new PdfDocument()){
+        PdfDocument doc=new PdfDocument();try{
             int n=1,first=0;
             while(first<layout.getLineCount()){
                 int last=first+1;
@@ -268,7 +268,7 @@ final class Practice {
                 doc.finishPage(pg);first=last;n++;
             }
             doc.writeTo(out);
-        }
+        }finally{doc.close();}
     }
 }
 

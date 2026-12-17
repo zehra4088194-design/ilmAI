@@ -5,7 +5,7 @@ import android.view.View;
 import android.widget.*;
 import com.google.android.gms.ads.*;
 import com.google.android.gms.ads.rewarded.*;
-import com.google.android.gms.ads.mediation.admob.AdMobAdapter;
+import com.google.ads.mediation.admob.AdMobAdapter;
 import com.google.android.ump.*;
 import com.revenuecat.purchases.*;
 import com.revenuecat.purchases.interfaces.*;
