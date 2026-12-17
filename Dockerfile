@@ -5,7 +5,9 @@ ENV HUSKY=0 \
     NEXT_TELEMETRY_DISABLED=1
 
 COPY package.json package-lock.json ./
-RUN npm install
+COPY scripts/install-build-deps.sh ./scripts/
+RUN --mount=type=cache,id=ilmai-study-npm,target=/root/.npm,sharing=locked \
+    bash scripts/install-build-deps.sh
 
 FROM node:22-bookworm-slim AS builder
 
@@ -73,7 +75,8 @@ ENV NEXT_PUBLIC_SUPABASE_URL=$NEXT_PUBLIC_SUPABASE_URL \
 
 COPY --from=dependencies /app/node_modules ./node_modules
 COPY . .
-RUN /bin/bash -lc 'npm run build 2>&1 | tee /tmp/next-build.log; status=${PIPESTATUS[0]}; if [ "$status" -ne 0 ]; then echo "---- Next.js build failed: last 200 log lines ----"; tail -n 200 /tmp/next-build.log; exit "$status"; fi'
+RUN --mount=type=cache,id=ilmai-study-npm,target=/root/.npm,sharing=locked \
+    /bin/bash -lc 'npm run build 2>&1 | tee /tmp/next-build.log; status=${PIPESTATUS[0]}; if [ "$status" -ne 0 ]; then echo "---- Next.js build failed: last 200 log lines ----"; tail -n 200 /tmp/next-build.log; exit "$status"; fi'
 
 FROM node:22-bookworm-slim AS runner
 
