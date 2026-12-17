@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { GatewayError, gatewayChat, type GatewayChatRequest, type GatewayChatResponse } from '@/lib/ai/gateway';
 import { chargeTextUsage, type TextTariff } from '@/lib/ai/provider-usage';
 import { walletDb } from './client';
+import { createServiceClient } from '@/lib/supabase/service';
 import { ensureWallet } from './balance';
 import { releaseGeneration, reserveGeneration, settleGeneration, shouldUseWallet, walletChargingEnabled } from './charge';
 
@@ -44,6 +45,22 @@ async function readPolicy() {
   return { config: config.data, policy: policy.data };
 }
 
+async function isAdmin(userId: string): Promise<boolean> {
+  const db = createServiceClient() as any;
+  const { data, error } = await db.from('profiles').select('role').eq('id', userId).maybeSingle();
+  if (error) throw new GatewayError('Cannot verify the account for billing', 503);
+  return data?.role === 'admin';
+}
+
+function estimateHold(request: GatewayChatRequest, config: TextMeteringSettings,
+  policy: { creditsPerUsd: number; minCreditsPerMsg: number }, multiplier: number): number {
+  if (!config.tariffs.length) return config.holdCredits; // no prices to estimate from
+  const input = Buffer.byteLength(JSON.stringify(request.messages), 'utf8') + request.messages.length * 16;
+  const output = request.maxTokens ?? 2048;
+  const usd = Math.max(...config.tariffs.map((t) => (input * t.inputUsdPerMillion + output * t.outputUsdPerMillion) / 1_000_000));
+  return Math.min(config.holdCredits, Math.max(policy.minCreditsPerMsg, Math.ceil(usd * policy.creditsPerUsd * multiplier)));
+}
+
 /** Opt-in only for the tutor/side-chat pilot; not a global switch for unmetered features. */
 export async function useTokenChat(userId: string): Promise<boolean> {
   if (process.env.WALLET_TOKEN_CHAT_ENABLED !== 'true') return false;
@@ -56,11 +73,16 @@ export async function meteredTextChat(userId: string, feature: string, request: 
   if (Buffer.byteLength(JSON.stringify(request.messages), 'utf8') > 512_000 || (request.maxTokens ?? 2048) > 16384) {
     throw new GatewayError('This request exceeds the configured text metering limits', 400);
   }
+  // ilmai.online reserves what this request could cost, not a flat amount. Do the same from the dearest
+  // approved tariff, never above the admin's ceiling.
+  const multiplier = request.tier === 'pro' ? policy.premium : policy.standard;
+  const exempt = await isAdmin(userId); // admins are not charged on ilmai.online either
+  const hold = exempt ? 0 : estimateHold(request, config, policy, multiplier);
   const balances = await ensureWallet(userId);
-  if (balances.frozen || balances.available < config.holdCredits) throw new GatewayError('Not enough available AI credits for this request', 402);
+  if (balances.frozen || balances.available < hold) throw new GatewayError('Not enough available AI credits for this request', 402);
   const id = randomUUID();
   try {
-    const reservation = await reserveGeneration({ id, userId, key: `study-text:${id}`, kind: feature, credits: config.holdCredits });
+    const reservation = await reserveGeneration({ id, userId, key: `study-text:${id}`, kind: feature, credits: hold });
     if (reservation.duplicate || reservation.id !== id || reservation.status !== 'reserved') throw new GatewayError('Invalid wallet reservation', 503);
   } catch (error) {
     if (error instanceof Error && error.message.includes('insufficient_credits')) throw new GatewayError('Not enough available AI credits', 402);
@@ -71,15 +93,18 @@ export async function meteredTextChat(userId: string, feature: string, request: 
   try {
     const response = await run(request);
     const tariff: TextTariff | undefined = config.tariffs.find((r) => r.provider === response.providerUsed && r.model === response.modelUsed);
-    const multiplier = request.tier === 'pro' ? policy.premium : policy.standard;
     const charge = chargeTextUsage(response.usage, { creditsPerUsd: policy.creditsPerUsd, minCreditsPerMsg: policy.minCreditsPerMsg, multiplier }, tariff);
-    if (charge.credits > config.holdCredits) {
+    // Settlement can never exceed the reservation. Hidden provider overhead can beat the estimate, so
+    // cap at what was reserved and still deliver; above the admin ceiling stays a hard failure.
+    const debit = exempt ? 0 : Math.min(charge.credits, hold);
+    if (debit < charge.credits && !exempt) console.warn('[study-text-metering] capped at reservation', { id, charge: charge.credits, hold });
+    if (!exempt && charge.credits > config.holdCredits) {
       throw new GatewayError('Actual usage exceeded the configured credit reservation; no reply was delivered', 503);
     }
     // Only after durable settlement do we allow the response to reach the browser.
     // Reusing this id makes a retry safe if the first settlement response was lost.
     const usage = response.usage!;
-    const args = { id, userId, charge: charge.credits, usage: {
+    const args = { id, userId, charge: debit, usage: {
       model: response.modelUsed, provider: response.providerUsed, prompt_tokens: usage.promptTokens ?? 0,
       completion_tokens: usage.completionTokens ?? 0, cost_usd: charge.costUsd,
       provider_usage: usage.raw, usage_details: { pricingBasis: charge.basis, reportedCostUsd: usage.costUsd, totalTokens: usage.totalTokens },
@@ -91,7 +116,7 @@ export async function meteredTextChat(userId: string, feature: string, request: 
     if (process.env.WALLET_TOKEN_METERING_ENABLED === 'true') {
       const { currentWalletActor } = await import('./metering-context');
       const actor = currentWalletActor();
-      if (actor?.userId === userId) actor.chargedCredits += charge.credits;
+      if (actor?.userId === userId) actor.chargedCredits += debit;
     }
     return response;
   } catch (error) {
@@ -117,7 +142,8 @@ export async function meteredUnits<T>(kind: 'image' | 'ocrPage', maxUnits: numbe
   const {config, policy} = await readPolicy();
   const rate = config.unitRates?.[kind];
   if (rate === undefined || !Number.isInteger(maxUnits) || maxUnits < 1 || maxUnits > 30) throw new GatewayError('Usage tariff is not configured', 503);
-  const price = (units: number) => Math.max(policy.minCreditsPerMsg, Math.ceil(units * rate * policy.creditsPerUsd));
+  const exempt = await isAdmin(actor.userId);
+  const price = (units: number) => exempt ? 0 : Math.max(policy.minCreditsPerMsg, Math.ceil(units * rate * policy.creditsPerUsd));
   const hold = price(maxUnits);
   const id = randomUUID();
   const reservation = await reserveGeneration({id, userId: actor.userId, key: `study-units:${id}`, kind: actor.feature, credits: hold});
