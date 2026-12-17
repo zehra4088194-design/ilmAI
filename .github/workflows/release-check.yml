@@ -76,3 +76,7 @@ jobs:
           docker exec -i syllabus-check psql -U postgres -v ON_ERROR_STOP=1 < database/migrations/verification/025_smart_syllabus_fixture.sql
           docker exec -i syllabus-check psql -U postgres -v ON_ERROR_STOP=1 < database/migrations/025_smart_syllabus.sql
           docker exec -i syllabus-check psql -U postgres -v ON_ERROR_STOP=1 < database/migrations/verification/025_smart_syllabus_assertions.sql
+          docker exec -i syllabus-check psql -U postgres -v ON_ERROR_STOP=1 < database/migrations/026_source_question_banks.sql
+          docker exec -i syllabus-check psql -U postgres -v ON_ERROR_STOP=1 < database/migrations/027_smart_syllabus_numericals.sql
+          docker exec -i syllabus-check psql -U postgres -v ON_ERROR_STOP=1 < database/migrations/029_syllabus_review_guard.sql
+          docker exec -i syllabus-check psql -U postgres -v ON_ERROR_STOP=1 < database/migrations/verification/029_syllabus_review_guard_assertions.sql

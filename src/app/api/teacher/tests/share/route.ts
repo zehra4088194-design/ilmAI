@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { createServiceClient } from '@/lib/supabase/service';
 import { createNotificationsIfEnabled } from '@/lib/notifications/preferences';
+import { paperQuestions,publicPaperQuestions } from '@/lib/teacher/shared-paper';
 
 export async function POST(req: NextRequest) {
   const supabase = await createClient();
@@ -38,16 +39,7 @@ export async function POST(req: NextRequest) {
 
   if (smartSyllabusEnabled() && !await approvedPaper(test.paper_snapshot)) return NextResponse.json({error:syllabusRequiredMessage},{status:409});
   const snapshot = test.paper_snapshot || {};
-  const questions = [
-    ...(snapshot.mcqs || []),
-    ...(snapshot.shortQuestions || []),
-    ...(snapshot.longQuestions || []),
-    ...(snapshot.letterQuestions || []),
-    ...(snapshot.vocabQuestions || []),
-    ...(snapshot.grammarQuestions || []),
-    ...(snapshot.numericalQuestions || []),
-    ...(snapshot.extraQuestions || []),
-  ];
+  const questions=paperQuestions(snapshot);
   if (!questions.length) return NextResponse.json({ error: 'This test has no questions to share.' }, { status: 409 });
 
   const totalMarks = Number(
@@ -75,8 +67,8 @@ export async function POST(req: NextRequest) {
         needsSession.map((studentId: string) => ({
           user_id: studentId,
           subject_id: snapshot.subject?.id || null,
-          chapter_ids: snapshot.chapter?.id ? [snapshot.chapter.id] : [],
-          questions,
+          chapter_ids: snapshot.syllabusBookId ? (Array.isArray(snapshot.legacyChapterIds)?snapshot.legacyChapterIds:[]) : snapshot.chapter?.id ? [snapshot.chapter.id] : [],
+          questions:publicPaperQuestions(snapshot),
           current_index: 0,
           answers: {},
           status: 'NOT_STARTED',

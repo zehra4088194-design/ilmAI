@@ -87,6 +87,25 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     }
   }
 
+  // Opt-in only; never load advertising on auth, checkout or administrative pages.
+  // Legacy PWA registration is retired; keep advertising disabled during migration.
+  let showMonetag = false;
+  const adPath = requestHeaders.get('x-invoke-path');
+  const monetagZone = process.env.MONETAG_ZONE_ID || '322489';
+  if (process.env.MONETAG_ENABLED === 'true' && process.env.MONETAG_MIGRATION_COMPLETE === 'true' && /^\d+$/.test(monetagZone) && adPath === '/dashboard') {
+    try {
+      const supabase = await createClient();
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        const { data: profile, error } = await supabase.from('profiles')
+          .select('subscription_tier, role').eq('id', user.id).maybeSingle();
+        showMonetag = !error && !!profile && String(profile.subscription_tier).toUpperCase() === 'FREE' && String(profile.role).toLowerCase() === 'student';
+      }
+    } catch {
+      // Fail closed: a profile lookup failure must not show ads or break the page.
+    }
+  }
+
   return (
     <html
       lang={initialLocale === 'roman-ur' ? 'en-PK' : 'en'}
@@ -97,15 +116,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       suppressHydrationWarning
     >
       <head>
-        <Script id="service-worker-register" nonce={nonce} strategy="beforeInteractive">
-          {process.env.NODE_ENV === 'production'
-            ? `if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('/sw.js').catch((error) => {
-    console.error('Service worker registration failed:', error);
-  });
-}`
-            : ''}
-        </Script>
+        <meta name="monetag" content="113fa10344f6dba92eacdd9e70f0cc7a" />
+        {showMonetag && (
+          <Script id="monetag-wise-tag" src="https://quge5.com/88/tag.min.js"
+            data-zone={monetagZone} data-cfasync="false" nonce={nonce} strategy="afterInteractive" />
+        )}
         <link
           id="ilm-ai-theme-stylesheet"
           rel="stylesheet"

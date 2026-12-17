@@ -11,8 +11,10 @@ import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils/cn';
+import { combineChapterCounts, emptyChapterCounts, capChapterCounts, defaultChapterCounts, type ChapterCounts } from '@/lib/syllabus/policy';
 import { AdGateComplete, AdGateSequence } from './AdGateSequence';
 import { TestPaper } from './TestPaper';
+import { paperQuestions } from '@/lib/teacher/shared-paper';
 import {
   formatGrade,
   EXTRA_TYPES_BY_PROFILE,
@@ -49,6 +51,13 @@ const EMPTY_SECTION_MODE: Record<SectionKey, SectionMode> = {
   numerical: 'auto',
 };
 
+type SmartBook={id:string;subject_id:string;grade_level:string;board:string;title:string};
+type SmartRoot={id:string;parent_id:string|null;title:string;number:string|null;effective_enabled:boolean};
+type SmartCatalog={bookId:string;nodes:SmartRoot[];availability:Record<string,ChapterCounts>};
+const TEACHER_CAPS:ChapterCounts={mcq:100,short:50,long:20,numerical:20};
+const TEACHER_DEFAULTS:ChapterCounts={mcq:5,short:5,long:2,numerical:5};
+const availableTotal=(counts:ChapterCounts)=>Object.values(counts).reduce((a,b)=>a+b,0);
+
 const THEME_OPTIONS: { value: PaperTheme; label: string; blurb: string }[] = [
   { value: 'classic', label: 'Classic exam sheet', blurb: 'Textured background, gold rules — the familiar look.' },
   { value: 'modern', label: 'Modern boxed sections', blurb: 'Clean white paper with bordered section cards.' },
@@ -66,31 +75,47 @@ const DIFFICULTY_OPTIONS: { value: DifficultyChoice; label: string }[] = [
 export function TeacherTestStudio({
   subjects,
   chapters,
+  smartBooks,
   planTier,
   initialInstitutionName,
   initialLogoUrl,
 }: {
   subjects: Subject[];
   chapters: Chapter[];
+  smartBooks?: SmartBook[];
   planTier: PlanTier;
   /** School/college admins already have a registered institution — prefill instead of asking. */
   initialInstitutionName?: string;
   /** The institution's own uploaded logo, prefilled as the default watermark image (still editable). */
   initialLogoUrl?: string;
 }) {
-  const gradeLevels = useMemo(
-    () => [...new Set(subjects.flatMap((subject) => subject.grade_levels || []))],
-    [subjects]
-  );
-  const [gradeLevel, setGradeLevel] = useState(gradeLevels[0] || '');
-  const filteredSubjects = useMemo(
-    () => subjects.filter((subject) => !subject.grade_levels?.length || subject.grade_levels.includes(gradeLevel)),
-    [gradeLevel, subjects]
-  );
-  const [subjectId, setSubjectId] = useState(
-    subjects.find((subject) => !subject.grade_levels?.length || subject.grade_levels.includes(gradeLevels[0] || ''))
-      ?.id || ''
-  );
+  const smart=smartBooks!==undefined;
+  const gradeLevels=useMemo(()=>[...new Set(smartBooks?smartBooks.map(b=>b.grade_level):subjects.flatMap(s=>s.grade_levels||[]))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})),[subjects,smartBooks]);
+  const [gradeLevel,setGradeLevel]=useState(smart?'':gradeLevels[0]||'');
+  const filteredSubjects=useMemo(()=>subjects.filter(s=>smartBooks?smartBooks.some(b=>b.grade_level===gradeLevel&&b.subject_id===s.id):!s.grade_levels?.length||s.grade_levels.includes(gradeLevel)),[gradeLevel,subjects,smartBooks]);
+  const [subjectId,setSubjectId]=useState(smart?'':subjects.find(s=>!s.grade_levels?.length||s.grade_levels.includes(gradeLevels[0]||''))?.id||'');
+  const editions=(smartBooks??[]).filter(b=>b.grade_level===gradeLevel&&b.subject_id===subjectId);
+  const [editionId,setEditionId]=useState('');
+  const bookId=editions.length===1?editions[0].id:editions.some(b=>b.id===editionId)?editionId:'';
+  const [smartCatalog,setSmartCatalog]=useState<SmartCatalog|null>(null);
+  const [catalogError,setCatalogError]=useState('');
+  const [catalogBusy,setCatalogBusy]=useState(false);
+  const [chapterIds,setChapterIds]=useState<string[]>([]);
+  const [smartRequested,setSmartRequested]=useState<ChapterCounts|null>(null);
+  useEffect(()=>{
+    if(!smart||!bookId){setSmartCatalog(null);setCatalogBusy(false);setCatalogError('');return;}
+    let live=true;setCatalogBusy(true);setCatalogError('');
+    fetch('/api/syllabus?chaptersOnly=1&bookId='+encodeURIComponent(bookId),{cache:'no-store'}).then(async response=>{
+      const json=await response.json();if(!response.ok)throw Error(json.error||'Unable to load approved chapters');
+      if(live)setSmartCatalog({bookId,nodes:(json.nodes??[]).filter((n:SmartRoot)=>n.parent_id===null),availability:json.availability??{}});
+    }).catch(e=>{if(live){setSmartCatalog(null);setCatalogError(e instanceof Error?e.message:'Unable to load approved chapters');}}).finally(()=>{if(live)setCatalogBusy(false);});
+    return()=>{live=false;};
+  },[smart,bookId]);
+  const catalog=smartCatalog?.bookId===bookId?smartCatalog:null;
+  const roots=catalog?.nodes??[];
+  const usable=roots.filter(n=>n.effective_enabled&&availableTotal(catalog?.availability[n.id]??emptyChapterCounts())>0);
+  const selectedIds=chapterIds.filter(id=>usable.some(n=>n.id===id));
+  const available=combineChapterCounts(selectedIds,catalog?.availability??{});
   const filteredChapters = useMemo(
     () =>
       chapters.filter(
@@ -117,7 +142,7 @@ export function TeacherTestStudio({
   const [letterCount, setLetterCount] = useState(3);
   const [vocabCount, setVocabCount] = useState(5);
   const [grammarCount, setGrammarCount] = useState(3);
-  const [numericalCount, setNumericalCount] = useState(5);
+  const [numericalCount, setNumericalCount] = useState(smart?0:5);
   const [timeAllowed, setTimeAllowed] = useState(45);
   const [theme, setTheme] = useState<PaperTheme>('classic');
   const [difficulty, setDifficulty] = useState<DifficultyChoice>('MIXED');
@@ -198,7 +223,12 @@ export function TeacherTestStudio({
     }
   }
 
-  const isManualSection = (key: SectionKey) => builderMode === 'custom' && sectionMode[key] === 'manual';
+  const isManualSection = (key: SectionKey) => !smart && builderMode === 'custom' && sectionMode[key] === 'manual';
+  const smartCounts=smartRequested?capChapterCounts(smartRequested,available,TEACHER_CAPS):defaultChapterCounts(available,TEACHER_DEFAULTS,TEACHER_CAPS);
+  const ready=smart?!!bookId&&!!catalog&&!catalogBusy&&!catalogError&&selectedIds.length>0&&availableTotal(smartCounts)>0:!!subjectId&&!!chapterId;
+  function resetSelection(){setChapterId('');setChapterIds([]);setEditionId('');setSmartCatalog(null);setSmartRequested(null);setPaper(null);}
+  function changeChapters(ids:string[]){setChapterIds(ids);setSmartRequested(null);setPaper(null);}
+
   const manualListLength: Record<SectionKey, number> = {
     mcq: manualMcqs.length,
     short: manualShorts.length,
@@ -219,7 +249,7 @@ export function TeacherTestStudio({
   };
 
   async function generate() {
-    if (!subjectId || !chapterId) {
+    if (!subjectId || !gradeLevel || !ready) {
       toast.error('Select a class, subject, and chapter.');
       return;
     }
@@ -239,17 +269,19 @@ export function TeacherTestStudio({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           subjectId,
-          chapterId,
+          chapterId: smart?undefined:chapterId,
+          syllabusBookId: smart?bookId:undefined,
+          syllabusChapterIds: smart?selectedIds:undefined,
           gradeLevel,
           institutionName,
           title,
-          mcqCount,
-          shortCount,
-          longCount,
-          letterCount,
-          vocabCount,
-          grammarCount,
-          numericalCount,
+          mcqCount: smart?smartCounts.mcq:mcqCount,
+          shortCount: smart?smartCounts.short:shortCount,
+          longCount: smart?smartCounts.long:longCount,
+          letterCount: smart?0:letterCount,
+          vocabCount: smart?0:vocabCount,
+          grammarCount: smart?0:grammarCount,
+          numericalCount: smart?smartCounts.numerical:numericalCount,
           timeAllowed,
           theme,
           difficulty,
@@ -272,7 +304,7 @@ export function TeacherTestStudio({
             : undefined,
           manualGrammarQuestions: isManualSection('grammar') ? manualGrammar : undefined,
           manualNumericalQuestions: isManualSection('numerical') ? manualNumericals : undefined,
-          manualExtraQuestions: manualExtras.length ? manualExtras : undefined,
+          manualExtraQuestions: !smart && manualExtras.length ? manualExtras : undefined,
         }),
       });
       const json = await response.json();
@@ -299,6 +331,7 @@ export function TeacherTestStudio({
               short: json.data.shortQuestions.length,
               long: json.data.longQuestions.length,
             },
+            totalQuestions:paperQuestions(json.data).length,
             totalMarks: json.data.totalMarks,
             durationMinutes: json.data.timeAllowed,
             planTier: json.data.planTier,
@@ -307,19 +340,10 @@ export function TeacherTestStudio({
           ...prev,
         ]);
       }
-      const actual =
-        json.data.mcqs.length +
-        json.data.shortQuestions.length +
-        json.data.longQuestions.length +
-        (json.data.letterQuestions?.length || 0) +
-        (json.data.vocabQuestions?.length || 0) +
-        (json.data.grammarQuestions?.length || 0) +
-        (json.data.numericalQuestions?.length || 0) +
-        (json.data.extraQuestions?.length || 0);
+      const actual=paperQuestions(json.data).length;
       // manualExtras has no "requested" count of its own (no Auto counterpart to fall short
       // against) — whatever made it through sanitization is folded straight into `requested` too.
-      const requested =
-        mcqCount + shortCount + longCount + letterCount + vocabCount + grammarCount + numericalCount + manualExtras.length;
+      const requested=Object.values(json.data.requestedCounts||{}).reduce<number>((sum,value)=>sum+Number(value||0),0);
       if (actual < requested)
         toast.warning(`Paper created with ${actual} available unique questions out of ${requested} requested.`);
       else toast.success('A new random paper is ready.');
@@ -353,64 +377,39 @@ export function TeacherTestStudio({
           <Field label="Paper title">
             <Input value={title} onChange={(event) => setTitle(event.target.value)} />
           </Field>
-          <Field label="Subject">
-            <select
-              className="border-input bg-card h-10 w-full rounded-lg border px-3 text-sm"
-              value={subjectId}
-              onChange={(event) => {
-                setSubjectId(event.target.value);
-                setChapterId('');
-              }}
-            >
-              {filteredSubjects.map((subject) => (
-                <option key={subject.id} value={subject.id}>
-                  {subject.name}
-                </option>
-              ))}
-            </select>
-          </Field>
           <Field label="Class">
-            <select
-              className="border-input bg-card h-10 w-full rounded-lg border px-3 text-sm"
-              value={gradeLevel}
-              onChange={(event) => {
-                const nextGrade = event.target.value;
-                const nextSubject = subjects.find(
-                  (subject) => !subject.grade_levels?.length || subject.grade_levels.includes(nextGrade)
-                );
-                setGradeLevel(nextGrade);
-                setSubjectId(nextSubject?.id || '');
-                setChapterId('');
-              }}
-            >
-              {gradeLevels.map((grade) => (
-                <option key={grade} value={grade}>
-                  {formatGrade(grade)}
-                </option>
-              ))}
+            <select className="border-input bg-card h-10 w-full rounded-lg border px-3 text-sm" value={gradeLevel} disabled={loading} onChange={event=>{
+              const next=event.target.value;setGradeLevel(next);setSubjectId(smart?'':subjects.find(s=>!s.grade_levels?.length||s.grade_levels.includes(next))?.id||'');resetSelection();
+            }}>
+              <option value="">Select class</option>
+              {gradeLevels.map(grade=><option key={grade} value={grade}>{formatGrade(grade)}</option>)}
             </select>
           </Field>
-          <Field label="Chapter">
-            <select
-              className="border-input bg-card h-10 w-full rounded-lg border px-3 text-sm"
-              value={chapterId}
-              onChange={(event) => setChapterId(event.target.value)}
-            >
-              <option value="">Select chapter</option>
-              {filteredChapters.map((chapter) => (
-                <option key={chapter.id} value={chapter.id}>
-                  {chapter.name}
-                </option>
-              ))}
+          <Field label="Subject">
+            <select className="border-input bg-card h-10 w-full rounded-lg border px-3 text-sm" value={subjectId} disabled={!gradeLevel||loading} onChange={event=>{setSubjectId(event.target.value);resetSelection();}}>
+              <option value="">Select subject</option>
+              {filteredSubjects.map(subject=><option key={subject.id} value={subject.id}>{subject.name}</option>)}
             </select>
           </Field>
+          {smart?<>
+            {editions.length>1&&<Field label="Book / board"><select className="border-input bg-card h-10 w-full rounded-lg border px-3 text-sm" value={editionId} disabled={loading} onChange={e=>{setEditionId(e.target.value);setChapterIds([]);setSmartCatalog(null);setSmartRequested(null);setPaper(null);}}><option value="">Select edition</option>{editions.map(b=><option key={b.id} value={b.id}>{b.title} · {b.board}</option>)}</select></Field>}
+            <div className="space-y-2 lg:col-span-2">
+              <div className="flex items-center justify-between gap-2"><Label>Chapters</Label>{usable.length>0&&<div className="flex gap-2"><Button type="button" size="sm" variant="outline" disabled={loading||catalogBusy} onClick={()=>changeChapters(usable.map(n=>n.id))}>Select all</Button><Button type="button" size="sm" variant="outline" disabled={loading} onClick={()=>changeChapters([])}>Clear</Button></div>}</div>
+              {!bookId?<p className="text-muted-foreground text-sm">Choose your class and subject first.</p>:catalogBusy||!catalog&&!catalogError?<p className="text-muted-foreground text-sm">Loading approved question counts…</p>:catalogError?<p role="alert" className="text-sm text-destructive">{catalogError}</p>:<div className="max-h-72 overflow-auto rounded-lg border divide-y">{roots.length?roots.map(n=>{
+                const c=catalog?.availability[n.id]??emptyChapterCounts(),enabled=n.effective_enabled&&availableTotal(c)>0;
+                return <label key={n.id} className={cn('flex items-start gap-3 p-3 text-sm',!enabled&&'opacity-60')}><input type="checkbox" className="mt-1" checked={selectedIds.includes(n.id)} disabled={!enabled||loading} onChange={e=>changeChapters(e.target.checked?[...new Set([...selectedIds,n.id])]:selectedIds.filter(id=>id!==n.id))}/><span><span className="block font-medium" dir="auto">{n.title}</span><span className="text-xs text-muted-foreground">{!n.effective_enabled?'Excluded or unavailable':!availableTotal(c)?'No approved questions yet':c.mcq+' MCQ · '+c.short+' short · '+c.long+' long · '+c.numerical+' numerical'}</span></span></label>;
+              }):<p className="p-3 text-sm text-muted-foreground">No syllabus chapters found.</p>}</div>}
+              {catalog&&!usable.length&&<p role="status" className="text-sm text-muted-foreground">This book has no approved questions yet. Excluded and unreviewed questions are not used.</p>}
+              {!!selectedIds.length&&<p className="text-xs text-muted-foreground">{selectedIds.length} chapter(s) selected. Only included topics contribute questions.</p>}
+            </div>
+          </>:<Field label="Chapter"><select className="border-input bg-card h-10 w-full rounded-lg border px-3 text-sm" value={chapterId} onChange={e=>setChapterId(e.target.value)}><option value="">Select chapter</option>{filteredChapters.map(chapter=><option key={chapter.id} value={chapter.id}>{chapter.name}</option>)}</select></Field>}
           <div className="lg:col-span-2">
             <NumberField label="Minutes" value={timeAllowed} max={240} onChange={setTimeAllowed} />
           </div>
 
           <div className="flex items-center justify-between lg:col-span-2">
             <Label>Questions</Label>
-            <div className="bg-muted flex rounded-lg p-0.5 text-xs font-semibold">
+            {smart?<span className="text-muted-foreground text-xs">Approved bank only</span>:<div className="bg-muted flex rounded-lg p-0.5 text-xs font-semibold">
               {(['auto', 'custom'] as const).map((m) => (
                 <button
                   key={m}
@@ -424,10 +423,17 @@ export function TeacherTestStudio({
                   {m === 'auto' ? 'Auto' : 'Custom'}
                 </button>
               ))}
-            </div>
+            </div>}
           </div>
 
-          {builderMode === 'auto' ? (
+          {smart?<div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:col-span-2">
+            {(['mcq','short','long','numerical'] as const).map(t=>{
+              const labels={mcq:'MCQs',short:'Short',long:'Long',numerical:'Numericals'};
+              const label=labels[t],max=Math.min(TEACHER_CAPS[t],available[t]);
+              return <div key={t}><NumberField label={label} value={smartCounts[t]} max={max} disabled={loading||!selectedIds.length||max===0} onChange={n=>setSmartRequested({...smartCounts,[t]:Math.max(0,Math.min(max,Math.floor(n)||0))})}/><p className="text-xs text-muted-foreground mt-1">Available: {available[t]}</p></div>;
+            })}
+            {!!selectedIds.length&&<p className="col-span-full text-xs text-muted-foreground">Counts are limited to the approved pool. <button type="button" className="underline" disabled={loading} onClick={()=>setSmartRequested(null)}>Use suggested counts</button></p>}
+          </div>:builderMode === 'auto' ? (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:col-span-2">
               <NumberField label="MCQs" value={mcqCount} max={100} onChange={setMcqCount} />
               <NumberField label="Short" value={shortCount} max={50} onChange={setShortCount} />
@@ -661,7 +667,7 @@ export function TeacherTestStudio({
               variant="gradient"
               className="ml-auto"
               onClick={generate}
-              disabled={loading || (planTier === 'FREE' && !adAcknowledged)}
+              disabled={loading || !ready || (planTier === 'FREE' && !adAcknowledged)}
             >
               {loading ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -706,7 +712,7 @@ export function TeacherTestStudio({
                     <p className="font-semibold">{row.title}</p>
                     <p className="text-muted-foreground text-xs">
                       {row.subjectName} &middot; {row.chapterName} &middot; {formatGrade(row.gradeLevel)} &middot;{' '}
-                      {row.counts.mcq + row.counts.short + row.counts.long} questions &middot; {row.totalMarks} marks
+                      {row.totalQuestions ?? (row.counts.mcq + row.counts.short + row.counts.long)} questions &middot; {row.totalMarks} marks
                     </p>
                   </div>
                   <Button
@@ -741,15 +747,17 @@ function NumberField({
   value,
   max,
   onChange,
+  disabled=false,
 }: {
   label: string;
   value: number;
   max: number;
+  disabled?: boolean;
   onChange: (value: number) => void;
 }) {
   return (
     <Field label={label}>
-      <Input type="number" min={0} max={max} value={value} onChange={(event) => onChange(Number(event.target.value))} />
+      <Input type="number" min={0} max={max} value={value} disabled={disabled} onChange={(event) => onChange(Number(event.target.value))} />
     </Field>
   );
 }

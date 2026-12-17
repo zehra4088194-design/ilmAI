@@ -14,6 +14,6 @@ export async function approvedResourcePool(kind:string,id:string){
  return {binding,questions};
 }
 export function resourceAnalysis(questions:ApprovedResourceQuestion[]){
- return {documentType:'approved source question bank',topics:[...new Set(questions.map(q=>q.source_metadata?.topicPath).filter((v):v is string=>!!v))],detectedSections:['Approved questions only'],available:{mcq:Math.min(30,questions.filter(q=>q.question_type==='mcq').length),short:Math.min(15,questions.filter(q=>q.question_type==='short').length),long:Math.min(8,questions.filter(q=>q.question_type==='long').length)}};
+ return {documentType:'approved source question bank',topics:[...new Set(questions.map(q=>q.source_metadata?.topicPath).filter((v):v is string=>!!v))],detectedSections:['Approved questions only'],available:{mcq:Math.min(30,questions.filter(q=>q.question_type==='mcq').length),short:Math.min(15,questions.filter(q=>q.question_type==='short').length),long:Math.min(8,questions.filter(q=>q.question_type==='long').length),numerical:Math.min(20,questions.filter(q=>q.question_type==='numerical').length)}};
 }
 export function resourceSelection(questions:ApprovedResourceQuestion[],counts:Counts){return selectSyllabusQuestions(questions,counts);}

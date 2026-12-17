@@ -2,6 +2,9 @@ import { notFound, redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { createServiceClient } from '@/lib/supabase/service';
 import { SharedTeacherTestClient } from '@/components/features/teacher/SharedTeacherTestClient';
+import { publicPaperQuestions } from '@/lib/teacher/shared-paper';
+import { approvedPaper } from '@/lib/syllabus/server';
+import { smartSyllabusEnabled } from '@/lib/syllabus/policy';
 
 export const metadata = { title: 'Assigned Test | ilm AI' };
 
@@ -20,11 +23,10 @@ export default async function SharedTeacherTestPage({ params }: { params: Promis
   if (!share || share.student_id !== user.id) notFound();
   const test = Array.isArray(share.teacher_generated_tests) ? share.teacher_generated_tests[0] : share.teacher_generated_tests;
   const snapshot = test?.paper_snapshot || {};
-  const questions = [
-    ...(snapshot.mcqs || []), ...(snapshot.shortQuestions || []), ...(snapshot.longQuestions || []),
-    ...(snapshot.letterQuestions || []), ...(snapshot.vocabQuestions || []), ...(snapshot.grammarQuestions || []),
-    ...(snapshot.numericalQuestions || []), ...(snapshot.extraQuestions || []),
-  ];
+  if (share.status!=='completed' && smartSyllabusEnabled() && !await approvedPaper(snapshot)) {
+    return <main className="mx-auto max-w-4xl p-6"><h1 className="text-xl font-bold">Test unavailable</h1><p className="mt-2 text-muted-foreground">The approved syllabus has changed. Ask your teacher to assign a new paper.</p></main>;
+  }
+  const questions=share.status==='completed'?[]:publicPaperQuestions(snapshot);
   return (
     <main className="mx-auto max-w-4xl space-y-6 p-4 sm:p-6">
       <SharedTeacherTestClient
