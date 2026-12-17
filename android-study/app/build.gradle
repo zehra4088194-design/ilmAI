@@ -1,0 +1,47 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'study.ilmai.mobile'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'study.ilmai.mobile'
+        minSdk 26
+        targetSdk 36
+        versionCode Integer.parseInt(providers.gradleProperty('studyVersionCode').orElse('3').get())
+        versionName '0.3.0'
+        buildConfigField 'String', 'SUPABASE_URL', '"https://bvbipddsowwivuynuuuu.supabase.co"'
+        buildConfigField 'String', 'SUPABASE_KEY', '"sb_publishable_G9iGDu8ANBo5IIvRnbCXKA_L8HX6AeN"'
+        buildConfigField 'String', 'STUDY_URL', '"https://ilmai.study"'
+        buildConfigField 'String', 'REVENUECAT_PUBLIC_KEY', '"goog_HlcYXzCKlcWqRVzpoDRqJKWGfac"'
+        buildConfigField 'String', 'ADMOB_APP_ID', '"ca-app-pub-7129832902167595~2187704582"'
+        buildConfigField 'String', 'ADMOB_BANNER_ID', '"ca-app-pub-7129832902167595/2339424421"'
+        buildConfigField 'String', 'ADMOB_REWARDED_ID', '"ca-app-pub-7129832902167595/4589862449"'
+    }
+    buildTypes {
+        debug {
+            buildConfigField 'boolean', 'TEST_ADS', providers.gradleProperty('studyTestAds').orElse('false').get() == 'true' ? 'true' : 'false'
+            buildConfigField 'boolean', 'TEST_STORE', providers.gradleProperty('studyTestStore').orElse('false').get() == 'true' ? 'true' : 'false'
+        }
+        release {
+            buildConfigField 'boolean', 'TEST_ADS', 'false'
+            buildConfigField 'boolean', 'TEST_STORE', 'false'
+            def path = System.getenv("STUDY_KEYSTORE")
+            if (path) {
+                signingConfig signingConfigs.create('studyUpload') {
+                    storeFile file(path)
+                    storePassword System.getenv("STUDY_STORE_PASSWORD")
+                    keyAlias System.getenv("STUDY_ALIAS")
+                    keyPassword System.getenv("STUDY_KEY_PASSWORD")
+                }
+            }
+        }
+    }
+    buildFeatures { buildConfig true }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+
+dependencies {
+    implementation 'com.google.android.gms:play-services-ads:25.5.0'
+    implementation 'com.google.android.ump:user-messaging-platform:4.0.0'
+    implementation 'com.revenuecat.purchases:purchases:10.15.1'
+    testImplementation 'junit:junit:4.13.2'
+}
