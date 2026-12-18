@@ -101,8 +101,11 @@ async function post(req: NextRequest) {
       student_id: user.id,
       generated_at: new Date().toISOString(),
       valid_until: new Date(Date.now() + 30 * 86400000).toISOString(),
-      ...fallback,
-      ...parsed,
+      ...Object.fromEntries(Object.entries(fallback).map(([key, defaultValue]) => {
+        const value = (parsed as Record<string, unknown> | null)?.[key];
+        if (Array.isArray(defaultValue)) return [key, Array.isArray(value) ? value : []];
+        return [key, value && typeof value === 'object' && !Array.isArray(value) ? value : defaultValue];
+      })),
     };
     const { data, error } = await service.from('career_recommendations').insert(payload).select('*').single();
     if (error) throw error;
