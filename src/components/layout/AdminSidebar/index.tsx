@@ -14,6 +14,7 @@ const ADMIN_NAV = [
   { icon: University, label: 'University Hub', href: '/admin/university' },
   { icon: BookOpenText, label: 'Class Library', href: '/admin/class-library' },
   { icon: BookOpenText, label: 'Quran Class', href: '/admin/quran' },
+  { icon: Wallet, label: 'Payment proofs', href: '/admin/payment-proofs' },
   { icon: Wallet, label: 'Institution Payments', href: '/admin/institution-payments' },
   { icon: Wallet, label: 'Billing & Credits', href: '/admin/billing-plans' },
   { icon: Fingerprint, label: 'Biometric Devices', href: '/admin/biometric-devices' },

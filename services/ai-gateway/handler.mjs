@@ -985,15 +985,15 @@ export default {
         ocrSpace: getKeys(env, 'OCRSPACE_API_KEY').length > 0,
         cloudflareImage: getKeys(env, 'CLOUDFLARE_API_KEY').length > 0 && Boolean(env.CLOUDFLARE_ACCOUNT_ID),
       };
-      const ready = providers.local || providers.gemini || providers.deepseek || providers.groq;
+      const ready = providers.local || providers.gemini || providers.deepseek || providers.groq || providers.openrouter;
       return json(
         {
           status: ready ? 'ready' : 'not_ready',
           service: 'ilm-ai-gateway',
-          primaryProvider: providers.gemini ? 'gemini' : providers.deepseek ? 'deepseek' : providers.local ? 'local' : 'groq',
+          primaryProvider: providers.gemini ? 'gemini' : providers.deepseek ? 'deepseek' : providers.local ? 'local' : providers.groq ? 'groq' : providers.openrouter ? 'openrouter' : null,
           fallbackProvider: providers.groq ? 'groq' : null,
           providers,
-          error: ready ? undefined : 'Configure GEMINI_API_KEY_1, DEEPSEEK_API_KEY, LLAMA_CPP_URL, or a Groq key in Coolify.',
+          error: ready ? undefined : 'Configure OPENROUTER_API_KEY, GEMINI_API_KEY_1, DEEPSEEK_API_KEY, LLAMA_CPP_URL, or a Groq key in Coolify.',
         },
         ready ? 200 : 503
       );

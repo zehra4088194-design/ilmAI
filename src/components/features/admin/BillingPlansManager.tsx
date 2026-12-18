@@ -198,12 +198,12 @@ export function BillingPlansManager({ initialPlans, initialSettings }: { initial
                     <label className="space-y-1">Currency<Input value={price.currency} onChange={(e) => { const currency = e.target.value.toUpperCase(); setPrice(i, { currency, enabled: currency === 'USD' && price.provider === 'paddle' ? price.enabled : false }); }} /></label>
                     <label className="space-y-1">Provider<Input value={price.provider} onChange={(e) => { const provider = e.target.value.toLowerCase(); setPrice(i, { provider, enabled: provider === 'paddle' && price.currency === 'USD' ? price.enabled : false }); }} /></label>
                     <label className="space-y-1">Amount<Input type="number" step="0.01" value={price.amount} onChange={(e) => setPrice(i, { amount: Number(e.target.value) })} /></label>
-                    <label className="space-y-1 sm:col-span-2">Provider price id<Input value={price.providerPriceId ?? ''} onChange={(e) => setPrice(i, { providerPriceId: e.target.value })} placeholder={price.provider === 'paddle' ? 'optional (pri_...)' : 'coming soon'} disabled={price.provider !== 'paddle' && ['paypro', 'payfast'].includes(price.provider)} /></label>
+                    <label className="space-y-1 sm:col-span-2">Provider price id<Input value={price.providerPriceId ?? ''} onChange={(e) => setPrice(i, { providerPriceId: e.target.value })} placeholder={price.provider === 'paddle' ? 'optional (pri_...)' : 'coming soon'} disabled={price.provider !== 'paddle'} /></label>
                     <div className="flex items-center gap-2"><label className="flex items-center gap-1"><input type="checkbox" checked={price.enabled} disabled={price.provider !== 'paddle' || price.currency !== 'USD'} onChange={(e) => setPrice(i, { enabled: e.target.checked })} />On</label>
                       <Button size="sm" variant="ghost" onClick={() => setEditing({ ...editing, prices: editing.prices.filter((_, j) => j !== i) })}>x</Button></div>
                   </div>
                 ))}
-                <p className="text-xs text-muted-foreground">PayPro / PayFast (PKR) are marked &quot;coming soon&quot;: rows for them stay disabled until that provider is wired in (see GO_LIVE_GUIDE).</p>
+                <p className="text-xs text-muted-foreground">Card checkout uses Paddle. Manual bank and wallet payments are reviewed in Payment proofs.</p>
               </div>
 
               <div className="flex gap-2">

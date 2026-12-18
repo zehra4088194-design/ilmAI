@@ -33,7 +33,7 @@ const server = http.createServer(async (incoming, outgoing) => {
       headers: incoming.headers,
       body,
     });
-    const response = await gateway.fetch(request, process.env);
+    const response = await gateway.fetch(request, { ...process.env, GATEWAY_SECRET: process.env.GATEWAY_SECRET || process.env.AI_GATEWAY_SECRET });
 
     outgoing.statusCode = response.status;
     response.headers.forEach((value, key) => outgoing.setHeader(key, value));

@@ -76,10 +76,9 @@ services:
       CRON_SECRET: ${CRON_SECRET:?}
       AD_TRACKING_SECRET: ${AD_TRACKING_SECRET:-}
       ADMIN_EMAILS: ${ADMIN_EMAILS:?}
-      # Brevo — see src/lib/email/send.ts and docs/BREVO_SETUP.md. SMTP_* below is unused by this
-      # app (nodemailer/SMTP was fully replaced by the Brevo API); left only in case it's still
-      # read elsewhere in this deployment.
-      BREVO_API_KEY: ${BREVO_API_KEY:?}
+      # Resend handles app email and admin notifications. Brevo is optional for WhatsApp.
+      RESEND_API_KEY: ${RESEND_API_KEY:?}
+      BREVO_API_KEY: ${BREVO_API_KEY:-}
       SMTP_HOST: ${SMTP_HOST:-}
       SMTP_PORT: ${SMTP_PORT:-587}
       SMTP_SECURE: ${SMTP_SECURE:-false}
@@ -171,12 +170,6 @@ services:
       ALGOLIA_SEARCH_API_KEY: ${ALGOLIA_SEARCH_API_KEY:-}
       ALGOLIA_ADMIN_API_KEY: ${ALGOLIA_ADMIN_API_KEY:-}
       ALGOLIA_INDEX_NAME: ${ALGOLIA_INDEX_NAME:-ilm_ai_public_catalog}
-      PAYPRO_CHECKOUT_URL: ${PAYPRO_CHECKOUT_URL:-}
-      PAYPRO_WEBHOOK_SECRET: ${PAYPRO_WEBHOOK_SECRET:-}
-      PAYPRO_PLAN_ID_PRO_MONTHLY: ${PAYPRO_PLAN_ID_PRO_MONTHLY:-}
-      PAYPRO_PLAN_ID_PRO_ANNUAL: ${PAYPRO_PLAN_ID_PRO_ANNUAL:-}
-      PAYPRO_PLAN_ID_ELITE_MONTHLY: ${PAYPRO_PLAN_ID_ELITE_MONTHLY:-}
-      PAYPRO_PLAN_ID_ELITE_ANNUAL: ${PAYPRO_PLAN_ID_ELITE_ANNUAL:-}
       ANDROID_PACKAGE_NAME: ${ANDROID_PACKAGE_NAME:-}
       ANDROID_SHA256_CERT_FINGERPRINTS: ${ANDROID_SHA256_CERT_FINGERPRINTS:-}
       PLAY_CONSUMPTION_ONLY_HOSTS: ${PLAY_CONSUMPTION_ONLY_HOSTS:-}

@@ -1,19 +1,9 @@
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { checkDailyLimit } from '@/lib/rate-limit';
 import { createClient } from '@/lib/supabase/server';
-import { sendAdminNotification } from '@/lib/adminMail';
-
-// Manual JazzCash/Easypaisa/bank-transfer payment proof (institution plans, fee vouchers, parent
-// plans, the student wallet upgrade flow) — replaces the old "Confirm on WhatsApp" link. Same
-// server-side SMTP send as /api/suggestions (src/lib/adminMail.ts), so no phone number or email
-// address ever appears in client-bundled JS/HTML; the payer's own name/number and screenshot go
-// straight to this env var's inbox for an admin to verify against the JazzCash/Easypaisa
-// transaction. Deliberately NOT Brevo — Brevo is reserved for the app's own transactional emails,
-// not internal notifications like this one. (JazzCash payments also have an automated fast path —
-// see src/app/api/payments/jazzcash/verify — this stays as the manual fallback/audit trail.)
-const PAYMENT_PROOF_EMAIL =
-  process.env.PAYMENT_PROOF_EMAIL || process.env.MISTAKE_REPORT_EMAIL || process.env.CONTACT_EMAIL || 'ilmai.study1@gmail.com';
+import { savePaymentProof, notifyPaymentProof } from '@/lib/payments/proofs';
+import sharp from 'sharp';
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
@@ -34,15 +24,23 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Invalid request.' }, { status: 400 });
   }
 
-  const name = String(form.get('name') || '').trim().slice(0, 120);
-  const phone = String(form.get('phone') || '').trim().slice(0, 30);
-  const context = String(form.get('context') || '').trim().slice(0, 300);
+  const name = String(form.get('name') || '')
+    .trim()
+    .slice(0, 120);
+  const phone = String(form.get('phone') || '')
+    .trim()
+    .slice(0, 30);
+  const context = String(form.get('context') || '')
+    .trim()
+    .slice(0, 300);
 
   let accountEmail = '';
   let accountUserId = '';
   try {
     const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
     accountEmail = user?.email || '';
     accountUserId = user?.id || '';
   } catch {
@@ -56,8 +54,8 @@ export async function POST(request: NextRequest) {
   if (!(image instanceof File) || image.size === 0) {
     return NextResponse.json({ error: 'Attach a screenshot of the transaction.' }, { status: 400 });
   }
-  if (!image.type.startsWith('image/')) {
-    return NextResponse.json({ error: 'Only image attachments are supported.' }, { status: 400 });
+  if (!['image/png', 'image/jpeg', 'image/webp'].includes(image.type)) {
+    return NextResponse.json({ error: 'Use a PNG, JPEG or WebP screenshot.' }, { status: 400 });
   }
   if (image.size > MAX_IMAGE_BYTES) {
     return NextResponse.json({ error: 'Image is too large (max 5MB).' }, { status: 400 });
@@ -68,28 +66,48 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Too many submissions from this connection today.' }, { status: 429 });
   }
 
+  const submissionId = String(form.get('submissionId') || randomUUID());
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(submissionId)) {
+    return NextResponse.json({ error: 'Invalid submission identifier.' }, { status: 400 });
+  }
+  const content = Buffer.from(await image.arrayBuffer());
   try {
-    await sendAdminNotification({
-      to: PAYMENT_PROOF_EMAIL,
-      subject: `[ilm AI] Payment proof: ${context || 'manual payment'}`,
-      fields: {
-        'Account email': accountEmail,
-        'Account user ID': accountUserId,
-        'Name on transaction': name,
-        'Sender number': phone,
-        Context: context,
+    const metadata = await sharp(content, { limitInputPixels: 40_000_000 }).metadata();
+    const expectedType = ({ png: 'image/png', jpeg: 'image/jpeg', webp: 'image/webp' } as Record<string, string>)[
+      metadata.format || ''
+    ];
+    if (expectedType !== image.type) throw new Error('Invalid image');
+  } catch {
+    return NextResponse.json({ error: 'Upload a valid PNG, JPEG or WebP screenshot.' }, { status: 400 });
+  }
+  try {
+    const requestHash = createHash('sha256')
+      .update(JSON.stringify([accountUserId, name, phone, context, image.type]))
+      .update(content)
+      .digest('hex');
+    const proof = await savePaymentProof(
+      {
+        id: submissionId,
+        user_id: accountUserId || null,
+        account_email: accountEmail,
+        payer_name: name,
+        payer_phone: phone,
+        context,
+        image_type: image.type,
+        request_hash: requestHash,
       },
-      attachments: [
-        {
-          filename: image.name || 'proof.png',
-          content: Buffer.from(await image.arrayBuffer()),
-          contentType: image.type,
-        },
-      ],
-    });
-    return NextResponse.json({ ok: true });
-  } catch (error) {
-    console.error('Payment proof delivery failed:', error);
-    return NextResponse.json({ error: 'Could not send your proof. Please try again.' }, { status: 502 });
+      content
+    );
+    let emailSent = true;
+    try {
+      await notifyPaymentProof(proof);
+    } catch {
+      emailSent = false;
+      console.error('Payment proof email pending', proof.id);
+    }
+    return NextResponse.json({ ok: true, reference: proof.id, emailSent });
+  } catch {
+    console.error('Payment proof could not be saved');
+    return NextResponse.json({ error: 'Could not save your proof. Please try again.' }, { status: 502 });
   }
 }

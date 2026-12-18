@@ -446,3 +446,14 @@ test('retired AI voice cannot mint provider tokens', async () => {
     assert.equal(response.status,410);
   } finally { globalThis.fetch = originalFetch; }
 });
+
+test('readiness accepts an OpenRouter-only gateway', async () => {
+  const response = await gateway.fetch(new Request('http://gateway/ready'), {
+    OPENROUTER_API_KEY: 'test-openrouter-key',
+    GATEWAY_SECRET: 'test-secret',
+  });
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(body.primaryProvider, 'openrouter');
+  assert.equal(body.providers.openrouter, true);
+});

@@ -28,7 +28,7 @@ export async function POST(req: NextRequest) {
     const body = (await req.json()) as {
       tier: 'PRO' | 'ELITE';
       billingCycle?: 'monthly' | 'annual' | 'one_time';
-      provider?: 'paddle' | 'paypro';
+      provider?: 'paddle';
       planFamily?: 'parent' | 'teacher' | 'university';
       /** Wallet plan id, e.g. from https://<study>/checkout?plan=student-pro-monthly (ilmai.online pricing page). */
       planId?: string;

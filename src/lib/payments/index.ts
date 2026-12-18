@@ -3,7 +3,6 @@
 // ============================================
 import type { PaymentProvider, PaymentRegion } from './provider';
 import { paddleProvider } from './paddle';
-import { payproProvider } from './paypro';
 import { isPlayConsumptionOnlyRequest } from './distribution';
 
 export type { PaymentProvider, PaymentRegion, CreateCheckoutParams, CheckoutSession, CancelSubscriptionParams, SubscriptionRecord, WebhookVerificationResult, SubscriptionTier, BillingCycle } from './provider';
@@ -11,8 +10,8 @@ export { getPublicRequestUrl, getRequestHost, isPlayConsumptionOnlyHost, isPlayC
 export { PaddleRequestError } from './paddle';
 
 export type PaymentAvailability = { paddleConfigured: boolean; localGatewayConfigured: boolean; automatedAvailable: boolean; consumptionOnly: boolean };
-const PROVIDERS: Partial<Record<PaymentRegion, PaymentProvider>> = { GLOBAL: paddleProvider, PK: payproProvider };
-const PROVIDERS_BY_ID: Record<string, PaymentProvider> = { paddle: paddleProvider, paypro: payproProvider };
+const PROVIDERS: Partial<Record<PaymentRegion, PaymentProvider>> = { GLOBAL: paddleProvider };
+const PROVIDERS_BY_ID: Record<string, PaymentProvider> = { paddle: paddleProvider };
 
 export function getPaymentProvider(region: PaymentRegion): PaymentProvider {
   const provider = PROVIDERS[region];
@@ -38,12 +37,7 @@ export function getPaymentAvailability(requestHeaders?: Pick<Headers, 'get'>): P
   ];
   const paddleProductConfigured = productIds.some((key) => Boolean(process.env[key]));
   const paddleConfigured = !consumptionOnly && hasPaddleBaseCredentials() && paddleProductConfigured;
-  const payproCredentialsConfigured = Boolean(
-    process.env.PAYPRO_CHECKOUT_URL && process.env.PAYPRO_WEBHOOK_SECRET &&
-    process.env.PAYPRO_PLAN_ID_PRO_MONTHLY && process.env.PAYPRO_PLAN_ID_PRO_ANNUAL &&
-    process.env.PAYPRO_PLAN_ID_ELITE_MONTHLY && process.env.PAYPRO_PLAN_ID_ELITE_ANNUAL
-  );
-  const localGatewayConfigured = !consumptionOnly && payproCredentialsConfigured;
+  const localGatewayConfigured = false;
   return { paddleConfigured, localGatewayConfigured, automatedAvailable: paddleConfigured || localGatewayConfigured, consumptionOnly };
 }
 export function isPaymentRegionConfigured(region: PaymentRegion, requestHeaders?: Pick<Headers, 'get'>) {
