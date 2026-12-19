@@ -14,6 +14,14 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  docker-dependencies:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the Study web dependency stage
+        run: docker build --target dependencies --progress=plain .
+
   validate:
     runs-on: ubuntu-latest
     timeout-minutes: 35
