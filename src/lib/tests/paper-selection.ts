@@ -19,8 +19,11 @@ export function uniqueByQuestion<T extends { q: string }>(items: T[]): T[] {
   const seen = new Set<string>();
   return items.filter((item) => {
     const key = item.q
+      .normalize('NFC')
       .toLowerCase()
-      .replace(/[^a-z0-9]+/g, ' ')
+      .replace(/\s+/gu, ' ')
+      .trim()
+      .replace(/[?؟]+$/u, '')
       .trim();
     if (!key || seen.has(key)) return false;
     seen.add(key);

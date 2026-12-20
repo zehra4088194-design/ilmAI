@@ -18,6 +18,15 @@ describe('shuffle', () => {
 });
 
 describe('uniqueByQuestion', () => {
+  it('keeps distinct Urdu prompts and removes repeated Urdu prompts', () => {
+    expect(uniqueByQuestion([{ q: 'نماز کیا ہے؟' }, { q: 'روزہ کیا ہے؟' }, { q: 'نماز کیا ہے' }])).toHaveLength(2);
+  });
+
+  it('preserves mathematical operators, signs, powers and decimals', () => {
+    const prompts = ['x + 2', 'x - 2', 'x = 2', 'x < 2', 'x²', 'x2', '1.5', '15'];
+    expect(uniqueByQuestion(prompts.map(q => ({ q })))).toHaveLength(prompts.length);
+  });
+
   it('drops case/punctuation-insensitive duplicates', () => {
     const items = [{ q: 'What is 2+2?' }, { q: 'what is 2+2' }, { q: 'What is 3+3?' }];
     expect(uniqueByQuestion(items)).toHaveLength(2);
