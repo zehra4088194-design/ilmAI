@@ -24,7 +24,7 @@ export async function GET() {
       .eq('importer_status', 'approved')
       .not('chapter_id', 'is', null),
     (db.from('questions') as any)
-      .select('chapter_id')
+      .select('chapter_id').is('metadata->>duplicate_of', null)
       .eq('is_verified', true)
       .not('correct_answer', 'is', null)
       .not('chapter_id', 'is', null),

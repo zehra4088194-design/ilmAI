@@ -74,7 +74,7 @@ async function getTopic(subjectSlug: string, chapterSlug: string) {
       .order('title'),
     db
       .from('questions')
-      .select('id,question_type,text,options,marks')
+      .select('id,question_type,text,options,marks').is('metadata->>duplicate_of', null)
       .eq('subject_id', subject.id)
       .eq('chapter_id', chapter.id)
       .eq('is_verified', true)

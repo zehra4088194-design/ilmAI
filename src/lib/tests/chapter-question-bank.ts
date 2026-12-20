@@ -201,7 +201,7 @@ export async function generateChapterQuestionPaper(options: GenerateOptions): Pr
     resourcesQuery,
     questionBank
       .from('questions')
-      .select('id, type, text, options, correct_answer, explanation, marks, tags, difficulty')
+      .select('id, type, text, options, correct_answer, explanation, marks, tags, difficulty').is('metadata->>duplicate_of', null)
       .eq('subject_id', options.subjectId)
       .eq('chapter_id', options.chapterId)
       .limit(500),

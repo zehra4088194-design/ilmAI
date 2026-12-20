@@ -17,7 +17,7 @@ export default async function TopicsIndexPage() {
     db.from('subjects').select('id,name,slug').eq('is_active', true).order('name'),
     db.from('chapters').select('id,name,slug,subject_id,order_index').eq('is_active', true).order('order_index').order('name'),
     (db.from('library_resources') as any).select('chapter_id').eq('importer_status', 'approved').not('chapter_id', 'is', null),
-    (db.from('questions') as any).select('chapter_id').eq('is_verified', true).not('correct_answer', 'is', null).not('chapter_id', 'is', null),
+    (db.from('questions') as any).select('chapter_id').is('metadata->>duplicate_of', null).eq('is_verified', true).not('correct_answer', 'is', null).not('chapter_id', 'is', null),
   ]);
 
   const supportedChapterIds = new Set<string>([

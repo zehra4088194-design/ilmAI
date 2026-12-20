@@ -59,6 +59,7 @@ export async function GET() {
       questionBank
         .from('questions')
         .select('id, text, options, subject_id, chapter_id, is_verified, subjects(name), chapters(name)')
+        .is('metadata->>duplicate_of', null)
         .eq('subject_id', subjectId)
         .eq('type', 'MCQ')
         .order('is_verified', { ascending: false })

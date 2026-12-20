@@ -72,7 +72,7 @@ export async function GET(req: NextRequest) {
   const questionBank = createServiceClient() as any;
   let query = questionBank
     .from('questions')
-    .select('id, text, options, correct_answer, subject_id, chapter_id, subjects(name), chapters(name)')
+    .select('id, text, options, correct_answer, subject_id, chapter_id, subjects(name), chapters(name)').is('metadata->>duplicate_of', null)
     .in('subject_id', subjectIds)
     .eq('type', 'MCQ')
     .order('is_verified', { ascending: false })

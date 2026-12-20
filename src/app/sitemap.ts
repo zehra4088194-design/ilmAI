@@ -96,7 +96,7 @@ async function getAcademicEntries(baseUrl: string): Promise<MetadataRoute.Sitema
     ),
     fetchAllRows<{ chapter_id: string | null }>((from, to) =>
       (supabase.from('questions') as any)
-        .select('chapter_id')
+        .select('chapter_id').is('metadata->>duplicate_of', null)
         .eq('is_verified', true)
         .not('correct_answer', 'is', null)
         .not('chapter_id', 'is', null)
