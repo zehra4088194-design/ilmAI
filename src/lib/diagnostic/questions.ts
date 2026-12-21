@@ -1,7 +1,8 @@
 export function normalizeQuestionOptions(options: unknown): string[] {
-  if (Array.isArray(options)) return options.map((option) => String(option));
+  const text = (option: unknown) => String(option && typeof option === 'object' && 'text' in option ? option.text : option);
+  if (Array.isArray(options)) return options.map(text);
   if (!options || typeof options !== 'object') return [];
-  return Object.values(options as Record<string, unknown>).map((option) => String(option));
+  return Object.values(options as Record<string, unknown>).map(text);
 }
 
 export function normalizeChemicalFormulas(source: string): string {
@@ -15,7 +16,7 @@ export function normalizeChemicalFormulas(source: string): string {
 function unwrapAnswer(answer: unknown): unknown {
   if (!answer || typeof answer !== 'object' || Array.isArray(answer)) return answer;
   const value = answer as Record<string, unknown>;
-  return value.index ?? value.answer ?? value.value;
+  return value.index ?? value.answer ?? value.value ?? value.label ?? value.id;
 }
 
 export function getCorrectOptionIndex(options: unknown, answer: unknown): number | null {
@@ -40,6 +41,13 @@ export function getCorrectOptionIndex(options: unknown, answer: unknown): number
 
   const keyIndex = entries.findIndex(([key]) => key.toLowerCase() === value.toLowerCase());
   if (keyIndex >= 0) return keyIndex;
-  const textIndex = entries.findIndex(([, option]) => String(option).trim().toLowerCase() === value.toLowerCase());
+  const labelIndex = entries.findIndex(([, option]) => option && typeof option === 'object' &&
+    String((option as Record<string, unknown>).label ?? (option as Record<string, unknown>).id ?? '').toLowerCase() === value.toLowerCase());
+  if (labelIndex >= 0) return labelIndex;
+  if (/^[a-z]$/i.test(value)) {
+    const letterIndex = value.toUpperCase().charCodeAt(0) - 65;
+    if (letterIndex < entries.length) return letterIndex;
+  }
+  const textIndex = normalizeQuestionOptions(options).findIndex((option) => option.trim().toLowerCase() === value.toLowerCase());
   return textIndex >= 0 ? textIndex : null;
 }

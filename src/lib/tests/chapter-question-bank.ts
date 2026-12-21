@@ -1,6 +1,7 @@
 import { smartSyllabusEnabled, selectSyllabusQuestions, SyllabusShortageError } from '@/lib/syllabus/policy';
 import { syllabusDb,readAll,syllabusPool,syllabusChapterPool } from '@/lib/syllabus/server';
 import { nanoid } from 'nanoid';
+import { getCorrectOptionIndex } from '@/lib/diagnostic/questions';
 import { createServiceClient } from '@/lib/supabase/service';
 import {
   buildResourceSourceTest,
@@ -74,20 +75,17 @@ type GenerateOptions = {
   difficulty?: DifficultyFilter;
 };
 
-function normalizeMcq(value: any): BankMcq | null {
-  const q = String(value?.q || value?.text || '').trim();
+export function normalizeMcq(value: any): BankMcq | null {
+  const q = String(value?.q || value?.text || value?.question || '').trim();
   const rawOptions = value?.opts || value?.options;
   const opts = Array.isArray(rawOptions)
     ? rawOptions
         .map((option: any) => String(option?.text ?? option))
-        .filter(Boolean)
         .slice(0, 4)
     : [];
   const rawCorrect = value?.correct ?? value?.correctAnswer ?? value?.correct_answer;
-  let correct = Number(rawCorrect);
-  if (!Number.isInteger(correct) && typeof rawCorrect === 'string') {
-    correct = Math.max(0, rawCorrect.toLowerCase().charCodeAt(0) - 97);
-  }
+  const correct = getCorrectOptionIndex(rawOptions, rawCorrect);
+  if (correct === null) return null;
   const normalized = filterHighQualitySourceMcqs([
     { q, opts, correct, exp: String(value?.exp || value?.explanation || '') },
   ])[0];
@@ -96,8 +94,8 @@ function normalizeMcq(value: any): BankMcq | null {
   return { ...normalized, difficulty };
 }
 
-function normalizeSubjective(value: any, defaultMarks: number): BankSubjectiveQuestion | null {
-  const q = sanitizeSourceQuestionText(value?.q || value?.text);
+export function normalizeSubjective(value: any, defaultMarks: number): BankSubjectiveQuestion | null {
+  const q = sanitizeSourceQuestionText(value?.q || value?.text || value?.question);
   if (!q) return null;
   const keyPoints = Array.isArray(value?.keyPoints)
     ? value.keyPoints.map(String).filter(Boolean)
@@ -105,7 +103,9 @@ function normalizeSubjective(value: any, defaultMarks: number): BankSubjectiveQu
       ? value.correct_answer.map(String).filter(Boolean)
       : [];
   const modelAnswer = String(
-    value?.modelAnswer || value?.model_answer || value?.explanation || keyPoints.join(' ')
+    value?.modelAnswer || value?.model_answer || value?.answer ||
+    (typeof value?.correct_answer === 'string' ? value.correct_answer : '') ||
+    value?.explanation || keyPoints.join(' ')
   ).trim();
   return {
     q,

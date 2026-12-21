@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server';
 import { createServiceClient } from '@/lib/supabase/service';
 import { getCorrectOptionIndex, normalizeQuestionOptions } from '@/lib/diagnostic/questions';
 import { recordMistakeWithRevision, updateChapterMastery } from '@/lib/learning/mastery';
+import { uniqueByQuestion } from '@/lib/tests/paper-selection';
 
 export const runtime = 'nodejs';
 
@@ -124,7 +125,8 @@ export async function GET() {
     const validQuestions = [...fromQuestionsTable, ...fromResources].filter(
       (row: any) => normalizeQuestionOptions(row.options).length >= 2
     );
-    return shuffle(validQuestions).slice(0, QUESTIONS_PER_SUBJECT);
+    const distinctQuestions = uniqueByQuestion(validQuestions.map((row: any) => ({ ...row, q: row.text })));
+    return shuffle(distinctQuestions).slice(0, QUESTIONS_PER_SUBJECT);
   });
   if (questions.length < 5)
     return NextResponse.json(
