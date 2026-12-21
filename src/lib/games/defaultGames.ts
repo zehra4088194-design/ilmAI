@@ -13,6 +13,18 @@ export type GameCardData = {
 
 export const DEFAULT_GAMES: GameCardData[] = [
   {
+    id: 'redline-rush',
+    slug: 'redline-rush',
+    title: 'Redline Rush: Ocean Run',
+    description: 'Race through Ocean Run with touch controls, right inside ilm AI.',
+    thumbnail_url: null,
+    category: 'Racing',
+    game_type: 'redline_rush',
+    difficulty: 'medium',
+    featured: true,
+    min_tier: 'PRO',
+  },
+  {
     id: 'curriculum-quiz-room',
     slug: 'curriculum-quiz-room',
     title: 'Class MCQ Challenge',

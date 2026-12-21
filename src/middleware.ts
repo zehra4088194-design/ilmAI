@@ -116,7 +116,9 @@ function buildContentSecurityPolicy(nonce: string) {
 export async function middleware(request: NextRequest) {
   const projectDocument = getProjectForDocument(request.nextUrl.pathname);
   const nonce = crypto.randomUUID().replace(/-/g, '');
-  const contentSecurityPolicy = projectDocument ? PROJECT_DOCUMENT_CSP : buildContentSecurityPolicy(nonce);
+  const contentSecurityPolicy = request.nextUrl.pathname === '/games/redline-rush.html'
+    ? "default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; frame-ancestors 'self'"
+    : projectDocument ? PROJECT_DOCUMENT_CSP : buildContentSecurityPolicy(nonce);
   // Assigned once updateSession() runs; its response carries any freshly rotated session cookies.
   let sessionResponse: NextResponse | null = null;
   const secure = <T extends NextResponse>(response: T) => {

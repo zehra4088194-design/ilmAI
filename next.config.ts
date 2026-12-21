@@ -52,6 +52,10 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        source: '/games/redline-rush.html',
+        headers: [{ key: 'X-Frame-Options', value: 'SAMEORIGIN' }, { key: 'Cache-Control', value: 'private, no-store' }],
+      },
+      {
         // Only these exact simulator documents may be framed by Study.
         source: '/project-experiences/:slug(space-exploration|plants)/index.html',
         headers: [{ key: 'X-Frame-Options', value: 'SAMEORIGIN' }, { key: 'Cache-Control', value: 'private, no-store' }],

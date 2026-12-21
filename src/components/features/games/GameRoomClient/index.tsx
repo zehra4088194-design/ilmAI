@@ -958,6 +958,16 @@ export function GameRoomClient({
     );
   }
 
+  if (game.game_type === 'redline_rush') {
+    return (
+      <div className="mx-auto max-w-6xl space-y-4">
+        <Button asChild variant="ghost"><Link href="/games"><ArrowLeft className="h-4 w-4" /> Games</Link></Button>
+        <h1 className="text-2xl font-bold">{game.title}</h1>
+        <iframe title="Redline Rush: Ocean Run" src="/games/redline-rush.html" className="w-full rounded-xl border border-border bg-black" style={{ height: 'min(80dvh, 850px)' }} allow="fullscreen" />
+      </div>
+    );
+  }
+
   return (
     <div className="mx-auto max-w-6xl space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">

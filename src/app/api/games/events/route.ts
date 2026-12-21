@@ -22,11 +22,15 @@ export async function GET(req: NextRequest) {
   const roomCode = req.nextUrl.searchParams.get('roomCode')?.trim().toUpperCase();
   if (!roomCode) return NextResponse.json({ error: 'roomCode required' }, { status: 400 });
 
+  const offset = Number(req.nextUrl.searchParams.get('offset') ?? 0);
+  if (!Number.isSafeInteger(offset) || offset < 0 || offset > 1000000)
+    return NextResponse.json({ error: 'Invalid offset' }, { status: 400 });
   const { data, error: dbError } = await (supabase.from('game_room_events' as any) as any)
     .select('id, room_code, game_id, user_id, event_type, payload, created_at')
     .eq('room_code', roomCode)
     .order('created_at', { ascending: true })
-    .limit(80);
+    .order('id', { ascending: true })
+    .range(offset, offset + 79);
 
   if (dbError) return NextResponse.json({ error: dbError.message }, { status: 500 });
   return NextResponse.json({ events: data || [] });

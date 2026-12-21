@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import Script from 'next/script';
-import { Inter, Geist_Mono, Caveat, Kalam } from 'next/font/google';
+import localFont from 'next/font/local';
 import { cookies, headers } from 'next/headers';
 import '@/styles/globals.css';
 import 'katex/dist/katex.min.css';
@@ -10,16 +10,16 @@ import { getThemeStylesheetHref, parseAppTheme, THEME_COOKIE_NAME } from '@/lib/
 import { DEFAULT_LOCALE, isValidLocale, LOCALE_COOKIE_NAME, type Locale } from '@/lib/i18n/config';
 import { createClient } from '@/lib/supabase/server';
 
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
-const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono', display: 'swap' });
+const inter = localFont({ src: '../lib/fonts/interwght.woff2', weight: '100 900', variable: '--font-inter', display: 'swap' });
+const geistMono = localFont({ src: '../lib/fonts/geist-monowght.woff2', weight: '100 900', variable: '--font-geist-mono', display: 'swap' });
 // The "whiteboard" handwritten touch on AI answers — see .ai-doc-body h3 and .ai-final-answer in
 // globals.css. Only ever used for a few short accent words, never body text, so weight 700 alone
 // (Caveat's boldest) is enough.
-const caveat = Caveat({ subsets: ['latin'], weight: ['700'], variable: '--font-caveat', display: 'swap' });
+const caveat = localFont({ src: '../lib/fonts/caveat700.woff2', weight: '700', variable: '--font-caveat', display: 'swap' });
 // A second, rounder handwriting face — used for a note's actual body text when a student picks
 // "Handwritten" style (NoteEditor/NotesGrid), so it reads more like a real handwritten page than
 // Caveat's script does at paragraph length. Needs the regular + bold weight range for that.
-const kalam = Kalam({ subsets: ['latin'], weight: ['400', '700'], variable: '--font-kalam', display: 'swap' });
+const kalam = localFont({ src: [{ path: '../lib/fonts/kalam400.woff2', weight: '400' }, { path: '../lib/fonts/kalam700.woff2', weight: '700' }], variable: '--font-kalam', display: 'swap' });
 const siteUrl = getSiteUrl();
 
 export const metadata: Metadata = {
