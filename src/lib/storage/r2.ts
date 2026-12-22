@@ -4,6 +4,7 @@ import {
   CreateMultipartUploadCommand,
   DeleteObjectCommand,
   GetObjectCommand,
+  HeadBucketCommand,
   PutObjectCommand,
   S3Client,
   UploadPartCommand,
@@ -523,4 +524,21 @@ export async function deleteR2Object(key: string, bucket?: string) {
   const config = resolveConfig(bucket);
   if (!config) return;
   await getClient(config).send(new DeleteObjectCommand({ Bucket: config.bucket, Key: key }));
+}
+
+
+// A denied HEAD can also mean the application key only grants object reads.
+export async function checkStorageAccess() {
+  const buckets = { library:getPrimaryConfig(), secondary:getSecondaryConfig(), audio:getAudioConfig(),
+    university:getUniversityConfig(), chat:getChatConfig() };
+  return Object.fromEntries(await Promise.all(Object.entries(buckets).map(async ([name, config]) => {
+    if (!config) return [name, 'Not configured'];
+    if (name === 'secondary') return [name, 'Routed to primary library by server policy'];
+    try {
+      await getClient(config).send(new HeadBucketCommand({Bucket:config.bucket}), {abortSignal:AbortSignal.timeout(8000)});
+      return [name, 'Bucket reachable'];
+    } catch {
+      return [name, 'Unverified · check bucket permissions or connection'];
+    }
+  })));
 }
