@@ -3,7 +3,8 @@ import { createServiceClient } from '@/lib/supabase/service';
 import { getSiteUrl } from '@/lib/utils/siteUrl';
 import { BLOG_POSTS } from '@/content/blog-posts';
 
-export const revalidate = 3600;
+// The service-role key is supplied at runtime. Keep the public one-hour HTTP cache below.
+export const dynamic = 'force-dynamic';
 
 export async function GET() {
   const db = createServiceClient();

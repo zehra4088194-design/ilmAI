@@ -60,7 +60,8 @@ jobs:
       - name: Build project experiences and Study app
         env:
           NODE_OPTIONS: --max-old-space-size=4096
-        run: npm run build
+        # Match the Oracle image build. The service role is injected at runtime only.
+        run: env -u SUPABASE_SERVICE_ROLE_KEY npm run build
 
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
