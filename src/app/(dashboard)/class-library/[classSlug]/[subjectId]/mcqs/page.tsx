@@ -25,7 +25,7 @@ export default async function ClassLibraryMcqPage({
         <ArrowLeft className="h-4 w-4" /> {subject.name}
       </Link>
       <header>
-        <h1 className="text-2xl font-bold">{subject.name} - MCQ's</h1>
+        <h1 className="text-2xl font-bold">{subject.name} - MCQ&apos;s</h1>
       </header>
       <UniversityMcqRunner questions={questions as any} subjectName={subject.name} />
     </div>

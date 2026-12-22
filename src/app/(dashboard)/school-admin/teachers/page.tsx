@@ -12,7 +12,7 @@ export default function TeachersPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold">Teachers</h1>
-          <p className="text-muted-foreground mt-1">Manage your school's teaching staff</p>
+          <p className="text-muted-foreground mt-1">Manage your school&apos;s teaching staff</p>
         </div>
         <Button className="gap-2">
           <Plus className="h-4 w-4" />

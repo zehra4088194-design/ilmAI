@@ -21,7 +21,7 @@ export default async function AdminBiometricDevicesPage() {
         <h1 className="text-xl font-bold">Biometric devices (ZKTeco)</h1>
         <p className="text-muted-foreground text-sm">
           Register a ZKTeco device and map its punch cards to teachers for any school or college on the platform —
-          each institution's own owner/admin can also manage their devices from their attendance page.
+          each institution&apos;s own owner/admin can also manage their devices from their attendance page.
         </p>
       </div>
       <Card>

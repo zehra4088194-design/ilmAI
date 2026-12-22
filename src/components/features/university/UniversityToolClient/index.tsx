@@ -789,7 +789,7 @@ function PlannerResult({ result }: { result: Record<string, any> }) {
       {result.todayFocus && (
         <Card className="border-violet-500/30 bg-gradient-to-br from-violet-500/10 to-transparent">
           <CardContent className="p-5">
-            <p className="text-xs font-bold tracking-wide text-violet-400 uppercase">Today's focus</p>
+            <p className="text-xs font-bold tracking-wide text-violet-400 uppercase">Today&apos;s focus</p>
             <p className="mt-1 text-lg font-semibold">{result.todayFocus}</p>
           </CardContent>
         </Card>

@@ -31,7 +31,7 @@ export function QuranStudentView({ groups }: { groups: QuranStudentGroup[] }) {
           <BookOpenText className="text-emerald-500 h-6 w-6" /> Quran Class
         </h1>
         <p className="text-muted-foreground mt-1 text-sm">
-          Join your live morning recitation session. Your teacher's video shows on screen — you join by voice.
+          Join your live morning recitation session. Your teacher&apos;s video shows on screen — you join by voice.
         </p>
       </div>
 

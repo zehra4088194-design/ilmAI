@@ -36,7 +36,7 @@ export default async function AdminInstitutionPaymentsPage() {
         <h1 className="text-xl font-bold">Institution payment verifications</h1>
         <p className="text-muted-foreground text-sm">
           Manual JazzCash/Easypaisa/Bank/Card claims from school and college owners — verifying one activates the
-          institution's plan immediately (renews_on set, member grants cascaded); rejecting leaves it untouched.
+          institution&apos;s plan immediately (renews_on set, member grants cascaded); rejecting leaves it untouched.
         </p>
       </div>
       <Card>

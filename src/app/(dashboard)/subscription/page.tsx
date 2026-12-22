@@ -63,7 +63,7 @@ export default async function SubscriptionPage() {
             <a href={schoolContext ? '/school-admin/settings' : '/college-admin/settings'} className="text-primary underline">
               institution billing
             </a>{' '}
-            if you're an owner/admin, or contact your school/college for plan details.
+            if you&apos;re an owner/admin, or contact your school/college for plan details.
           </p>
         </div>
       ) : planFamily === 'parent' ? (

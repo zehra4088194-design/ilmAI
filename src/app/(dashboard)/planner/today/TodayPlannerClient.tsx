@@ -134,7 +134,7 @@ export function TodayPlannerClient({ sessions, highlightedSessionId }: { session
       )}
 
       <div className="space-y-3">
-        <div className="flex items-end justify-between gap-3"><div><p className="text-sm font-semibold text-violet-500">Your timeline</p><h2 className="text-xl font-bold">Today's sessions</h2></div><span className="text-muted-foreground text-xs">Tap Focus now to start a real study block</span></div>
+        <div className="flex items-end justify-between gap-3"><div><p className="text-sm font-semibold text-violet-500">Your timeline</p><h2 className="text-xl font-bold">Today&apos;s sessions</h2></div><span className="text-muted-foreground text-xs">Tap Focus now to start a real study block</span></div>
         {grouped.map((session, index) => {
           const meta = typeMeta[session.session_type] || typeMeta.study;
           const Icon = meta.icon;

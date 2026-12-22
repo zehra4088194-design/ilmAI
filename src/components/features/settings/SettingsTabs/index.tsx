@@ -1139,7 +1139,7 @@ export function SettingsTabs({
 
               <div className="space-y-3">
                 <p className="text-sm">
-                  If you decide to delete your account, we'll permanently remove:
+                  If you decide to delete your account, we&apos;ll permanently remove:
                 </p>
                 <ul className="list-disc list-inside text-sm text-muted-foreground space-y-1">
                   <li>Your profile and personal information</li>

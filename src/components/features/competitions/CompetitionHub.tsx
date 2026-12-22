@@ -171,7 +171,7 @@ export function CompetitionHub({
         <TabsContent value="weekly" className="mt-4">
           <div className="border-border rounded-xl border p-5">
             <div className="flex items-center gap-2"><Shield className="h-5 w-5 text-violet-400" /><p className="text-sm font-semibold capitalize">{weekly.tier} league</p></div>
-            <p className="text-muted-foreground mt-1 text-sm">You've earned <span className="text-violet-400 font-bold">{weekly.weeklyXp} XP</span> this week against {weekly.tierParticipants} students in your league.</p>
+            <p className="text-muted-foreground mt-1 text-sm">You&apos;ve earned <span className="text-violet-400 font-bold">{weekly.weeklyXp} XP</span> this week against {weekly.tierParticipants} students in your league.</p>
             <Link href="/leaderboard" className="mt-4 inline-flex h-9 items-center rounded-lg bg-violet-600 px-4 text-sm font-medium text-white hover:bg-violet-700">
               Open weekly leaderboard
             </Link>

@@ -68,7 +68,7 @@ export default async function CallsPage() {
         <h1 className="text-2xl font-black tracking-tight">Contact Directory</h1>
         <p className="text-muted-foreground text-sm">
           In-app person-to-person calling is disabled. Use the saved phone number to call through
-          your device's normal dialer.
+          your device&apos;s normal dialer.
         </p>
       </div>
 

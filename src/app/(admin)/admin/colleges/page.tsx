@@ -56,7 +56,7 @@ export default async function AdminCollegesPage() {
           <h2 className="text-lg font-bold">College organizations (new system)</h2>
           <p className="text-muted-foreground mt-1 text-sm">
             Provisions the new <code>college_organizations</code> / <code>college_memberships</code> schema
-            that powers <code>/college-admin</code>'s full feature set. Independent of the legacy colleges
+            that powers <code>/college-admin</code>&apos;s full feature set. Independent of the legacy colleges
             above — no data bridge exists between the two yet.
           </p>
         </div>

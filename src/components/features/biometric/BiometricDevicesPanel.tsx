@@ -123,7 +123,7 @@ export function BiometricDevicesPanel({
       )}
       <p className="text-muted-foreground text-xs">
         The device must be reachable on the same network as this server (LAN, port-forwarded, or via a local bridge
-        agent) for the sync job to connect — see the cron route's deployment note if syncs keep erroring.
+        agent) for the sync job to connect — see the cron route&apos;s deployment note if syncs keep erroring.
       </p>
 
       {devices.length === 0 && <p className="text-muted-foreground text-sm">No biometric devices registered yet.</p>}

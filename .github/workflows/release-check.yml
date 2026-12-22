@@ -51,6 +51,9 @@ jobs:
       - name: Check TypeScript
         run: npm run typecheck
 
+      - name: Lint web application
+        run: npm run lint
+
       - name: Run tests
         run: npm test -- --run
 

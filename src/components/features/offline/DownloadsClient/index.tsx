@@ -102,7 +102,7 @@ export function DownloadsClient({ embedded = false }: { embedded?: boolean }) {
                   {formatBytes(storageEstimate.usage)} used of {formatBytes(storageEstimate.quota)} available
                 </p>
                 <p className="text-muted-foreground text-sm">
-                  Shared across this app's offline storage (Downloads, cached pages, and app data) in this browser
+                  Shared across this app&apos;s offline storage (Downloads, cached pages, and app data) in this browser
                 </p>
               </div>
             </div>

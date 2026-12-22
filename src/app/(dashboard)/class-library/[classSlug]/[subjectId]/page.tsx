@@ -55,7 +55,7 @@ export default async function ClassLibrarySubjectPage({
               <span className="bg-primary/10 text-primary flex h-11 w-11 shrink-0 items-center justify-center rounded-xl">
                 <FileQuestion className="h-5 w-5" />
               </span>
-              <span className="font-semibold">MCQ's</span>
+              <span className="font-semibold">MCQ&apos;s</span>
             </CardContent>
           </Card>
         </Link>

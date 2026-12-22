@@ -1,0 +1,677 @@
+surface,route_or_action,source,verification
+web screen,/admin/ai-api-keys,src/app/(admin)/admin/ai-api-keys/page.tsx,Authenticated behavior unverified
+web screen,/admin/ai-usage,src/app/(admin)/admin/ai-usage/page.tsx,Authenticated behavior unverified
+web screen,/admin/analytics,src/app/(admin)/admin/analytics/page.tsx,Authenticated behavior unverified
+web screen,/admin/billing-plans,src/app/(admin)/admin/billing-plans/page.tsx,Authenticated behavior unverified
+web screen,/admin/biometric-devices,src/app/(admin)/admin/biometric-devices/page.tsx,Authenticated behavior unverified
+web screen,/admin/chat-moderation,src/app/(admin)/admin/chat-moderation/page.tsx,Authenticated behavior unverified
+web screen,/admin/class-library,src/app/(admin)/admin/class-library/page.tsx,Authenticated behavior unverified
+web screen,/admin/class-library/subjects/[subjectId],src/app/(admin)/admin/class-library/subjects/[subjectId]/page.tsx,Authenticated behavior unverified
+web screen,/admin/colleges/[id],src/app/(admin)/admin/colleges/[id]/page.tsx,Authenticated behavior unverified
+web screen,/admin/colleges/new,src/app/(admin)/admin/colleges/new/page.tsx,Authenticated behavior unverified
+web screen,/admin/colleges,src/app/(admin)/admin/colleges/page.tsx,Authenticated behavior unverified
+web screen,/admin/content/[subjectId],src/app/(admin)/admin/content/[subjectId]/page.tsx,Authenticated behavior unverified
+web screen,/admin/content,src/app/(admin)/admin/content/page.tsx,Authenticated behavior unverified
+web screen,/admin/house-ads,src/app/(admin)/admin/house-ads/page.tsx,Authenticated behavior unverified
+web screen,/admin/institution-payments,src/app/(admin)/admin/institution-payments/page.tsx,Authenticated behavior unverified
+web screen,/admin/institution-plans,src/app/(admin)/admin/institution-plans/page.tsx,Authenticated behavior unverified
+web screen,/admin/library,src/app/(admin)/admin/library/page.tsx,Authenticated behavior unverified
+web screen,/admin/opportunities,src/app/(admin)/admin/opportunities/page.tsx,Authenticated behavior unverified
+web screen,/admin,src/app/(admin)/admin/page.tsx,Authenticated behavior unverified
+web screen,/admin/payment-proofs,src/app/(admin)/admin/payment-proofs/page.tsx,Authenticated behavior unverified
+web screen,/admin/presentation-backgrounds,src/app/(admin)/admin/presentation-backgrounds/page.tsx,Authenticated behavior unverified
+web screen,/admin/questions,src/app/(admin)/admin/questions/page.tsx,Authenticated behavior unverified
+web screen,/admin/quran,src/app/(admin)/admin/quran/page.tsx,Authenticated behavior unverified
+web screen,/admin/release,src/app/(admin)/admin/release/page.tsx,Authenticated behavior unverified
+web screen,/admin/resources,src/app/(admin)/admin/resources/page.tsx,Authenticated behavior unverified
+web screen,/admin/schools,src/app/(admin)/admin/schools/page.tsx,Authenticated behavior unverified
+web screen,/admin/settings/curriculum,src/app/(admin)/admin/settings/curriculum/page.tsx,Authenticated behavior unverified
+web screen,/admin/settings,src/app/(admin)/admin/settings/page.tsx,Authenticated behavior unverified
+web screen,/admin/syllabus,src/app/(admin)/admin/syllabus/page.tsx,Authenticated behavior unverified
+web screen,/admin/teacher-plans,src/app/(admin)/admin/teacher-plans/page.tsx,Authenticated behavior unverified
+web screen,/admin/university,src/app/(admin)/admin/university/page.tsx,Authenticated behavior unverified
+web screen,/admin/university/subjects/[subjectId],src/app/(admin)/admin/university/subjects/[subjectId]/page.tsx,Authenticated behavior unverified
+web screen,/admin/users,src/app/(admin)/admin/users/page.tsx,Authenticated behavior unverified
+web screen,/forgot-password,src/app/(auth)/forgot-password/page.tsx,Authenticated behavior unverified
+web screen,/login,src/app/(auth)/login/page.tsx,Authenticated behavior unverified
+web screen,/register,src/app/(auth)/register/page.tsx,Authenticated behavior unverified
+web screen,/reset-password,src/app/(auth)/reset-password/page.tsx,Authenticated behavior unverified
+web screen,/verify-email,src/app/(auth)/verify-email/page.tsx,Authenticated behavior unverified
+web screen,/achievements,src/app/(dashboard)/achievements/page.tsx,Authenticated behavior unverified
+web screen,/age-counter,src/app/(dashboard)/age-counter/page.tsx,Authenticated behavior unverified
+web screen,/ai-tutor,src/app/(dashboard)/ai-tutor/page.tsx,Authenticated behavior unverified
+web screen,/avatar,src/app/(dashboard)/avatar/page.tsx,Authenticated behavior unverified
+web screen,/bookmarks,src/app/(dashboard)/bookmarks/page.tsx,Authenticated behavior unverified
+web screen,/career,src/app/(dashboard)/career/page.tsx,Authenticated behavior unverified
+web screen,/career/setup,src/app/(dashboard)/career/setup/page.tsx,Authenticated behavior unverified
+web screen,/class-library/[classSlug]/[subjectId]/mcqs,src/app/(dashboard)/class-library/[classSlug]/[subjectId]/mcqs/page.tsx,Authenticated behavior unverified
+web screen,/class-library/[classSlug]/[subjectId],src/app/(dashboard)/class-library/[classSlug]/[subjectId]/page.tsx,Authenticated behavior unverified
+web screen,/class-library/[classSlug]/[subjectId]/resources/[resourceType],src/app/(dashboard)/class-library/[classSlug]/[subjectId]/resources/[resourceType]/page.tsx,Authenticated behavior unverified
+web screen,/class-library/[classSlug],src/app/(dashboard)/class-library/[classSlug]/page.tsx,Authenticated behavior unverified
+web screen,/class-library,src/app/(dashboard)/class-library/page.tsx,Authenticated behavior unverified
+web screen,/competitions/[id],src/app/(dashboard)/competitions/[id]/page.tsx,Authenticated behavior unverified
+web screen,/competitions/[id]/play,src/app/(dashboard)/competitions/[id]/play/page.tsx,Authenticated behavior unverified
+web screen,/competitions,src/app/(dashboard)/competitions/page.tsx,Authenticated behavior unverified
+web screen,/competitions/subject/[id],src/app/(dashboard)/competitions/subject/[id]/page.tsx,Authenticated behavior unverified
+web screen,/competitions/subject/[id]/play,src/app/(dashboard)/competitions/subject/[id]/play/page.tsx,Authenticated behavior unverified
+web screen,/dashboard/analytics,src/app/(dashboard)/dashboard/analytics/page.tsx,Authenticated behavior unverified
+web screen,/dashboard,src/app/(dashboard)/dashboard/page.tsx,Authenticated behavior unverified
+web screen,/diagnostic,src/app/(dashboard)/diagnostic/page.tsx,Authenticated behavior unverified
+web screen,/doubts,src/app/(dashboard)/doubts/page.tsx,Authenticated behavior unverified
+web screen,/downloads,src/app/(dashboard)/downloads/page.tsx,Authenticated behavior unverified
+web screen,/essay-writer,src/app/(dashboard)/essay-writer/page.tsx,Authenticated behavior unverified
+web screen,/flashcards/[deckId]/study,src/app/(dashboard)/flashcards/[deckId]/study/page.tsx,Authenticated behavior unverified
+web screen,/flashcards,src/app/(dashboard)/flashcards/page.tsx,Authenticated behavior unverified
+web screen,/full-test,src/app/(dashboard)/full-test/page.tsx,Authenticated behavior unverified
+web screen,/games/[slug],src/app/(dashboard)/games/[slug]/page.tsx,Authenticated behavior unverified
+web screen,/games,src/app/(dashboard)/games/page.tsx,Authenticated behavior unverified
+web screen,/guess-paper,src/app/(dashboard)/guess-paper/page.tsx,Authenticated behavior unverified
+web screen,/humanizer,src/app/(dashboard)/humanizer/page.tsx,Authenticated behavior unverified
+web screen,/image-generator,src/app/(dashboard)/image-generator/page.tsx,Authenticated behavior unverified
+web screen,/insights,src/app/(dashboard)/insights/page.tsx,Authenticated behavior unverified
+web screen,/insights/predictions,src/app/(dashboard)/insights/predictions/page.tsx,Authenticated behavior unverified
+web screen,/institution-plan-setup,src/app/(dashboard)/institution-plan-setup/page.tsx,Authenticated behavior unverified
+web screen,/join-class,src/app/(dashboard)/join-class/page.tsx,Authenticated behavior unverified
+web screen,/leaderboard,src/app/(dashboard)/leaderboard/page.tsx,Authenticated behavior unverified
+web screen,/lectures/[subjectSlug]/[chapterSlug],src/app/(dashboard)/lectures/[subjectSlug]/[chapterSlug]/page.tsx,Authenticated behavior unverified
+web screen,/lectures/[subjectSlug],src/app/(dashboard)/lectures/[subjectSlug]/page.tsx,Authenticated behavior unverified
+web screen,/lectures,src/app/(dashboard)/lectures/page.tsx,Authenticated behavior unverified
+web screen,/library/[subjectSlug]/[chapterSlug]/[sectionSlug],src/app/(dashboard)/library/[subjectSlug]/[chapterSlug]/[sectionSlug]/page.tsx,Authenticated behavior unverified
+web screen,/library/[subjectSlug]/[chapterSlug],src/app/(dashboard)/library/[subjectSlug]/[chapterSlug]/page.tsx,Authenticated behavior unverified
+web screen,/library/[subjectSlug]/books/[bookSlug],src/app/(dashboard)/library/[subjectSlug]/books/[bookSlug]/page.tsx,Authenticated behavior unverified
+web screen,/library/[subjectSlug],src/app/(dashboard)/library/[subjectSlug]/page.tsx,Authenticated behavior unverified
+web screen,/library,src/app/(dashboard)/library/page.tsx,Authenticated behavior unverified
+web screen,/live-class/[sessionId],src/app/(dashboard)/live-class/[sessionId]/page.tsx,Authenticated behavior unverified
+web screen,/mcq,src/app/(dashboard)/mcq/page.tsx,Authenticated behavior unverified
+web screen,/mcq/session,src/app/(dashboard)/mcq/session/page.tsx,Authenticated behavior unverified
+web screen,/motivation,src/app/(dashboard)/motivation/page.tsx,Authenticated behavior unverified
+web screen,/notes/[id],src/app/(dashboard)/notes/[id]/page.tsx,Authenticated behavior unverified
+web screen,/notes,src/app/(dashboard)/notes/page.tsx,Authenticated behavior unverified
+web screen,/opportunities,src/app/(dashboard)/opportunities/page.tsx,Authenticated behavior unverified
+web screen,/opportunities/saved,src/app/(dashboard)/opportunities/saved/page.tsx,Authenticated behavior unverified
+web screen,/parent/analytics,src/app/(dashboard)/parent/analytics/page.tsx,Authenticated behavior unverified
+web screen,/parent,src/app/(dashboard)/parent/page.tsx,Authenticated behavior unverified
+web screen,/parent/pricing/[tier],src/app/(dashboard)/parent/pricing/[tier]/page.tsx,Authenticated behavior unverified
+web screen,/parent/pricing,src/app/(dashboard)/parent/pricing/page.tsx,Authenticated behavior unverified
+web screen,/parent/reports,src/app/(dashboard)/parent/reports/page.tsx,Authenticated behavior unverified
+web screen,/past-papers/[subjectSlug]/[chapterSlug]/[paperId],src/app/(dashboard)/past-papers/[subjectSlug]/[chapterSlug]/[paperId]/page.tsx,Authenticated behavior unverified
+web screen,/past-papers/[subjectSlug]/[chapterSlug],src/app/(dashboard)/past-papers/[subjectSlug]/[chapterSlug]/page.tsx,Authenticated behavior unverified
+web screen,/past-papers/[subjectSlug],src/app/(dashboard)/past-papers/[subjectSlug]/page.tsx,Authenticated behavior unverified
+web screen,/past-papers,src/app/(dashboard)/past-papers/page.tsx,Authenticated behavior unverified
+web screen,/planner/setup,src/app/(dashboard)/planner/setup/page.tsx,Authenticated behavior unverified
+web screen,/planner/today,src/app/(dashboard)/planner/today/page.tsx,Authenticated behavior unverified
+web screen,/planner/week,src/app/(dashboard)/planner/week/page.tsx,Authenticated behavior unverified
+web screen,/portfolio/edit,src/app/(dashboard)/portfolio/edit/page.tsx,Authenticated behavior unverified
+web screen,/portfolio,src/app/(dashboard)/portfolio/page.tsx,Authenticated behavior unverified
+web screen,/practice,src/app/(dashboard)/practice/page.tsx,Authenticated behavior unverified
+web screen,/progress,src/app/(dashboard)/progress/page.tsx,Authenticated behavior unverified
+web screen,/projects,src/app/(dashboard)/projects/page.tsx,Authenticated behavior unverified
+web screen,/quran,src/app/(dashboard)/quran/page.tsx,Authenticated behavior unverified
+web screen,/resource-quiz/[kind]/[id],src/app/(dashboard)/resource-quiz/[kind]/[id]/page.tsx,Authenticated behavior unverified
+web screen,/resource-test-builder/[kind]/[id],src/app/(dashboard)/resource-test-builder/[kind]/[id]/page.tsx,Authenticated behavior unverified
+web screen,/rest,src/app/(dashboard)/rest/page.tsx,Authenticated behavior unverified
+web screen,/results,src/app/(dashboard)/results/page.tsx,Authenticated behavior unverified
+web screen,/routine,src/app/(dashboard)/routine/page.tsx,Authenticated behavior unverified
+web screen,/scan,src/app/(dashboard)/scan/page.tsx,Authenticated behavior unverified
+web screen,/school-admin/classes,src/app/(dashboard)/school-admin/classes/page.tsx,Authenticated behavior unverified
+web screen,/school-admin/invoices,src/app/(dashboard)/school-admin/invoices/page.tsx,Authenticated behavior unverified
+web screen,/school-admin/students,src/app/(dashboard)/school-admin/students/page.tsx,Authenticated behavior unverified
+web screen,/school-admin/teachers,src/app/(dashboard)/school-admin/teachers/page.tsx,Authenticated behavior unverified
+web screen,/settings/delete-account,src/app/(dashboard)/settings/delete-account/page.tsx,Authenticated behavior unverified
+web screen,/settings,src/app/(dashboard)/settings/page.tsx,Authenticated behavior unverified
+web screen,/student-applications/inbox,src/app/(dashboard)/student-applications/inbox/page.tsx,Authenticated behavior unverified
+web screen,/student-applications,src/app/(dashboard)/student-applications/page.tsx,Authenticated behavior unverified
+web screen,/student-chat,src/app/(dashboard)/student-chat/page.tsx,Authenticated behavior unverified
+web screen,/study/[slug]/[chapterSlug],src/app/(dashboard)/study/[slug]/[chapterSlug]/page.tsx,Authenticated behavior unverified
+web screen,/study/[slug],src/app/(dashboard)/study/[slug]/page.tsx,Authenticated behavior unverified
+web screen,/study,src/app/(dashboard)/study/page.tsx,Authenticated behavior unverified
+web screen,/subscription/[tier],src/app/(dashboard)/subscription/[tier]/page.tsx,Authenticated behavior unverified
+web screen,/subscription,src/app/(dashboard)/subscription/page.tsx,Authenticated behavior unverified
+web screen,/syllabus,src/app/(dashboard)/syllabus/page.tsx,Authenticated behavior unverified
+web screen,/teacher/classes/[id]/analytics,src/app/(dashboard)/teacher/classes/[id]/analytics/page.tsx,Authenticated behavior unverified
+web screen,/teacher/classes/[id]/assignments/[assignmentId]/grade,src/app/(dashboard)/teacher/classes/[id]/assignments/[assignmentId]/grade/page.tsx,Authenticated behavior unverified
+web screen,/teacher/classes/[id],src/app/(dashboard)/teacher/classes/[id]/page.tsx,Authenticated behavior unverified
+web screen,/teacher/classes/new,src/app/(dashboard)/teacher/classes/new/page.tsx,Authenticated behavior unverified
+web screen,/teacher,src/app/(dashboard)/teacher/page.tsx,Authenticated behavior unverified
+web screen,/teacher/pricing,src/app/(dashboard)/teacher/pricing/page.tsx,Authenticated behavior unverified
+web screen,/teacher/tests/from-photos,src/app/(dashboard)/teacher/tests/from-photos/page.tsx,Authenticated behavior unverified
+web screen,/teacher/tests,src/app/(dashboard)/teacher/tests/page.tsx,Authenticated behavior unverified
+web screen,/teacher/tests/share,src/app/(dashboard)/teacher/tests/share/page.tsx,Authenticated behavior unverified
+web screen,/university/assignment-helper,src/app/(dashboard)/university/assignment-helper/page.tsx,Authenticated behavior unverified
+web screen,/university/citation-generator,src/app/(dashboard)/university/citation-generator/page.tsx,Authenticated behavior unverified
+web screen,/university/essay-assistant,src/app/(dashboard)/university/essay-assistant/page.tsx,Authenticated behavior unverified
+web screen,/university,src/app/(dashboard)/university/page.tsx,Authenticated behavior unverified
+web screen,/university/pdf-summarizer,src/app/(dashboard)/university/pdf-summarizer/page.tsx,Authenticated behavior unverified
+web screen,/university/pharmapulse,src/app/(dashboard)/university/pharmapulse/page.tsx,Authenticated behavior unverified
+web screen,/university/presentation-builder,src/app/(dashboard)/university/presentation-builder/page.tsx,Authenticated behavior unverified
+web screen,/university/project-builder,src/app/(dashboard)/university/project-builder/page.tsx,Authenticated behavior unverified
+web screen,/university/research/[projectId],src/app/(dashboard)/university/research/[projectId]/page.tsx,Authenticated behavior unverified
+web screen,/university/research-helper,src/app/(dashboard)/university/research-helper/page.tsx,Authenticated behavior unverified
+web screen,/university/resume-builder,src/app/(dashboard)/university/resume-builder/page.tsx,Authenticated behavior unverified
+web screen,/university/semester-planner,src/app/(dashboard)/university/semester-planner/page.tsx,Authenticated behavior unverified
+web screen,/university/viva-practice,src/app/(dashboard)/university/viva-practice/page.tsx,Authenticated behavior unverified
+web screen,/university-hub/[programSlug]/[yearId]/[subjectId]/mcqs,src/app/(dashboard)/university-hub/[programSlug]/[yearId]/[subjectId]/mcqs/page.tsx,Authenticated behavior unverified
+web screen,/university-hub/[programSlug]/[yearId]/[subjectId],src/app/(dashboard)/university-hub/[programSlug]/[yearId]/[subjectId]/page.tsx,Authenticated behavior unverified
+web screen,/university-hub/[programSlug]/[yearId]/[subjectId]/practice/[mode],src/app/(dashboard)/university-hub/[programSlug]/[yearId]/[subjectId]/practice/[mode]/page.tsx,Authenticated behavior unverified
+web screen,/university-hub/[programSlug]/[yearId]/[subjectId]/resources/[resourceType],src/app/(dashboard)/university-hub/[programSlug]/[yearId]/[subjectId]/resources/[resourceType]/page.tsx,Authenticated behavior unverified
+web screen,/university-hub/[programSlug]/[yearId],src/app/(dashboard)/university-hub/[programSlug]/[yearId]/page.tsx,Authenticated behavior unverified
+web screen,/university-hub/[programSlug],src/app/(dashboard)/university-hub/[programSlug]/page.tsx,Authenticated behavior unverified
+web screen,/university-hub,src/app/(dashboard)/university-hub/page.tsx,Authenticated behavior unverified
+web screen,/university-hub/pricing,src/app/(dashboard)/university-hub/pricing/page.tsx,Authenticated behavior unverified
+web screen,/about,src/app/(marketing)/about/page.tsx,Authenticated behavior unverified
+web screen,/blog/[slug],src/app/(marketing)/blog/[slug]/page.tsx,Authenticated behavior unverified
+web screen,/blog,src/app/(marketing)/blog/page.tsx,Authenticated behavior unverified
+web screen,/contact,src/app/(marketing)/contact/page.tsx,Authenticated behavior unverified
+web screen,/cookie-policy,src/app/(marketing)/cookie-policy/page.tsx,Authenticated behavior unverified
+web screen,/cookies,src/app/(marketing)/cookies/page.tsx,Authenticated behavior unverified
+web screen,/features/[slug],src/app/(marketing)/features/[slug]/page.tsx,Authenticated behavior unverified
+web screen,/help,src/app/(marketing)/help/page.tsx,Authenticated behavior unverified
+web screen,/help-center,src/app/(marketing)/help-center/page.tsx,Authenticated behavior unverified
+web screen,/,src/app/(marketing)/page.tsx,Authenticated behavior unverified
+web screen,/pricing,src/app/(marketing)/pricing/page.tsx,Authenticated behavior unverified
+web screen,/privacy,src/app/(marketing)/privacy/page.tsx,Authenticated behavior unverified
+web screen,/privacy-policy,src/app/(marketing)/privacy-policy/page.tsx,Authenticated behavior unverified
+web screen,/refund,src/app/(marketing)/refund/page.tsx,Authenticated behavior unverified
+web screen,/refund-policy,src/app/(marketing)/refund-policy/page.tsx,Authenticated behavior unverified
+web screen,/status,src/app/(marketing)/status/page.tsx,Authenticated behavior unverified
+web screen,/terms,src/app/(marketing)/terms/page.tsx,Authenticated behavior unverified
+web screen,/terms-of-service,src/app/(marketing)/terms-of-service/page.tsx,Authenticated behavior unverified
+web screen,/projects/[slug],src/app/(project-experience)/projects/[slug]/page.tsx,Authenticated behavior unverified
+web screen,/seller,src/app/(seller)/seller/page.tsx,Authenticated behavior unverified
+web screen,/admin/curriculum,src/app/admin/curriculum/page.tsx,Authenticated behavior unverified
+web screen,/calls,src/app/calls/page.tsx,Authenticated behavior unverified
+web screen,/checkout,src/app/checkout/page.tsx,Authenticated behavior unverified
+web screen,/college/assignment/[id],src/app/college/assignment/[id]/page.tsx,Authenticated behavior unverified
+web screen,/college/curriculum,src/app/college/curriculum/page.tsx,Authenticated behavior unverified
+web screen,/college/dashboard,src/app/college/dashboard/page.tsx,Authenticated behavior unverified
+web screen,/college/documents,src/app/college/documents/page.tsx,Authenticated behavior unverified
+web screen,/college/fees/[invoiceId],src/app/college/fees/[invoiceId]/page.tsx,Authenticated behavior unverified
+web screen,/college/institution-ai,src/app/college/institution-ai/page.tsx,Authenticated behavior unverified
+web screen,/college/library,src/app/college/library/page.tsx,Authenticated behavior unverified
+web screen,/college,src/app/college/page.tsx,Authenticated behavior unverified
+web screen,/college/photo-test,src/app/college/photo-test/page.tsx,Authenticated behavior unverified
+web screen,/college/report-card/[id],src/app/college/report-card/[id]/page.tsx,Authenticated behavior unverified
+web screen,/college/student-hub,src/app/college/student-hub/page.tsx,Authenticated behavior unverified
+web screen,/college/teacher-tools,src/app/college/teacher-tools/page.tsx,Authenticated behavior unverified
+web screen,/college/todays-homework,src/app/college/todays-homework/page.tsx,Authenticated behavior unverified
+web screen,/college-admin/academics,src/app/college-admin/academics/page.tsx,Authenticated behavior unverified
+web screen,/college-admin/admissions,src/app/college-admin/admissions/page.tsx,Authenticated behavior unverified
+web screen,/college-admin/applications,src/app/college-admin/applications/page.tsx,Authenticated behavior unverified
+web screen,/college-admin/attendance,src/app/college-admin/attendance/page.tsx,Authenticated behavior unverified
+web screen,/college-admin/communication,src/app/college-admin/communication/page.tsx,Authenticated behavior unverified
+web screen,/college-admin/exams,src/app/college-admin/exams/page.tsx,Authenticated behavior unverified
+web screen,/college-admin/exams/report-cards/[examId],src/app/college-admin/exams/report-cards/[examId]/page.tsx,Authenticated behavior unverified
+web screen,/college-admin/exams/tabulation/[examId],src/app/college-admin/exams/tabulation/[examId]/page.tsx,Authenticated behavior unverified
+web screen,/college-admin/fees/collect,src/app/college-admin/fees/collect/page.tsx,Authenticated behavior unverified
+web screen,/college-admin/fees/defaulters,src/app/college-admin/fees/defaulters/page.tsx,Authenticated behavior unverified
+web screen,/college-admin/fees/families,src/app/college-admin/fees/families/page.tsx,Authenticated behavior unverified
+web screen,/college-admin/fees/ledger,src/app/college-admin/fees/ledger/page.tsx,Authenticated behavior unverified
+web screen,/college-admin/fees,src/app/college-admin/fees/page.tsx,Authenticated behavior unverified
+web screen,/college-admin/growth,src/app/college-admin/growth/page.tsx,Authenticated behavior unverified
+web screen,/college-admin/lectures,src/app/college-admin/lectures/page.tsx,Authenticated behavior unverified
+web screen,/college-admin,src/app/college-admin/page.tsx,Authenticated behavior unverified
+web screen,/college-admin/people/id-cards,src/app/college-admin/people/id-cards/page.tsx,Authenticated behavior unverified
+web screen,/college-admin/people/import,src/app/college-admin/people/import/page.tsx,Authenticated behavior unverified
+web screen,/college-admin/people,src/app/college-admin/people/page.tsx,Authenticated behavior unverified
+web screen,/college-admin/reports,src/app/college-admin/reports/page.tsx,Authenticated behavior unverified
+web screen,/college-admin/requests,src/app/college-admin/requests/page.tsx,Authenticated behavior unverified
+web screen,/college-admin/resources,src/app/college-admin/resources/page.tsx,Authenticated behavior unverified
+web screen,/college-admin/settings,src/app/college-admin/settings/page.tsx,Authenticated behavior unverified
+web screen,/college-admin/students,src/app/college-admin/students/page.tsx,Authenticated behavior unverified
+web screen,/colleges/[slug]/admissions,src/app/colleges/[slug]/admissions/page.tsx,Authenticated behavior unverified
+web screen,/colleges/[slug],src/app/colleges/[slug]/page.tsx,Authenticated behavior unverified
+web screen,/colleges,src/app/colleges/page.tsx,Authenticated behavior unverified
+web screen,/curriculum/[id],src/app/curriculum/[id]/page.tsx,Authenticated behavior unverified
+web screen,/curriculum,src/app/curriculum/page.tsx,Authenticated behavior unverified
+web screen,/kids/challenge,src/app/kids/challenge/page.tsx,Authenticated behavior unverified
+web screen,/kids/english,src/app/kids/english/page.tsx,Authenticated behavior unverified
+web screen,/kids/gk,src/app/kids/gk/page.tsx,Authenticated behavior unverified
+web screen,/kids/islamic,src/app/kids/islamic/page.tsx,Authenticated behavior unverified
+web screen,/kids/listen-repeat,src/app/kids/listen-repeat/page.tsx,Authenticated behavior unverified
+web screen,/kids/maths,src/app/kids/maths/page.tsx,Authenticated behavior unverified
+web screen,/kids/memory,src/app/kids/memory/page.tsx,Authenticated behavior unverified
+web screen,/kids/mission,src/app/kids/mission/page.tsx,Authenticated behavior unverified
+web screen,/kids,src/app/kids/page.tsx,Authenticated behavior unverified
+web screen,/kids/quiz,src/app/kids/quiz/page.tsx,Authenticated behavior unverified
+web screen,/kids/quran,src/app/kids/quran/page.tsx,Authenticated behavior unverified
+web screen,/kids/rewards,src/app/kids/rewards/page.tsx,Authenticated behavior unverified
+web screen,/kids/stories,src/app/kids/stories/page.tsx,Authenticated behavior unverified
+web screen,/kids/urdu,src/app/kids/urdu/page.tsx,Authenticated behavior unverified
+web screen,/messages,src/app/messages/page.tsx,Authenticated behavior unverified
+web screen,/onboarding/class,src/app/onboarding/class/page.tsx,Authenticated behavior unverified
+web screen,/p/[slug],src/app/p/[slug]/page.tsx,Authenticated behavior unverified
+web screen,/school/assignment/[id],src/app/school/assignment/[id]/page.tsx,Authenticated behavior unverified
+web screen,/school/complete-profile,src/app/school/complete-profile/page.tsx,Authenticated behavior unverified
+web screen,/school/curriculum,src/app/school/curriculum/page.tsx,Authenticated behavior unverified
+web screen,/school/documents,src/app/school/documents/page.tsx,Authenticated behavior unverified
+web screen,/school/fees/[invoiceId],src/app/school/fees/[invoiceId]/page.tsx,Authenticated behavior unverified
+web screen,/school/institution-ai,src/app/school/institution-ai/page.tsx,Authenticated behavior unverified
+web screen,/school/kids-zone,src/app/school/kids-zone/page.tsx,Authenticated behavior unverified
+web screen,/school/library,src/app/school/library/page.tsx,Authenticated behavior unverified
+web screen,/school,src/app/school/page.tsx,Authenticated behavior unverified
+web screen,/school/photo-test,src/app/school/photo-test/page.tsx,Authenticated behavior unverified
+web screen,/school/report-card/[id],src/app/school/report-card/[id]/page.tsx,Authenticated behavior unverified
+web screen,/school/student-hub,src/app/school/student-hub/page.tsx,Authenticated behavior unverified
+web screen,/school/teacher-tools,src/app/school/teacher-tools/page.tsx,Authenticated behavior unverified
+web screen,/school/todays-homework,src/app/school/todays-homework/page.tsx,Authenticated behavior unverified
+web screen,/school-admin/academics,src/app/school-admin/academics/page.tsx,Authenticated behavior unverified
+web screen,/school-admin/admissions,src/app/school-admin/admissions/page.tsx,Authenticated behavior unverified
+web screen,/school-admin/applications,src/app/school-admin/applications/page.tsx,Authenticated behavior unverified
+web screen,/school-admin/attendance,src/app/school-admin/attendance/page.tsx,Authenticated behavior unverified
+web screen,/school-admin/communication,src/app/school-admin/communication/page.tsx,Authenticated behavior unverified
+web screen,/school-admin/exams,src/app/school-admin/exams/page.tsx,Authenticated behavior unverified
+web screen,/school-admin/exams/report-cards/[examId],src/app/school-admin/exams/report-cards/[examId]/page.tsx,Authenticated behavior unverified
+web screen,/school-admin/exams/tabulation/[examId],src/app/school-admin/exams/tabulation/[examId]/page.tsx,Authenticated behavior unverified
+web screen,/school-admin/fees/collect,src/app/school-admin/fees/collect/page.tsx,Authenticated behavior unverified
+web screen,/school-admin/fees/defaulters,src/app/school-admin/fees/defaulters/page.tsx,Authenticated behavior unverified
+web screen,/school-admin/fees/families,src/app/school-admin/fees/families/page.tsx,Authenticated behavior unverified
+web screen,/school-admin/fees/ledger,src/app/school-admin/fees/ledger/page.tsx,Authenticated behavior unverified
+web screen,/school-admin/fees,src/app/school-admin/fees/page.tsx,Authenticated behavior unverified
+web screen,/school-admin/growth,src/app/school-admin/growth/page.tsx,Authenticated behavior unverified
+web screen,/school-admin/launchpad,src/app/school-admin/launchpad/page.tsx,Authenticated behavior unverified
+web screen,/school-admin,src/app/school-admin/page.tsx,Authenticated behavior unverified
+web screen,/school-admin/payroll,src/app/school-admin/payroll/page.tsx,Authenticated behavior unverified
+web screen,/school-admin/people/id-cards,src/app/school-admin/people/id-cards/page.tsx,Authenticated behavior unverified
+web screen,/school-admin/people/import,src/app/school-admin/people/import/page.tsx,Authenticated behavior unverified
+web screen,/school-admin/people,src/app/school-admin/people/page.tsx,Authenticated behavior unverified
+web screen,/school-admin/ptm,src/app/school-admin/ptm/page.tsx,Authenticated behavior unverified
+web screen,/school-admin/reports,src/app/school-admin/reports/page.tsx,Authenticated behavior unverified
+web screen,/school-admin/requests,src/app/school-admin/requests/page.tsx,Authenticated behavior unverified
+web screen,/school-admin/settings,src/app/school-admin/settings/page.tsx,Authenticated behavior unverified
+web screen,/school-admin/tests,src/app/school-admin/tests/page.tsx,Authenticated behavior unverified
+web screen,/schools/[slug]/admissions,src/app/schools/[slug]/admissions/page.tsx,Authenticated behavior unverified
+web screen,/schools/start,src/app/schools/start/page.tsx,Authenticated behavior unverified
+web screen,/search,src/app/search/page.tsx,Authenticated behavior unverified
+web screen,/smart-book-practice,src/app/smart-book-practice/page.tsx,Authenticated behavior unverified
+web screen,/teacher/shared-tests/[id],src/app/teacher/shared-tests/[id]/page.tsx,Authenticated behavior unverified
+web screen,/topics/[subjectSlug]/[chapterSlug],src/app/topics/[subjectSlug]/[chapterSlug]/page.tsx,Authenticated behavior unverified
+web screen,/topics,src/app/topics/page.tsx,Authenticated behavior unverified
+web screen,/university-topics/[programSlug]/[yearId]/[subjectId],src/app/university-topics/[programSlug]/[yearId]/[subjectId]/page.tsx,Authenticated behavior unverified
+web screen,/university-topics,src/app/university-topics/page.tsx,Authenticated behavior unverified
+web API,/.well-known/assetlinks.json,src/app/.well-known/assetlinks.json/route.ts,Authenticated behavior unverified
+web API,/ai/catalog,src/app/ai/catalog/route.ts,Authenticated behavior unverified
+web API,/api/admin/ads/[id],src/app/api/admin/ads/[id]/route.ts,Provider/database behavior unverified
+web API,/api/admin/ads/categories,src/app/api/admin/ads/categories/route.ts,Provider/database behavior unverified
+web API,/api/admin/ads/placements,src/app/api/admin/ads/placements/route.ts,Provider/database behavior unverified
+web API,/api/admin/ads,src/app/api/admin/ads/route.ts,Provider/database behavior unverified
+web API,/api/admin/ads/sellers,src/app/api/admin/ads/sellers/route.ts,Provider/database behavior unverified
+web API,/api/admin/ai-runtime-settings,src/app/api/admin/ai-runtime-settings/route.ts,Provider/database behavior unverified
+web API,/api/admin/audio-files/presign,src/app/api/admin/audio-files/presign/route.ts,Provider/database behavior unverified
+web API,/api/admin/audio-files,src/app/api/admin/audio-files/route.ts,Provider/database behavior unverified
+web API,/api/admin/audio-files/upload,src/app/api/admin/audio-files/upload/route.ts,Provider/database behavior unverified
+web API,/api/admin/billing/credits,src/app/api/admin/billing/credits/route.ts,Provider/database behavior unverified
+web API,/api/admin/billing/plans,src/app/api/admin/billing/plans/route.ts,Provider/database behavior unverified
+web API,/api/admin/billing/settings,src/app/api/admin/billing/settings/route.ts,Provider/database behavior unverified
+web API,/api/admin/billing/text-metering,src/app/api/admin/billing/text-metering/route.ts,Provider/database behavior unverified
+web API,/api/admin/billing/users,src/app/api/admin/billing/users/route.ts,Provider/database behavior unverified
+web API,/api/admin/chapters/[id],src/app/api/admin/chapters/[id]/route.ts,Provider/database behavior unverified
+web API,/api/admin/chapters,src/app/api/admin/chapters/route.ts,Provider/database behavior unverified
+web API,/api/admin/curriculum/import,src/app/api/admin/curriculum/import/route.ts,Provider/database behavior unverified
+web API,/api/admin/curriculum-feature,src/app/api/admin/curriculum-feature/route.ts,Provider/database behavior unverified
+web API,/api/admin/grant-pro,src/app/api/admin/grant-pro/route.ts,Provider/database behavior unverified
+web API,/api/admin/health-ready,src/app/api/admin/health-ready/route.ts,Provider/database behavior unverified
+web API,/api/admin/institution-inquiries,src/app/api/admin/institution-inquiries/route.ts,Provider/database behavior unverified
+web API,/api/admin/institution-usage,src/app/api/admin/institution-usage/route.ts,Provider/database behavior unverified
+web API,/api/admin/lectures/[id],src/app/api/admin/lectures/[id]/route.ts,Provider/database behavior unverified
+web API,/api/admin/lectures,src/app/api/admin/lectures/route.ts,Provider/database behavior unverified
+web API,/api/admin/library-resources/[id],src/app/api/admin/library-resources/[id]/route.ts,Provider/database behavior unverified
+web API,/api/admin/library-resources,src/app/api/admin/library-resources/route.ts,Provider/database behavior unverified
+web API,/api/admin/music-playlists,src/app/api/admin/music-playlists/route.ts,Provider/database behavior unverified
+web API,/api/admin/music-songs,src/app/api/admin/music-songs/route.ts,Provider/database behavior unverified
+web API,/api/admin/opportunities/suggest,src/app/api/admin/opportunities/suggest/route.ts,Provider/database behavior unverified
+web API,/api/admin/past-papers/[id],src/app/api/admin/past-papers/[id]/route.ts,Provider/database behavior unverified
+web API,/api/admin/past-papers,src/app/api/admin/past-papers/route.ts,Provider/database behavior unverified
+web API,/api/admin/payment-proofs/[id]/image,src/app/api/admin/payment-proofs/[id]/image/route.ts,Provider/database behavior unverified
+web API,/api/admin/platform-settings,src/app/api/admin/platform-settings/route.ts,Provider/database behavior unverified
+web API,/api/admin/presentation-backgrounds,src/app/api/admin/presentation-backgrounds/route.ts,Provider/database behavior unverified
+web API,/api/admin/questions/[id],src/app/api/admin/questions/[id]/route.ts,Provider/database behavior unverified
+web API,/api/admin/questions,src/app/api/admin/questions/route.ts,Provider/database behavior unverified
+web API,/api/admin/resource-files,src/app/api/admin/resource-files/route.ts,Provider/database behavior unverified
+web API,/api/admin,src/app/api/admin/route.ts,Provider/database behavior unverified
+web API,/api/admin/settings/refresh-exchange-rate,src/app/api/admin/settings/refresh-exchange-rate/route.ts,Provider/database behavior unverified
+web API,/api/admin/subjects,src/app/api/admin/subjects/route.ts,Provider/database behavior unverified
+web API,/api/admin/syllabus,src/app/api/admin/syllabus/route.ts,Provider/database behavior unverified
+web API,/api/admin/syllabus/structure,src/app/api/admin/syllabus/structure/route.ts,Provider/database behavior unverified
+web API,/api/admin/teacher-plans,src/app/api/admin/teacher-plans/route.ts,Provider/database behavior unverified
+web API,/api/admin/topics/[id],src/app/api/admin/topics/[id]/route.ts,Provider/database behavior unverified
+web API,/api/admin/topics,src/app/api/admin/topics/route.ts,Provider/database behavior unverified
+web API,/api/admin/users,src/app/api/admin/users/route.ts,Provider/database behavior unverified
+web API,/api/ads/banners,src/app/api/ads/banners/route.ts,Provider/database behavior unverified
+web API,/api/ads/categories,src/app/api/ads/categories/route.ts,Provider/database behavior unverified
+web API,/api/ads/click/[bannerId],src/app/api/ads/click/[bannerId]/route.ts,Provider/database behavior unverified
+web API,/api/ads/conversion,src/app/api/ads/conversion/route.ts,Provider/database behavior unverified
+web API,/api/ads/image/[key],src/app/api/ads/image/[key]/route.ts,Provider/database behavior unverified
+web API,/api/ads/impression,src/app/api/ads/impression/route.ts,Provider/database behavior unverified
+web API,/api/ai/book-summary,src/app/api/ai/book-summary/route.ts,Provider/database behavior unverified
+web API,/api/ai/career-docs,src/app/api/ai/career-docs/route.ts,Provider/database behavior unverified
+web API,/api/ai/chat,src/app/api/ai/chat/route.ts,Provider/database behavior unverified
+web API,/api/ai/citation,src/app/api/ai/citation/route.ts,Provider/database behavior unverified
+web API,/api/ai/essay-writer/history/[id],src/app/api/ai/essay-writer/history/[id]/route.ts,Provider/database behavior unverified
+web API,/api/ai/essay-writer/history,src/app/api/ai/essay-writer/history/route.ts,Provider/database behavior unverified
+web API,/api/ai/essay-writer,src/app/api/ai/essay-writer/route.ts,Provider/database behavior unverified
+web API,/api/ai/explain,src/app/api/ai/explain/route.ts,Provider/database behavior unverified
+web API,/api/ai/flashcards,src/app/api/ai/flashcards/route.ts,Provider/database behavior unverified
+web API,/api/ai/full-test/history/[id],src/app/api/ai/full-test/history/[id]/route.ts,Provider/database behavior unverified
+web API,/api/ai/full-test/history,src/app/api/ai/full-test/history/route.ts,Provider/database behavior unverified
+web API,/api/ai/full-test,src/app/api/ai/full-test/route.ts,Provider/database behavior unverified
+web API,/api/ai/generate-quiz,src/app/api/ai/generate-quiz/route.ts,Provider/database behavior unverified
+web API,/api/ai/grade-answer,src/app/api/ai/grade-answer/route.ts,Provider/database behavior unverified
+web API,/api/ai/grade-test,src/app/api/ai/grade-test/route.ts,Provider/database behavior unverified
+web API,/api/ai/guess-paper/history/[id],src/app/api/ai/guess-paper/history/[id]/route.ts,Provider/database behavior unverified
+web API,/api/ai/guess-paper/history,src/app/api/ai/guess-paper/history/route.ts,Provider/database behavior unverified
+web API,/api/ai/guess-paper,src/app/api/ai/guess-paper/route.ts,Provider/database behavior unverified
+web API,/api/ai/humanizer,src/app/api/ai/humanizer/route.ts,Provider/database behavior unverified
+web API,/api/ai/live/session,src/app/api/ai/live/session/route.ts,Provider/database behavior unverified
+web API,/api/ai/motivation,src/app/api/ai/motivation/route.ts,Provider/database behavior unverified
+web API,/api/ai/pdf-summarizer,src/app/api/ai/pdf-summarizer/route.ts,Provider/database behavior unverified
+web API,/api/ai/pharmapulse,src/app/api/ai/pharmapulse/route.ts,Provider/database behavior unverified
+web API,/api/ai/practice-questions,src/app/api/ai/practice-questions/route.ts,Provider/database behavior unverified
+web API,/api/ai/project-builder,src/app/api/ai/project-builder/route.ts,Provider/database behavior unverified
+web API,/api/ai/resource-summary,src/app/api/ai/resource-summary/route.ts,Provider/database behavior unverified
+web API,/api/ai/resource-test/analyze,src/app/api/ai/resource-test/analyze/route.ts,Provider/database behavior unverified
+web API,/api/ai/resource-test/generate,src/app/api/ai/resource-test/generate/route.ts,Provider/database behavior unverified
+web API,/api/ai/routine,src/app/api/ai/routine/route.ts,Provider/database behavior unverified
+web API,/api/ai/summarize,src/app/api/ai/summarize/route.ts,Provider/database behavior unverified
+web API,/api/ai/university/history,src/app/api/ai/university/history/route.ts,Provider/database behavior unverified
+web API,/api/ai/university,src/app/api/ai/university/route.ts,Provider/database behavior unverified
+web API,/api/ai/university-practice,src/app/api/ai/university-practice/route.ts,Provider/database behavior unverified
+web API,/api/ai-feedback,src/app/api/ai-feedback/route.ts,Provider/database behavior unverified
+web API,/api/auth/callback,src/app/api/auth/callback/route.ts,Provider/database behavior unverified
+web API,/api/auth/check-email,src/app/api/auth/check-email/route.ts,Provider/database behavior unverified
+web API,/api/auth/check-username,src/app/api/auth/check-username/route.ts,Provider/database behavior unverified
+web API,/api/auth/delete-account/confirm,src/app/api/auth/delete-account/confirm/route.ts,Provider/database behavior unverified
+web API,/api/auth/delete-account/request,src/app/api/auth/delete-account/request/route.ts,Provider/database behavior unverified
+web API,/api/auth/ensure-profile,src/app/api/auth/ensure-profile/route.ts,Provider/database behavior unverified
+web API,/api/auth/post-login-destination,src/app/api/auth/post-login-destination/route.ts,Provider/database behavior unverified
+web API,/api/auth/recovery,src/app/api/auth/recovery/route.ts,Provider/database behavior unverified
+web API,/api/boss-quiz/[id]/complete,src/app/api/boss-quiz/[id]/complete/route.ts,Provider/database behavior unverified
+web API,/api/boss-quiz/[id]/start,src/app/api/boss-quiz/[id]/start/route.ts,Provider/database behavior unverified
+web API,/api/career/generate,src/app/api/career/generate/route.ts,Provider/database behavior unverified
+web API,/api/college/admissions,src/app/api/college/admissions/route.ts,Provider/database behavior unverified
+web API,/api/college/todays-homework,src/app/api/college/todays-homework/route.ts,Provider/database behavior unverified
+web API,/api/college-admin/attendance/scan,src/app/api/college-admin/attendance/scan/route.ts,Provider/database behavior unverified
+web API,/api/competitions/[id]/certificate,src/app/api/competitions/[id]/certificate/route.ts,Provider/database behavior unverified
+web API,/api/competitions/[id]/complete,src/app/api/competitions/[id]/complete/route.ts,Provider/database behavior unverified
+web API,/api/competitions/[id]/leaderboard,src/app/api/competitions/[id]/leaderboard/route.ts,Provider/database behavior unverified
+web API,/api/competitions/[id]/start,src/app/api/competitions/[id]/start/route.ts,Provider/database behavior unverified
+web API,/api/contact,src/app/api/contact/route.ts,Provider/database behavior unverified
+web API,/api/credits,src/app/api/credits/route.ts,Provider/database behavior unverified
+web API,/api/cron/biometric-attendance-sync,src/app/api/cron/biometric-attendance-sync/route.ts,Provider/database behavior unverified
+web API,/api/cron/college-notifications,src/app/api/cron/college-notifications/route.ts,Provider/database behavior unverified
+web API,/api/cron/curriculum-concepts-backfill,src/app/api/cron/curriculum-concepts-backfill/route.ts,Provider/database behavior unverified
+web API,/api/cron/daily-competition,src/app/api/cron/daily-competition/route.ts,Provider/database behavior unverified
+web API,/api/cron/daily-study-emails,src/app/api/cron/daily-study-emails/route.ts,Provider/database behavior unverified
+web API,/api/cron/expire-institution-trials,src/app/api/cron/expire-institution-trials/route.ts,Provider/database behavior unverified
+web API,/api/cron/expire-user-subscriptions,src/app/api/cron/expire-user-subscriptions/route.ts,Provider/database behavior unverified
+web API,/api/cron/question-concept-tagging,src/app/api/cron/question-concept-tagging/route.ts,Provider/database behavior unverified
+web API,/api/cron/resource-context,src/app/api/cron/resource-context/route.ts,Provider/database behavior unverified
+web API,/api/cron/school-notifications,src/app/api/cron/school-notifications/route.ts,Provider/database behavior unverified
+web API,/api/cron/search-index,src/app/api/cron/search-index/route.ts,Provider/database behavior unverified
+web API,/api/cron/storage-cleanup,src/app/api/cron/storage-cleanup/route.ts,Provider/database behavior unverified
+web API,/api/cron/student-predictions,src/app/api/cron/student-predictions/route.ts,Provider/database behavior unverified
+web API,/api/cron/study-reminders,src/app/api/cron/study-reminders/route.ts,Provider/database behavior unverified
+web API,/api/cron/usd-pkr-rate,src/app/api/cron/usd-pkr-rate/route.ts,Provider/database behavior unverified
+web API,/api/cron/wallet-daily,src/app/api/cron/wallet-daily/route.ts,Provider/database behavior unverified
+web API,/api/cron/weak-subjects,src/app/api/cron/weak-subjects/route.ts,Provider/database behavior unverified
+web API,/api/cron/weekly-boss-quiz,src/app/api/cron/weekly-boss-quiz/route.ts,Provider/database behavior unverified
+web API,/api/cron/weekly-league-rollover,src/app/api/cron/weekly-league-rollover/route.ts,Provider/database behavior unverified
+web API,/api/cron/weekly-snapshots,src/app/api/cron/weekly-snapshots/route.ts,Provider/database behavior unverified
+web API,/api/curriculum/node/[id],src/app/api/curriculum/node/[id]/route.ts,Provider/database behavior unverified
+web API,/api/curriculum/practice,src/app/api/curriculum/practice/route.ts,Provider/database behavior unverified
+web API,/api/curriculum/search,src/app/api/curriculum/search/route.ts,Provider/database behavior unverified
+web API,/api/curriculum/test,src/app/api/curriculum/test/route.ts,Provider/database behavior unverified
+web API,/api/diagnostic,src/app/api/diagnostic/route.ts,Provider/database behavior unverified
+web API,/api/doubts/[doubtId]/replies/[replyId]/accept,src/app/api/doubts/[doubtId]/replies/[replyId]/accept/route.ts,Provider/database behavior unverified
+web API,/api/doubts/[doubtId]/replies,src/app/api/doubts/[doubtId]/replies/route.ts,Provider/database behavior unverified
+web API,/api/doubts,src/app/api/doubts/route.ts,Provider/database behavior unverified
+web API,/api/flashcards/generate,src/app/api/flashcards/generate/route.ts,Provider/database behavior unverified
+web API,/api/games/events,src/app/api/games/events/route.ts,Provider/database behavior unverified
+web API,/api/games/quiz-question,src/app/api/games/quiz-question/route.ts,Provider/database behavior unverified
+web API,/api/games/session,src/app/api/games/session/route.ts,Provider/database behavior unverified
+web API,/api/geo,src/app/api/geo/route.ts,Provider/database behavior unverified
+web API,/api/health/ready,src/app/api/health/ready/route.ts,Provider/database behavior unverified
+web API,/api/health,src/app/api/health/route.ts,Provider/database behavior unverified
+web API,/api/image/generate,src/app/api/image/generate/route.ts,Provider/database behavior unverified
+web API,/api/insights/roadmap,src/app/api/insights/roadmap/route.ts,Provider/database behavior unverified
+web API,/api/institution/ai,src/app/api/institution/ai/route.ts,Provider/database behavior unverified
+web API,/api/institution/assignment-submission/file,src/app/api/institution/assignment-submission/file/route.ts,Provider/database behavior unverified
+web API,/api/institution/assignment-submit,src/app/api/institution/assignment-submit/route.ts,Provider/database behavior unverified
+web API,/api/institution/curriculum-assignment,src/app/api/institution/curriculum-assignment/route.ts,Provider/database behavior unverified
+web API,/api/institution-plan-inquiry,src/app/api/institution-plan-inquiry/route.ts,Provider/database behavior unverified
+web API,/api/institution-plan-setup,src/app/api/institution-plan-setup/route.ts,Provider/database behavior unverified
+web API,/api/internal/store/study-notes/catalog,src/app/api/internal/store/study-notes/catalog/route.ts,Provider/database behavior unverified
+web API,/api/internal/store/study-notes/resource/[resourceId],src/app/api/internal/store/study-notes/resource/[resourceId]/route.ts,Provider/database behavior unverified
+web API,/api/internal/whatsapp/handoff,src/app/api/internal/whatsapp/handoff/route.ts,Provider/database behavior unverified
+web API,/api/kids/activity,src/app/api/kids/activity/route.ts,Provider/database behavior unverified
+web API,/api/library/resources/[id]/order-notes,src/app/api/library/resources/[id]/order-notes/route.ts,Provider/database behavior unverified
+web API,/api/live-class/attendance,src/app/api/live-class/attendance/route.ts,Provider/database behavior unverified
+web API,/api/live-class/chat,src/app/api/live-class/chat/route.ts,Provider/database behavior unverified
+web API,/api/live-class/hand,src/app/api/live-class/hand/route.ts,Provider/database behavior unverified
+web API,/api/live-class/hand-grant,src/app/api/live-class/hand-grant/route.ts,Provider/database behavior unverified
+web API,/api/live-class/token,src/app/api/live-class/token/route.ts,Provider/database behavior unverified
+web API,/api/marks,src/app/api/marks/route.ts,Provider/database behavior unverified
+web API,/api/media/youtube-thumbnail/[videoId],src/app/api/media/youtube-thumbnail/[videoId]/route.ts,Provider/database behavior unverified
+web API,/api/messages/[conversationId],src/app/api/messages/[conversationId]/route.ts,Provider/database behavior unverified
+web API,/api/messages/contacts,src/app/api/messages/contacts/route.ts,Provider/database behavior unverified
+web API,/api/messages/conversation,src/app/api/messages/conversation/route.ts,Provider/database behavior unverified
+web API,/api/messages,src/app/api/messages/route.ts,Provider/database behavior unverified
+web API,/api/mobile/action/[tool],src/app/api/mobile/action/[tool]/route.ts,Provider/database behavior unverified
+web API,/api/mobile/chat,src/app/api/mobile/chat/route.ts,Provider/database behavior unverified
+web API,/api/mobile/reward,src/app/api/mobile/reward/route.ts,Provider/database behavior unverified
+web API,/api/mobile/wallet,src/app/api/mobile/wallet/route.ts,Provider/database behavior unverified
+web API,/api/ocr,src/app/api/ocr/route.ts,Provider/database behavior unverified
+web API,/api/offline/download-log,src/app/api/offline/download-log/route.ts,Provider/database behavior unverified
+web API,/api/offline/sync,src/app/api/offline/sync/route.ts,Provider/database behavior unverified
+web API,/api/parent/accept-invite,src/app/api/parent/accept-invite/route.ts,Provider/database behavior unverified
+web API,/api/parent/attachments/file,src/app/api/parent/attachments/file/route.ts,Provider/database behavior unverified
+web API,/api/parent/attachments,src/app/api/parent/attachments/route.ts,Provider/database behavior unverified
+web API,/api/parent/family-goals/[id],src/app/api/parent/family-goals/[id]/route.ts,Provider/database behavior unverified
+web API,/api/parent/family-goals,src/app/api/parent/family-goals/route.ts,Provider/database behavior unverified
+web API,/api/parent/generate-invite,src/app/api/parent/generate-invite/route.ts,Provider/database behavior unverified
+web API,/api/parent/messages,src/app/api/parent/messages/route.ts,Provider/database behavior unverified
+web API,/api/past-papers/intelligence,src/app/api/past-papers/intelligence/route.ts,Provider/database behavior unverified
+web API,/api/payments/confirm-proof,src/app/api/payments/confirm-proof/route.ts,Provider/database behavior unverified
+web API,/api/payments/create-institution-session,src/app/api/payments/create-institution-session/route.ts,Provider/database behavior unverified
+web API,/api/payments/create-session,src/app/api/payments/create-session/route.ts,Provider/database behavior unverified
+web API,/api/payments/create-support-session,src/app/api/payments/create-support-session/route.ts,Provider/database behavior unverified
+web API,/api/payments/institution-qr,src/app/api/payments/institution-qr/route.ts,Provider/database behavior unverified
+web API,/api/payments/jazzcash/verify,src/app/api/payments/jazzcash/verify/route.ts,Provider/database behavior unverified
+web API,/api/payments/paddle/webhook,src/app/api/payments/paddle/webhook/route.ts,Provider/database behavior unverified
+web API,/api/payments/paypro/webhook,src/app/api/payments/paypro/webhook/route.ts,Provider/database behavior unverified
+web API,/api/pdf-extract,src/app/api/pdf-extract/route.ts,Provider/database behavior unverified
+web API,/api/platform-settings,src/app/api/platform-settings/route.ts,Provider/database behavior unverified
+web API,/api/preferences/email-consent,src/app/api/preferences/email-consent/route.ts,Provider/database behavior unverified
+web API,/api/preferences/notifications,src/app/api/preferences/notifications/route.ts,Provider/database behavior unverified
+web API,/api/presentation/backgrounds/[name],src/app/api/presentation/backgrounds/[name]/route.ts,Provider/database behavior unverified
+web API,/api/presentation/export,src/app/api/presentation/export/route.ts,Provider/database behavior unverified
+web API,/api/presentation/export-docx,src/app/api/presentation/export-docx/route.ts,Provider/database behavior unverified
+web API,/api/presentation/generate,src/app/api/presentation/generate/route.ts,Provider/database behavior unverified
+web API,/api/presentation/history/[id],src/app/api/presentation/history/[id]/route.ts,Provider/database behavior unverified
+web API,/api/presentation/history,src/app/api/presentation/history/route.ts,Provider/database behavior unverified
+web API,/api/presentation/regenerate-slide,src/app/api/presentation/regenerate-slide/route.ts,Provider/database behavior unverified
+web API,/api/profile/avatar,src/app/api/profile/avatar/route.ts,Provider/database behavior unverified
+web API,/api/profile/gender,src/app/api/profile/gender/route.ts,Provider/database behavior unverified
+web API,/api/pubchem/structure,src/app/api/pubchem/structure/route.ts,Provider/database behavior unverified
+web API,/api/public/plans,src/app/api/public/plans/route.ts,Provider/database behavior unverified
+web API,/api/push/subscriptions,src/app/api/push/subscriptions/route.ts,Provider/database behavior unverified
+web API,/api/quiz/complete,src/app/api/quiz/complete/route.ts,Provider/database behavior unverified
+web API,/api/quran/attendance,src/app/api/quran/attendance/route.ts,Provider/database behavior unverified
+web API,/api/quran/lesson,src/app/api/quran/lesson/route.ts,Provider/database behavior unverified
+web API,/api/quran/mute,src/app/api/quran/mute/route.ts,Provider/database behavior unverified
+web API,/api/quran/practice,src/app/api/quran/practice/route.ts,Provider/database behavior unverified
+web API,/api/quran/token,src/app/api/quran/token/route.ts,Provider/database behavior unverified
+web API,/api/referral/code,src/app/api/referral/code/route.ts,Provider/database behavior unverified
+web API,/api/referral/redeem,src/app/api/referral/redeem/route.ts,Provider/database behavior unverified
+web API,/api/research/projects,src/app/api/research/projects/route.ts,Provider/database behavior unverified
+web API,/api/research/sources,src/app/api/research/sources/route.ts,Provider/database behavior unverified
+web API,/api/resource-feedback,src/app/api/resource-feedback/route.ts,Provider/database behavior unverified
+web API,/api/resources/comments,src/app/api/resources/comments/route.ts,Provider/database behavior unverified
+web API,/api/resources/content,src/app/api/resources/content/route.ts,Provider/database behavior unverified
+web API,/api/resources/library/[id]/download,src/app/api/resources/library/[id]/download/route.ts,Provider/database behavior unverified
+web API,/api/resources/mark-read,src/app/api/resources/mark-read/route.ts,Provider/database behavior unverified
+web API,/api/resources/preview,src/app/api/resources/preview/route.ts,Provider/database behavior unverified
+web API,/api/resources/questions,src/app/api/resources/questions/route.ts,Provider/database behavior unverified
+web API,/api/revision/items,src/app/api/revision/items/route.ts,Provider/database behavior unverified
+web API,/api/routine-tests,src/app/api/routine-tests/route.ts,Provider/database behavior unverified
+web API,/api/school/admissions,src/app/api/school/admissions/route.ts,Provider/database behavior unverified
+web API,/api/school/lecture-annotations,src/app/api/school/lecture-annotations/route.ts,Provider/database behavior unverified
+web API,/api/school/purchase-extra-teachers,src/app/api/school/purchase-extra-teachers/route.ts,Provider/database behavior unverified
+web API,/api/school-admin/admission-document,src/app/api/school-admin/admission-document/route.ts,Provider/database behavior unverified
+web API,/api/school-admin/attendance/scan,src/app/api/school-admin/attendance/scan/route.ts,Provider/database behavior unverified
+web API,/api/school-admin/directory/search,src/app/api/school-admin/directory/search/route.ts,Provider/database behavior unverified
+web API,/api/school-admin/report-cards/[id]/pdf,src/app/api/school-admin/report-cards/[id]/pdf/route.ts,Provider/database behavior unverified
+web API,/api/school-admin/reports/export,src/app/api/school-admin/reports/export/route.ts,Provider/database behavior unverified
+web API,/api/school-communication/call-history,src/app/api/school-communication/call-history/route.ts,Provider/database behavior unverified
+web API,/api/school-communication/contacts,src/app/api/school-communication/contacts/route.ts,Provider/database behavior unverified
+web API,/api/school-communication/conversation,src/app/api/school-communication/conversation/route.ts,Provider/database behavior unverified
+web API,/api/school-communication/groups/[groupId]/messages,src/app/api/school-communication/groups/[groupId]/messages/route.ts,Provider/database behavior unverified
+web API,/api/school-communication/groups,src/app/api/school-communication/groups/route.ts,Provider/database behavior unverified
+web API,/api/schools/search,src/app/api/schools/search/route.ts,Provider/database behavior unverified
+web API,/api/search,src/app/api/search/route.ts,Provider/database behavior unverified
+web API,/api/security/recaptcha,src/app/api/security/recaptcha/route.ts,Provider/database behavior unverified
+web API,/api/seller/ads/[id],src/app/api/seller/ads/[id]/route.ts,Provider/database behavior unverified
+web API,/api/seller/ads,src/app/api/seller/ads/route.ts,Provider/database behavior unverified
+web API,/api/settings/linked-accounts/[id]/attempt,src/app/api/settings/linked-accounts/[id]/attempt/route.ts,Provider/database behavior unverified
+web API,/api/settings/linked-accounts/[id],src/app/api/settings/linked-accounts/[id]/route.ts,Provider/database behavior unverified
+web API,/api/settings/linked-accounts,src/app/api/settings/linked-accounts/route.ts,Provider/database behavior unverified
+web API,/api/sms-receiver,src/app/api/sms-receiver/route.ts,Provider/database behavior unverified
+web API,/api/store-handoff,src/app/api/store-handoff/route.ts,Provider/database behavior unverified
+web API,/api/student/todays-homework,src/app/api/student/todays-homework/route.ts,Provider/database behavior unverified
+web API,/api/student-applications/[id],src/app/api/student-applications/[id]/route.ts,Provider/database behavior unverified
+web API,/api/student-applications/availability,src/app/api/student-applications/availability/route.ts,Provider/database behavior unverified
+web API,/api/student-applications/draft,src/app/api/student-applications/draft/route.ts,Provider/database behavior unverified
+web API,/api/student-applications/inbox,src/app/api/student-applications/inbox/route.ts,Provider/database behavior unverified
+web API,/api/student-applications,src/app/api/student-applications/route.ts,Provider/database behavior unverified
+web API,/api/student-applications/templates,src/app/api/student-applications/templates/route.ts,Provider/database behavior unverified
+web API,/api/student-chat/messages,src/app/api/student-chat/messages/route.ts,Provider/database behavior unverified
+web API,/api/student-chat/requests,src/app/api/student-chat/requests/route.ts,Provider/database behavior unverified
+web API,/api/study-buddy/[linkId]/poke,src/app/api/study-buddy/[linkId]/poke/route.ts,Provider/database behavior unverified
+web API,/api/study-buddy/accept-invite,src/app/api/study-buddy/accept-invite/route.ts,Provider/database behavior unverified
+web API,/api/study-buddy/generate-invite,src/app/api/study-buddy/generate-invite/route.ts,Provider/database behavior unverified
+web API,/api/study-buddy,src/app/api/study-buddy/route.ts,Provider/database behavior unverified
+web API,/api/suggestions,src/app/api/suggestions/route.ts,Provider/database behavior unverified
+web API,/api/support/rate,src/app/api/support/rate/route.ts,Provider/database behavior unverified
+web API,/api/syllabus,src/app/api/syllabus/route.ts,Provider/database behavior unverified
+web API,/api/teacher/ai,src/app/api/teacher/ai/route.ts,Provider/database behavior unverified
+web API,/api/teacher/shared-tests/submit,src/app/api/teacher/shared-tests/submit/route.ts,Provider/database behavior unverified
+web API,/api/teacher/tests/[id],src/app/api/teacher/tests/[id]/route.ts,Provider/database behavior unverified
+web API,/api/teacher/tests/from-scan,src/app/api/teacher/tests/from-scan/route.ts,Provider/database behavior unverified
+web API,/api/teacher/tests/generate,src/app/api/teacher/tests/generate/route.ts,Provider/database behavior unverified
+web API,/api/teacher/tests/history,src/app/api/teacher/tests/history/route.ts,Provider/database behavior unverified
+web API,/api/teacher/tests/share,src/app/api/teacher/tests/share/route.ts,Provider/database behavior unverified
+web API,/api/turn-credentials,src/app/api/turn-credentials/route.ts,Provider/database behavior unverified
+web API,/api/vision/scan,src/app/api/vision/scan/route.ts,Provider/database behavior unverified
+web API,/api/vision/test-generate,src/app/api/vision/test-generate/route.ts,Provider/database behavior unverified
+web API,/api/voice/session-end,src/app/api/voice/session-end/route.ts,Provider/database behavior unverified
+web API,/api/whatsapp/ai-reply,src/app/api/whatsapp/ai-reply/route.ts,Provider/database behavior unverified
+web API,/api/xp/award,src/app/api/xp/award/route.ts,Provider/database behavior unverified
+web API,/principal/[slug],src/app/principal/[slug]/route.ts,Authenticated behavior unverified
+mobile API,GET admin-integrations,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,POST support-email,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,POST career-profile,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,POST quran-token,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,POST quran-attendance,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,POST quran-mute,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,POST quran-lesson,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,GET competitions,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,POST competition-start,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,POST competition-complete,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,GET competition-leaderboard,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,GET quran-groups,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,GET rest,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,POST game-session,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,PATCH game-session,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,GET game-events,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,POST game-events,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,GET game-question,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,GET diagnostic,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,POST diagnostic,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,POST career,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,POST insights,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,POST guess,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,GET guesses,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,GET guess,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,POST avatar,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,POST portfolio,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,POST generate,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,POST classroom,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,POST assignment,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,POST document,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,GET syllabus,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,POST share,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,GET papers,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,GET chats,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,GET messages,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,GET family,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,GET homework,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,GET doubts,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,GET student-applications,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,GET referral-code,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,GET linked-accounts,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,POST linked-accounts,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,GET linked-target,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,POST linked-attempt,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,PATCH admin-chapters,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,PATCH admin-topics,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,PATCH admin-lectures,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,PATCH admin-library-resources,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,PATCH admin-past-papers,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,POST admin-music-songs,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,PATCH admin-music-songs,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,GET admin-topics,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,POST admin-topics,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,GET admin-questions,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,POST admin-questions,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,GET admin-lectures,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,POST admin-lectures,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,GET admin-past-papers,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,POST admin-past-papers,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,GET admin-curriculum-feature,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,POST admin-curriculum-feature,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,GET admin-institution-inquiries,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,PATCH admin-institution-inquiries,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,GET admin-institution-usage,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,GET admin-library-resources,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,POST admin-library-resources,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,GET admin-music-playlists,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,POST admin-music-playlists,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,PATCH admin-music-playlists,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,GET admin-banners,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,GET admin-billing-plans,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,GET profile-username,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,POST profile-avatar,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,POST profile-gender,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,GET admin-users,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,GET admin-subjects,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,GET admin-chapters,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,POST admin-chapters,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,GET notification-settings,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,POST notification-settings,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,GET directory,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,POST ensure,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,POST delete-request,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,POST delete-confirm,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,POST syllabus,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,POST essay,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,POST rewrite,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,POST cards,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,POST routine,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,POST project,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,POST university,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,POST summary,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,POST image,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,POST scan,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,POST buddy-invite,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,POST buddy-accept,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,POST family-invite,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,POST family-accept,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,POST family-goal,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,POST family,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,POST messages,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,POST chats,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,POST doubts,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,POST student-applications,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,POST teacher,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,POST quran,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,PATCH chats,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending
+mobile API,GET paper,src/app/api/mobile/action/[tool]/route.ts,Anonymous access regression checked; authenticated behavior pending

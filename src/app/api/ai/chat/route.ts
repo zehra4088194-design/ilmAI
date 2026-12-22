@@ -1,5 +1,5 @@
 import { meteredRoute } from '@/lib/wallet/metering-context';
-import { meteredTextChat, useTokenChat } from '@/lib/wallet/text-metering';
+import { meteredTextChat, isTokenChatEnabled } from '@/lib/wallet/text-metering';
 import { NextRequest } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import {
@@ -101,7 +101,7 @@ async function post(req: NextRequest) {
 
     const tier: ModelTier = 'mini';
     const isSideChat = source === 'side_chat';
-    const tokenChat = process.env.WALLET_TOKEN_METERING_ENABLED !== 'true' && await useTokenChat(user.id);
+    const tokenChat = process.env.WALLET_TOKEN_METERING_ENABLED !== 'true' && await isTokenChatEnabled(user.id);
     if (!tokenChat) {
       const limitCheck = isSideChat ? await checkAiSideChatLimit(user.id, userTier) : await checkAiMessageLimit(user.id, userTier, 'ai_tutor');
       if (!limitCheck.success) return new Response(JSON.stringify({ error: await getConfiguredLimitExceededMessage(userTier, isSideChat ? 'Side chat' : 'AI Tutor') }), { status: 429 });

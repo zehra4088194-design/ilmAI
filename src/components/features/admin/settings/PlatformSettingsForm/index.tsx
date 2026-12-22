@@ -137,7 +137,7 @@ export function PlatformSettingsForm({ initialSettings }: { initialSettings: Pla
         </CardHeader>
         <CardContent className="space-y-3">
           <p className="text-muted-foreground text-sm">
-            Set plan prices in USD below. Auto: the daily cron (and this page's refresh button) keep the rate below in
+            Set plan prices in USD below. Auto: the daily cron (and this page&apos;s refresh button) keep the rate below in
             sync with the live API. Hardcode: your typed rate is used exactly as-is and never overwritten — the fetched
             rate still shows below for reference, it just doesn&apos;t apply automatically.
           </p>

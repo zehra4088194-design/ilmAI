@@ -18,7 +18,7 @@ export function BossQuizCard({ bossQuiz }: { bossQuiz: { id: string; xp_reward: 
         </>
       ) : (
         <>
-          <p className="text-sm text-muted-foreground">No weekly boss quiz generated yet. Check the Competition Portal for what's live.</p>
+          <p className="text-sm text-muted-foreground">No weekly boss quiz generated yet. Check the Competition Portal for what&apos;s live.</p>
           <Button asChild variant="outline" className="mt-4 w-full">
             <Link href="/competitions">Competition Portal</Link>
           </Button>

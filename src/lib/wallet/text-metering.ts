@@ -45,7 +45,7 @@ async function readPolicy() {
 }
 
 /** Opt-in only for the tutor/side-chat pilot; not a global switch for unmetered features. */
-export async function useTokenChat(userId: string): Promise<boolean> {
+export async function isTokenChatEnabled(userId: string): Promise<boolean> {
   if (process.env.WALLET_TOKEN_CHAT_ENABLED !== 'true') return false;
   if (!walletChargingEnabled()) throw new GatewayError('Shared billing is not enabled', 503);
   return shouldUseWallet(userId); // Institution-sponsored users retain their approved separate policy.

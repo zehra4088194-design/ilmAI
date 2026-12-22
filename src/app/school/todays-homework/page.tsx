@@ -39,7 +39,7 @@ export default function TodaysHomeworkPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center p-8">
-        <p className="text-muted-foreground">Loading today's homework...</p>
+        <p className="text-muted-foreground">Loading today&apos;s homework...</p>
       </div>
     );
   }
@@ -67,7 +67,7 @@ export default function TodaysHomeworkPage() {
       <div className="flex items-center gap-3">
         <BookOpen className="h-6 w-6 text-primary" />
         <div>
-          <h1 className="text-2xl font-bold">Today's Homework</h1>
+          <h1 className="text-2xl font-bold">Today&apos;s Homework</h1>
           <p className="text-muted-foreground text-sm">
             {new Date().toLocaleDateString('en-PK', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
           </p>

@@ -345,7 +345,7 @@ export function UserManagementTable() {
                 <CardContent className="space-y-4 p-5">
                   <div>
                     <h3 className="font-semibold">Set plan</h3>
-                    <p className="mt-1 text-xs text-muted-foreground">Choose the plan and duration, then apply it only when you're ready.</p>
+                    <p className="mt-1 text-xs text-muted-foreground">Choose the plan and duration, then apply it only when you&apos;re ready.</p>
                   </div>
 
                   {(() => {

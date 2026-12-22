@@ -84,7 +84,7 @@ export default async function WeekPlannerPage({ searchParams }: { searchParams: 
                   </div>
                 )) : <div className="rounded-xl border border-dashed p-3 text-xs text-muted-foreground">Recovery day / no planned session</div>}
               </div>
-              {daySessions.length > 0 && dayIndex === 0 && <Link href={`/planner/today?session=${daySessions.find((item: any) => !item.is_completed)?.id || daySessions[0].id}`} className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-violet-500 hover:underline">Open today's route <ArrowRight className="h-3.5 w-3.5" /></Link>}
+              {daySessions.length > 0 && dayIndex === 0 && <Link href={`/planner/today?session=${daySessions.find((item: any) => !item.is_completed)?.id || daySessions[0].id}`} className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-violet-500 hover:underline">Open today&apos;s route <ArrowRight className="h-3.5 w-3.5" /></Link>}
             </div>
           );
         })}

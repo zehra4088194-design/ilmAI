@@ -776,7 +776,7 @@ export function ParentDashboardClient({
                       </p>
                       {familyQuran[student.id]!.currentLesson && (
                         <p className="mt-1 text-xs">
-                          <span className="font-medium">Today's lesson:</span> {familyQuran[student.id]!.currentLesson}
+                          <span className="font-medium">Today&apos;s lesson:</span> {familyQuran[student.id]!.currentLesson}
                         </p>
                       )}
                       <div className="mt-2 grid grid-cols-2 gap-2 text-xs">
