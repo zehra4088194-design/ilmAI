@@ -8,7 +8,7 @@ import { checkOcrCredits, consumeOcrCredits, getConfiguredLimitExceededMessage }
 import type { SubscriptionTier } from '@/types';
 
 export const runtime = 'nodejs';
-export const maxDuration = 60;
+export const maxDuration = 240;
 
 const SCAN_TYPES = ['textbook_page', 'handwritten', 'diagram', 'math', 'chemistry', 'biology'] as const;
 const LANGUAGES = ['en', 'ur', 'hi'] as const;
@@ -22,6 +22,8 @@ function isLanguage(value: FormDataEntryValue | null): value is (typeof LANGUAGE
 }
 
 async function post(req: NextRequest) {
+  const reference = crypto.randomUUID();
+  let stage = 'request';
   try {
     const supabase = await createClient();
     const db = supabase as any;
@@ -33,7 +35,8 @@ async function post(req: NextRequest) {
     const { data: profile } = await supabase.from('profiles').select('subscription_tier').eq('id', user.id).single();
     const tier = ((profile as any)?.subscription_tier || 'FREE') as SubscriptionTier;
     const formData = await req.formData();
-    const file = formData.get('file') as File | null;
+    const file = formData.get('file');
+    const extractOnly = formData.get('purpose') === 'test_source';
     const scanType = isScanType(formData.get('scan_type'))
       ? (formData.get('scan_type') as (typeof SCAN_TYPES)[number])
       : 'textbook_page';
@@ -45,7 +48,7 @@ async function post(req: NextRequest) {
         ? String(formData.get('chapter_id'))
         : null;
 
-    if (!file) return NextResponse.json({ status: 'error', error: 'An image is required' }, { status: 400 });
+    if (!(file instanceof File)) return NextResponse.json({ status: 'error', error: 'An image is required' }, { status: 400 });
     const validation = validateOcrFile(file.type, file.size);
     if (!validation.valid) return NextResponse.json({ status: 'error', error: validation.error }, { status: 400 });
 
@@ -70,13 +73,15 @@ async function post(req: NextRequest) {
     const storagePath = `${user.id}/${scanId}.${ext}`;
     const imageBuffer = Buffer.from(await file.arrayBuffer());
 
+    stage = 'storage';
     const upload = await supabase.storage.from('vision-scans').upload(storagePath, imageBuffer, {
       contentType: file.type,
       upsert: false,
     });
     if (upload.error) throw upload.error;
 
-    await db.from('vision_scans').insert({
+    stage = 'database';
+    const inserted = await db.from('vision_scans').insert({
       id: scanId,
       student_id: user.id,
       scan_type: scanType,
@@ -85,6 +90,8 @@ async function post(req: NextRequest) {
       chapter_id: chapterId,
     });
 
+    if (inserted.error) throw inserted.error;
+    stage = 'ocr';
     const ocr = await performOcr({
       imageBuffer,
       mimeType: file.type,
@@ -96,15 +103,15 @@ async function post(req: NextRequest) {
       language,
     });
 
-    // The raw scan (image -> text) stays on Gemini vision — it is the only vision-capable
-    // provider wired into this stack. Only the text explanation step below (extracted text ->
-    // student-friendly walkthrough) is admin-configurable, matching the "Vision/OCR" dropdown
-    // in /admin, which previously had no effect on this route at all.
-    const explanationProvider = await resolveAiRoutingProvider('visionOcr');
-    const result = isGeminiDocumentScan
+    if (!ocr.text?.trim()) return NextResponse.json({
+      status:'error', error:'No readable text was found. Upload a clear, straight photo of a textbook page.',
+      code:'NO_TEXT', reference,
+    }, {status:422});
+    stage = 'explanation';
+    const result = extractOnly ? {text: ''} : isGeminiDocumentScan
       ? { text: ocr.summary || 'No summary could be generated.' }
       : await gatewayChat({
-          provider: explanationProvider,
+          provider: await resolveAiRoutingProvider('visionOcr'),
           strictProvider: true,
           routingPolicy: 'text',
           tier: tier === 'ELITE' ? 'pro' : 'medium',
@@ -122,7 +129,10 @@ async function post(req: NextRequest) {
           temperature: 0.35,
         });
 
-    await db.from('vision_scans').update({ ocr_text: ocr.text, ai_explanation: result.text }).eq('id', scanId);
+    stage = 'database';
+    const updated = await db.from('vision_scans').update({ ocr_text: ocr.text, ai_explanation: result.text }).eq('id', scanId);
+    if (updated.error) throw updated.error;
+    stage = 'credits';
     const charged = await consumeOcrCredits(user.id, tier, mode);
 
     return NextResponse.json({
@@ -142,8 +152,16 @@ async function post(req: NextRequest) {
       },
     });
   } catch (error) {
-    console.error('Vision scan error:', error);
-    return NextResponse.json({ status: 'error', error: 'The vision scan could not be processed.' }, { status: 500 });
+    console.error('Vision scan error', {reference, stage, error});
+    const messages:Record<string,string> = {
+      storage:'The scan image could not be saved. Please contact support with the reference below.',
+      database:'Scan history is unavailable. Please contact support with the reference below.',
+      ocr:'The text-reading service is unavailable. Please retry or paste the page text below.',
+      explanation:'The scan explanation service is unavailable. Please try again.',
+      credits:'The scan allowance could not be updated. Please contact support.',
+    };
+    return NextResponse.json({status:'error',error:messages[stage] || 'The scan request failed. Please retry.',
+      code:'SCAN_'+stage.toUpperCase(),reference}, {status:503});
   }
 }
 
