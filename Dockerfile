@@ -4,12 +4,18 @@ WORKDIR /app
 ENV HUSKY=0 \
     NEXT_TELEMETRY_DISABLED=1
 
+COPY scripts/docker-npm-ci.sh /usr/local/bin/docker-npm-ci.sh
 COPY package.json package-lock.json ./
-RUN npm ci --no-audit --no-fund --fetch-retries=5 --fetch-retry-mintimeout=20000 --fetch-retry-maxtimeout=120000
+RUN --mount=type=cache,id=ilmai-npm,target=/root/.npm sh /usr/local/bin/docker-npm-ci.sh
 
-FROM node:22-bookworm-slim AS builder
+FROM dependencies AS builder
 
-WORKDIR /app
+# Cache each project independently of application source changes.
+COPY projects/space-mission/package*.json ./projects/space-mission/
+RUN --mount=type=cache,id=ilmai-npm,target=/root/.npm cd projects/space-mission && sh /usr/local/bin/docker-npm-ci.sh
+COPY projects/plants-project/package*.json ./projects/plants-project/
+RUN --mount=type=cache,id=ilmai-npm,target=/root/.npm cd projects/plants-project && sh /usr/local/bin/docker-npm-ci.sh
+
 ARG BUILD_NODE_OPTIONS=--max-old-space-size=2048
 ARG NEXT_BUILD_LOW_MEMORY=false
 ENV CI=1 \
@@ -71,9 +77,8 @@ ENV NEXT_PUBLIC_SUPABASE_URL=$NEXT_PUBLIC_SUPABASE_URL \
     NEXT_PUBLIC_TURN_USERNAME=$NEXT_PUBLIC_TURN_USERNAME \
     NEXT_PUBLIC_TURN_CREDENTIAL=$NEXT_PUBLIC_TURN_CREDENTIAL
 
-COPY --from=dependencies /app/node_modules ./node_modules
 COPY . .
-RUN /bin/bash -lc 'npm run build 2>&1 | tee /tmp/next-build.log; status=${PIPESTATUS[0]}; if [ "$status" -ne 0 ]; then echo "---- Next.js build failed: last 200 log lines ----"; tail -n 200 /tmp/next-build.log; exit "$status"; fi'
+RUN /bin/bash -lc '(npm run build:projects -- --skip-install && ./node_modules/.bin/next build) 2>&1 | tee /tmp/next-build.log; status=${PIPESTATUS[0]}; if [ "$status" -ne 0 ]; then echo "---- Next.js build failed: last 200 log lines ----"; tail -n 200 /tmp/next-build.log; exit "$status"; fi'
 
 FROM node:22-bookworm-slim AS runner
 
