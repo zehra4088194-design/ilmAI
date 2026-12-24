@@ -1,3 +1,4 @@
+import { legacyQuestionAccessAllowed } from '@/lib/syllabus/legacy-access';
 import { smartSyllabusEnabled,syllabusRequiredMessage } from '@/lib/syllabus/policy';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
@@ -13,7 +14,7 @@ async function canReadBook(db: ReturnType<typeof createServiceClient>, userId: s
 }
 
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  if (smartSyllabusEnabled()) return NextResponse.json({error:syllabusRequiredMessage},{status:409});
+  if (!(await legacyQuestionAccessAllowed())) return NextResponse.json({error:syllabusRequiredMessage},{status:409});
   if (!(await isCurriculumEnabled())) return NextResponse.json({ error: 'Curriculum is currently disabled.' }, { status: 404 });
 
   const { id } = await params;

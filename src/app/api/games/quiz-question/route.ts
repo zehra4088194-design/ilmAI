@@ -1,4 +1,5 @@
-import { smartSyllabusEnabled, syllabusRequiredMessage } from '@/lib/syllabus/policy';
+import { legacyQuestionAccessAllowed } from '@/lib/syllabus/legacy-access';
+import { syllabusRequiredMessage } from '@/lib/syllabus/policy';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { createServiceClient } from '@/lib/supabase/service';
@@ -24,7 +25,7 @@ function matchesScienceGroup(
 }
 
 export async function GET(req: NextRequest) {
-  if (smartSyllabusEnabled()) return NextResponse.json({error:syllabusRequiredMessage},{status:409});
+  if (!(await legacyQuestionAccessAllowed())) return NextResponse.json({error:syllabusRequiredMessage},{status:409});
   const supabase = await createClient();
   const {
     data: { user },
@@ -67,6 +68,10 @@ export async function GET(req: NextRequest) {
     .map((id) => id.trim())
     .filter(Boolean)
     .slice(0, 20);
+  const {data: scopedChapters,error: chapterError}=await db.from('chapters').select('id').in('subject_id',subjectIds).contains('grade_levels',[profile.grade_level]).contains('boards',[profile.board]);
+  if(chapterError)return NextResponse.json({error:'Chapters could not be loaded.'},{status:500});
+  const scopedChapterIds=(scopedChapters||[]).map((c:any)=>c.id);
+  if(!scopedChapterIds.length)return NextResponse.json({error:'No chapters are available for your class and board.'},{status:404});
   // questions now live in the standalone question-bank project, which has its own
   // subjects/chapters copies (same IDs) so this embedded join still works.
   const questionBank = createServiceClient() as any;
@@ -74,6 +79,8 @@ export async function GET(req: NextRequest) {
     .from('questions')
     .select('id, text, options, correct_answer, subject_id, chapter_id, subjects(name), chapters(name)').is('metadata->>duplicate_of', null)
     .in('subject_id', subjectIds)
+    .in('chapter_id',scopedChapterIds)
+    .eq('is_verified',true)
     .eq('type', 'MCQ')
     .order('is_verified', { ascending: false })
     .limit(200);
@@ -87,7 +94,7 @@ export async function GET(req: NextRequest) {
       options: normalizeQuestionOptions(row.options),
       correctIndex: getCorrectOptionIndex(row.options, row.correct_answer),
     }))
-    .filter((item: any) => item.options.length >= 2 && item.correctIndex !== null);
+    .filter((item: any) => item.options.length===4 && new Set(item.options.map((o:string)=>o.trim().toLowerCase())).size===4 && item.correctIndex !== null);
   if (!questions.length) {
     return NextResponse.json({ error: 'No ready MCQs were found for your class and selected subjects.' }, { status: 404 });
   }

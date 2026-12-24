@@ -1,4 +1,5 @@
-import { smartSyllabusEnabled, syllabusRequiredMessage } from '@/lib/syllabus/policy';
+import { legacyQuestionAccessAllowed } from '@/lib/syllabus/legacy-access';
+import { syllabusRequiredMessage } from '@/lib/syllabus/policy';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { createServiceClient } from '@/lib/supabase/service';
@@ -15,7 +16,7 @@ function shuffle<T>(items: T[]) {
 const QUESTIONS_PER_SUBJECT = 5;
 
 export async function GET() {
-  if (smartSyllabusEnabled()) return NextResponse.json({error:syllabusRequiredMessage},{status:409});
+  if (!(await legacyQuestionAccessAllowed())) return NextResponse.json({error:syllabusRequiredMessage},{status:409});
   const supabase = await createClient();
   const {
     data: { user },
@@ -31,6 +32,7 @@ export async function GET() {
     .select('board, grade_level, education_level, science_group, optional_subject_ids')
     .eq('id', user.id)
     .single();
+  if (!profile?.grade_level || !profile?.board) return NextResponse.json({status:'error',error:'Complete your class and board profile before starting the diagnostic.'},{status:400});
   const db = createServiceClient() as any;
   let subjectQuery = db.from('subjects').select('id, name, slug, stream, is_optional').eq('is_active', true);
   if (profile?.board) subjectQuery = subjectQuery.contains('boards', [profile.board]);
@@ -55,14 +57,20 @@ export async function GET() {
   // questions now live in the standalone question-bank project, which has its own
   // subjects/chapters copies (same IDs) so this embedded join still works.
   const questionBank = createServiceClient() as any;
+  const {data: scopedChapters,error: chapterError}=await db.from('chapters').select('id').in('subject_id',subjectIds).contains('grade_levels',[profile.grade_level]).contains('boards',[profile.board]);
+  if(chapterError)return NextResponse.json({status:'error',error:'Chapters could not be loaded.'},{status:500});
+  const scopedChapterIds=(scopedChapters||[]).map((c:any)=>c.id);
+  if(!scopedChapterIds.length)return NextResponse.json({status:'error',error:'No chapters are available for your class and board.'},{status:404});
   const questionResults = await Promise.all(
     subjectIds.map((subjectId: string) =>
       questionBank
         .from('questions')
-        .select('id, text, options, subject_id, chapter_id, is_verified, subjects(name), chapters(name)')
+        .select('id, text, options, correct_answer, subject_id, chapter_id, is_verified, subjects(name), chapters(name)')
         .is('metadata->>duplicate_of', null)
         .eq('subject_id', subjectId)
+        .in('chapter_id',scopedChapterIds)
         .eq('type', 'MCQ')
+        .eq('is_verified',true)
         .order('is_verified', { ascending: false })
         .limit(100)
     )
@@ -78,6 +86,9 @@ export async function GET() {
     .from('library_resources')
     .select('id, subject_id, chapter_id')
     .in('subject_id', subjectIds)
+    .in('chapter_id',scopedChapterIds)
+    .eq('grade_level',profile.grade_level)
+    .or(`board.eq.${profile.board},board.is.null`)
     .eq('content_section', 'mcq');
   const resourceById = new Map<string, any>((mcqResources || []).map((r: any) => [r.id, r]));
   const chapterIds = [...new Set((mcqResources || []).map((r: any) => r.chapter_id).filter(Boolean))];
@@ -104,6 +115,7 @@ export async function GET() {
       subject_id: resource.subject_id,
       chapter_id: resource.chapter_id,
       is_verified: false,
+      correct_answer: raw?.correct,
       subjects: { name: subjectNameById.get(resource.subject_id) },
       chapters: { name: chapterNameById.get(resource.chapter_id) },
     }));
@@ -123,7 +135,7 @@ export async function GET() {
     const fromQuestionsTable = (result?.data || []) as any[];
     const fromResources = resourceQuestionsBySubject.get(subjectId) || [];
     const validQuestions = [...fromQuestionsTable, ...fromResources].filter(
-      (row: any) => normalizeQuestionOptions(row.options).length >= 2
+      (row: any) => normalizeQuestionOptions(row.options).length === 4 && new Set(normalizeQuestionOptions(row.options).map(o=>o.trim().toLowerCase())).size===4 && getCorrectOptionIndex(row.options,row.correct_answer)!==null
     );
     const distinctQuestions = uniqueByQuestion(validQuestions.map((row: any) => ({ ...row, q: row.text })));
     return shuffle(distinctQuestions).slice(0, QUESTIONS_PER_SUBJECT);
@@ -151,7 +163,7 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
-  if (smartSyllabusEnabled()) return NextResponse.json({error:syllabusRequiredMessage},{status:409});
+  if (!(await legacyQuestionAccessAllowed())) return NextResponse.json({error:syllabusRequiredMessage},{status:409});
   const supabase = await createClient();
   const {
     data: { user },

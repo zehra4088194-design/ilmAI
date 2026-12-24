@@ -1,4 +1,5 @@
-import { smartSyllabusEnabled, syllabusRequiredMessage } from '@/lib/syllabus/policy';
+import { legacyQuestionAccessAllowed } from '@/lib/syllabus/legacy-access';
+import { syllabusRequiredMessage } from '@/lib/syllabus/policy';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { competitionStatus } from '@/lib/competitions/types';
@@ -7,7 +8,7 @@ import { startCompetitionAttempt } from '@/lib/competitions/attempt';
 export const runtime = 'nodejs';
 
 export async function POST(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  if (smartSyllabusEnabled()) return NextResponse.json({error:syllabusRequiredMessage},{status:409});
+  if (!(await legacyQuestionAccessAllowed())) return NextResponse.json({error:syllabusRequiredMessage},{status:409});
   const { id } = await params;
   const supabase = await createClient();
   const {

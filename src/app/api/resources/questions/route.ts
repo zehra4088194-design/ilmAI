@@ -1,3 +1,4 @@
+import { legacyQuestionAccessAllowed } from '@/lib/syllabus/legacy-access';
 import { smartSyllabusEnabled, syllabusRequiredMessage } from '@/lib/syllabus/policy';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
@@ -5,7 +6,7 @@ import { createServiceClient } from '@/lib/supabase/service';
 import { approvedResourcePool } from '@/lib/syllabus/resource-bank';
 import { getResourceForProcessing, getProtectedResource } from '@/lib/resources/server';
 import type { ProtectedResourceKind } from '@/lib/resources/server';
-import { filterHighQualitySourceMcqs, shuffleSourceQuestions } from '@/lib/resources/source-fallback';
+import { filterSavedSourceMcqs, shuffleSourceQuestions } from '@/lib/resources/source-fallback';
 import { queueResourceContextProcessing } from '@/lib/resources/processing';
 import { selectEffectiveSubscription } from '@/lib/payments/subscription-access';
 
@@ -56,7 +57,7 @@ export async function GET(req: NextRequest) {
   if (!KINDS.has(kind) || !id)
     return NextResponse.json({ status: 'error', error: 'The resource reference is invalid' }, { status: 400 });
 
-  if (smartSyllabusEnabled()) {
+  if (smartSyllabusEnabled() && !(await legacyQuestionAccessAllowed())) {
     try {
       const resource = await getProtectedResource(user.id, kind, id, 'light');
       if (!resource) return NextResponse.json({status:'error',error:'The resource was not found.'},{status:404});
@@ -85,7 +86,7 @@ export async function GET(req: NextRequest) {
       { status: 202 }
     );
   }
-  const questions = shuffleSourceQuestions(filterHighQualitySourceMcqs(data.questions)).slice(0, 30);
+  const questions = shuffleSourceQuestions(filterSavedSourceMcqs(data.questions)).slice(0, 30);
   const hasWrittenQuestions =
     (Array.isArray(data.short_questions) && data.short_questions.length > 0) ||
     (Array.isArray(data.long_questions) && data.long_questions.length > 0);

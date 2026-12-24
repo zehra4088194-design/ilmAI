@@ -1,3 +1,4 @@
+import { legacyQuestionAccessAllowed } from '@/lib/syllabus/legacy-access';
 import {redirect} from 'next/navigation';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 export default async function TopicsIndexPage() {
-  if (process.env.SMART_SYLLABUS_ENABLED === 'true') redirect('/syllabus');
+  if (!(await legacyQuestionAccessAllowed())) redirect('/syllabus');
   const db = createServiceClient();
   const [{ data: subjects }, { data: chapters }, { data: resources }, { data: questions }] = await Promise.all([
     db.from('subjects').select('id,name,slug').eq('is_active', true).order('name'),

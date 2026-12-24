@@ -4,6 +4,8 @@ import {
   buildResourceSourceSummary,
   buildResourceSourceTest,
   filterSourceWrittenQuestions,
+  filterSavedSourceMcqs,
+  filterSavedSourceWrittenQuestions,
   isHighQualitySourceMcq,
   sanitizeSourceQuestionText,
 } from './source-fallback';
@@ -134,4 +136,20 @@ ANSWER KEY
     );
     expect(cleaned.map((question) => question.q)).toEqual(['Define force.']);
   });
+});
+
+describe('saved source bank fidelity',()=>{
+ it('preserves Urdu text and legitimate textbook all/none options',()=>{
+  const a={q:'پاکستان کا دارالحکومت کیا ہے؟',opts:['لاہور','اسلام آباد','کراچی','پشاور'],correct:1,exp:''};
+  const b={q:'Choose the applicable statement.',opts:['First','Second','All of the above','None of the above'],correct:2,exp:''};
+  expect(filterSavedSourceMcqs([a,b])).toEqual([a,b]);
+ });
+ it('rejects missing answer and duplicate options rather than fabricating a key',()=>{
+  const q={q:'Which number is even?',opts:['1','2','3','4'],exp:''};
+  expect(filterSavedSourceMcqs([{...q,correct:null},{...q,opts:['1','2','2','4'],correct:1}])).toEqual([]);
+ });
+ it('retains source model answers in written questions',()=>{
+  const a={q:'قوت کی تعریف کریں۔',marks:3,keyPoints:[],modelAnswer:'دھکا یا کھینچاؤ۔'};
+  expect(filterSavedSourceWrittenQuestions([a],'short')).toEqual([a]);
+ });
 });

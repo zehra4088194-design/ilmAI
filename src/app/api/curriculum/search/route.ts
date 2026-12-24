@@ -1,10 +1,11 @@
+import { legacyQuestionAccessAllowed } from '@/lib/syllabus/legacy-access';
 import { smartSyllabusEnabled,syllabusRequiredMessage } from '@/lib/syllabus/policy';
 import { NextRequest, NextResponse } from 'next/server';
 import { createServiceClient } from '@/lib/supabase/service';
 import { isCurriculumEnabled } from '@/lib/features/curriculum';
 
 export async function GET(req: NextRequest) {
-  if (smartSyllabusEnabled()) return NextResponse.json({error:syllabusRequiredMessage},{status:409});
+  if (!(await legacyQuestionAccessAllowed())) return NextResponse.json({error:syllabusRequiredMessage},{status:409});
   if (!(await isCurriculumEnabled())) return NextResponse.json({ error: 'Curriculum is currently disabled.' }, { status: 404 });
 
   const q = req.nextUrl.searchParams.get('q')?.trim() || '';
