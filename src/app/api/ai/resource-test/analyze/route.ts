@@ -1,3 +1,5 @@
+import { legacyQuestionAccessAllowed } from '@/lib/syllabus/legacy-access';
+import { savedResourceBank } from '@/lib/resources/saved-bank';
 import { smartSyllabusEnabled, syllabusRequiredMessage } from '@/lib/syllabus/policy';
 import { approvedResourcePool, resourceAnalysis } from '@/lib/syllabus/resource-bank';
 import { meteredRoute } from '@/lib/wallet/metering-context';
@@ -36,6 +38,12 @@ async function post(req: NextRequest) {
         { status: 'error', error: 'File-based tests are available on Pro and Elite.' },
         { status: 403 }
       );
+    }
+    if (smartSyllabusEnabled() && await legacyQuestionAccessAllowed()) {
+      const bank=await savedResourceBank(kind,id);
+      if(!bank)return NextResponse.json({status:'error',error:'Saved source questions are not ready.'},{status:409});
+      const onlyMcq=resource.contentSection==='mcq';
+      return NextResponse.json({status:'success',data:{documentType:'saved source question bank',topics:[],detectedSections:['Saved source questions'],available:{mcq:Math.min(30,bank.mcqs.length),short:onlyMcq?0:Math.min(15,bank.shortQs.length),long:onlyMcq?0:Math.min(8,bank.longQs.length)}},provider:'saved-library-bank',fallbackUsed:false,cached:true});
     }
     if (smartSyllabusEnabled()) {
       const bank=await approvedResourcePool(kind,id);

@@ -1,3 +1,4 @@
+import { legacyQuestionAccessAllowed } from '@/lib/syllabus/legacy-access';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
@@ -149,7 +150,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
 }
 
 export default async function AcademicTopicPage({ params }: { params: Promise<Params> }) {
-  if (process.env.SMART_SYLLABUS_ENABLED === 'true') redirect('/syllabus');
+  if (!(await legacyQuestionAccessAllowed())) redirect('/syllabus');
   const { subjectSlug, chapterSlug } = await params;
   const topic = await getTopic(subjectSlug, chapterSlug);
   if (!topic) notFound();

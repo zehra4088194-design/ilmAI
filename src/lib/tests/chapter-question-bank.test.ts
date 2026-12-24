@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
+vi.mock('@/lib/syllabus/legacy-access', () => ({ legacyQuestionAccessAllowed: vi.fn() }));
 vi.mock('@/lib/supabase/service', () => ({ createServiceClient: vi.fn() }));
 vi.mock('@/lib/syllabus/server', () => ({
   syllabusDb: vi.fn(), readAll: vi.fn(), syllabusPool: vi.fn(), syllabusChapterPool: vi.fn(),

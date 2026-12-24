@@ -1,3 +1,4 @@
+import { legacyQuestionAccessAllowed } from '@/lib/syllabus/legacy-access';
 import { NextRequest } from 'next/server';
 import {authenticateMobile, inMobileContext, mobileJson} from '@/lib/supabase/mobile-context';
 import {smartSyllabusEnabled} from '@/lib/syllabus/policy';
@@ -49,7 +50,7 @@ const handlers:Record<string,(r: NextRequest)=>Promise<Response>>={
       id:item.id,title:item.title,description:item.description,scope:item.scope,status:competitionStatus(item),
       starts_at:item.starts_at,ends_at:item.ends_at,xp_reward:item.xp_reward,coin_reward:item.coin_reward
     }));
-    return mobileJson({events,championships,league,syllabusOnly:smartSyllabusEnabled()});
+    return mobileJson({events,championships,league,syllabusOnly:smartSyllabusEnabled()&&!(await legacyQuestionAccessAllowed())});
   },
   'POST competition-start': async r => (await import('@/app/api/competitions/[id]/start/route')).POST(r, {params:Promise.resolve({id:z.string().uuid().parse(r.nextUrl.searchParams.get('id'))})}),
   'POST competition-complete': async r => (await import('@/app/api/competitions/[id]/complete/route')).POST(r, {params:Promise.resolve({id:z.string().uuid().parse(r.nextUrl.searchParams.get('id'))})}),

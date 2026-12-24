@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {selectSyllabusQuestions,type SyllabusQuestion,summarizeChapterAvailability,combineChapterCounts,validateChapterScope,capChapterCounts,defaultChapterCounts,alpExcluded,alpReviewHeld,canBulkApprove} from './policy';
+import {selectSyllabusQuestions,type SyllabusQuestion,summarizeChapterAvailability,combineChapterCounts,validateChapterScope,capChapterCounts,defaultChapterCounts,alpExcluded,alpReviewHeld,canBulkApprove,legacyAccessDecision} from './policy';
 import {parseSyllabusImport} from './import';
 const q=(id:string,node_id:string,question_type:SyllabusQuestion['question_type']='mcq'):SyllabusQuestion=>({id,node_id,question_type,question_text:'Same wording',options:['A','B'],correct_index:0,model_answer:'',explanation:'',marks:1,difficulty:'MEDIUM'});
 describe('approved syllabus selection',()=>{
@@ -66,4 +66,10 @@ describe('ALP review protection',()=>{
   expect(alpExcluded({alp2027:{excluded:true}})).toBe(true);
   expect(alpReviewHeld({alp2027:{reviewHold:'true'}})).toBe(true);
  });
+});
+
+
+describe('independent legacy access',()=>{
+ it('honors only an explicit enabled switch while Smart Syllabus remains active',()=>{expect(legacyAccessDecision(true,true)).toBe(true);for(const value of [false,undefined,null,'true',1])expect(legacyAccessDecision(true,value)).toBe(false);});
+ it('keeps deployments without Smart Syllabus backward compatible',()=>{expect(legacyAccessDecision(false,undefined)).toBe(true);});
 });

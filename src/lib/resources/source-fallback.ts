@@ -127,12 +127,30 @@ export function filterHighQualitySourceMcqs(values: unknown): SourceMcq[] {
     .filter((mcq) => {
       const key = mcq.q
         .toLowerCase()
-        .replace(/[^a-z0-9]+/g, ' ')
+        .normalize('NFC')
+        .replace(/\s+/gu, ' ')
         .trim();
       if (!key || seen.has(key)) return false;
       seen.add(key);
       return true;
     });
+}
+
+/** Validates persisted source questions without rewriting their wording, discarding
+ * legitimate "all/none of the above" options, or excluding non-Latin text. */
+const savedQuestionKey = (text:string) => text.normalize('NFC').toLowerCase().replace(/\s+/gu,' ').trim();
+const visibleText = (v:unknown):v is string => typeof v==='string' && !!v.trim() && !/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffd]/u.test(v);
+export function filterSavedSourceMcqs(values:unknown):SourceMcq[]{
+  if(!Array.isArray(values))return [];
+  const seen=new Set<string>();
+  return values.flatMap((raw:any)=>{
+    if(!raw || !visibleText(raw.q) || hasMetaSourceWording(raw.q) || !Array.isArray(raw.opts) || raw.opts.length!==4 || !raw.opts.every(visibleText))return [];
+    if(typeof raw.correct!=='number' || !Number.isInteger(raw.correct) || raw.correct<0 || raw.correct>3)return [];
+    const key=savedQuestionKey(raw.q);
+    if(seen.has(key)||new Set((raw.opts as string[]).map(savedQuestionKey)).size!==4)return [];
+    seen.add(key);
+    return [{q:raw.q,opts:raw.opts,correct:raw.correct,exp:typeof raw.exp==='string'?raw.exp:''}];
+  });
 }
 
 const STOP_WORDS = new Set([
@@ -516,12 +534,29 @@ export function filterSourceWrittenQuestions(values: unknown, kind: 'short' | 'l
     .filter((item) => {
       const key = item.q
         .toLowerCase()
-        .replace(/[^a-z0-9]+/g, ' ')
+        .normalize('NFC')
+        .replace(/\s+/gu, ' ')
         .trim();
       if (!key || seen.has(key)) return false;
       seen.add(key);
       return true;
     });
+}
+
+export function filterSavedSourceWrittenQuestions(values:unknown,kind:'short'):SourceShortQuestion[];
+export function filterSavedSourceWrittenQuestions(values:unknown,kind:'long'):SourceLongQuestion[];
+export function filterSavedSourceWrittenQuestions(values:unknown,kind:'short'|'long'):SourceWrittenQuestion[]{
+  if(!Array.isArray(values))return [];
+  const seen=new Set<string>();
+  return values.flatMap((raw:any)=>{
+    if(!raw||!visibleText(raw.q)||hasMetaSourceWording(raw.q))return [];
+    const key=savedQuestionKey(raw.q);
+    const keyPoints=Array.isArray(raw.keyPoints)?raw.keyPoints.filter(visibleText):[];
+    const modelAnswer=visibleText(raw.modelAnswer)?raw.modelAnswer:keyPoints.join('\n');
+    if(seen.has(key)||!modelAnswer||!Number.isInteger(raw.marks)||raw.marks<1)return [];
+    seen.add(key);
+    return [{q:raw.q,marks:raw.marks,keyPoints,modelAnswer,...(kind==='long'?{guide:typeof raw.guide==='string'?raw.guide:''}:{})}];
+  });
 }
 
 function extractWrittenQuestions(context: string) {

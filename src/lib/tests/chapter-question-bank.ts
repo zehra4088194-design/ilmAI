@@ -1,3 +1,4 @@
+import { legacyQuestionAccessAllowed } from '@/lib/syllabus/legacy-access';
 import { smartSyllabusEnabled, selectSyllabusQuestions, SyllabusShortageError } from '@/lib/syllabus/policy';
 import { syllabusDb,readAll,syllabusPool,syllabusChapterPool } from '@/lib/syllabus/server';
 import { nanoid } from 'nanoid';
@@ -5,7 +6,7 @@ import { getCorrectOptionIndex } from '@/lib/diagnostic/questions';
 import { createServiceClient } from '@/lib/supabase/service';
 import {
   buildResourceSourceTest,
-  filterHighQualitySourceMcqs,
+  filterSavedSourceMcqs,
   sanitizeSourceQuestionText,
 } from '@/lib/resources/source-fallback';
 import { fetchResourceContext, getResourceForProcessing } from '@/lib/resources/server';
@@ -86,7 +87,7 @@ export function normalizeMcq(value: any): BankMcq | null {
   const rawCorrect = value?.correct ?? value?.correctAnswer ?? value?.correct_answer;
   const correct = getCorrectOptionIndex(rawOptions, rawCorrect);
   if (correct === null) return null;
-  const normalized = filterHighQualitySourceMcqs([
+  const normalized = filterSavedSourceMcqs([
     { q, opts, correct, exp: String(value?.exp || value?.explanation || '') },
   ])[0];
   if (!normalized) return null;
@@ -180,7 +181,7 @@ async function approvedChapterPaper(options:GenerateOptions):Promise<ChapterQues
  return {subject:{id:subject.id,name:subject.name},chapter,gradeLevel:grade,syllabusBookId:bookId,syllabusChapterIds:rootIds,legacyChapterIds,mcqs:selected.filter(q=>q.question_type==='mcq').map(q=>({q:q.question_text,opts:q.options,correct:q.correct_index!,exp:q.explanation,difficulty:q.difficulty,syllabusQuestionId:q.id})),shortQuestions:selected.filter(q=>q.question_type==='short').map(written),longQuestions:selected.filter(q=>q.question_type==='long').map(written),letterQuestions:[],vocabQuestions:[],grammarQuestions:[],numericalQuestions:selected.filter(q=>q.question_type==='numerical').map(written),extraQuestions:[],sourceCount:rootIds.length};
 }
 export async function generateChapterQuestionPaper(options: GenerateOptions): Promise<ChapterQuestionPaper> {
-  if (smartSyllabusEnabled()) return approvedChapterPaper(options);
+  if (smartSyllabusEnabled() && (options.syllabusBookId || options.syllabusChapterIds || options.syllabusNodeId || !(await legacyQuestionAccessAllowed()))) return approvedChapterPaper(options);
   const db = createServiceClient() as any;
   // questions + resource_mcq_sets now live in the standalone question-bank project.
   const questionBank = createServiceClient() as any;
@@ -204,6 +205,7 @@ export async function generateChapterQuestionPaper(options: GenerateOptions): Pr
       .select('id, type, text, options, correct_answer, explanation, marks, tags, difficulty').is('metadata->>duplicate_of', null)
       .eq('subject_id', options.subjectId)
       .eq('chapter_id', options.chapterId)
+      .eq('is_verified',true)
       .limit(500),
   ]);
 
@@ -300,7 +302,7 @@ export async function generateChapterQuestionPaper(options: GenerateOptions): Pr
     mcqs.length < options.mcqCount ||
     shortQuestions.length < options.shortCount ||
     longQuestions.length < options.longCount;
-  if (needsSourceFallback) {
+  if (needsSourceFallback && !smartSyllabusEnabled()) {
     const candidates = resourceRows
       .filter((resource: any) => !cachedResourceIds.has(resource.id))
       .concat(resourceRows.filter((resource: any) => cachedResourceIds.has(resource.id)))
