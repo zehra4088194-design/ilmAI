@@ -17,6 +17,7 @@ import { LandingFooter } from '@/components/features/landing/Footer';
 import { PRIMARY_SITE_LINKS } from '@/lib/seo/study-tools';
 import { getSiteUrl } from '@/lib/utils/siteUrl';
 
+export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: 'ilm AI - AI-Powered Learning for Pakistan and India',
   description:

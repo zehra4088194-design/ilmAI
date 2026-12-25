@@ -4,7 +4,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const listPublicPlans = vi.fn();
 const getPublicSignupCredits = vi.fn();
-vi.mock('@/lib/wallet/public-signup', () => ({ getPublicSignupCredits: () => getPublicSignupCredits() }));
+const getDailyFreeCreditTarget = vi.fn();
+vi.mock('@/lib/wallet/public-signup', () => ({ getPublicSignupCredits: () => getPublicSignupCredits(), getDailyFreeCreditTarget: () => getDailyFreeCreditTarget() }));
 vi.mock('@/lib/wallet', () => ({ listPublicPlans: (...a: unknown[]) => listPublicPlans(...a) }));
 vi.mock('@/lib/utils/siteUrl', () => ({ getSiteUrl: () => 'https://ilmai.study' }));
 
@@ -17,6 +18,7 @@ const req = (origin?: string, url = 'https://ilmai.study/api/public/plans?audien
 beforeEach(() => {
   listPublicPlans.mockReset();
   getPublicSignupCredits.mockReset().mockResolvedValue(725);
+  getDailyFreeCreditTarget.mockReset().mockResolvedValue(240);
   listPublicPlans.mockResolvedValue([plan, { ...plan, id: 'student-free', tier: 'FREE' }]);
   process.env.PUBLIC_PLANS_ALLOWED_ORIGINS = 'https://ilmai.online, https://www.ilmai.online/';
 });
@@ -29,13 +31,15 @@ describe('GET /api/public/plans', () => {
     expect(json.plans[1].checkoutUrl).toBeNull();
     expect(json.transactionFeeRate).toBe(0.05);
     expect(json.signupCredits).toBe(725);
+    expect(json.dailyFreeCreditTarget).toBe(240);
     expect(res.headers.get('cache-control')).toContain('no-store');
     expect(listPublicPlans).toHaveBeenCalledWith({ onlineOnly: true });
   });
   it('returns zero and unknown signup credits without changing the recurring plan bucket', async () => {
     getPublicSignupCredits.mockResolvedValueOnce(0).mockResolvedValueOnce(null);
-    expect((await (await GET(req())).json()).signupCredits).toBe(0);
-    expect((await (await GET(req())).json()).signupCredits).toBeNull();
+    getDailyFreeCreditTarget.mockResolvedValueOnce(0).mockResolvedValueOnce(null);
+    expect(await (await GET(req())).json()).toMatchObject({ signupCredits: 0, dailyFreeCreditTarget: 0 });
+    expect(await (await GET(req())).json()).toMatchObject({ signupCredits: null, dailyFreeCreditTarget: null });
   });
   it('allows only the configured origins', async () => {
     expect((await GET(req('https://ilmai.online'))).headers.get('access-control-allow-origin')).toBe('https://ilmai.online');

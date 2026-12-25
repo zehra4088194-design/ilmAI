@@ -68,7 +68,7 @@ export function legacyStudentCreditFeatures(plan: PlatformSettings['subscription
   ];
 }
 
-type WalletCatalog = { plans: PublicPlan[] | null; signupCredits: number | null };
+type WalletCatalog = { plans: PublicPlan[] | null; signupCredits: number | null; dailyFreeCreditTarget?: number | null };
 
 export function PricingSectionV2({
   initialSettings,
@@ -347,6 +347,7 @@ export function PricingSectionV2({
               <SharedPlanCards
                 plans={walletCatalog.plans.filter((plan) => plan.family === audience)}
                 signupCredits={walletCatalog.signupCredits}
+                dailyFreeCreditTarget={walletCatalog.dailyFreeCreditTarget}
                 allowCheckout={allowCheckout}
               />
             ) : (

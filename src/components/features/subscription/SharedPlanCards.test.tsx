@@ -151,4 +151,18 @@ describe('SharedPlanCards', () => {
     expect(screen.queryByRole('link', { name: 'Get started' })).not.toBeInTheDocument();
     expect(screen.queryByText(/at signup/i)).not.toBeInTheDocument();
   });
+  it('displays the current configured daily replenishment target without promising a new grant', () => {
+    const { rerender } = render(<SharedPlanCards plans={[free, monthly]} signupCredits={875} dailyFreeCreditTarget={240} />);
+    expect(screen.getByText('Daily free top-up target: 240 credits')).toBeInTheDocument();
+    expect(screen.getByText(/When the scheduled top-up runs/)).toHaveTextContent('not a guaranteed additional daily grant');
+    rerender(<SharedPlanCards plans={[free, monthly]} currentTier="FREE" signupCredits={875} dailyFreeCreditTarget={0} />);
+    expect(screen.getByText('Daily free top-up target: 0 credits')).toBeInTheDocument();
+    expect(screen.getByText('Daily free top-up is disabled by the current settings.')).toBeInTheDocument();
+    rerender(<SharedPlanCards plans={[free, monthly]} signupCredits={875} dailyFreeCreditTarget={null} />);
+    expect(screen.getByText('Daily free top-up target is currently unavailable.')).toBeInTheDocument();
+    expect(screen.queryByText('Daily free top-up target: 240 credits')).not.toBeInTheDocument();
+    rerender(<SharedPlanCards plans={[monthly]} currentTier="FREE" signupCredits={875} dailyFreeCreditTarget={240} />);
+    expect(screen.getByText('Daily free top-up target: 240 credits')).toBeInTheDocument();
+  });
+
 });

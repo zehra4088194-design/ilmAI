@@ -1,6 +1,6 @@
 import { Metadata } from 'next';
 import { SharedPlanCards } from '@/components/features/subscription/SharedPlanCards';
-import { getPublicSignupCredits } from '@/lib/wallet/public-signup';
+import { getPublicSignupCredits, getDailyFreeCreditTarget } from '@/lib/wallet/public-signup';
 import { listPublicPlans } from '@/lib/wallet/plans';
 import { walletChargingEnabled } from '@/lib/wallet/charge';
 import { isPlayConsumptionOnlyRequest } from '@/lib/payments';
@@ -14,6 +14,7 @@ import { getCurrencyForBoard, getCurrencyForCountry } from '@/lib/constants';
 import { resolvePlanFamily } from '@/lib/platform-settings/planFamily';
 import { getSchoolContext } from '@/lib/school-erp/access';
 import { getCollegeContext } from '@/lib/college-erp/access';
+export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Subscription' };
 
 export default async function SubscriptionPage() {
@@ -45,9 +46,9 @@ export default async function SubscriptionPage() {
 
   if (walletChargingEnabled() && planFamily !== 'institution') {
     try {
-      const [catalog, signupCredits] = await Promise.all([listPublicPlans(), getPublicSignupCredits()]);
+      const [catalog, signupCredits, dailyFreeCreditTarget] = await Promise.all([listPublicPlans(), getPublicSignupCredits(), getDailyFreeCreditTarget()]);
       const plans = catalog.filter(p => p.family === planFamily);
-      return <div className="mx-auto max-w-5xl space-y-6"><h1 className="text-2xl font-bold">Subscription</h1><SharedPlanCards plans={plans} signupCredits={signupCredits} currentTier={currentTier} allowCheckout={!isPlayConsumptionOnlyRequest(requestHeaders)} /></div>;
+      return <div className="mx-auto max-w-5xl space-y-6"><h1 className="text-2xl font-bold">Subscription</h1><SharedPlanCards plans={plans} signupCredits={signupCredits} dailyFreeCreditTarget={dailyFreeCreditTarget} currentTier={currentTier} allowCheckout={!isPlayConsumptionOnlyRequest(requestHeaders)} /></div>;
     } catch { return <p role="alert">Central billing is temporarily unavailable. Please try again later.</p>; }
   }
   return (

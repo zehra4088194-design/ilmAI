@@ -1,15 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { listPublicPlans } from '@/lib/wallet';
-import { getPublicSignupCredits } from '@/lib/wallet/public-signup';
+import { getPublicSignupCredits, getDailyFreeCreditTarget } from '@/lib/wallet/public-signup';
 import { getSiteUrl } from '@/lib/utils/siteUrl';
 import { TRANSACTION_FEE_RATE } from '@/lib/constants';
 
 export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
 
 /**
  * GET /api/public/plans[?audience=online]
  * Public, read-only, no secrets: plans exactly as configured in Admin > Billing plans (name, price per currency,
- * credits, features) plus the checkout link and separate signup grant. ilmai.online renders its pricing page from this.
+ * credits, features) plus the checkout link and separate signup grant and configured daily free top-up target (not a daily grant). ilmai.online renders its pricing page from this.
  * CORS: only origins listed in PUBLIC_PLANS_ALLOWED_ORIGINS (comma separated, e.g. https://ilmai.online) get the header.
  */
 function allowedOrigins(): string[] {
@@ -38,8 +39,8 @@ export function OPTIONS(request: NextRequest) {
 export async function GET(request: NextRequest) {
   const audience = request.nextUrl.searchParams.get('audience');
   try {
-    const [plans, signupCredits] = await Promise.all([
-      listPublicPlans({ onlineOnly: audience === 'online' }), getPublicSignupCredits(),
+    const [plans, signupCredits, dailyFreeCreditTarget] = await Promise.all([
+      listPublicPlans({ onlineOnly: audience === 'online' }), getPublicSignupCredits(), getDailyFreeCreditTarget(),
     ]);
     const base = getSiteUrl().replace(/\/$/, '');
     return NextResponse.json(
@@ -49,6 +50,7 @@ export async function GET(request: NextRequest) {
           checkoutUrl: plan.tier === 'FREE' ? null : `${base}/checkout?plan=${encodeURIComponent(plan.id)}`,
         })),
         signupCredits,
+        dailyFreeCreditTarget,
         generatedAt: new Date().toISOString(),
         transactionFeeRate: TRANSACTION_FEE_RATE,
       },

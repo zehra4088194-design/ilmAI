@@ -54,16 +54,39 @@ const TIER_STYLES = {
   }
 >;
 
+/** The configured target is not evidence of a completed daily job or an extra grant. */
+function DailyCreditTarget({ target }: { target?: number | null }) {
+  if (target === undefined) return null;
+  return (
+    <div className="border-border/70 mt-3 border-t pt-3 text-xs leading-relaxed">
+      {target === null ? (
+        <p className="text-muted-foreground">Daily free top-up target is currently unavailable.</p>
+      ) : (
+        <>
+          <p className="font-semibold">Daily free top-up target: {target.toLocaleString('en-US')} credits</p>
+          <p className="text-muted-foreground mt-1">
+            {target === 0
+              ? 'Daily free top-up is disabled by the current settings.'
+              : 'When the scheduled top-up runs, a free balance below the target is replenished up to it. It is not a guaranteed additional daily grant.'}
+          </p>
+        </>
+      )}
+    </div>
+  );
+}
+
 function PlanCard({
   plan,
   currentTier,
   allowCheckout,
   signupCredits,
+  dailyFreeCreditTarget,
 }: {
   plan: PublicPlan;
   currentTier?: string;
   allowCheckout: boolean;
   signupCredits?: number | null;
+  dailyFreeCreditTarget?: number | null;
 }) {
   // Checkout accepts only the authoritative Paddle USD price for a recurring, paid plan.
   const price = plan.prices.find((p) => p.provider === 'paddle' && p.currency === 'USD');
@@ -148,6 +171,7 @@ function PlanCard({
               <p className="text-muted-foreground mt-1 text-xs">Shared AI credits / {plan.periodDays} days</p>
             </>
           )}
+          {isFree && <DailyCreditTarget target={dailyFreeCreditTarget} />}
         </div>
 
         {features.length > 0 && (
@@ -201,12 +225,14 @@ export function SharedPlanCards({
   currentTier,
   allowCheckout = true,
   signupCredits,
+  dailyFreeCreditTarget,
 }: {
   plans: PublicPlan[];
   currentTier?: string;
   allowCheckout?: boolean;
   /** New-account signup offer, never the existing user balance or a recurring grant. */
   signupCredits?: number | null;
+  dailyFreeCreditTarget?: number | null;
 }) {
   const families = FAMILY_ORDER.filter((family) => plans.some((plan) => plan.family === family));
   const [requestedFamily, setRequestedFamily] = useState<PlanFamily | undefined>(families[0]);
@@ -244,6 +270,7 @@ export function SharedPlanCards({
                 New accounts receive {signupCredits.toLocaleString('en-US')} shared AI credits at signup.
               </p>
             )}
+            {!visiblePlans.some(plan => plan.tier === 'FREE') && <DailyCreditTarget target={dailyFreeCreditTarget} />}
           </div>
         </div>
       </div>
@@ -321,6 +348,7 @@ export function SharedPlanCards({
                 currentTier={currentTier}
                 allowCheckout={allowCheckout}
                 signupCredits={signupCredits}
+                dailyFreeCreditTarget={dailyFreeCreditTarget}
               />
             ))}
           </div>
