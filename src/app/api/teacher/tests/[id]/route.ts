@@ -1,4 +1,4 @@
-import { approvedPaper } from '@/lib/syllabus/server';
+import { accessibleTeacherPaper } from '@/lib/syllabus/server';
 import { smartSyllabusEnabled, syllabusRequiredMessage } from '@/lib/syllabus/policy';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
@@ -32,7 +32,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
       return NextResponse.json({ error: 'This test paper does not belong to your account.' }, { status: 403 });
     }
 
-  if (smartSyllabusEnabled() && !await approvedPaper(data.paper_snapshot)) return NextResponse.json({error:syllabusRequiredMessage},{status:409});
+  if (smartSyllabusEnabled() && !await accessibleTeacherPaper(data.paper_snapshot)) return NextResponse.json({error:syllabusRequiredMessage},{status:409});
     return NextResponse.json({ data: { ...data.paper_snapshot, testId: data.id } });
   } catch (error) {
     console.error('Teacher test fetch failed:', error);

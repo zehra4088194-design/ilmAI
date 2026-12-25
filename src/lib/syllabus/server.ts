@@ -1,4 +1,5 @@
 import 'server-only';
+import { legacyQuestionAccessAllowed } from './legacy-access';
 import { createServiceClient } from '@/lib/supabase/service';
 import { selectSyllabusQuestions, type Counts,type SyllabusQuestion, validateChapterScope, summarizeChapterAvailability } from './policy';
 export const syllabusDb=()=>createServiceClient() as any;
@@ -16,6 +17,12 @@ export async function assertApprovedQuestions(ids:string[]){
 }
 
 /** Saved tests may only be reused if the exact question snapshot remains approved. */
+/** Explicit full-textbook papers obey the administrator's separate legacy flag.
+ * ALP snapshots always revalidate their exact approved question versions. */
+export async function accessibleTeacherPaper(snapshot:any){
+ if(snapshot?.questionScope==='full'&&!snapshot.syllabusBookId)return legacyQuestionAccessAllowed();
+ return approvedPaper(snapshot);
+}
 export async function approvedPaper(snapshot:any){
  const items=['mcqs','shortQuestions','longQuestions','letterQuestions','vocabQuestions','grammarQuestions','numericalQuestions','extraQuestions'].flatMap(k=>Array.isArray(snapshot?.[k])?snapshot[k]:[]);
  if(!items.length||items.some(q=>typeof q.syllabusQuestionId!=='string'))return false;

@@ -1,3 +1,4 @@
+import { legacyQuestionAccessAllowed } from '@/lib/syllabus/legacy-access';
 import { smartSyllabusEnabled, SyllabusShortageError } from '@/lib/syllabus/policy';
 import { NextRequest, NextResponse } from 'next/server';
 import {z} from 'zod';
@@ -85,12 +86,15 @@ export async function POST(req: NextRequest) {
     ) as PlanTier;
 
     const body = await req.json();
-    if(smartSyllabusEnabled() && Object.entries(body).some(([key,val])=>key.startsWith('manual')&&Array.isArray(val)&&val.length>0))return NextResponse.json({error:'Manual questions are disabled in Smart Syllabus mode. Use the approved question bank.'},{status:409});
+    const fullRequested=body.fullChapterIds!==undefined||body.fullBookId!==undefined;
+    const fullScope=fullRequested?z.object({fullChapterIds:z.array(z.string().uuid()).min(1).max(100),fullBookId:z.string().uuid().optional()}).safeParse(body):null;
+    if(fullRequested&&(!fullScope?.success||!await legacyQuestionAccessAllowed()||body.syllabusBookId!==undefined||body.syllabusChapterIds!==undefined||body.syllabusNodeId!==undefined))return NextResponse.json({error:'Invalid or disabled full syllabus selection'},{status:409});
+    if((smartSyllabusEnabled()||fullRequested) && Object.entries(body).some(([key,val])=>key.startsWith('manual')&&Array.isArray(val)&&val.length>0))return NextResponse.json({error:'Manual questions are disabled in Smart Syllabus mode. Use the approved question bank.'},{status:409});
     const smart=smartSyllabusEnabled();
     const scopeRequested=body.syllabusBookId!==undefined||body.syllabusChapterIds!==undefined;
     const scope=scopeRequested?z.object({syllabusBookId:z.string().uuid(),syllabusChapterIds:z.array(z.string().uuid()).min(1).max(100)}).safeParse(body):null;
     if(scopeRequested&&(!smart||!scope?.success))return NextResponse.json({error:'Invalid syllabus chapter selection'},{status:400});
-    if(!body.gradeLevel||!body.subjectId||(!scope?.success&&!body.chapterId))return NextResponse.json({error:'Select a class, subject, and chapter.'},{status:400});
+    if(!body.gradeLevel||!body.subjectId||(!scope?.success&&!fullScope?.success&&!body.chapterId))return NextResponse.json({error:'Select a class, subject, and chapter.'},{status:400});
 
     const branding = resolveTestBranding(planTier, {
       customHeader: body.customHeader,
@@ -136,6 +140,7 @@ export async function POST(req: NextRequest) {
       subjectId: body.subjectId,
       chapterId: typeof body.chapterId==='string'?body.chapterId:'',
       ...(scope?.success?scope.data:{}),
+      ...(fullScope?.success?fullScope.data:{}),
       board: typeof body.board==='string'?body.board:undefined,
       syllabusNodeId: typeof body.syllabusNodeId==='string'?body.syllabusNodeId:undefined,
       gradeLevel: String(body.gradeLevel).slice(0, 30),
@@ -247,7 +252,7 @@ export async function POST(req: NextRequest) {
         .insert({
           created_by: user.id,
           subject_id: body.subjectId,
-          chapter_id: paper.syllabusBookId ? paper.legacyChapterIds?.[0]??null : body.chapterId,
+          chapter_id: paper.legacyChapterIds?.[0]??body.chapterId,
           grade_level: String(body.gradeLevel).slice(0, 30),
           title,
           institution_name: institutionName || null,

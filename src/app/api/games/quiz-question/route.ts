@@ -1,9 +1,12 @@
+import { currentPunjabChapterIds } from '@/lib/curriculum/current-edition-server';
+import { preferCurrentChapterEdition } from '@/lib/curriculum/chapter-edition';
+import { readAll } from '@/lib/syllabus/server';
 import { legacyQuestionAccessAllowed } from '@/lib/syllabus/legacy-access';
 import { syllabusRequiredMessage } from '@/lib/syllabus/policy';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { createServiceClient } from '@/lib/supabase/service';
-import { getCorrectOptionIndex, normalizeQuestionOptions } from '@/lib/diagnostic/questions';
+import { getCorrectOptionIndex, normalizeQuestionOptions, validDiagnosticMcq } from '@/lib/diagnostic/questions';
 import { getPlatformSettings } from '@/lib/platform-settings/server';
 import { getPlanFromSettings } from '@/lib/platform-settings/shared';
 import type { SubscriptionTier } from '@/types';
@@ -66,26 +69,27 @@ export async function GET(req: NextRequest) {
   const excludedIds = (req.nextUrl.searchParams.get('exclude') || '')
     .split(',')
     .map((id) => id.trim())
-    .filter(Boolean)
-    .slice(0, 20);
-  const {data: scopedChapters,error: chapterError}=await db.from('chapters').select('id').in('subject_id',subjectIds).contains('grade_levels',[profile.grade_level]).contains('boards',[profile.board]);
+    .filter(id=>/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id))
+    .slice(0,20);
+  const {data: scopedChapters,error: chapterError}=await db.from('chapters').select('id,slug,subject_id,boards').eq('is_active',true).in('subject_id',subjectIds).contains('grade_levels',[profile.grade_level]);
   if(chapterError)return NextResponse.json({error:'Chapters could not be loaded.'},{status:500});
-  const scopedChapterIds=(scopedChapters||[]).map((c:any)=>c.id);
+  const currentIds=await currentPunjabChapterIds(profile.board,profile.grade_level);
+  const eligible=(scopedChapters||[]).filter((c:any)=>currentIds?currentIds.has(c.id):(!c.boards?.length||c.boards.includes(profile.board)));
+  const scopedChapterIds=(currentIds?eligible:preferCurrentChapterEdition(eligible,profile.grade_level)).map((c:any)=>c.id);
   if(!scopedChapterIds.length)return NextResponse.json({error:'No chapters are available for your class and board.'},{status:404});
   // questions now live in the standalone question-bank project, which has its own
   // subjects/chapters copies (same IDs) so this embedded join still works.
   const questionBank = createServiceClient() as any;
-  let query = questionBank
+  const {data:rows,error}=await readAll<any>(()=>{let query = questionBank
     .from('questions')
     .select('id, text, options, correct_answer, subject_id, chapter_id, subjects(name), chapters(name)').is('metadata->>duplicate_of', null)
     .in('subject_id', subjectIds)
     .in('chapter_id',scopedChapterIds)
     .eq('is_verified',true)
     .eq('type', 'MCQ')
-    .order('is_verified', { ascending: false })
-    .limit(200);
+    .order('id');
   if (excludedIds.length) query = query.not('id', 'in', `(${excludedIds.join(',')})`);
-  const { data: rows, error } = await query;
+  return query;}).then(data=>({data,error:null})).catch(error=>({data:[],error}));
   if (error) return NextResponse.json({ error: 'Questions could not be loaded.' }, { status: 500 });
 
   const questions = (rows || [])
@@ -94,7 +98,7 @@ export async function GET(req: NextRequest) {
       options: normalizeQuestionOptions(row.options),
       correctIndex: getCorrectOptionIndex(row.options, row.correct_answer),
     }))
-    .filter((item: any) => item.options.length===4 && new Set(item.options.map((o:string)=>o.trim().toLowerCase())).size===4 && item.correctIndex !== null);
+    .filter((item:any)=>validDiagnosticMcq(item.row.options,item.row.correct_answer));
   if (!questions.length) {
     return NextResponse.json({ error: 'No ready MCQs were found for your class and selected subjects.' }, { status: 404 });
   }

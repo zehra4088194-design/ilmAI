@@ -6,9 +6,11 @@ const fixture = vi.hoisted(() => ({
   tables: {} as Record<string, any[]>,
   reads: [] as string[],
   inserts: [] as Array<{ table: string; value: unknown }>,
+  current:vi.fn(),
   mastery: vi.fn(),
   mistake: vi.fn(),
 }));
+vi.mock('@/lib/curriculum/current-edition-server',()=>({currentPunjabChapterIds:fixture.current}));
 vi.mock('@/lib/supabase/server', () => ({ createClient: async () => ({
   auth: { getUser: async () => ({ data: { user: { id: 'learner' } } }) },
   from: (table: string) => makeQuery(table),
@@ -32,6 +34,7 @@ function makeQuery(table: string) {
       return q;
     },
     order: () => q,
+    range: (a:number,b:number) => Promise.resolve({data:rows.slice(a,b+1),error:null}),
     limit: (n: number) => { rows = rows.slice(0, n); return q; },
     maybeSingle: async () => ({ data: rows[0] || null, error: null }),
     insert: (value: unknown) => { fixture.inserts.push({ table, value }); return q; },
@@ -58,6 +61,7 @@ const req = (questions: string[]) => new NextRequest('http://localhost/api/diagn
 });
 beforeEach(() => {
   vi.stubEnv('SMART_SYLLABUS_ENABLED', 'true');
+  fixture.current.mockReset().mockResolvedValue(null);
   fixture.reads = [];
   fixture.inserts = [];
   fixture.mastery.mockReset().mockResolvedValue(undefined);
@@ -104,6 +108,12 @@ describe('Diagnostic exact catalog scope', () => {
     expect(data.shortages).toEqual([]);
   });
 
+  it('uses mapped current roots and never includes unrelated edition rows',async()=>{
+    fixture.current.mockResolvedValue(new Set(['explicit9']));
+    fixture.tables.questions.push(...[30,31,32,33,34].map(n=>row(n,'explicit9')));
+    const response=await GET();expect(response.status).toBe(200);
+    expect((await response.json()).data.questions.every((q:any)=>q.chapterId==='explicit9')).toBe(true);
+  });
   it('uses current learner grade, not the same title or chapter from another grade', async () => {
     fixture.tables.profiles[0].grade_level = 'GRADE_10';
     const response = await GET();

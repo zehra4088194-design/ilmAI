@@ -1,6 +1,6 @@
 import { legacyQuestionAccessAllowed } from '@/lib/syllabus/legacy-access';
 import { smartSyllabusEnabled, selectSyllabusQuestions, SyllabusShortageError } from '@/lib/syllabus/policy';
-import { syllabusDb,readAll,syllabusPool,syllabusChapterPool } from '@/lib/syllabus/server';
+import { syllabusDb,readAll,syllabusPool,syllabusChapterPool, selectableSyllabusBooks } from '@/lib/syllabus/server';
 import { nanoid } from 'nanoid';
 import { getCorrectOptionIndex } from '@/lib/diagnostic/questions';
 import { createServiceClient } from '@/lib/supabase/service';
@@ -10,7 +10,7 @@ import {
   sanitizeSourceQuestionText,
 } from '@/lib/resources/source-fallback';
 import { fetchResourceContext, getResourceForProcessing } from '@/lib/resources/server';
-import { pickDistinctQuestionGroups, type DifficultyFilter } from '@/lib/tests/paper-selection';
+import { pickDistinctQuestionGroups, uniqueByQuestion, type DifficultyFilter } from '@/lib/tests/paper-selection';
 
 export type BankMcq = {
   q: string;
@@ -56,6 +56,7 @@ export type ChapterQuestionPaper = {
   syllabusBookId?:string;
   syllabusChapterIds?:string[];
   legacyChapterIds?:string[];
+  questionScope?: "full";
 };
 
 type GenerateOptions = {
@@ -66,6 +67,8 @@ type GenerateOptions = {
   syllabusNodeId?: string;
   syllabusBookId?:string;
   syllabusChapterIds?:string[];
+  fullChapterIds?:string[];
+  fullBookId?:string;
   mcqCount: number;
   shortCount: number;
   longCount: number;
@@ -180,7 +183,63 @@ async function approvedChapterPaper(options:GenerateOptions):Promise<ChapterQues
  const written=(q:any)=>({q:q.question_text,marks:q.marks,keyPoints:[],modelAnswer:q.model_answer,guide:q.explanation,difficulty:q.difficulty,syllabusQuestionId:q.id});
  return {subject:{id:subject.id,name:subject.name},chapter,gradeLevel:grade,syllabusBookId:bookId,syllabusChapterIds:rootIds,legacyChapterIds,mcqs:selected.filter(q=>q.question_type==='mcq').map(q=>({q:q.question_text,opts:q.options,correct:q.correct_index!,exp:q.explanation,difficulty:q.difficulty,syllabusQuestionId:q.id})),shortQuestions:selected.filter(q=>q.question_type==='short').map(written),longQuestions:selected.filter(q=>q.question_type==='long').map(written),letterQuestions:[],vocabQuestions:[],grammarQuestions:[],numericalQuestions:selected.filter(q=>q.question_type==='numerical').map(written),extraQuestions:[],sourceCount:rootIds.length};
 }
+
+type FullCounts = {mcq:number;short:number;long:number;numerical:number};
+type FullRoot = {id:string;title:string;parent_id:null;effective_enabled:boolean;number:null;sort_order:number};
+type FullPools={mcqs:BankMcq[];shortQuestions:BankSubjectiveQuestion[];longQuestions:BankSubjectiveQuestion[];numericalQuestions:BankExtendedQuestion[]};
+const blankPools=():FullPools=>({mcqs:[],shortQuestions:[],longQuestions:[],numericalQuestions:[]});
+/** Full textbook scope is distinct from ALP. Use only verified canonical questions
+ * for current edition chapters, even if those chapters are excluded from ALP. */
+async function fullChapterBank(subjectId:string,gradeLevel:string,fullBookId?:string,chapterIds?:string[]){
+ if(!await legacyQuestionAccessAllowed())throw Error('Full syllabus question bank is disabled');
+ const db=syllabusDb();
+ const {data:subject,error}=await db.from('subjects').select('id,name,grade_levels').eq('id',subjectId).eq('is_active',true).maybeSingle();
+ if(error||!subject||!subject.grade_levels?.includes(gradeLevel))throw Error('Invalid class or subject');
+ const candidates=(await selectableSyllabusBooks()).filter(b=>b.subject_id===subjectId&&b.grade_level===gradeLevel);
+ const chosen=fullBookId?candidates.find(b=>b.id===fullBookId):candidates.length===1?candidates[0]:undefined;
+ if((fullBookId&&!chosen)||(candidates.length>1&&!chosen)||(/^GRADE_(9|10|11|12)$/.test(gradeLevel)&&!chosen))throw Error('Choose the current textbook edition');
+ const chapters=await readAll<{id:string;name:string;order_index:number;grade_levels:string[]}>(()=>db.from('chapters').select('id,name,order_index,grade_levels').eq('subject_id',subjectId).eq('is_active',true).contains('grade_levels',[gradeLevel]).order('order_index').order('id'));
+ const mapped=chosen?await readAll<{chapter_id:string|null}>(()=>db.from('smart_syllabus_tree').select('chapter_id').eq('book_id',chosen.id).is('parent_id',null).is('retired_at',null).order('sort_order').order('id')):null;
+ const mappedIds=mapped?new Set(mapped.map(r=>r.chapter_id)):null;
+ const nodes:FullRoot[]=chapters.filter(c=>!mappedIds||mappedIds.has(c.id)).map(c=>({id:c.id,title:c.name,parent_id:null,effective_enabled:true,number:null,sort_order:c.order_index}));
+ const ids=chapterIds?[...new Set(chapterIds)]:nodes.map(n=>n.id);
+ if(chapterIds&&(!ids.length||ids.length>100||ids.some(id=>!nodes.some(n=>n.id===id))))throw Error('Invalid chapter for this textbook edition');
+ const rows=ids.length?await readAll<any>(()=>db.from('questions').select('id,chapter_id,type,question_type,text,options,correct_answer,explanation,marks,difficulty,metadata').eq('subject_id',subjectId).eq('is_verified',true).is('metadata->>duplicate_of',null).in('chapter_id',ids).order('id')):[];
+ const pools=new Map<string,FullPools>(ids.map(id=>[id,blankPools()]));
+ const linkedIds=[...new Set<string>(rows.map(r=>r.metadata?.sourceSmartQuestionId).filter((id:unknown):id is string=>typeof id==='string'&&/^[0-9a-f-]{36}$/i.test(id)))];
+ const numericalSources=new Map<string,string>();
+ for(let i=0;i<linkedIds.length;i+=100){
+  const linked=await readAll<{id:string;question_text:string}>(()=>db.from('smart_syllabus_questions').select('id,question_text').eq('question_type','numerical').in('id',linkedIds.slice(i,i+100)).order('id'));
+  linked.forEach(q=>numericalSources.set(q.id,sanitizeSourceQuestionText(q.question_text)));
+ }
+ for(const row of rows){
+  const pool=pools.get(row.chapter_id);if(!pool)continue;
+  if(row.type==='MCQ'){const q=normalizeMcq(row);if(q)pool.mcqs.push(q);}
+  else if(row.type==='SHORT'||row.type==='LONG'){
+   const q=normalizeSubjective(row,row.type==='SHORT'?3:8);if(!q?.modelAnswer)continue;
+   const numerical=row.type==='LONG'&&(String(row.question_type||'').toUpperCase()==='NUMERICAL'||numericalSources.get(row.metadata?.sourceSmartQuestionId)===q.q);
+   if(numerical)pool.numericalQuestions.push({...q,subtype:'numerical'});else if(row.type==='SHORT')pool.shortQuestions.push(q);else pool.longQuestions.push(q);
+  }
+ }
+ return {subject,nodes,pools,ids};
+}
+export async function fullChapterCatalog(subjectId:string,gradeLevel:string,fullBookId?:string){
+ const {nodes,pools}=await fullChapterBank(subjectId,gradeLevel,fullBookId);
+ const availability:Record<string,FullCounts>={};
+ for(const [id,p] of pools)availability[id]={mcq:uniqueByQuestion(p.mcqs).length,short:uniqueByQuestion(p.shortQuestions).length,long:uniqueByQuestion(p.longQuestions).length,numerical:uniqueByQuestion(p.numericalQuestions).length};
+ return {nodes,availability};
+}
+async function fullChapterPaper(options:GenerateOptions):Promise<ChapterQuestionPaper>{
+ if(!options.gradeLevel||!options.fullChapterIds)throw Error('Select a class and chapters');
+ const {subject,nodes,pools,ids}=await fullChapterBank(options.subjectId,options.gradeLevel,options.fullBookId,options.fullChapterIds);
+ const union=blankPools();
+ for(const pool of pools.values()){union.mcqs.push(...pool.mcqs);union.shortQuestions.push(...pool.shortQuestions);union.longQuestions.push(...pool.longQuestions);union.numericalQuestions.push(...pool.numericalQuestions);}
+ const chosen=pickDistinctQuestionGroups(union,{mcqs:options.mcqCount,shortQuestions:options.shortCount,longQuestions:options.longCount,numericalQuestions:options.numericalCount??0},options.difficulty);
+ return {subject:{id:subject.id,name:subject.name},chapter:{id:ids[0]!,name:nodes.filter(n=>ids.includes(n.id)).map(n=>n.title).join(' · ')},gradeLevel:options.gradeLevel,legacyChapterIds:ids,questionScope:'full',...chosen,letterQuestions:[],vocabQuestions:[],grammarQuestions:[],extraQuestions:[],sourceCount:ids.length};
+}
+
 export async function generateChapterQuestionPaper(options: GenerateOptions): Promise<ChapterQuestionPaper> {
+  if(options.fullChapterIds){if(options.syllabusBookId||options.syllabusChapterIds||options.syllabusNodeId)throw Error("Conflicting syllabus scopes");return fullChapterPaper(options);}
   if (smartSyllabusEnabled() && (options.syllabusBookId || options.syllabusChapterIds || options.syllabusNodeId || !(await legacyQuestionAccessAllowed()))) return approvedChapterPaper(options);
   const db = createServiceClient() as any;
   // questions + resource_mcq_sets now live in the standalone question-bank project.
@@ -203,13 +262,13 @@ export async function generateChapterQuestionPaper(options: GenerateOptions): Pr
     db.from('subjects').select('id, name, grade_levels').eq('id', options.subjectId).maybeSingle(),
     db.from('chapters').select('id, name, subject_id').eq('id', options.chapterId).maybeSingle(),
     resourcesQuery,
-    questionBank
+    readAll<any>(()=>questionBank
       .from('questions')
       .select('id, type, text, options, correct_answer, explanation, marks, tags, difficulty, metadata').is('metadata->>duplicate_of', null)
       .eq('subject_id', options.subjectId)
       .eq('chapter_id', options.chapterId)
       .eq('is_verified',true)
-      .limit(500),
+      .order('id')).then(data=>({data})),
   ]);
 
   if (!subject || !chapter || chapter.subject_id !== subject.id)

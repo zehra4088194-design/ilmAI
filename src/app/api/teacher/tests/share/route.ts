@@ -1,4 +1,4 @@
-import { approvedPaper } from '@/lib/syllabus/server';
+import { accessibleTeacherPaper } from '@/lib/syllabus/server';
 import { smartSyllabusEnabled, syllabusRequiredMessage } from '@/lib/syllabus/policy';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
@@ -37,7 +37,7 @@ export async function POST(req: NextRequest) {
   );
   if (!studentIds.length) return NextResponse.json({ error: 'No enrolled students selected.' }, { status: 409 });
 
-  if (smartSyllabusEnabled() && !await approvedPaper(test.paper_snapshot)) return NextResponse.json({error:syllabusRequiredMessage},{status:409});
+  if (smartSyllabusEnabled() && !await accessibleTeacherPaper(test.paper_snapshot)) return NextResponse.json({error:syllabusRequiredMessage},{status:409});
   const snapshot = test.paper_snapshot || {};
   const questions=paperQuestions(snapshot);
   if (!questions.length) return NextResponse.json({ error: 'This test has no questions to share.' }, { status: 409 });
@@ -67,7 +67,7 @@ export async function POST(req: NextRequest) {
         needsSession.map((studentId: string) => ({
           user_id: studentId,
           subject_id: snapshot.subject?.id || null,
-          chapter_ids: snapshot.syllabusBookId ? (Array.isArray(snapshot.legacyChapterIds)?snapshot.legacyChapterIds:[]) : snapshot.chapter?.id ? [snapshot.chapter.id] : [],
+          chapter_ids: Array.isArray(snapshot.legacyChapterIds) ? snapshot.legacyChapterIds : snapshot.chapter?.id ? [snapshot.chapter.id] : [],
           questions:publicPaperQuestions(snapshot),
           current_index: 0,
           answers: {},

@@ -3,7 +3,7 @@ import { createClient } from '@/lib/supabase/server';
 import { createServiceClient } from '@/lib/supabase/service';
 import { SharedTeacherTestClient } from '@/components/features/teacher/SharedTeacherTestClient';
 import { publicPaperQuestions } from '@/lib/teacher/shared-paper';
-import { approvedPaper } from '@/lib/syllabus/server';
+import { accessibleTeacherPaper } from '@/lib/syllabus/server';
 import { smartSyllabusEnabled } from '@/lib/syllabus/policy';
 
 export const metadata = { title: 'Assigned Test | ilm AI' };
@@ -23,7 +23,7 @@ export default async function SharedTeacherTestPage({ params }: { params: Promis
   if (!share || share.student_id !== user.id) notFound();
   const test = Array.isArray(share.teacher_generated_tests) ? share.teacher_generated_tests[0] : share.teacher_generated_tests;
   const snapshot = test?.paper_snapshot || {};
-  if (share.status!=='completed' && smartSyllabusEnabled() && !await approvedPaper(snapshot)) {
+  if (share.status!=='completed' && smartSyllabusEnabled() && !await accessibleTeacherPaper(snapshot)) {
     return <main className="mx-auto max-w-4xl p-6"><h1 className="text-xl font-bold">Test unavailable</h1><p className="mt-2 text-muted-foreground">The approved syllabus has changed. Ask your teacher to assign a new paper.</p></main>;
   }
   const questions=share.status==='completed'?[]:publicPaperQuestions(snapshot);

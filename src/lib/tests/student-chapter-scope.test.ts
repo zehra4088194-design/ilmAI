@@ -3,8 +3,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const db = vi.hoisted(() => ({
   subject: vi.fn(),
-  chapters: vi.fn(),
+  chapters: vi.fn(), current:vi.fn(),
 }));
+vi.mock('@/lib/curriculum/current-edition-server',()=>({currentPunjabChapterIds:db.current}));
 vi.mock('@/lib/supabase/service', () => ({
   createServiceClient: () => ({
     from: (table: string) => {
@@ -22,6 +23,7 @@ const profile = { grade_level: 'GRADE_12', board: 'BISE_LHR' };
 const chapter = (id: string, slug: string, extra = {}) => ({ id, subject_id: 'math', slug, grade_levels: [profile.grade_level], boards: [profile.board], is_active: true, ...extra });
 
 beforeEach(() => {
+  db.current.mockReset().mockResolvedValue(null);
   db.subject.mockReset().mockResolvedValue({ data: { id: 'math', grade_levels: [profile.grade_level], boards: [profile.board], is_active: true }, error: null });
   db.chapters.mockReset().mockResolvedValue({ data: [chapter('old', 'legacy'), chapter('new', 'g12-pectaa-2026-27-u01-test')], error: null });
 });
@@ -44,6 +46,12 @@ describe('learner chapter test API scope', () => {
   it('allows legacy for an unmigrated subject; an inactive or foreign-board current row does not hide it', async () => {
     db.chapters.mockResolvedValue({ data: [chapter('old', 'legacy'), chapter('foreign', 'g12-pectaa-2026-27-u01-test', { boards: ['FBISE'] })], error: null });
     await expect(validateStudentChapterScope('math', 'old', profile)).resolves.toEqual({ board: profile.board, gradeLevel: profile.grade_level });
+  });
+  it('uses authoritative mapped current chapters rather than an older slug or arbitrary board tags',async()=>{
+    db.current.mockResolvedValue(new Set(['new']));
+    db.chapters.mockResolvedValue({data:[chapter('old','g12-pectaa-2026-27-old'),chapter('new','official-new',{boards:['BISE_RWP']})],error:null});
+    await expect(validateStudentChapterScope('math','new',profile)).resolves.toEqual({board:profile.board,gradeLevel:profile.grade_level});
+    await expect(validateStudentChapterScope('math','old',profile)).rejects.toMatchObject({status:409});
   });
   it('fails closed on missing profile and on unavailable database', async () => {
     await expect(validateStudentChapterScope('math', 'new', null)).rejects.toMatchObject({ status: 400 });

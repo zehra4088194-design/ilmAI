@@ -1,5 +1,7 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
+import { legacyQuestionAccessAllowed } from '@/lib/syllabus/legacy-access';
 import { Radio } from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';
 import { Button } from '@/components/ui/button';
@@ -16,8 +18,10 @@ import { getActiveLiveSession } from '@/lib/live-classes/access';
 
 export const metadata: Metadata = { title: 'Class' };
 
-export default async function TeacherClassPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function TeacherClassPage({ params,searchParams }: { params: Promise<{ id: string }>;searchParams:Promise<{templateError?:string}> }) {
   const { id } = await params;
+  const {templateError}=await searchParams;
+  const fullEnabled=await legacyQuestionAccessAllowed();
   const supabase = await createClient();
   const db = supabase as any;
   const {
@@ -61,7 +65,9 @@ export default async function TeacherClassPage({ params }: { params: Promise<{ i
   const today = new Date().toISOString().slice(0, 10);
   async function handleCreateQuizTemplate(formData: FormData) {
     'use server';
-    await createClassQuizTemplate(formData);
+    const result=await createClassQuizTemplate(formData);
+    if(result.status==="error")redirect(`/teacher/classes/${id}?templateError=${encodeURIComponent(result.error||"Unable to generate template")}`);
+    redirect(`/teacher/classes/${id}`);
   }
   return (
     <div className="mx-auto max-w-6xl space-y-6">
@@ -132,11 +138,12 @@ export default async function TeacherClassPage({ params }: { params: Promise<{ i
       </section>
       <section className="glass rounded-xl p-5">
         <h2 className="mb-3 font-bold">Teacher Test Templates</h2>
-        <form action={handleCreateQuizTemplate} className="mb-4 flex flex-wrap gap-2">
+        {templateError&&<p role="alert" className="mb-2 text-sm text-destructive">{templateError}</p>}
+        {isTeacher&&fullEnabled?<form action={handleCreateQuizTemplate} className="mb-4 flex flex-wrap gap-2">
           <input type="hidden" name="class_id" value={id} />
           <Input name="count" type="number" defaultValue={10} min={1} max={30} className="max-w-32" />
-          <Button size="sm" variant="gradient">Create from question bank</Button>
-        </form>
+          <Button size="sm" variant="gradient">Create from verified full question bank</Button>
+        </form>:isTeacher?<p className="mb-2 text-sm">Full syllabus is disabled. Create an approved Smart Syllabus paper in <Link className="underline" href="/teacher/tests">Test Studio</Link>.</p>:null}
         <div className="space-y-2">{(quizTemplates || []).map((quiz: any) => <p key={quiz.id} className="rounded border p-3 text-sm">{Array.isArray(quiz.questions) ? quiz.questions.length : 0} questions · {quiz.total_marks} marks · {quiz.status}</p>)}</div>
       </section>
       <section className="glass rounded-xl p-5">
