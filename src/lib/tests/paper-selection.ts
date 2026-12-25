@@ -63,3 +63,47 @@ export function pickRandomQuestions<T extends { q: string; difficulty?: string |
   const prioritized = prioritizeByDifficulty(deduped, difficulty);
   return prioritized.slice(0, count);
 }
+
+
+/**
+ * Select fixed per-type counts without repeating a stem across sections.
+ * Augmenting-path matching lets a flexible question move to another slot,
+ * instead of reporting an avoidable shortage for a less flexible category.
+ */
+export function pickDistinctQuestionGroups<T extends Record<string, Array<{ q: string; difficulty?: string | null }>>>(
+  pools: T,
+  counts: Record<keyof T, number>,
+  difficulty: DifficultyFilter
+): T {
+  type Key = Extract<keyof T, string>;
+  type Question = T[Key][number];
+  const keys = Object.keys(pools) as Key[];
+  const stem = (q: string) => q.normalize('NFC').toLowerCase().replace(/\s+/gu, ' ').trim().replace(/[?؟]+$/u, '').trim();
+  const slots: Array<{ key: Key; candidates: Question[] }> = [];
+  for (const key of keys) {
+    const candidates = prioritizeByDifficulty(uniqueByQuestion(pools[key]), difficulty) as Question[];
+    for (let i = 0; i < Math.max(0, counts[key]); i++) slots.push({ key, candidates });
+  }
+  const assigned: Array<Question | undefined> = [];
+  const owner = new Map<string, number>();
+  function assign(slot: number, visited: Set<string>): boolean {
+    for (const candidate of slots[slot]!.candidates) {
+      const key = stem(candidate.q);
+      if (visited.has(key)) continue;
+      visited.add(key);
+      const prior = owner.get(key);
+      if (prior === undefined || assign(prior, visited)) {
+        owner.set(key, slot);
+        assigned[slot] = candidate;
+        return true;
+      }
+    }
+    return false;
+  }
+  for (let i = 0; i < slots.length; i++) assign(i, new Set());
+  const result = Object.fromEntries(keys.map(key => [key, []])) as unknown as T;
+  assigned.forEach((question, i) => {
+    if (question) result[slots[i]!.key].push(question);
+  });
+  return result;
+}
