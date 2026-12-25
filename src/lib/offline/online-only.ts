@@ -85,7 +85,6 @@ export const ONLINE_ONLY_PAGE_PREFIXES = [
   // rather than page-wide.
   '/full-test',
   '/scan',
-  '/image-generator',
   '/checkout',
 ] as const;
 

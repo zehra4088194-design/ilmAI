@@ -36,7 +36,6 @@ import {
   Camera,
   MessageCircle,
   Sparkles,
-  ImagePlus,
   WandSparkles,
   Gamepad2,
   Music2,
@@ -108,7 +107,6 @@ const NAV_GROUPS = [
     items: [
       { icon: WandSparkles, label: 'AI Humanizer', href: '/humanizer', badge: 'AI' },
       { icon: Music2, label: 'Rest Sounds', href: '/rest', badge: 'Pro' },
-      { icon: ImagePlus, label: 'Image Generator', href: '/image-generator', badge: 'AI' },
       { icon: Sparkles, label: 'Motivation', href: '/motivation', badge: 'AI' },
       { icon: Cake, label: 'Age Counter', href: '/age-counter' },
     ],
@@ -189,7 +187,6 @@ const UNIVERSITY_NAV_GROUPS = [
     items: [
       { icon: WandSparkles, label: 'AI Humanizer', href: '/humanizer', badge: 'AI' },
       { icon: Music2, label: 'Rest Sounds', href: '/rest', badge: 'Pro' },
-      { icon: ImagePlus, label: 'Image Generator', href: '/image-generator', badge: 'AI' },
       { icon: Sparkles, label: 'Motivation', href: '/motivation', badge: 'AI' },
       { icon: Cake, label: 'Age Counter', href: '/age-counter' },
     ],
