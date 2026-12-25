@@ -29,6 +29,7 @@ import { Input } from '@/components/ui/input';
 import { createClient } from '@/lib/supabase/client';
 import { OAuthButtons } from '@/components/features/auth/OAuthButtons';
 import { GRADE_LEVELS } from '@/lib/constants';
+import { EARLY_LEARNING_CLASSES, validStudyGrade, validEarlyLearningClass, validStudentGender, maySelectNotEnrolled, type StudentGender } from '@/lib/utils/checkProfileComplete';
 import { calculateAge, KIDS_DASHBOARD_AGE_CUTOFF } from '@/lib/kids/eligibility';
 import { cn } from '@/lib/utils/cn';
 import { toast } from 'sonner';
@@ -129,6 +130,8 @@ export function RegisterForm({ institutionAccessEnabled = false }: { institution
   const [searchingSchools, setSearchingSchools] = useState(false);
   const [selectedSchool, setSelectedSchool] = useState<{ id: string; name: string } | null>(null);
   const [stepIndex, setStepIndex] = useState(0);
+  const [studentGender, setStudentGender] = useState<StudentGender | ''>('');
+  const [earlyClass, setEarlyClass] = useState('');
   const [universityProgram, setUniversityProgram] = useState('');
   const [universitySemester, setUniversitySemester] = useState('');
 
@@ -253,11 +256,19 @@ export function RegisterForm({ institutionAccessEnabled = false }: { institution
           return false;
         }
         clearErrors('confirmPassword');
-        if (identity === 'kid' && !validateField('birthDate')) return false;
+        if (identity === 'kid') {
+          const birth = getValues('birthDate');
+          const age = calculateAge(birth);
+          if (!validateField('birthDate') || age == null || age < 0) { toast.error('Enter a valid date of birth.'); return false; }
+          if (!validStudentGender(studentGender) || !validEarlyLearningClass(earlyClass, birth)) {
+            toast.error('Please select your class and gender.'); return false;
+          }
+        }
         return nameOk && emailOk;
       }
 
       case 'study':
+        if (!validStudentGender(studentGender)) { toast.error('Please select your gender.'); return false; }
         if (identity === 'university') {
           if (!universityProgram.trim() || !universitySemester.trim()) {
             toast.error('Enter your degree/program and semester.');
@@ -265,7 +276,7 @@ export function RegisterForm({ institutionAccessEnabled = false }: { institution
           }
           return true;
         }
-        if (!getValues('gradeLevel')) {
+        if (!validStudyGrade(getValues('gradeLevel')) && !validEarlyLearningClass(earlyClass, birthDateValue)) {
           toast.error('Please select your class.');
           return false;
         }
@@ -301,7 +312,7 @@ export function RegisterForm({ institutionAccessEnabled = false }: { institution
           ? educationLevelFromGrade(data.gradeLevel)
           : undefined;
 
-    if (effectiveRole === 'student' && identity !== 'kid' && !data.gradeLevel && identity !== 'university') {
+    if (effectiveRole === 'student' && identity !== 'university' && (identity === 'kid' ? !validEarlyLearningClass(earlyClass, data.birthDate) : !validStudyGrade(data.gradeLevel) && !validEarlyLearningClass(earlyClass, data.birthDate))) {
       toast.error('Please select your class.');
       return;
     }
@@ -316,7 +327,13 @@ export function RegisterForm({ institutionAccessEnabled = false }: { institution
       return;
     }
 
-    if (isInstitutional && institutionalRole === 'student' && !data.gradeLevel) {
+    if (identity === 'kid' && (calculateAge(data.birthDate) === null || (calculateAge(data.birthDate) ?? -1) < 0)) {
+      toast.error('Enter a valid date of birth.'); return;
+    }
+
+    if (effectiveRole === 'student' && !validStudentGender(studentGender)) { toast.error('Please select your gender.'); return; }
+
+    if (isInstitutional && institutionalRole === 'student' && !validStudyGrade(data.gradeLevel) && !validEarlyLearningClass(earlyClass, data.birthDate)) {
       toast.error('Please select your class.');
       return;
     }
@@ -356,12 +373,9 @@ export function RegisterForm({ institutionAccessEnabled = false }: { institution
       role: effectiveRole,
       preferred_language: preferredLanguage,
       board: null,
-      grade_level:
-        effectiveRole === 'student' && identity !== 'university' && identity !== 'kid'
-          ? data.gradeLevel
-          : isInstitutional && institutionalRole === 'student'
-            ? data.gradeLevel
-            : undefined,
+      grade_level: effectiveRole === 'student' && identity !== 'university' && identity !== 'kid' && validStudyGrade(data.gradeLevel) ? data.gradeLevel : undefined,
+      early_learning_class: effectiveRole === 'student' && identity !== 'university' && (identity === 'kid' || !validStudyGrade(data.gradeLevel)) && validEarlyLearningClass(earlyClass, data.birthDate) ? earlyClass : undefined,
+      gender: effectiveRole === 'student' && validStudentGender(studentGender) ? studentGender : undefined,
       education_level: studentEducation,
       university_program: identity === 'university' ? universityProgram.trim() : undefined,
       university_semester: identity === 'university' ? universitySemester.trim() : undefined,
@@ -759,6 +773,32 @@ export function RegisterForm({ institutionAccessEnabled = false }: { institution
             </div>
           )}
 
+          {((currentStep.id === 'account' && identity === 'kid') || currentStep.id === 'study') && (
+            <fieldset className="space-y-2">
+              <legend className="block text-sm font-medium">Your gender</legend>
+              <div className="grid grid-cols-2 gap-2">
+                {([{ value: 'girl', label: 'Girl' }, { value: 'boy', label: 'Boy' }] as const).map((option) => (
+                  <label key={option.value} className="flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-3 text-sm">
+                    <input type="radio" name="student-gender" value={option.value} checked={studentGender === option.value} onChange={() => setStudentGender(option.value)} />
+                    {option.label}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          )}
+
+          {((currentStep.id === 'account' && identity === 'kid') || (currentStep.id === 'study' && identity !== 'university')) && (
+            <div>
+              <label htmlFor="early-study-class" className="mb-2 block text-sm font-medium">Early learning / lower class</label>
+              <select id="early-study-class" value={earlyClass} onChange={(event) => { setEarlyClass(event.target.value); setValue('gradeLevel', ''); }} className="bg-background w-full rounded-lg border px-3 py-3">
+                <option value="">Choose if applicable</option>
+                {EARLY_LEARNING_CLASSES.filter((item) => item.value !== 'NOT_ENROLLED' || maySelectNotEnrolled(birthDateValue)).map((item) => (
+                  <option key={item.value} value={item.value}>{item.label}</option>
+                ))}
+              </select>
+            </div>
+          )}
+
           {currentStep.id === 'study' && identity === 'university' && (
             <div className="space-y-4">
               <div>
@@ -792,7 +832,7 @@ export function RegisterForm({ institutionAccessEnabled = false }: { institution
                     key={grade.value}
                     type="button"
                     aria-pressed={isSelected}
-                    onClick={() => setValue('gradeLevel', grade.value, { shouldValidate: true })}
+                    onClick={() => { setEarlyClass(''); setValue('gradeLevel', grade.value, { shouldValidate: true }); }}
                     className={cn(
                       'rounded-xl border-2 px-4 py-4 text-left transition-all',
                       isSelected

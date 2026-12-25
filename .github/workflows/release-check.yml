@@ -109,3 +109,14 @@ jobs:
           docker exec -i syllabus-check psql -U postgres -v ON_ERROR_STOP=1 < database/migrations/027_smart_syllabus_numericals.sql
           docker exec -i syllabus-check psql -U postgres -v ON_ERROR_STOP=1 < database/migrations/029_syllabus_review_guard.sql
           docker exec -i syllabus-check psql -U postgres -v ON_ERROR_STOP=1 < database/migrations/verification/029_syllabus_review_guard_assertions.sql
+
+
+      - name: Verify additive student class migration on disposable PostgreSQL
+        run: |
+          docker run -d --name student-profile-check -e POSTGRES_PASSWORD=ci-only postgres:17
+          trap 'docker rm -f student-profile-check >/dev/null 2>&1 || true' EXIT
+          for i in $(seq 1 60); do docker exec student-profile-check pg_isready -U postgres && break; sleep 1; done
+          docker exec -i student-profile-check psql -U postgres -v ON_ERROR_STOP=1 < database/migrations/verification/034_student_early_learning_class_fixture.sql
+          docker exec -i student-profile-check psql -U postgres -v ON_ERROR_STOP=1 < database/migrations/034_student_early_learning_class.sql
+          docker exec -i student-profile-check psql -U postgres -v ON_ERROR_STOP=1 < database/migrations/034_student_early_learning_class.sql
+          docker exec -i student-profile-check psql -U postgres -v ON_ERROR_STOP=1 < database/migrations/verification/034_student_early_learning_class_assertions.sql

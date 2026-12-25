@@ -66,7 +66,6 @@ export function VerifyEmailForm() {
           : metadata.role === 'principal'
             ? 'principal'
             : 'student';
-    const educationLevel = metadata.education_level;
     const gender = metadata.gender;
     const preferredLanguage = metadata.preferred_language === 'roman-ur' ? 'roman-ur' : 'en';
     document.cookie = `${LOCALE_COOKIE_NAME}=${preferredLanguage}; Path=/; Max-Age=31536000; SameSite=Lax`;
@@ -89,9 +88,7 @@ export function VerifyEmailForm() {
       role === 'parent'
         ? '/parent'
         : role === 'teacher' && !metadata.signup_institution_id ? '/teacher'
-        : educationLevel === 'university'
-          ? '/onboarding/complete-profile'
-          : '/dashboard';
+        : '/dashboard';
 
     let destination = fallbackDestination;
     try {

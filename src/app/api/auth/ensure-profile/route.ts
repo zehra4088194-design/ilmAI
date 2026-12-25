@@ -4,6 +4,7 @@ import { BOARDS, GRADE_LEVELS } from '@/lib/constants';
 import { EDUCATION_LEVELS } from '@/lib/constants/university';
 import { createInstitutionalJoinRequestFromSignup } from '@/lib/school-erp/join-request-signup';
 import { notifyUser } from '@/lib/notifications';
+import { needsProfileCompletion, validEarlyLearningClass, validStudyGrade, validStudentGender, validStudyText, hasStudyText } from '@/lib/utils/checkProfileComplete';
 
 // Best-effort welcome notification — fired once, right after a brand-new profile row is
 // inserted below (never on the repeat calls this route also gets on every OAuth/normal login).
@@ -77,7 +78,7 @@ export async function POST() {
       ? metadata.signup_role_requested
       : null;
   const username = typeof metadata.username === 'string' ? metadata.username.trim().toLowerCase() : null;
-  const gender = metadata.gender === 'girl' || metadata.gender === 'boy' ? metadata.gender : null;
+  const gender = validStudentGender(metadata.gender) ? metadata.gender : null;
   const preferredLanguage = metadata.preferred_language === 'roman-ur' ? 'roman-ur' : 'en';
   const phone = typeof metadata.phone === 'string' ? metadata.phone.trim().replace(/\s+/g, ' ') : null;
   const educationLevel = EDUCATION_LEVELS.some((level) => level.value === metadata.education_level)
@@ -85,32 +86,30 @@ export async function POST() {
     : 'school';
   const gradeLevel = GRADE_LEVELS.some((grade) => grade.value === metadata.grade_level) ? metadata.grade_level : null;
   const universityProgram =
-    typeof metadata.university_program === 'string' ? metadata.university_program.trim() || null : null;
+    validStudyText(metadata.university_program) ? metadata.university_program.trim() : null;
   const universitySemester =
-    typeof metadata.university_semester === 'string' ? metadata.university_semester.trim() || null : null;
+    validStudyText(metadata.university_semester) ? metadata.university_semester.trim() : null;
   const board = BOARDS.some((item) => item.value === metadata.board) ? metadata.board : null;
   const academicInstitutionName =
     typeof metadata.academic_institution_name === 'string' ? metadata.academic_institution_name.trim() || null : null;
   const academicInstitutionType = EDUCATION_LEVELS.some((level) => level.value === metadata.academic_institution_type)
     ? metadata.academic_institution_type
     : educationLevel;
-  let onboardingCompleted =
-    role !== 'student' ||
-    (educationLevel === 'university' ? Boolean(universityProgram && universitySemester) : Boolean(gradeLevel));
   const dateOfBirth =
     typeof metadata.date_of_birth === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(metadata.date_of_birth)
       ? metadata.date_of_birth
       : null;
+  const earlyLearningClass = validEarlyLearningClass(metadata.early_learning_class, dateOfBirth) ? metadata.early_learning_class : null;
+  const onboardingCompleted = !needsProfileCompletion({ role, gender, grade_level: gradeLevel, early_learning_class: earlyLearningClass, education_level: educationLevel, university_program: universityProgram, university_semester: universitySemester, date_of_birth: dateOfBirth });
   const admin = (await createAdminClient()) as any;
   const { data: existing } = await admin
     .from('profiles')
-    .select('id, role, username, gender, grade_level, board, date_of_birth, phone')
+    .select('id, role, username, gender, grade_level, early_learning_class, education_level, university_program, university_semester, board, date_of_birth, phone')
     .eq('id', user.id)
     .maybeSingle();
 
   if (existing) {
     role = existing.role;
-    onboardingCompleted = role !== 'student' || (educationLevel === 'university' ? Boolean(universityProgram && universitySemester) : Boolean(gradeLevel));
   }
 
   if (!existing) {
@@ -126,6 +125,7 @@ export async function POST() {
       role,
       education_level: educationLevel,
       grade_level: gradeLevel,
+      early_learning_class: gradeLevel ? null : earlyLearningClass,
       board,
       university_program: universityProgram,
       university_semester: universitySemester,
@@ -162,13 +162,18 @@ export async function POST() {
       updates.gender = gender;
       updates.gender_changed_at = new Date().toISOString();
     }
-    if (gradeLevel && !existing.grade_level) updates.grade_level = gradeLevel;
+    const hasClass = validStudyGrade(existing.grade_level) || validEarlyLearningClass(existing.early_learning_class, existing.date_of_birth);
+    if (!hasClass && existing.education_level !== 'university') {
+      if (gradeLevel) updates.grade_level = gradeLevel;
+      else if (validEarlyLearningClass(metadata.early_learning_class, existing.date_of_birth ?? dateOfBirth)) updates.early_learning_class = metadata.early_learning_class;
+      if (metadata.education_level === 'university' && !gradeLevel && !updates.early_learning_class) updates.education_level = 'university';
+      else if (gradeLevel) updates.education_level = educationLevel;
+    }
     if (board && !existing.board) updates.board = board;
     if (dateOfBirth && !existing.date_of_birth) updates.date_of_birth = dateOfBirth;
-    updates.education_level = educationLevel;
-    if (universityProgram) updates.university_program = universityProgram;
-    if (universitySemester) updates.university_semester = universitySemester;
-    if (onboardingCompleted) {
+    if ((existing.education_level === 'university' || updates.education_level === 'university') && universityProgram && !hasStudyText(existing.university_program)) updates.university_program = universityProgram;
+    if ((existing.education_level === 'university' || updates.education_level === 'university') && universitySemester && !hasStudyText(existing.university_semester)) updates.university_semester = universitySemester;
+    if (!needsProfileCompletion({ ...existing, ...updates, role })) {
       updates.onboarding_completed = true;
       updates.is_profile_complete = true;
     }
