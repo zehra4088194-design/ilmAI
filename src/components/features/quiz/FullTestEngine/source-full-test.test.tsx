@@ -29,4 +29,14 @@ describe('Full Test source-based learner screen', () => {
    const request = vi.mocked(fetch).mock.calls.find(c=>c[0]==='/api/ai/full-test')!;
    expect(JSON.parse(String(request[1]!.body))).toMatchObject({subjectId:'subject-math',chapterId:'new-chapter',mcqCount:20,shortCount:8,longCount:4});
  });
+ it('allows a small numerical custom count, without folding it into Long',async()=>{
+   render(<FullTestSetup subjects={[{id:'subject-math',name:'Maths'}]} chaptersBySubject={{'subject-math':[{id:'new-chapter',name:'Current textbook chapter'}]}} defaultBoard="BISE_LHR" defaultGrade="GRADE_12" userTier="FREE" />);
+   fireEvent.change(screen.getAllByRole('combobox')[0]!,{target:{value:'subject-math'}});
+   fireEvent.click(screen.getByRole('button',{name:/Custom/}));
+   fireEvent.change(screen.getByRole('spinbutton',{name:'Numericals'}),{target:{value:2}});
+   fireEvent.click(screen.getByRole('button',{name:'Generate Test'}));
+   await waitFor(()=>expect(fetch).toHaveBeenCalledWith('/api/ai/full-test',expect.objectContaining({method:'POST'})));
+   const request=vi.mocked(fetch).mock.calls.find(c=>c[0]==='/api/ai/full-test')!;
+   expect(JSON.parse(String(request[1]!.body))).toMatchObject({numericalCount:2,longCount:2});
+ });
 });

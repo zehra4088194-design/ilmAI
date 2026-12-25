@@ -39,11 +39,13 @@ async function post(req: NextRequest) {
         { status: 403 }
       );
     }
-    if (smartSyllabusEnabled() && await legacyQuestionAccessAllowed()) {
+    if (await legacyQuestionAccessAllowed()) {
       const bank=await savedResourceBank(kind,id);
-      if(!bank)return NextResponse.json({status:'error',error:'Saved source questions are not ready.'},{status:409});
+      if(!bank&&smartSyllabusEnabled())return NextResponse.json({status:'error',error:'Saved source questions are not ready.'},{status:409});
+      if(bank){
       const onlyMcq=resource.contentSection==='mcq';
-      return NextResponse.json({status:'success',data:{documentType:'saved source question bank',topics:[],detectedSections:['Saved source questions'],available:{mcq:Math.min(30,bank.mcqs.length),short:onlyMcq?0:Math.min(15,bank.shortQs.length),long:onlyMcq?0:Math.min(8,bank.longQs.length)}},provider:'saved-library-bank',fallbackUsed:false,cached:true});
+      return NextResponse.json({status:'success',data:{documentType:'saved source question bank',topics:[],detectedSections:['Saved source questions'],available:{mcq:Math.min(30,bank.mcqs.length),short:onlyMcq?0:Math.min(15,bank.shortQs.length),long:onlyMcq?0:Math.min(8,bank.longQs.length),numerical:onlyMcq?0:Math.min(20,bank.numericalQs.length)}},provider:'saved-library-bank',fallbackUsed:false,cached:true});
+      }
     }
     if (smartSyllabusEnabled()) {
       const bank=await approvedResourcePool(kind,id);

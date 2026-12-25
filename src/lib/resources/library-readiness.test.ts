@@ -34,7 +34,7 @@ describe('Library saved-question readiness metadata', () => {
     expect(calls.eq.mock.calls).toEqual([['resource_kind','library'],['status','ready']]);
     expect(calls.in).toHaveBeenCalledWith('resource_id',['unit2','companion-only','unfinished']);
     // Empty ready rows do not match; the server tests for a first actual array entry.
-    expect(calls.or).toHaveBeenCalledWith('questions->>0.not.is.null,short_questions->>0.not.is.null,long_questions->>0.not.is.null');
+    expect(calls.or).toHaveBeenCalledWith('questions->>0.not.is.null,short_questions->>0.not.is.null,long_questions->>0.not.is.null,extended_questions->NUMERICAL->>0.not.is.null,extended_questions->numerical->>0.not.is.null');
   });
   it('reports unknown, not zero, when readiness lookup is unavailable', async () => {
     const visible = [{id:'unit2',has_context_text:false}];

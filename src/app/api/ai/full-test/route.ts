@@ -21,7 +21,7 @@ export interface FullTestPaper {
   timeAllowed: number;
   mcqs: { q: string; opts: string[]; correct: number; exp: string }[];
   shortQs: { q: string; marks: number; keyPoints: string[]; modelAnswer?: string }[];
-  longQs: { q: string; marks: number; keyPoints: string[]; guide?: string; modelAnswer?: string }[];
+  longQs: { q: string; marks: number; keyPoints: string[]; guide?: string; modelAnswer?: string; chapterQuestionType?:string }[];
 }
 
 // Best-effort history save into public.full_tests. Never blocks/fails generation

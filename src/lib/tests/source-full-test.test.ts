@@ -83,6 +83,16 @@ describe('source based full paper selection', () => {
     await expect(generateSourceFullTest('math','old',profile,{mcq:1,short:0,long:0})).rejects.toMatchObject({status:409});
     await expect(generateSourceFullTest('math','current',profile,{mcq:4,short:0,long:0})).rejects.toMatchObject({status:409});
   });
+  it('separates marked canonical and cached numericals from Long and serves student numerical-only papers',async()=>{
+    fixture.tables.questions.push({...written('num','Calculate a verified value','LONG'),question_type:'numerical'});
+    fixture.tables.resource_mcq_sets[0].long_questions=[{q:'Calculate a verified value',marks:8,modelAnswer:'Verified model answer'},{q:'Work a verified problem',marks:5,modelAnswer:'Verified model answer',metadata:{original_type:'numerical'}}];
+    fixture.tables.resource_mcq_sets[0].extended_questions={NUMERICAL:[{q:'A third verified numerical',marks:5,modelAnswer:'Verified model answer'}]};
+    const paper=await generateSourceFullTest('math','current',profile,{mcq:0,short:0,long:1,numerical:3});
+    expect(paper.longQs.filter((q:any)=>q.chapterQuestionType==='numerical')).toHaveLength(3);
+    expect(paper.longQs.filter((q:any)=>!q.chapterQuestionType).map(q=>q.q)).toEqual(['Explain the model']);
+    expect(new Set(paper.longQs.map(q=>q.q)).size).toBe(4);
+    expect(validateFullTestCounts({mcqCount:0,shortCount:0,longCount:0,numericalCount:2})).toEqual({mcq:0,short:0,long:0,numerical:2});
+  });
   it('rejects invalid and empty counts before using the bank', () => {
     expect(() => validateFullTestCounts({mcqCount:0,shortCount:0,longCount:0})).toThrow();
     expect(() => validateFullTestCounts({mcqCount:2.5,shortCount:0,longCount:0})).toThrow();
