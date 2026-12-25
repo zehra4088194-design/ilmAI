@@ -37,3 +37,28 @@ it('hides unverified store ads if the store is unavailable', async () => {
   expect(await getStoreProductBanners(null,null)).toEqual([]);
   expect(await allowStoreTarget('https://ilmai.store/store/item')).toBe(false);
 });
+
+it('matches any selected value per field and requires all restricted fields for both ad paths', async () => {
+  const filters = {roles:['student','teacher'], gender:'girl', grades:['GRADE_9','GRADE_10'], subjects:['Physics','Biology']};
+  const product = {...item('book'), adTargeting:{filters}};
+  vi.stubGlobal('fetch', async (url: string) => Response.json(url.includes('?') ? {items:[product]} : product));
+  const viewer = {gender:'girl',grade:'GRADE_10'};
+  expect(await getStoreProductBanners('student','physics',8,viewer)).toHaveLength(1);
+  expect(await getStoreProductBanners('teacher','biology',8,{...viewer,grade:'GRADE_9'})).toHaveLength(1);
+  expect(await getStoreProductBanners('parent','physics',8,viewer)).toEqual([]);
+  expect(await getStoreProductBanners('student','physics',8,{...viewer,gender:'boy'})).toEqual([]);
+  expect(await getStoreProductBanners('student','physics',8,{...viewer,grade:'GRADE_12'})).toEqual([]);
+  expect(await getStoreProductBanners('student','physics')).toEqual([]);
+  expect(await getStoreProductBanners('student',null,8,viewer)).toEqual([]);
+  expect(await allowStoreTarget('https://ilmai.store/store/book','student','physics',viewer)).toBe(true);
+  expect(await allowStoreTarget('https://ilmai.store/store/book','student','physics')).toBe(false);
+});
+
+it('accepts both genders and all classes, and uses the profile for old class labels', async () => {
+  const filters = {roles:[],gender:'both',grades:[],subjects:[]};
+  const items = [{...item('book'),adTargeting:{filters}}, {...item('physical'),adTargeting:{gradeLevel:'Class 9'}}];
+  vi.stubGlobal('fetch', async () => Response.json({items}));
+  expect(await getStoreProductBanners(null,null)).toHaveLength(1);
+  expect(await getStoreProductBanners('student','Class 9',8,{grade:'GRADE_10',gender:'boy'})).toHaveLength(1);
+  expect(await getStoreProductBanners('student',null,8,{grade:'GRADE_9',gender:'girl'})).toHaveLength(2);
+});

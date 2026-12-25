@@ -1,5 +1,5 @@
 import 'server-only';
-import { allowStoreTarget } from './storeProductsFeed';
+import { allowStoreTarget, type Viewer } from './storeProductsFeed';
 import { createServiceClient } from '@/lib/supabase/service';
 import type { AdPlacement, AdTargetAudience } from './constants';
 
@@ -91,7 +91,7 @@ function pickWeighted(banners: AdBanner[]): AdBanner | null {
   return banners[banners.length - 1]!;
 }
 
-async function fetchEligibleBanners(placement: AdPlacement, audience: string | null): Promise<AdBanner[]> {
+async function fetchEligibleBanners(placement: AdPlacement, audience: string | null, category: string | null = null, viewer: Viewer = {}): Promise<AdBanner[]> {
   const supabase = createServiceClient();
   const nowIso = new Date().toISOString();
   const { data, error } = await supabase
@@ -106,7 +106,7 @@ async function fetchEligibleBanners(placement: AdPlacement, audience: string | n
   const eligible = (data as BannerRow[])
     .map(toBanner)
     .filter((banner) => !banner.targetAudience || banner.targetAudience === audience);
-  const visible = await Promise.all(eligible.map((banner) => allowStoreTarget(banner.targetUrl)));
+  const visible = await Promise.all(eligible.map((banner) => allowStoreTarget(banner.targetUrl, audience, category, viewer)));
   return eligible.filter((_, index) => visible[index]);
 }
 
@@ -154,9 +154,10 @@ function buildRotation(banners: AdBanner[]): AdBanner[] {
 export async function selectActiveBanners(
   placement: AdPlacement,
   audience: string | null,
-  categoryContext?: string | null
+  categoryContext?: string | null,
+  viewer: Viewer = {}
 ): Promise<AdBanner[]> {
-  const eligible = await fetchEligibleBanners(placement, audience);
+  const eligible = await fetchEligibleBanners(placement, audience, categoryContext ?? null, viewer);
   if (!eligible.length) return [];
 
   if (!categoryContext) return buildRotation(eligible).slice(0, MAX_ROTATION_BANNERS);

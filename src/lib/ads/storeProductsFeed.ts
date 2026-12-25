@@ -6,7 +6,9 @@
 // B2 URL that itself expires after 24h — see the store's StorageService.getProductMediaUrl) is
 // always resolved live rather than ever going stale in a local table.
 
-type StoreAdTargeting = { audience?: 'student' | 'parent' | 'teacher' | 'principal'; category?: string; gradeLevel?: string };
+export type Viewer = { gender?: string | null; grade?: string | null };
+type AdFilters = { roles: string[]; grades: string[]; subjects: string[]; gender: 'boy' | 'girl' | 'both' };
+type StoreAdTargeting = { filters?: AdFilters; audience?: 'student' | 'parent' | 'teacher' | 'principal'; category?: string; gradeLevel?: string };
 
 type StoreProduct = {
   productType?: string;
@@ -20,26 +22,31 @@ type StoreProduct = {
 
 export type StoreProductBanner = { id: string; title: string; imageUrl: string; clickHref: string };
 
-// Same targeting rules as an admin-created ad_banners row (target_audience + categories) — see
-// selectActiveBanners in lib/ads/queries.ts — just read off the store product's adTargeting
-// instead of a local table row, so a product set to e.g. "Students only, Chemistry" on the store
-// only ever shows on an ilmai.study page that both matches the viewer's role AND passed
-// categoryContext="Chemistry" (or "gradeLevel" — one categoryContext slot covers either, exactly
-// like the store's own product form lets an admin fill in either field for the same reason).
-function matchesViewer(product: StoreProduct, audience: string | null, category: string | null): boolean {
+function gradeCode(label: string) {
+  return label.trim().toUpperCase().replace(/^(CLASS|GRADE)[ _-]*/, '').replace(/[ _-]/g, '');
+}
+
+function matchesViewer(product: StoreProduct, audience: string | null, category: string | null, viewer: Viewer): boolean {
   const targeting = product.adTargeting;
+  const filters = targeting?.filters;
+  if (filters) {
+    if (![filters.roles, filters.grades, filters.subjects].every(Array.isArray)) return false;
+    if (filters.roles.length && (!audience || !filters.roles.includes(audience))) return false;
+    if (filters.gender !== 'both' && (!viewer.gender || viewer.gender !== filters.gender)) return false;
+    if (filters.grades.length && (!viewer.grade || !filters.grades.includes(viewer.grade))) return false;
+    return !filters.subjects.length || (!!category && filters.subjects.some(s => s.trim().toLowerCase() === category.trim().toLowerCase()));
+  }
   if (!targeting) return true;
   if (targeting.audience && targeting.audience !== audience) return false;
-  const scopes = [targeting.category, targeting.gradeLevel].filter(Boolean).map((s) => s!.trim().toLowerCase());
-  if (!scopes.length) return true;
-  if (!category) return false;
-  return scopes.includes(category.trim().toLowerCase());
+  if (targeting.gradeLevel && (!viewer.grade || gradeCode(targeting.gradeLevel) !== gradeCode(viewer.grade))) return false;
+  return !targeting.category || targeting.category.trim().toLowerCase() === category?.trim().toLowerCase();
 }
 
 export async function getStoreProductBanners(
   audience: string | null,
   category: string | null,
-  limit = 8
+  limit = 8,
+  viewer: Viewer = {}
 ): Promise<StoreProductBanner[]> {
   const storeUrl = process.env.STORE_URL || 'https://ilmai.store';
   try {
@@ -61,7 +68,7 @@ export async function getStoreProductBanners(
       .filter((product) => isShippable(product) && Array.isArray(product.media))
       .sort((a, b) => (b.createdAt ?? '').localeCompare(a.createdAt ?? ''))
       .filter((product, index, all) => all.findIndex((p) => p.id === product.id) === index)
-      .filter((product) => matchesViewer(product, audience, category))
+      .filter((product) => matchesViewer(product, audience, category, viewer))
       .slice(0, Math.min(20, Math.max(1, limit)))
       .map((product) => {
         const image = product.media.find((m) => m.mediaType === 'image' && m.isPrimary) ||
@@ -89,7 +96,7 @@ function isShippable(product: StoreProduct | null): boolean {
 
 // Hand-authored banners also link to store items. Resolve only against our
 // configured catalogue, never against an arbitrary advertiser-supplied URL.
-export async function allowStoreTarget(target: string): Promise<boolean> {
+export async function allowStoreTarget(target: string, audience: string | null = null, category: string | null = null, viewer: Viewer = {}): Promise<boolean> {
   try {
     const store = new URL(process.env.STORE_URL || 'https://ilmai.store');
     const url = new URL(target, 'https://ilmai.study');
@@ -106,7 +113,7 @@ export async function allowStoreTarget(target: string): Promise<boolean> {
     });
     if (!res.ok) return false;
     const product = await res.json();
-    return product?.slug === match[1] && isShippable(product);
+    return product?.slug === match[1] && isShippable(product) && matchesViewer(product, audience, category, viewer);
   } catch {
     return false;
   }

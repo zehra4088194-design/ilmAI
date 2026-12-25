@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { isPlacementEnabled, selectActiveBanners } from '@/lib/ads/queries';
 import { isAdPlacement } from '@/lib/ads/constants';
-import { getStoreProductBanners } from '@/lib/ads/storeProductsFeed';
+import { getStoreProductBanners, type Viewer } from '@/lib/ads/storeProductsFeed';
 
 export const runtime = 'nodejs';
 
@@ -24,10 +24,11 @@ export async function GET(req: NextRequest) {
   } = await supabase.auth.getUser();
 
   let audience: string | null = null;
+  const viewer: Viewer = {};
   if (user) {
     const { data: profile } = await supabase
       .from('profiles')
-      .select('role, subscription_tier')
+      .select('role, subscription_tier, gender, grade_level, education_level')
       .eq('id', user.id)
       .maybeSingle();
     // Same rule AdSense enforced: PRO/ELITE never see promotional banners — no layout shift, no
@@ -37,6 +38,8 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ banners: [] });
     }
     audience = profile?.role || null;
+    viewer.gender = profile?.gender ?? null;
+    viewer.grade = profile?.education_level === 'university' ? 'UNIVERSITY' : profile?.grade_level ?? null;
   }
 
   const category = req.nextUrl.searchParams.get('category');
@@ -47,10 +50,10 @@ export async function GET(req: NextRequest) {
   // look up); PRO/ELITE and the per-placement enable/disable toggle above still both apply, and
   // audience/category scope it exactly like a manually-created banner (see matchesViewer there).
   if (slot === 'store_products') {
-    return NextResponse.json({ banners: await getStoreProductBanners(audience, category) });
+    return NextResponse.json({ banners: await getStoreProductBanners(audience, category, 8, viewer) });
   }
 
-  const banners = await selectActiveBanners(slot, audience, category);
+  const banners = await selectActiveBanners(slot, audience, category, viewer);
 
   // Only the fields the carousel needs to render — target_url stays server-side; the client
   // always links through /api/ads/click/[id] so a click_id can be minted before redirecting.
