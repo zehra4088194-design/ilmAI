@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, ArrowRight, BookMarked, Calculator, CheckCircle2, FileQuestion, FileText, Files, ListChecks } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookMarked, Calculator, FileQuestion, FileText, Files, ListChecks } from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';
 import { createServiceClient } from '@/lib/supabase/service';
 import { Badge } from '@/components/ui/badge';
@@ -168,7 +168,7 @@ export default async function LibraryChapterPage({
                   <p className="text-muted-foreground mt-1 text-sm">{section.description}</p>
                   <div className="border-border/70 mt-5 flex items-center justify-between border-t pt-4 text-xs font-semibold">
                     <span className="inline-flex items-center gap-1.5">
-                      <CheckCircle2 className="h-3.5 w-3.5" /> Study tools ready
+                      <FileText className="h-3.5 w-3.5" /> Open files
                     </span>
                     <ArrowRight className="text-primary h-4 w-4 transition-transform group-hover:translate-x-1" />
                   </div>

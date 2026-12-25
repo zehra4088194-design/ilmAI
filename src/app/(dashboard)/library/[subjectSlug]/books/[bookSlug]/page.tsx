@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { SmartAdCard } from '@/components/features/ads/SmartAdCard';
+import { readSavedLibraryQuestionReadyIds, summarizeLibraryReadiness } from '@/lib/resources/library-readiness';
 import {
   buildBookPath,
   buildCatalogSearch,
@@ -106,6 +107,8 @@ export default async function LibraryBookLandingPage({
     isCatalogResourceVisible(resource, null)
   );
 
+  const readyResourceIds = await readSavedLibraryQuestionReadyIds(visibleResources);
+
   const chapterGroups = new Map<
     string,
     {
@@ -160,13 +163,14 @@ export default async function LibraryBookLandingPage({
           </div>
         </div>
       </section>
+      <p className="text-muted-foreground text-xs">Companion text and saved question banks are independent. For files that support quizzes, Test-from-file access follows your plan (Pro or Elite).</p>
       <SmartAdCard slot="store_products" googleAdSlot="1339708149" fluidFormat={false} className="mx-auto max-w-5xl" categoryContext={subjectName} />
 
       {chapters.length ? (
         <div className="grid gap-4 md:grid-cols-2">
           {chapters.map((chapter, index) => {
             const sections = new Set(chapter.resources.map((resource: any) => resource.content_section || 'reading'));
-            const contextCount = chapter.resources.filter((resource: any) => resource.has_context_text).length;
+            const { companionTextCount, savedQuestionsReadyCount } = summarizeLibraryReadiness(chapter.resources, readyResourceIds);
             return (
               <Link
                 key={chapter.id}
@@ -191,7 +195,11 @@ export default async function LibraryBookLandingPage({
                         </span>
                         <span className="inline-flex items-center gap-1">
                           <BookOpen className="h-3.5 w-3.5" />
-                          {contextCount} study-ready
+                          Companion text available: {companionTextCount}
+                        </span>
+                        <span className="inline-flex items-center gap-1">
+                          <BookOpen className="h-3.5 w-3.5" />
+                          {savedQuestionsReadyCount === null ? 'Saved question status unavailable' : `Saved questions ready: ${savedQuestionsReadyCount} file${savedQuestionsReadyCount === 1 ? '' : 's'}`}
                         </span>
                       </div>
                     </div>

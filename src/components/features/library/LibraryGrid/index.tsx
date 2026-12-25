@@ -197,7 +197,7 @@ export function LibraryGrid({ resources }: { resources: LibraryCatalogResource[]
                       {chapters.length > 3 && <p>+ {chapters.length - 3} more chapters</p>}
                     </div>
                     <div className="border-border/70 mt-5 flex items-center justify-between border-t pt-4 text-sm font-semibold">
-                      <span>{contextFiles ? 'Study tools ready' : 'Open chapters'}</span>
+                      <span>{contextFiles ? 'Companion text available' : 'Open chapters'}</span>
                       <ArrowRight className="text-primary h-4 w-4 transition-transform group-hover:translate-x-1" />
                     </div>
                   </CardContent>
