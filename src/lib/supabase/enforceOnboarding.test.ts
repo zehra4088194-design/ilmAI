@@ -7,7 +7,7 @@ import { enforceOnboarding, isStudentStudyPath } from './enforceOnboarding';
 
 describe('student profile gate at web/TWA entry points',()=>{
   it('covers previously omitted learning pages and APIs, not account/auth/public routes',()=>{
-    for(const path of ['/projects/space-exploration','/library','/kids/english','/resource-quiz/library/id','/class-library','/teacher/shared-tests/id','/school/learning','/api/ai/full-test','/api/syllabus','/api/diagnostic','/api/resources/questions']) expect(isStudentStudyPath(path)).toBe(true);
+    for(const path of ['/projects/space-exploration','/library','/kids/english','/resource-quiz/library/id','/class-library','/teacher/shared-tests/id','/school/learning','/api/ai/full-test','/api/syllabus','/api/diagnostic','/api/resources/questions','/api/college/todays-homework','/api/search']) expect(isStudentStudyPath(path)).toBe(true);
     for(const path of ['/settings','/settings/delete-account','/onboarding/class','/api/profile/completion','/api/auth/ensure-profile','/api/public/plans','/api/payments/revenuecat/webhook','/login','/privacy','/api/health','/api/mobile/action/profile-completion']) expect(isStudentStudyPath(path)).toBe(false);
   });
   it('returns to the requested deep link on the original host after setup',async()=>{

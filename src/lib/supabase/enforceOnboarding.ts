@@ -19,10 +19,10 @@ const STUDY_PAGES = [
   '/university-topics','/search','/project-experiences',
 ];
 const STUDY_APIS = [
-  'ai','ai-feedback','boss-quiz','career','competitions','curriculum','diagnostic','doubts',
+  'ai','ai-feedback','boss-quiz','career','college','competitions','curriculum','diagnostic','doubts',
   'flashcards','games','insights','institution','kids','library','live-class','marks','messages',
   'ocr','past-papers','pdf-extract','presentation','pubchem','quiz','quran','research',
-  'resources','revision','routine-tests','school','school-communication','student','student-applications',
+  'resources','revision','routine-tests','search','school','school-communication','student','student-applications',
   'student-chat','study-buddy','syllabus','teacher','turn-credentials','vision','voice','xp','offline',
 ].map((name) => '/api/' + name);
 
