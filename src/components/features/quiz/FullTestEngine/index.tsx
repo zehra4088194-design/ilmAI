@@ -604,7 +604,7 @@ export function FullTestSetup({
 
           {/* Short Questions */}
           {paper.shortQs?.length > 0 && (
-            <TestSection title="Section B — Short Questions" count={paper.shortQs.length}>
+            <TestSection title={paper.shortQs.some((q: any) => q.chapterQuestionType) ? "Section B — Short / Language Questions" : "Section B — Short Questions"} count={paper.shortQs.length}>
               <div className="space-y-5">
                 {paper.shortQs.map((q: any, i: number) => (
                   <WrittenQuestion
@@ -622,7 +622,7 @@ export function FullTestSetup({
 
           {/* Long Questions */}
           {paper.longQs?.length > 0 && (
-            <TestSection title="Section C — Long Questions" count={paper.longQs.length}>
+            <TestSection title={paper.longQs.some((q: any) => q.chapterQuestionType) ? "Section C — Long / Extended Questions" : "Section C — Long Questions"} count={paper.longQs.length}>
               <div className="space-y-5">
                 {paper.longQs.map((q: any, i: number) => (
                   <WrittenQuestion
@@ -734,6 +734,7 @@ function WrittenQuestion({
   onChange: (v: string) => void;
   rows: number;
 }) {
+  const labels: Record<string, string> = { vocab: 'Vocabulary', grammar: 'Grammar', letter: 'Letter', numerical: 'Numerical' };
   return (
     <div>
       <div className="mb-2 flex items-start justify-between gap-3">
@@ -741,7 +742,8 @@ function WrittenQuestion({
           <span className="text-muted-foreground">Q{index + 1}. </span>
           <AiAnswerRenderer content={question.q} card={false} className="inline" />
         </div>
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="flex shrink-0 flex-wrap items-center justify-end gap-1">
+          {labels[question.chapterQuestionType] && <Badge variant="outline" className="text-xs">{labels[question.chapterQuestionType]}</Badge>}
           <Badge variant="outline" className="text-xs">
             {question.marks} marks
           </Badge>
@@ -828,7 +830,7 @@ function TestResult({
                 .reduce((s, r) => s + (parseFloat(r.score) || 0), 0)
                 .toFixed(1)}
             </p>
-            <p className="text-muted-foreground text-xs">Short Qs</p>
+            <p className="text-muted-foreground text-xs">{paper.shortQs?.some((q: any) => q.chapterQuestionType) ? "Short / language" : "Short Qs"}</p>
           </div>
           <div className="bg-muted/30 rounded-xl p-3">
             <p className="text-xl font-bold text-green-400">
@@ -837,7 +839,7 @@ function TestResult({
                 .reduce((s, r) => s + (parseFloat(r.score) || 0), 0)
                 .toFixed(1)}
             </p>
-            <p className="text-muted-foreground text-xs">Long Qs</p>
+            <p className="text-muted-foreground text-xs">{paper.longQs?.some((q: any) => q.chapterQuestionType) ? "Long / extended" : "Long Qs"}</p>
           </div>
         </div>
       </div>
