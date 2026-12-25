@@ -112,6 +112,27 @@ describe('Diagnostic exact catalog scope', () => {
       .toEqual([10,11,12,13,14].map(uid).sort());
   });
 
+  it('uses only current Grade 12 chapter edition for both loading and grading, keeping old resources isolated', async () => {
+    fixture.tables.profiles[0].grade_level = 'GRADE_12';
+    fixture.tables.subjects[0].grade_levels.push('GRADE_12');
+    fixture.tables.chapters.push(
+      { ...chapter('old12', 'GRADE_12', [board]), slug: 'legacy-biology' },
+      { ...chapter('new12', 'GRADE_12', [board]), slug: 'g12-pectaa-2026-27-u01-biology' },
+      { ...chapter('foreign12', 'GRADE_12', ['FBISE']), slug: 'g12-pectaa-2026-27-u02-foreign' },
+    );
+    fixture.tables.questions.push(...[20,21,22,23,24].map(n => row(n, 'new12')), row(25, 'old12'), row(26, 'foreign12'));
+    fixture.tables.library_resources.push({ id: uid(104), subject_id: 'bio', chapter_id: 'old12', grade_level: 'GRADE_12', board, content_section: 'mcq' });
+    fixture.tables.resource_mcq_sets.push({ resource_id: uid(104), resource_kind: 'library', status: 'ready', questions: [{ q: 'Old resource question', opts, correct: 0, exp: 'old edition' }] });
+    const response = await GET();
+    expect(response.status).toBe(200);
+    expect((await response.json()).data.questions.map((q: any) => q.id).sort()).toEqual([20,21,22,23,24].map(uid).sort());
+    for (const old of [uid(25), uid(26), `resource:${uid(104)}:0`]) {
+      expect((await POST(req([uid(20),uid(21),uid(22),uid(23),old]))).status).toBe(409);
+    }
+    expect(fixture.inserts).toEqual([]);
+    expect((await POST(req([20,21,22,23,24].map(uid)))).status).toBe(200);
+  });
+
   it('requires a real board selection; no silent profile mutation or default board', async () => {
     fixture.tables.profiles[0].board = null;
     const response = await GET();

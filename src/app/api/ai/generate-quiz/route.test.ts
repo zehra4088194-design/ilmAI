@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({
   user: 'chapter-test-user',
   profile: vi.fn(),
   generate: vi.fn(),
+  validateScope: vi.fn(),
   configured: false,
   redis: vi.fn(),
   walletRead: vi.fn().mockResolvedValue({ available: 500 }),
@@ -23,11 +24,16 @@ vi.mock('@/lib/platform-settings/server', async () => {
 });
 vi.mock('@/lib/redis/client', () => ({ getRedisClient: mocks.redis, isRedisConfigured: () => mocks.configured }));
 vi.mock('@/lib/wallet', () => ({ ensureWallet: mocks.walletRead, walletChargeStudyCredits: mocks.walletCharge }));
+vi.mock('@/lib/tests/student-chapter-scope', () => ({
+  validateStudentChapterScope: mocks.validateScope,
+  StudentChapterScopeError: class extends Error { constructor(message: string, readonly status: number) { super(message); } },
+}));
 vi.mock('@/lib/tests/chapter-question-bank', () => ({
   generateChapterQuestionPaper: mocks.generate,
   chapterMcqsToQuizSession: (paper: any, user: string) => ({ user, questions: paper.mcqs, generated: Math.random() }),
 }));
 import { GET, POST } from './route';
+import { StudentChapterScopeError } from '@/lib/tests/student-chapter-scope';
 import { SyllabusShortageError } from '@/lib/syllabus/policy';
 
 let nextUser = 0;
@@ -52,7 +58,8 @@ async function quota() { return (await (await GET()).json()).data; }
 
 beforeEach(() => {
   mocks.user = `chapter-test-user-${++nextUser}`;
-  mocks.profile.mockReset().mockResolvedValue({ data: { subscription_tier: 'FREE' }, error: null });
+  mocks.profile.mockReset().mockResolvedValue({ data: { subscription_tier: 'FREE', board: 'BISE_LHR', grade_level: 'GRADE_12' }, error: null });
+  mocks.validateScope.mockReset().mockResolvedValue({ gradeLevel: 'GRADE_12', board: 'BISE_LHR' });
   mocks.generate.mockReset().mockImplementation(async counts => ({
     ...base,
     mcqs: base.mcqs.slice(0, counts.mcqCount),
@@ -78,6 +85,17 @@ describe('chapter testing is separate from the shared AI wallet', () => {
     expect(await quota()).toMatchObject({ remaining: 2 });
     expect(mocks.walletRead).not.toHaveBeenCalled();
     expect(mocks.walletCharge).not.toHaveBeenCalled();
+  });
+
+  it('passes the real profile scope to the source bank and rejects old-edition selections without using quota', async () => {
+    mocks.validateScope.mockRejectedValueOnce(new StudentChapterScopeError('Select a current chapter.', 409));
+    const bad = await POST(request());
+    expect(bad.status).toBe(409);
+    expect(mocks.generate).not.toHaveBeenCalled();
+    expect(await quota()).toMatchObject({ remaining: 3 });
+    expect((await POST(request())).status).toBe(200);
+    expect(mocks.validateScope).toHaveBeenCalledWith('sub', 'chap', expect.objectContaining({ grade_level: 'GRADE_12', board: 'BISE_LHR' }));
+    expect(mocks.generate).toHaveBeenCalledWith(expect.objectContaining({ gradeLevel: 'GRADE_12', board: 'BISE_LHR' }));
   });
 
   it('rejects exhausted daily allowance even with 500 available AI credits, with the true reason and reset', async () => {
