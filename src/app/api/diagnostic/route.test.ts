@@ -19,9 +19,8 @@ vi.mock('@/lib/learning/mastery', () => ({ recordMistakeWithRevision: fixture.mi
 function makeQuery(table: string) {
   fixture.reads.push(table);
   let rows = [...(fixture.tables[table] || [])];
-  let q: any;
   const get = (row: any, name: string) => name === 'metadata->>duplicate_of' ? row.metadata?.duplicate_of : row[name];
-  q = {
+  const q: any = {
     select: () => q,
     eq: (key: string, value: unknown) => { rows = rows.filter(row => get(row, key) === value); return q; },
     is: (key: string, value: unknown) => { rows = rows.filter(row => (get(row, key) ?? null) === value); return q; },
