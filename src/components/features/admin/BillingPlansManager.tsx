@@ -53,9 +53,12 @@ function PlanCardPreview({ plan }: { plan: EditablePlan }) {
 export function BillingPlansManager({ initialPlans, initialSettings }: { initialPlans: BillingPlan[]; initialSettings: WalletSettings }) {
   const [plans, setPlans] = useState<BillingPlan[]>(initialPlans);
   const [playPrices,setPlayPrices] = useState<StudyPriceState|null>(null);
+  const [onlinePlayPrices,setOnlinePlayPrices] = useState<StudyPriceState|null>(null);
   async function refreshPlayPrices() {
     try { setPlayPrices(await api<StudyPriceState>('/api/admin/billing/study-play-prices')); }
     catch { setPlayPrices(null); }
+    try { setOnlinePlayPrices(await api<StudyPriceState>('/api/admin/billing/online-play-prices')); }
+    catch { setOnlinePlayPrices(null); }
   }
   useEffect(() => { void refreshPlayPrices(); const timer=setInterval(() => void refreshPlayPrices(),15000); return () => clearInterval(timer); },[]);
   const [editing, setEditing] = useState<EditablePlan | null>(null);
@@ -79,7 +82,7 @@ export function BillingPlansManager({ initialPlans, initialSettings }: { initial
       const result = await api<{ plans: BillingPlan[] }>('/api/admin/billing/plans', { method: 'POST', body: JSON.stringify(body) });
       setPlans(result.plans);
       setEditing(null);
-      toast.success('Plan saved. Study Google Play synchronization is tracked separately.');
+      toast.success('Plan saved. Study and Online Google Play synchronization are tracked separately.');
       void refreshPlayPrices();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Save failed');
@@ -156,11 +159,13 @@ export function BillingPlansManager({ initialPlans, initialSettings }: { initial
           <Button size="sm" onClick={() => { setEditing(blankPlan()); setIsNew(true); }}><Plus className="mr-1 h-4 w-4" />New plan</Button>
         </div>
         <p className="text-xs text-muted-foreground">Study Google Play prices follow the enabled USD price. {playPrices ? (playPrices.enabled ? "Automatic sync enabled." : "Automatic sync disabled; new app sales stay paused until verified.") : "Price synchronization status unavailable."} Existing subscribers keep their original terms.</p>
+        <p className="text-xs text-muted-foreground">Online Google Play follows the enabled USD price of plans marked show on ilmai.online. {onlinePlayPrices ? (onlinePlayPrices.enabled ? "Automatic sync enabled." : "Automatic sync disabled; new app sales stay paused until verified.") : "Price synchronization status unavailable."}</p>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {sorted.map((plan) => (
             <button key={plan.id} type="button" className="text-left" onClick={() => { setEditing(structuredClone(plan)); setIsNew(false); }}>
               <PlanCardPreview plan={plan} />
               <span className="mt-1 block text-[11px] text-muted-foreground">{plan.id} - click to edit</span>
+              {onlinePlayPrices?.plans.find(p => p.plan_id === plan.id) && <span className="block text-xs text-muted-foreground">Online Play: {onlinePlayPrices.plans.find(p => p.plan_id === plan.id)?.status} {onlinePlayPrices.plans.find(p => p.plan_id === plan.id)?.error_code || ""}</span>}
               {playPrices?.plans.find(p => p.plan_id === plan.id) && <span className="block text-xs text-muted-foreground">Study Play: {playPrices.plans.find(p => p.plan_id === plan.id)?.status} {playPrices.plans.find(p => p.plan_id === plan.id)?.error_code || ""}</span>}
             </button>
           ))}

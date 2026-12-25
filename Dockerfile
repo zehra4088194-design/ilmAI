@@ -89,7 +89,10 @@ ENV NODE_ENV=production \
     PORT=3000 \
     WALLET_CHARGING_ENABLED=false \
     WALLET_BILLING_ENABLED=true \
-    STUDY_GOOGLE_PLAY_PRICE_SYNC_ENABLED=false
+    STUDY_GOOGLE_PLAY_PRICE_SYNC_ENABLED=false \
+    ONLINE_GOOGLE_PLAY_PRICE_SYNC_ENABLED=false \
+    ONLINE_REVENUECAT_BILLING_ENABLED=false \
+    ONLINE_REVENUECAT_NEW_SALES_ENABLED=false
 
 RUN groupadd --system --gid 1001 nodejs \
     && useradd --system --uid 1001 --gid nodejs nextjs \
