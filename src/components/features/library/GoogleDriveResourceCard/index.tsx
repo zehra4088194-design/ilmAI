@@ -47,6 +47,7 @@ export interface DriveResourceData {
   chapterName?: string | null;
   bookTitle?: string | null;
   hasContextText?: boolean;
+  savedQuestionsReady?: boolean;
   driveUrl?: string | null;
   driveFileId?: string | null;
   lightFileUrl?: string | null;
@@ -159,7 +160,12 @@ export function GoogleDriveResourceCard({
           {resource.chapterName && <Badge variant="secondary">{resource.chapterName}</Badge>}
           {resource.hasContextText && (
             <Badge variant="success">
-              <CheckCircle2 className="mr-1 h-3 w-3" /> Study tools available
+              <CheckCircle2 className="mr-1 h-3 w-3" /> Companion text available
+            </Badge>
+          )}
+          {resource.resourceType !== 'pairing_scheme' && resource.savedQuestionsReady && (
+            <Badge variant="success">
+              <CheckCircle2 className="mr-1 h-3 w-3" /> Saved questions ready
             </Badge>
           )}
           {resource.fileType && (

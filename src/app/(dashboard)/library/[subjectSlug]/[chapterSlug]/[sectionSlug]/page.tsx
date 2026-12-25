@@ -8,6 +8,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { GoogleDriveResourceCard } from '@/components/features/library/GoogleDriveResourceCard';
 import { isStorePurchasableStudyResource } from '@/lib/library/storeStudyNoteEligibility';
 import { SmartAdCard } from '@/components/features/ads/SmartAdCard';
+import { readSavedLibraryQuestionReadyIds } from '@/lib/resources/library-readiness';
 import {
   buildCatalogSearch,
   getLibrarySection,
@@ -92,6 +93,7 @@ export default async function LibrarySectionPage({
   const visibleResources = (resources || []).filter((resource: any) =>
     isCatalogResourceVisible(resource, bookTitle ? null : profile)
   );
+  const readyResourceIds = await readSavedLibraryQuestionReadyIds(visibleResources);
   const resolvedBookTitle =
     bookTitle ||
     visibleResources[0]?.book_title ||
@@ -133,6 +135,7 @@ export default async function LibrarySectionPage({
                 fileType: resource.file_type,
                 bookTitle: resource.book_title,
                 hasContextText: resource.has_context_text,
+                savedQuestionsReady: readyResourceIds?.has(resource.id),
                 subjectName: resource.subjects?.name,
                 subjectColor: resource.subjects?.color,
                 chapterName: resource.chapters?.name,
