@@ -101,7 +101,7 @@ export function pickDistinctQuestionGroups<T extends Record<string, Array<{ q: s
     return false;
   }
   for (let i = 0; i < slots.length; i++) assign(i, new Set());
-  const result = Object.fromEntries(keys.map(key => [key, []])) as T;
+  const result = Object.fromEntries(keys.map(key => [key, []])) as unknown as T;
   assigned.forEach((question, i) => {
     if (question) result[slots[i]!.key].push(question);
   });
