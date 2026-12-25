@@ -144,6 +144,7 @@ describe('saved source bank fidelity',()=>{
   const b={q:'Choose the applicable statement.',opts:['First','Second','All of the above','None of the above'],correct:2,exp:''};
   expect(filterSavedSourceMcqs([a,b])).toEqual([a,b]);
  });
+ it('preserves case-sensitive choices for scientific naming',()=>{const q={q:'Which is the correctly capitalized scientific name?',opts:['Homo sapiens','Homo Sapiens','HOMO SAPIENS','homo sapiens'],correct:0,exp:''};expect(filterSavedSourceMcqs([q])).toEqual([q]);});
  it('rejects missing answer and duplicate options rather than fabricating a key',()=>{
   const q={q:'Which number is even?',opts:['1','2','3','4'],exp:''};
   expect(filterSavedSourceMcqs([{...q,correct:null},{...q,opts:['1','2','2','4'],correct:1}])).toEqual([]);
