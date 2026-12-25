@@ -45,6 +45,13 @@ jobs:
       - name: Validate Oracle Compose
         run: docker compose --env-file .env.oracle.example -f docker-compose.oracle.yml config --quiet
 
+      - name: Verify Study Play price sync runtime environment
+        run: |
+          docker compose --env-file .env.oracle.example -f docker-compose.oracle.yml config --format json | python3 -c 'import json,sys; s=json.load(sys.stdin)["services"]; w=s["web"]; assert w["environment"]["WALLET_CHARGING_ENABLED"]=="false"; assert w["environment"]["WALLET_BILLING_ENABLED"]=="true"; assert w["environment"]["STUDY_GOOGLE_PLAY_PRICE_SYNC_ENABLED"]=="false"; assert w["environment"]["STUDY_GOOGLE_PLAY_SERVICE_ACCOUNT_JSON"]==""; assert "STUDY_GOOGLE_PLAY_SERVICE_ACCOUNT_JSON" not in w["build"]["args"]; assert "STUDY_GOOGLE_PLAY_SERVICE_ACCOUNT_JSON" not in s["cron"]["environment"]; assert s["cron"]["environment"]["APP_INTERNAL_URL"]=="http://web:3000"'
+          WALLET_CHARGING_ENABLED=true WALLET_BILLING_ENABLED=false STUDY_GOOGLE_PLAY_PRICE_SYNC_ENABLED=true STUDY_GOOGLE_PLAY_SERVICE_ACCOUNT_JSON='{"type":"service_account","private_key":"ci-placeholder\n"}' docker compose --env-file .env.oracle.example -f docker-compose.oracle.yml config --format json | python3 -c 'import json,sys; w=json.load(sys.stdin)["services"]["web"]["environment"]; assert w["WALLET_CHARGING_ENABLED"]=="true"; assert w["WALLET_BILLING_ENABLED"]=="false"; assert w["STUDY_GOOGLE_PLAY_PRICE_SYNC_ENABLED"]=="true"; assert json.loads(w["STUDY_GOOGLE_PLAY_SERVICE_ACCOUNT_JSON"])["type"]=="service_account"'
+
+          python3 -c 's=open("Dockerfile").read(); build,runner=s.split(" AS runner",1); assert "STUDY_GOOGLE_PLAY_SERVICE_ACCOUNT_JSON" not in s; assert "WALLET_CHARGING_ENABLED" not in build; assert "WALLET_CHARGING_ENABLED=false" in runner and "WALLET_BILLING_ENABLED=true" in runner and "STUDY_GOOGLE_PLAY_PRICE_SYNC_ENABLED=false" in runner'
+
       - name: Validate release files
         run: npm run check:release
 
@@ -77,7 +84,7 @@ jobs:
           docker run -d --name play-wallet-check -e POSTGRES_PASSWORD=ci-only postgres:17
           trap 'docker rm -f play-wallet-check >/dev/null 2>&1 || true' EXIT
           for i in $(seq 1 60); do docker exec play-wallet-check pg_isready -U postgres && break; sleep 1; done
-          for migration in database/migrations/verification/030_study_play_fixture.sql database/migrations/016_wallet_schema.sql database/migrations/017_wallet_functions.sql database/migrations/030_study_play_billing.sql database/migrations/verification/030_study_play_assertions.sql; do
+          for migration in database/migrations/verification/030_study_play_fixture.sql database/migrations/016_wallet_schema.sql database/migrations/017_wallet_functions.sql database/migrations/030_study_play_billing.sql database/migrations/031_study_play_price_sync.sql database/migrations/verification/031_study_play_price_sync_assertions.sql; do
             docker exec -i play-wallet-check psql -U postgres -v ON_ERROR_STOP=1 < "$migration"
           done
 
