@@ -43,12 +43,13 @@ export default async function SubscriptionPage() {
     hasInstitutionMembership: Boolean(schoolContext || collegeContext),
   });
   const currentTier = profile?.subscription_tier || 'FREE';
+  const playHost = isPlayConsumptionOnlyRequest(requestHeaders);
 
   if (walletChargingEnabled() && planFamily !== 'institution') {
     try {
       const [catalog, signupCredits, dailyFreeCreditTarget] = await Promise.all([listPublicPlans(), getPublicSignupCredits(), getDailyFreeCreditTarget()]);
       const plans = catalog.filter(p => p.family === planFamily);
-      return <div className="mx-auto max-w-5xl space-y-6"><h1 className="text-2xl font-bold">Subscription</h1><SharedPlanCards plans={plans} signupCredits={signupCredits} dailyFreeCreditTarget={dailyFreeCreditTarget} currentTier={currentTier} allowCheckout={!isPlayConsumptionOnlyRequest(requestHeaders)} /></div>;
+      return <div className="mx-auto max-w-5xl space-y-6"><h1 className="text-2xl font-bold">Subscription</h1><SharedPlanCards plans={plans} signupCredits={signupCredits} dailyFreeCreditTarget={dailyFreeCreditTarget} currentTier={currentTier} allowCheckout={!playHost} />{playHost && <a className="inline-flex rounded-lg border px-4 py-2 text-sm font-medium" href="study.ilmai.mobile://billing/membership">Manage membership with Google Play</a>}</div>;
     } catch { return <p role="alert">Central billing is temporarily unavailable. Please try again later.</p>; }
   }
   return (
@@ -57,6 +58,7 @@ export default async function SubscriptionPage() {
         <h1 className="text-2xl font-bold">Subscription</h1>
         <p className="text-muted-foreground">Manage your plan and upgrade your account.</p>
       </div>
+      {playHost && planFamily !== 'institution' && <a className="inline-flex rounded-lg border px-4 py-2 text-sm font-medium" href="study.ilmai.mobile://billing/membership">Manage membership with Google Play</a>}
       {planFamily === 'institution' ? (
         <div className="rounded-2xl border border-violet-500/25 bg-violet-500/10 p-6 text-sm">
           <p className="font-semibold">Your plan is managed by your institution</p>
