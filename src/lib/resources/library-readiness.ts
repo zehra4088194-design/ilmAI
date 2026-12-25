@@ -9,7 +9,7 @@ type CatalogResource = { id: string; has_context_text?: boolean | null };
  * is selected or sent to the client, and this does not change file-quiz access.
  *
  * The JSON-path predicate requires at least one stored question in any of the
- * three saved sections, independently of companion text. Return null for an
+ * saved sections, independently of companion text. Return null for an
  * unavailable lookup rather than claiming that a ready bank is empty.
  */
 export async function readSavedLibraryQuestionReadyIds(visibleResources: readonly CatalogResource[]): Promise<Set<string> | null> {
@@ -27,7 +27,7 @@ export async function readSavedLibraryQuestionReadyIds(visibleResources: readonl
         .eq('resource_kind', 'library')
         .eq('status', 'ready')
         .in('resource_id', ids)
-        .or('questions->>0.not.is.null,short_questions->>0.not.is.null,long_questions->>0.not.is.null');
+        .or('questions->>0.not.is.null,short_questions->>0.not.is.null,long_questions->>0.not.is.null,extended_questions->NUMERICAL->>0.not.is.null,extended_questions->numerical->>0.not.is.null');
       if (error || !data) return null;
       for (const row of data) {
         if (row.status === 'ready' && allowed.has(row.resource_id)) ready.add(row.resource_id);

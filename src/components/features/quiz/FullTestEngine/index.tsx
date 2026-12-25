@@ -46,7 +46,7 @@ export function FullTestSetup({
   const [board, setBoard] = useState(defaultBoard);
   const [grade, setGrade] = useState(defaultGrade);
   const [pattern, setPattern] = useState<'board' | 'custom'>('board');
-  const [custom, setCustom] = useState({ mcq: 10, short: 4, long: 2 });
+  const [custom, setCustom] = useState({ mcq: 10, short: 4, long: 2, numerical:0 });
   const [provider, setProvider] = useState<AiProviderId>('groq');
   const [aiTier, setAiTier] = useState<ModelTier>('medium');
   const [paper, setPaper] = useState<any>(null);
@@ -65,7 +65,7 @@ export function FullTestSetup({
   const isFreeTier = userTier === 'FREE';
 
   const bp = BOARD_PATTERNS[grade] || BOARD_PATTERNS['GRADE_10']!;
-  const counts = pattern === 'board' ? { mcq: bp.mcq, short: bp.short, long: bp.long } : custom;
+  const counts = pattern === 'board' ? { mcq: bp.mcq, short: bp.short, long: bp.long, numerical:0 } : custom;
   const selectedSubject = subjects.find((s) => s.id === subject);
   const sourceBased = /^GRADE_(9|10|11|12)$/.test(grade);
 
@@ -146,6 +146,7 @@ export function FullTestSetup({
           mcqCount: counts.mcq,
           shortCount: counts.short,
           longCount: counts.long,
+          ...(sourceBased&&counts.numerical?{numericalCount:counts.numerical}:{}),
           provider,
           aiTier,
         }),
@@ -416,12 +417,12 @@ export function FullTestSetup({
                 </div>
               ) : (
                 <div className="grid grid-cols-3 gap-3">
-                  {(['mcq', 'short', 'long'] as const).map((key) => (
+                  {(sourceBased?(['mcq','short','long','numerical'] as const):(['mcq','short','long'] as const)).map((key) => (
                     <div key={key}>
                       <label className="text-muted-foreground mb-1 block text-xs capitalize">
-                        {key === 'mcq' ? 'MCQs' : `${key === 'short' ? 'Short' : 'Long'} Qs`}
+                        {key==='mcq'?'MCQs':key==='numerical'?'Numericals':`${key==='short'?'Short':'Long'} Qs`}
                       </label>
-                      <div className="flex gap-1">
+                      {key==='numerical'?<input aria-label="Numericals" type="number" min={0} max={30} value={custom.numerical} onChange={event=>setCustom(c=>({...c,numerical:Math.max(0,Math.min(30,Math.floor(Number(event.target.value)||0)))}))} className="border-input bg-background h-8 w-full rounded border px-2 text-sm"/>:<div className="flex gap-1">
                         {[0, 5, 10, 15, 20].map((n) => (
                           <button
                             key={n}
@@ -436,7 +437,7 @@ export function FullTestSetup({
                             {n || '—'}
                           </button>
                         ))}
-                      </div>
+                      </div>}
                     </div>
                   ))}
                 </div>

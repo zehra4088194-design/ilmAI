@@ -63,6 +63,17 @@ describe('teacher full syllabus paper entry points',()=>{
   expect(paper.legacyChapterIds).toEqual([f.included,f.excluded]);
   expect(f.captured[0]?.chapter_id).toBe(f.included);
  });
+ it('uses explicit numerical markers for Full catalog, native questions and teacher paper, never duplicates them as Long',async()=>{
+  f.rows.questions.push(mk(f.included,'LONG',100,{question_type:'numerical'}),mk(f.included,'LONG',101,{metadata:{originalType:'NUMERICAL'}}),mk(f.included,'LONG',102,{metadata:{original_type:'numerical'}}),mk(f.included,'LONG',100,{id:'old-cache-copy'}));
+  const c=await catalog();expect((await c.json()).availability[f.included]).toEqual({mcq:620,short:45,long:30,numerical:3});
+  const {questions}=await fullSyllabusQuestionPool(f.subject,'GRADE_10',f.current,[f.included]);
+  expect(questions.filter(q=>q.question_type==='numerical')).toHaveLength(3);
+  expect(questions.filter(q=>q.question_type==='long')).toHaveLength(30);
+  const response=await POST(new NextRequest('http://localhost/api/teacher/tests/generate',{method:'POST',body:JSON.stringify({gradeLevel:'GRADE_10',subjectId:f.subject,fullBookId:f.current,fullChapterIds:[f.included],mcqCount:0,shortCount:0,longCount:1,numericalCount:3})}));
+  expect(response.status).toBe(200);const {data}=await response.json();
+  expect(data.numericalQuestions).toHaveLength(3);expect(data.longQuestions).toHaveLength(1);
+  expect(new Set([...data.numericalQuestions,...data.longQuestions].map(q=>q.q)).size).toBe(4);
+ });
  it('fails closed when full access is disabled and refuses unrelated edition chapter IDs',async()=>{
   expect((await post([f.old])).status).not.toBe(200);
   f.enabled=false;expect((await catalog()).status).toBe(409);expect((await post([f.included])).status).toBe(409);

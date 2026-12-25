@@ -42,14 +42,14 @@ export function ResourceTestBuilderClient({ kind, resourceId }: { kind: Protecte
         const json = await response.json();
         if (cancelled) return;
         if (!response.ok || json.status === 'error') throw new Error(json.error || 'The file could not be analyzed.');
-        setAnalysis({...json.data,available:{...json.data.available,numerical:json.provider==='approved-syllabus'?Math.max(0,Math.min(20,Number(json.data.available?.numerical)||0)):0}});
+        setAnalysis({...json.data,available:{...json.data.available,numerical:(json.provider==='approved-syllabus'||json.provider==='saved-library-bank')?Math.max(0,Math.min(20,Number(json.data.available?.numerical)||0)):0}});
         setAnalysisLabel(json.provider === 'approved-syllabus' ? 'Approved syllabus questions' : json.fallbackUsed ? 'Source-grounded analysis' : 'Content analysis');
         if (json.fallbackUsed) toast.info('The content analysis was completed using the available source material.');
         setCounts({
           mcq: Math.min(30, json.data.available.mcq),
           short: Math.min(5, json.data.available.short),
           long: Math.min(2, json.data.available.long),
-          numerical: 0,
+          numerical: Math.min(2, Number(json.data.available?.numerical)||0),
         });
       } catch (error) {
         if (!cancelled) toast.error(error instanceof Error ? error.message : 'The file could not be analyzed.');

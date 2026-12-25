@@ -1,3 +1,4 @@
+import { bankNumericalRows } from '@/lib/tests/numerical-classification';
 import { legacyQuestionAccessAllowed } from '@/lib/syllabus/legacy-access';
 import { smartSyllabusEnabled, syllabusRequiredMessage } from '@/lib/syllabus/policy';
 import { NextRequest, NextResponse } from 'next/server';
@@ -75,7 +76,7 @@ export async function GET(req: NextRequest) {
   const questionBank = createServiceClient();
   const { data, error } = await (questionBank
     .from('resource_mcq_sets' as any)
-    .select('questions, short_questions, long_questions, status, generated_at')
+    .select('questions, short_questions, long_questions, extended_questions, status, generated_at')
     .eq('resource_kind', kind)
     .eq('resource_id', id)
     .maybeSingle() as any);
@@ -89,7 +90,7 @@ export async function GET(req: NextRequest) {
   const questions = shuffleSourceQuestions(filterSavedSourceMcqs(data.questions)).slice(0, 30);
   const hasWrittenQuestions =
     (Array.isArray(data.short_questions) && data.short_questions.length > 0) ||
-    (Array.isArray(data.long_questions) && data.long_questions.length > 0);
+    (Array.isArray(data.long_questions) && data.long_questions.length > 0) || bankNumericalRows(data).length>0;
   if (!questions.length && !hasWrittenQuestions && Array.isArray(data.questions) && data.questions.length > 0) {
     await queueResourceContextProcessing(kind, id);
     return NextResponse.json({ status: 'processing', data: { questions: [], status: 'queued' } }, { status: 202 });

@@ -1,5 +1,5 @@
 import { legacyQuestionAccessAllowed } from '@/lib/syllabus/legacy-access';
-import { savedResourceBank } from '@/lib/resources/saved-bank';
+import { savedResourceBank,selectSavedResourcePaper } from '@/lib/resources/saved-bank';
 import { approvedResourcePool, resourceSelection } from '@/lib/syllabus/resource-bank';
 import { createApprovedAttempt } from '@/lib/syllabus/attempts';
 import { smartSyllabusEnabled, syllabusRequiredMessage } from '@/lib/syllabus/policy';
@@ -79,19 +79,21 @@ async function post(req: NextRequest) {
     const isMcqOnlySource = resource.contentSection === 'mcq';
     const shortCount = isMcqOnlySource ? 0 : count(body.counts?.short, 15);
     const longCount = isMcqOnlySource ? 0 : count(body.counts?.long, 8);
-    const legacyWithSmart=smartSyllabusEnabled()&&await legacyQuestionAccessAllowed();
-    const numericalCount = smartSyllabusEnabled()&&!legacyWithSmart&&!isMcqOnlySource?count(body.counts?.numerical,20):0;
+    const legacyAllowed=await legacyQuestionAccessAllowed();
+    const numericalCount = isMcqOnlySource?0:count(body.counts?.numerical,20);
     if (mcqCount + shortCount + longCount + numericalCount === 0) {
       return NextResponse.json({ status: 'error', error: 'Select at least one question.' }, { status: 400 });
     }
-    if (legacyWithSmart) {
+    if (legacyAllowed) {
       const bank=await savedResourceBank(kind,body.id);
-      if(!bank)return NextResponse.json({status:'error',error:'Saved source questions are not ready.'},{status:409});
-      const mcqs=shuffleSourceQuestions(bank.mcqs).slice(0,mcqCount),shortQs=shuffleSourceQuestions(bank.shortQs).slice(0,shortCount),longQs=shuffleSourceQuestions(bank.longQs).slice(0,longCount);
-      if(mcqs.length<mcqCount||shortQs.length<shortCount||longQs.length<longCount)return NextResponse.json({status:'error',error:'Not enough saved questions. Reduce the requested counts.',shortages:{mcq:mcqCount-mcqs.length,short:shortCount-shortQs.length,long:longCount-longQs.length}},{status:409});
-      const limit=await checkFileTestLimit(user.id,resource.tier);if(!limit.success)return NextResponse.json({status:'error',error:'File-based test limit reached.'},{status:429});
-      const paper:FullTestPaper={title:resource.title,totalMarks:mcqs.length+shortQs.reduce((n,q)=>n+q.marks,0)+longQs.reduce((n,q)=>n+q.marks,0),timeAllowed:Math.max(15,mcqs.length+shortQs.length*5+longQs.length*12),mcqs,shortQs,longQs};
-      return NextResponse.json({status:'success',data:{paper,resourceTitle:resource.title,fallbackUsed:false,cached:true},provider:'saved-library-bank'});
+      if(!bank&&(smartSyllabusEnabled()||numericalCount>0))return NextResponse.json({status:'error',error:'Saved source questions are not ready.'},{status:409});
+      if(bank){
+       const {mcqs,shortQs,longQs,shortages}=selectSavedResourcePaper(bank,{mcq:mcqCount,short:shortCount,long:longCount,numerical:numericalCount});
+       if(Object.values(shortages).some(n=>n>0))return NextResponse.json({status:'error',error:'Not enough saved questions. Reduce the requested counts.',shortages},{status:409});
+       const limit=await checkFileTestLimit(user.id,resource.tier);if(!limit.success)return NextResponse.json({status:'error',error:'File-based test limit reached.'},{status:429});
+       const paper:FullTestPaper={title:resource.title,totalMarks:mcqs.length+shortQs.reduce((n,q)=>n+q.marks,0)+longQs.reduce((n,q)=>n+q.marks,0),timeAllowed:Math.max(15,mcqs.length+shortQs.length*5+longQs.length*12),mcqs,shortQs,longQs};
+       return NextResponse.json({status:'success',data:{paper,resourceTitle:resource.title,fallbackUsed:false,cached:true},provider:'saved-library-bank'});
+      }
     }
     if (smartSyllabusEnabled()) {
       const bank=await approvedResourcePool(kind,body.id);
