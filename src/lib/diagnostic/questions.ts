@@ -48,6 +48,22 @@ export function getCorrectOptionIndex(options: unknown, answer: unknown): number
     const letterIndex = value.toUpperCase().charCodeAt(0) - 65;
     if (letterIndex < entries.length) return letterIndex;
   }
-  const textIndex = normalizeQuestionOptions(options).findIndex((option) => option.trim().toLowerCase() === value.toLowerCase());
-  return textIndex >= 0 ? textIndex : null;
+  const texts = normalizeQuestionOptions(options).map(option => option.trim().normalize('NFC'));
+  const normalizedValue = value.normalize('NFC');
+  const exact = texts.map((option, index) => option === normalizedValue ? index : -1).filter(index => index >= 0);
+  if (exact.length) return exact.length === 1 ? exact[0]! : null;
+  const folded = texts.map((option, index) => option.toLowerCase() === normalizedValue.toLowerCase() ? index : -1).filter(index => index >= 0);
+  return folded.length === 1 ? folded[0]! : null;
+}
+
+/** Four distinct, non-blank options and one resolvable key. Formula case
+ * matters (Co and CO are not the same option). */
+export function validDiagnosticMcq(options: unknown, correctAnswer: unknown): boolean {
+  const raw = Array.isArray(options) ? options : options && typeof options === 'object' ? Object.values(options) : [];
+  const validRaw = (value: unknown) => typeof value === 'string' || (typeof value === 'number' && Number.isFinite(value)) ||
+    Boolean(value && typeof value === 'object' && 'text' in value && (typeof value.text === 'string' || (typeof value.text === 'number' && Number.isFinite(value.text))));
+  if (raw.length !== 4 || !raw.every(validRaw)) return false;
+  const normalized = normalizeQuestionOptions(options).map(option => option.trim().normalize('NFC'));
+  return normalized.length === 4 && normalized.every(Boolean) &&
+    new Set(normalized).size === 4 && getCorrectOptionIndex(options, correctAnswer) !== null;
 }

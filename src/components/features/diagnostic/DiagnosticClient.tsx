@@ -44,6 +44,8 @@ export function DiagnosticClient() {
   const [index, setIndex] = useState(0);
   const [result, setResult] = useState<Result | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<{ message: string; code?: string } | null>(null);
+  const [shortages, setShortages] = useState<Array<{ subjectId: string; available: number; requested: number }>>([]);
   const [submitting, setSubmitting] = useState(false);
   const advanceTimer = useRef<number | null>(null);
 
@@ -51,10 +53,14 @@ export function DiagnosticClient() {
     fetch('/api/diagnostic', { cache: 'no-store' })
       .then(async (response) => {
         const json = await response.json();
-        if (!response.ok) throw new Error(json.error || 'Diagnostic could not be loaded.');
+        if (!response.ok) {
+          setLoadError({ message: json.error || 'Diagnostic could not be loaded.', code: json.code });
+          return;
+        }
         setQuestions(json.data.questions || []);
+        setShortages(Array.isArray(json.data.shortages) ? json.data.shortages : []);
       })
-      .catch((error) => toast.error(error instanceof Error ? error.message : 'Diagnostic could not be loaded.'))
+      .catch((error) => setLoadError({ message: error instanceof Error ? error.message : 'Diagnostic could not be loaded.' }))
       .finally(() => setLoading(false));
   }, []);
 
@@ -181,11 +187,22 @@ export function DiagnosticClient() {
     return (
       <Card className="mx-auto max-w-2xl">
         <CardContent className="p-6 text-center">
-          <p className="font-semibold">Diagnostic questions are not available yet.</p>
-          <p className="text-muted-foreground mt-2 text-sm">Jab tak questions ready na hon, Adaptive Practice se chapter choose kar sakte ho.</p>
-          <Button asChild variant="gradient" className="mt-4">
-            <Link href="/practice">Open Adaptive Practice</Link>
-          </Button>
+          {loadError?.code === 'DIAGNOSTIC_PROFILE_REQUIRED' ? (
+            <>
+              <p className="font-semibold">Choose your class and board</p>
+              <p className="text-muted-foreground mt-2 text-sm">Select your actual board in Profile Settings and save it to load the right diagnostic questions. Your profile has not been changed automatically.</p>
+              <Button asChild variant="gradient" className="mt-4"><Link href="/settings?tab=profile">Choose board in settings</Link></Button>
+            </>
+          ) : (
+            <>
+              <p className="font-semibold">Diagnostic questions could not be loaded.</p>
+              <p className="text-muted-foreground mt-2 text-sm" role="alert">{loadError?.message || 'No saved diagnostic questions are available for your selection yet.'}</p>
+              <div className="mt-4 flex flex-wrap justify-center gap-2">
+                <Button variant="outline" onClick={() => window.location.reload()}>Try again</Button>
+                <Button asChild variant="gradient"><Link href="/practice">Open Adaptive Practice</Link></Button>
+              </div>
+            </>
+          )}
         </CardContent>
       </Card>
     );
@@ -200,6 +217,11 @@ export function DiagnosticClient() {
         <p className="text-muted-foreground mt-1 text-sm">
           {answered}/{questions.length} answered. Your answer automatically opens the next MCQ.
         </p>
+        {shortages.length > 0 && (
+          <p className="mt-2 text-xs text-amber-500" role="status">
+            {shortages.length} subject{shortages.length === 1 ? '' : 's'} currently have fewer than five valid saved MCQs; only available questions are included.
+          </p>
+        )}
       </div>
 
       <Progress value={((index + 1) / questions.length) * 100} />
