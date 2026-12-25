@@ -6,7 +6,9 @@ import { useRouter } from 'next/navigation';
 import { Check, Loader2, Sparkles } from 'lucide-react';
 import { useAuth } from '@/hooks/auth/useAuth';
 import { usePlatformSettings } from '@/hooks/usePlatformSettings';
-import { resolveInstitutionPricing, resolvePlanAmountUsd } from '@/lib/platform-settings/shared';
+import { resolveInstitutionPricing, resolvePlanAmountUsd, type PlatformSettings } from '@/lib/platform-settings/shared';
+import type { PublicPlan } from '@/lib/wallet/types';
+import { SharedPlanCards } from '@/components/features/subscription/SharedPlanCards';
 import { calculateTransactionFee } from '@/lib/constants';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -45,10 +47,42 @@ function formatPkr(amount: number) {
   );
 }
 
-export function PricingSectionV2() {
+/** Numeric legacy allowances are authoritative; avoid duplicate stale feature labels. */
+export function legacyStudentCreditFeatures(plan: PlatformSettings['subscriptionPlans']['FREE']) {
+  const { aiCreditsWeekly, aiCreditsMonthly } = plan.limits;
+  const allowance =
+    aiCreditsWeekly > 0
+      ? `${aiCreditsWeekly.toLocaleString()} shared AI credits each week`
+      : aiCreditsMonthly > 0
+        ? `${aiCreditsMonthly.toLocaleString()} shared AI credits each month`
+        : 'AI credit allowance follows the current plan policy';
+  const repeatedAllowance =
+    /^\s*[\d,]+\s+(?:shared\s+)?(?:weighted\s+)?AI\s+credits?\b.*(?:\/|per|every|each)\s*(?:week|month|day)/i;
+  return [
+    allowance,
+    ...plan.features
+      .filter(
+        (feature) => !repeatedAllowance.test(feature) && feature !== 'Shared AI credits according to the current plan'
+      )
+      .slice(0, 4),
+  ];
+}
+
+type WalletCatalog = { plans: PublicPlan[] | null; signupCredits: number | null };
+
+export function PricingSectionV2({
+  initialSettings,
+  walletCatalog,
+  allowCheckout = true,
+}: {
+  initialSettings?: PlatformSettings;
+  /** Defined only while shared wallet billing is active; null plans must never fall back to legacy prices. */
+  walletCatalog?: WalletCatalog;
+  allowCheckout?: boolean;
+}) {
   const router = useRouter();
   const { user } = useAuth();
-  const settings = usePlatformSettings();
+  const settings = usePlatformSettings(initialSettings);
   const [audience, setAudience] = useState<Audience>('student');
   const [billingCycle, setBillingCycle] = useState<BillingCycle>('monthly');
   const [institutionType, setInstitutionType] = useState<InstitutionType>('school');
@@ -116,10 +150,7 @@ export function PricingSectionV2() {
           return {
             name: tier === 'FREE' ? 'Free' : tier === 'PRO' ? 'Pro' : 'Elite',
             priceUsd,
-            features: [
-              `${plan.limits.aiCreditsMonthly.toLocaleString()} AI credits each month`,
-              ...plan.features.slice(0, 4),
-            ],
+            features: legacyStudentCreditFeatures(plan),
             href: tier === 'FREE' ? '/register' : checkout(tier),
             featured: tier === 'PRO',
           };
@@ -310,7 +341,23 @@ export function PricingSectionV2() {
           ))}
         </div>
 
-        {audience !== 'institution' && (
+        {audience !== 'institution' && walletCatalog && (
+          <div className="mt-8">
+            {walletCatalog.plans !== null ? (
+              <SharedPlanCards
+                plans={walletCatalog.plans.filter((plan) => plan.family === audience)}
+                signupCredits={walletCatalog.signupCredits}
+                allowCheckout={allowCheckout}
+              />
+            ) : (
+              <p role="alert" className="text-muted-foreground text-center">
+                Central pricing is temporarily unavailable. Please try again later.
+              </p>
+            )}
+          </div>
+        )}
+
+        {audience !== 'institution' && !walletCatalog && (
           <>
             <div className="mt-8 flex justify-center">
               <div className="inline-flex rounded-full border p-1">
@@ -364,9 +411,13 @@ export function PricingSectionV2() {
                         </li>
                       ))}
                     </ul>
-                    <Button asChild className="w-full" variant={plan.featured ? 'default' : 'outline'}>
-                      <Link href={plan.href}>{plan.name === 'Free' ? 'Get started' : 'Choose plan'}</Link>
-                    </Button>
+                    {plan.name === 'Free' || allowCheckout ? (
+                      <Button asChild className="w-full" variant={plan.featured ? 'default' : 'outline'}>
+                        <Link href={plan.href}>{plan.name === 'Free' ? 'Get started' : 'Choose plan'}</Link>
+                      </Button>
+                    ) : (
+                      <p className="text-muted-foreground text-center text-sm">Plan details only</p>
+                    )}
                   </CardContent>
                 </Card>
               ))}
@@ -379,7 +430,12 @@ export function PricingSectionV2() {
           </>
         )}
 
-        {audience === 'institution' && (
+        {audience === 'institution' && !allowCheckout && (
+          <p className="text-muted-foreground mt-8 text-center text-sm">
+            Institution plan details are not available in this app build.
+          </p>
+        )}
+        {audience === 'institution' && allowCheckout && (
           <div className="mx-auto mt-8 grid max-w-5xl gap-6 lg:grid-cols-[0.9fr_1.1fr]">
             <Card>
               <CardHeader>
