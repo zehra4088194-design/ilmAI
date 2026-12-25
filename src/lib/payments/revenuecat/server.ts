@@ -29,11 +29,18 @@ export function studyPlayBillingEnabled(): boolean {
     process.env.WALLET_BILLING_ENABLED !== 'false' && walletChargingEnabled() && webhookConfigured();
 }
 
+export function studyPlayNewSalesEnabled(): boolean {
+  return studyPlayBillingEnabled() && process.env.STUDY_REVENUECAT_NEW_SALES_ENABLED === 'true';
+}
+
 export async function readStudyPlayState(userId: string): Promise<PlayState> {
   const state = await walletRpc<PlayState>('study_play_catalog', { p_user: userId });
   if (!state || !Array.isArray(state.plans)) throw new Error('Study Play status unavailable');
   if (!studyPlayBillingEnabled()) {
     return { ...state, available: false, plans: [], pending: false, reason: 'Google Play billing is not enabled yet.' };
+  }
+  if (!studyPlayNewSalesEnabled()) {
+    return { ...state, plans: [], reason: 'New Google Play subscriptions are paused. Existing subscriptions and restore remain available.' };
   }
   return state;
 }
@@ -51,7 +58,7 @@ export async function applyStudyPlayEvent(event: StudyPlayEvent) {
   if (error || !data.user || data.user.id !== event.userId || data.user.is_anonymous || (!data.user.email && !data.user.phone)) {
     throw new Error('Unknown Play billing identity');
   }
-  return walletRpc<{ status: 'processed' | 'ignored' | 'held'; duplicate?: boolean }>('study_play_apply_event', { p_event: event });
+  return walletRpc<{ status: 'processed' | 'ignored' | 'held'; duplicate?: boolean }>('study_play_apply_event', { p_event: event, p_allow_initial: studyPlayNewSalesEnabled() });
 }
 export async function recordStudyPlayReview(eventId: string, reason: string) {
   // Unsupported identity/product is held, not attributed to any account or credited.

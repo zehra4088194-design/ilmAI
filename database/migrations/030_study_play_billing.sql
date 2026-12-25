@@ -8,7 +8,7 @@ create table if not exists wallet.study_play_prices (
   product_id text not null,
   package_id text not null,
   country_code text not null check (country_code ~ '^[A-Z]{2}$'),
-  currency text not null check (currency ~ '^[A-Z]{3}$'),
+  currency text not null check (currency in ('PKR','USD','EUR','INR')),
   amount numeric(12,2) not null check (amount > 0 and amount <= 1000000),
   enabled boolean not null default false,
   verified_at timestamptz,
@@ -121,7 +121,7 @@ end $$;
 
 -- Atomically process provider event, exact recorded payment, wallet and public subscription.
 -- A failed inner transaction is entirely rolled back; the event stays visible for a provider retry.
-create or replace function wallet.study_play_apply_event(p_event jsonb)
+create or replace function wallet.study_play_apply_event(p_event jsonb, p_allow_initial boolean default false)
 returns jsonb language plpgsql security invoker set search_path='' as $$
 declare
   v_id text := p_event->>'id';
@@ -194,6 +194,7 @@ begin
     if v_paid_event then
       if v_balance.frozen or wallet.study_play_family(v_uid) is null then raise exception 'play_account_ineligible'; end if;
       if not v_has_owner and v_type <> 'INITIAL_PURCHASE' then raise exception 'initial_payment_required'; end if;
+      if not v_has_owner and not coalesce(p_allow_initial,false) then raise exception 'new_play_sales_paused'; end if;
       if v_amount is null or v_amount <= 0 or v_amount > 1000000 or v_amount <> round(v_amount,2)
         or v_currency is null or v_country is null or p_event->>'periodType' is distinct from 'NORMAL'
         or (p_event->>'offering' is not null and p_event->>'offering'<>'study_play')
@@ -311,6 +312,6 @@ begin
   return jsonb_build_object('status','processed');
 end $$;
 
-revoke all on function wallet.study_play_family(uuid), wallet.study_play_catalog(uuid), wallet.study_play_apply_event(jsonb) from public, anon, authenticated;
-grant execute on function wallet.study_play_family(uuid), wallet.study_play_catalog(uuid), wallet.study_play_apply_event(jsonb) to service_role;
+revoke all on function wallet.study_play_family(uuid), wallet.study_play_catalog(uuid), wallet.study_play_apply_event(jsonb,boolean) from public, anon, authenticated;
+grant execute on function wallet.study_play_family(uuid), wallet.study_play_catalog(uuid), wallet.study_play_apply_event(jsonb,boolean) to service_role;
 commit;

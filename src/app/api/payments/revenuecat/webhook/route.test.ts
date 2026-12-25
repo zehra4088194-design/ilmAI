@@ -22,6 +22,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   vi.stubEnv('STUDY_REVENUECAT_WEBHOOK_TOKEN', 'a'.repeat(40));
   vi.stubEnv('STUDY_REVENUECAT_BILLING_ENABLED', 'true');
+  vi.stubEnv('STUDY_REVENUECAT_NEW_SALES_ENABLED', 'true');
   vi.stubEnv('WALLET_CHARGING_ENABLED', 'true');
   vi.stubEnv('WALLET_BILLING_ENABLED', 'true');
   mocks.walletRpc.mockResolvedValue({ status: 'processed' });
@@ -48,8 +49,13 @@ describe('RevenueCat webhook route', () => {
     expect((await POST(request())).status).toBe(200);
     expect(mocks.user).toHaveBeenCalledWith(userId);
     expect(mocks.walletRpc).toHaveBeenCalledWith('study_play_apply_event', {
-      p_event: expect.objectContaining({ userId, productId: 'study_student_pro:monthly', amount: 799, currency: 'PKR' }),
+      p_event: expect.objectContaining({ userId, productId: 'study_student_pro:monthly', amount: 799, currency: 'PKR' }), p_allow_initial: true,
     });
+  });
+  it('keeps established lifecycle processing available when new sales pause', async () => {
+    vi.stubEnv('STUDY_REVENUECAT_NEW_SALES_ENABLED', 'false');
+    expect((await POST(request({ type: 'RENEWAL' }))).status).toBe(200);
+    expect(mocks.walletRpc).toHaveBeenCalledWith('study_play_apply_event', expect.objectContaining({ p_allow_initial: false }));
   });
   it('does not apply payment to anonymous/unknown identities or held mappings', async () => {
     mocks.user.mockResolvedValueOnce({ error: null, data: { user: { id: userId, is_anonymous: true } } });
@@ -63,6 +69,8 @@ describe('RevenueCat webhook route', () => {
     expect(mocks.review).toHaveBeenCalled();
     expect(mocks.walletRpc).not.toHaveBeenCalled();
     expect((await POST(request({ price_in_purchased_currency: 0 }))).status).toBe(400);
+    expect((await POST(request({ currency: 'JPY' }))).status).toBe(400);
+    expect((await POST(request({ currency: 'KWD' }))).status).toBe(400);
     expect((await POST(new Request('https://ilmai.study/api/payments/revenuecat/webhook', { method: 'POST', headers: { authorization: auth }, body: 'x'.repeat(65537) }))).status).toBe(413);
   });
 });

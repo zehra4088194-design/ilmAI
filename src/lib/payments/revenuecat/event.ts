@@ -3,6 +3,7 @@ export const STUDY_PLAY_APP_ID = 'appefece4e96f';
 export const STUDY_PLAY_OFFERING = 'study_play';
 const uuidPattern = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
 const productPattern = /^study_(student|parent|teacher|university)_(pro|elite):(monthly|annual)$/;
+const allowedCurrencies = new Set(['PKR', 'USD', 'EUR', 'INR']);
 const idPattern = /^[A-Za-z0-9._:\-]{1,200}$/;
 const types = new Set(['INITIAL_PURCHASE', 'RENEWAL', 'CANCELLATION', 'UNCANCELLATION', 'BILLING_ISSUE', 'EXPIRATION', 'SUBSCRIPTION_PAUSED']);
 
@@ -79,7 +80,7 @@ export function parsePlayEvent(body: unknown): ParsedPlayEvent {
     if (event.expiresAtMs <= event.purchasedAtMs || event.expiresAtMs - event.purchasedAtMs > 370 * 86400_000)
       throw new Error('Invalid billing period');
     // No promotional or trial credits. Purchased currency must be reported by the store.
-    if (event.periodType !== 'NORMAL' || !event.country || !event.currency || event.amount === null || event.amount <= 0)
+    if (event.periodType !== 'NORMAL' || !event.country || (!event.currency || !allowedCurrencies.has(event.currency)) || event.amount === null || event.amount <= 0)
       throw new Error('Unsupported purchase amount or period');
     if (event.offering && event.offering !== STUDY_PLAY_OFFERING) throw new Error('Wrong Play offering');
   }

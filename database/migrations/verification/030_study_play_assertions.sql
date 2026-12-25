@@ -6,7 +6,7 @@ insert into wallet.balances(user_id,balance) select id,500 from auth.users;
 do $$ begin
   if has_table_privilege('authenticated','wallet.study_play_prices','select') or
      has_table_privilege('anon','wallet.study_play_subscriptions','insert') or
-     has_function_privilege('authenticated','wallet.study_play_apply_event(jsonb)','execute') or
+     has_function_privilege('authenticated','wallet.study_play_apply_event(jsonb,boolean)','execute') or
      has_function_privilege('anon','wallet.study_play_catalog(uuid)','execute') then
     raise exception 'Play administration RPC or price mapping exposed';
   end if;
@@ -30,10 +30,15 @@ begin
   if (res->>'available')::boolean or jsonb_array_length(res->'plans')<>0 then raise exception 'Empty mapping unexpectedly available'; end if;
   insert into wallet.study_play_prices(plan_id,product_id,package_id,country_code,currency,amount,enabled,verified_at)
   values('student-pro-monthly','study_student_pro:monthly','pro_monthly','PK','PKR',799,true,now()),
-        ('parent-pro-monthly','study_parent_pro:monthly','parent_pro_monthly','PK','PKR',599,true,now());
+        ('parent-pro-monthly','study_parent_pro:monthly','parent_pro_monthly','PK','PKR',599,true,now()),
+        ('student-pro-monthly','study_student_pro:monthly','pro_monthly','US','USD',2.99,true,now());
+  begin
+    insert into wallet.study_play_prices(plan_id,product_id,package_id,country_code,currency,amount,enabled,verified_at) values('student-pro-monthly','study_student_pro:monthly','pro_monthly','JP','JPY',500,true,now());
+    raise exception 'Unsupported currency accepted';
+  exception when check_violation then null; end;
   res := wallet.study_play_catalog(u1);
   if jsonb_array_length(res->'plans')<>1 or res->'plans'->0->>'id'<>'student-pro-monthly'
-    or (res->'plans'->0->>'priceMinor')::int<>79900 then raise exception 'Wrong family and price returned'; end if;
+    or (res->'plans'->0->>'priceMinor')::int<>79900 or not (res->'plans'->0->'prices' @> '[{"currency":"USD","priceMinor":299}]') then raise exception 'Wrong family and price returned'; end if;
   res := wallet.study_play_catalog(u2);
   if res->'plans'->0->>'id'<>'parent-pro-monthly' then raise exception 'Parent family mismatch'; end if;
   base := jsonb_build_object('id','e1','type','INITIAL_PURCHASE','appId','appefece4e96f','store','PLAY_STORE',
@@ -44,11 +49,13 @@ begin
   if res->>'status'<>'ignored' then raise exception 'Sandbox not ignored'; end if;
   res := wallet.study_play_apply_event(base||'{"appId":"app787476b764"}');
   if res->>'status'<>'ignored' then raise exception 'Other app not ignored'; end if;
-  res := wallet.study_play_apply_event(base||'{"id":"e_wrong_price","amount":798}');
+  res := wallet.study_play_apply_event(base||'{"id":"e_wrong_price","amount":798}',true);
   if res->>'status'<>'held' or exists(select 1 from wallet.payments) then raise exception 'Wrong price granted'; end if;
-  res := wallet.study_play_apply_event(base||jsonb_build_object('id','e_role','userId',u2,'originalUserId',u2));
+  res := wallet.study_play_apply_event(base||jsonb_build_object('id','e_role','userId',u2,'originalUserId',u2),true);
   if res->>'status'<>'held' or exists(select 1 from wallet.payments) then raise exception 'Wrong role granted'; end if;
   res := wallet.study_play_apply_event(base);
+  if res->>'status'<>'held' or exists(select 1 from wallet.payments) then raise exception 'Sales paused still granted'; end if;
+  res := wallet.study_play_apply_event(base,true);
   if res->>'status'<>'processed' then raise exception 'Valid payment failed: %', (select error from wallet.webhook_events where event_id='e1'); end if;
   res := wallet.study_play_catalog(u1);
   if res->>'tier'<>'PRO' or (res->>'balance')::bigint<>12500 or jsonb_array_length(res->'plans')<>0 then raise exception 'Grant/state mismatch %',res; end if;
@@ -88,7 +95,7 @@ begin
   other := base||jsonb_build_object('id','e_overlap','userId',u3,'originalUserId',u3,'transactionId','GPA.OTHER','originalTransactionId','GPA.OTHER');
   insert into public.subscriptions(user_id,provider,provider_subscription_id,tier,status,current_period_start,current_period_end)
   values(u3,'paddle','paddle-other','PRO','active',now()-interval '1 day',now()+interval '10 days');
-  res := wallet.study_play_apply_event(other);
+  res := wallet.study_play_apply_event(other,true);
   if res->>'status'<>'held' or (select count(*) from wallet.payments)<>2 then raise exception 'Overlapping payment accepted'; end if;
 end $$;
 reset role;
