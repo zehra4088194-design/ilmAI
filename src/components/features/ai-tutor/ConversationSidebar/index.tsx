@@ -13,7 +13,6 @@ import {
   Library,
   Compass,
   ClipboardList,
-  ImagePlus,
   Presentation,
   Video,
 } from 'lucide-react';
@@ -40,8 +39,7 @@ export function ConversationSidebar({ onNavigate }: { onNavigate?: () => void } 
   useEffect(() => {
     if (
       pathname.startsWith('/full-test') ||
-      pathname.startsWith('/teacher/tests') ||
-      pathname.startsWith('/image-generator')
+      pathname.startsWith('/teacher/tests')
     ) {
       setExploreOpen(true);
     }
@@ -79,7 +77,6 @@ export function ConversationSidebar({ onNavigate }: { onNavigate?: () => void } 
 
   const projectHref = '/university/project-builder';
   const presentationHref = '/university/presentation-builder';
-  const imageHref = '/image-generator';
   const testHref = user?.role === 'teacher' ? '/teacher/tests' : '/full-test';
 
   return (
@@ -132,15 +129,6 @@ export function ConversationSidebar({ onNavigate }: { onNavigate?: () => void } 
               >
                 <Presentation className="h-4 w-4 text-primary" />
                 Presentation Builder
-              </Link>
-              <Link
-                href={imageHref}
-                role="menuitem"
-                onClick={() => { setNewMenuOpen(false); onNavigate?.(); }}
-                className="flex h-10 items-center gap-3 rounded-lg px-3 text-sm hover:bg-accent"
-              >
-                <ImagePlus className="h-4 w-4 text-primary" />
-                Photo Engine
               </Link>
               <div
                 role="menuitem"
@@ -226,10 +214,6 @@ export function ConversationSidebar({ onNavigate }: { onNavigate?: () => void } 
               <Link href={testHref} onClick={onNavigate} className={cn(navClass(testHref), 'min-h-8 text-xs')}>
                 <ClipboardList className="h-3.5 w-3.5" />
                 {user?.role === 'teacher' ? 'Test Paper Studio' : 'Test Generator'}
-              </Link>
-              <Link href={imageHref} onClick={onNavigate} className={cn(navClass(imageHref), 'min-h-8 text-xs')}>
-                <ImagePlus className="h-3.5 w-3.5" />
-                Photo Builder
               </Link>
               <div
                 aria-disabled="true"
