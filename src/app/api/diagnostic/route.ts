@@ -7,6 +7,7 @@ import { getCorrectOptionIndex, normalizeQuestionOptions, validDiagnosticMcq } f
 import { recordMistakeWithRevision, updateChapterMastery } from '@/lib/learning/mastery';
 import { uniqueByQuestion } from '@/lib/tests/paper-selection';
 import { diagnosticChapterVisible } from '@/lib/diagnostic/scope';
+import { preferCurrentChapterEdition } from '@/lib/curriculum/chapter-edition';
 
 export const runtime = 'nodejs';
 
@@ -45,13 +46,13 @@ async function loadDiagnosticScope(supabase: any, userId: string, db: any) {
   // Chapters use the same board inheritance as Adaptive Practice: an empty
   // board array means inherit the scoped subject, not exclude the chapter.
   const { data: chapters, error: chapterError } = await db.from('chapters')
-    .select('id,subject_id,boards,grade_levels,is_active').eq('is_active', true)
+    .select('id,subject_id,slug,boards,grade_levels,is_active').eq('is_active', true)
     .in('subject_id', subjectIds).contains('grade_levels', [profile.grade_level]);
   if (chapterError) return { ok: false, response: diagnosticError('Chapters could not be loaded.', 503) } as const;
   const subjectSet = new Set(subjectIds);
-  const scopedChapterIds = ((chapters || []) as Array<{ id: string; subject_id: string; boards?: string[] | null; grade_levels?: string[] | null; is_active?: boolean }>)
-    .filter(chapter => diagnosticChapterVisible(chapter, subjectSet, profile.board, profile.grade_level))
-    .map(chapter => chapter.id);
+  const visibleChapters = ((chapters || []) as Array<{ id: string; subject_id: string; slug?: string | null; boards?: string[] | null; grade_levels?: string[] | null; is_active?: boolean }>)
+    .filter(chapter => diagnosticChapterVisible(chapter, subjectSet, profile.board, profile.grade_level));
+  const scopedChapterIds = preferCurrentChapterEdition(visibleChapters, profile.grade_level).map(chapter => chapter.id);
   if (!scopedChapterIds.length) return { ok: false, response: diagnosticError('No chapters are available for your class and board.', 404) } as const;
   return { ok: true, profile, scopedSubjects, subjectIds, scopedChapterIds } as const;
 }

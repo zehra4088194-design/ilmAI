@@ -195,6 +195,9 @@ export async function generateChapterQuestionPaper(options: GenerateOptions): Pr
   if (options.gradeLevel) {
     resourcesQuery = resourcesQuery.or(`grade_level.eq.${options.gradeLevel},grade_level.is.null`);
   }
+  if (options.board) {
+    resourcesQuery = resourcesQuery.or(`board.eq.${options.board},board.is.null`);
+  }
   resourcesQuery = resourcesQuery.order('created_at', { ascending: false }).limit(30);
   const [{ data: subject }, { data: chapter }, { data: resources }, { data: databaseQuestions }] = await Promise.all([
     db.from('subjects').select('id, name, grade_levels').eq('id', options.subjectId).maybeSingle(),

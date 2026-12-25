@@ -6,6 +6,7 @@ import {
   chapterQuizContext, chapterQuizFingerprint, commitChapterQuiz,
   readChapterQuizQuota, replayChapterQuiz, type ChapterQuizQuota,
 } from '@/lib/tests/chapter-quiz-quota';
+import { validateStudentChapterScope, StudentChapterScopeError } from '@/lib/tests/student-chapter-scope';
 import { SyllabusShortageError } from '@/lib/syllabus/policy';
 import type { SubscriptionTier } from '@/types';
 
@@ -47,12 +48,12 @@ async function authenticatedProfile() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { kind: 'error', error: failure('Login required.', 401) } as const;
   const { data: profile, error } = await supabase
-    .from('profiles').select('subscription_tier').eq('id', user.id).maybeSingle();
+    .from('profiles').select('subscription_tier,board,grade_level').eq('id', user.id).maybeSingle();
   if (error) {
     console.error('Chapter test profile lookup failed:', error);
     return { kind: 'error', error: failure('Unable to verify your chapter test allowance. Please try again.', 503) } as const;
   }
-  return { kind: 'success', user, tier: (profile?.subscription_tier || 'FREE') as SubscriptionTier } as const;
+  return { kind: 'success', user, profile, tier: (profile?.subscription_tier || 'FREE') as SubscriptionTier } as const;
 }
 
 export async function GET() {
@@ -105,8 +106,9 @@ export async function POST(req: NextRequest) {
       return failure('Invalid chapter test request ID.', 400);
     }
     const requestId = typeof body.requestId === 'string' ? body.requestId : randomUUID();
+    const scope = await validateStudentChapterScope(subjectId, chapterId, auth.profile);
     const options = {
-      subjectId, chapterId, syllabusNodeId: typeof syllabusNodeId === 'string' ? syllabusNodeId : undefined,
+      subjectId, chapterId, ...scope, syllabusNodeId: typeof syllabusNodeId === 'string' ? syllabusNodeId : undefined,
       ...counts,
     };
     const fingerprint = chapterQuizFingerprint(options);
@@ -177,6 +179,7 @@ export async function POST(req: NextRequest) {
     if (committed.kind === 'exhausted') return quotaExceeded(committed.quota);
     return result(committed.body, committed.quota);
   } catch (error) {
+    if (error instanceof StudentChapterScopeError) return failure(error.message, error.status);
     if (error instanceof SyllabusShortageError) return failure(error.message, 409, { shortages: error.shortages });
     console.error('Chapter quiz creation failed:', error);
     return failure('The chapter quiz could not be started. Please try again.', 503);

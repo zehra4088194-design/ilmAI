@@ -2,6 +2,7 @@ import { meteredRoute } from '@/lib/wallet/metering-context';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { checkAiMessageLimit, consumeAiCredits } from '@/lib/rate-limit';
+import { validateStudentChapterScope, StudentChapterScopeError } from '@/lib/tests/student-chapter-scope';
 import { generateChapterQuestionPaper } from '@/lib/tests/chapter-question-bank';
 import type { SubscriptionTier } from '@/types';
 
@@ -36,15 +37,17 @@ async function post(req: NextRequest) {
     const { type, subjectId, chapterId, count, syllabusNodeId } = await req.json();
     const VALID_TYPES: PracticeType[] = ['short', 'long', 'letter', 'vocab', 'grammar', 'numerical'];
     const questionType: PracticeType = VALID_TYPES.includes(type) ? type : 'short';
-    if (!subjectId || !chapterId) {
+    if (typeof subjectId !== 'string' || !subjectId.trim() || typeof chapterId !== 'string' || !chapterId.trim()) {
       return NextResponse.json({ status: 'error', error: 'A subject and chapter are required.' }, { status: 400 });
     }
 
-    const { data: profile } = await supabase
+    const { data: profile, error: profileError } = await supabase
       .from('profiles')
-      .select('subscription_tier')
+      .select('subscription_tier,board,grade_level')
       .eq('id', user.id)
       .maybeSingle();
+    if (profileError) return NextResponse.json({ status: 'error', error: 'Unable to load your profile. Please try again.' }, { status: 503 });
+    const scope = await validateStudentChapterScope(subjectId, chapterId, profile);
     const tier = ((profile as any)?.subscription_tier || 'FREE') as SubscriptionTier;
     const limitCheck = await checkAiMessageLimit(user.id, tier, 'practice_questions');
     if (!limitCheck.success) {
@@ -58,7 +61,7 @@ async function post(req: NextRequest) {
     const counts = { mcqCount: 0, shortCount: 0, longCount: 0, letterCount: 0, vocabCount: 0, grammarCount: 0, numericalCount: 0 };
     const countKey = `${questionType}Count` as keyof typeof counts;
     counts[countKey] = finalCount;
-    const paper = await generateChapterQuestionPaper({ subjectId, chapterId, syllabusNodeId:typeof syllabusNodeId==='string'?syllabusNodeId:undefined, ...counts });
+    const paper = await generateChapterQuestionPaper({ subjectId, chapterId, ...scope, syllabusNodeId:typeof syllabusNodeId==='string'?syllabusNodeId:undefined, ...counts });
     const questionsByType: Record<PracticeType, any[]> = {
       short: paper.shortQuestions,
       long: paper.longQuestions,
@@ -89,6 +92,7 @@ async function post(req: NextRequest) {
       },
     });
   } catch (error) {
+    if (error instanceof StudentChapterScopeError) return NextResponse.json({ status: 'error', error: error.message }, { status: error.status });
     console.error('Practice questions error:', error);
     return NextResponse.json(
       { status: 'error', error: error instanceof Error ? error.message : 'Questions could not be generated.' },

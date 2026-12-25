@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import { createClient } from '@/lib/supabase/server';
 import { createServiceClient } from '@/lib/supabase/service';
+import { visiblePracticeChapters } from '@/lib/curriculum/chapter-edition';
 import { AiPracticeHub } from '@/components/features/quiz/AiPracticeHub';
 import type { Board, GradeLevel } from '@/types';
 
@@ -41,24 +42,18 @@ export default async function PracticePage() {
 
   const { data: subjects } = await subjectsQuery;
   const visibleSubjectIds = new Set((subjects || []).map((subject) => subject.id));
-  const subjectGradeCounts = new Map((subjects || []).map((subject) => [subject.id, (subject.grade_levels || []).length]));
 
-  const { data: allChapters } = await supabase
+  const { data: allChapters } = visibleSubjectIds.size ? await supabase
     .from('chapters')
-    .select('id, subject_id, name, order_index, boards, grade_levels')
+    .select('id, subject_id, name, slug, order_index, boards, grade_levels, is_active')
     .eq('is_active', true)
-    .order('order_index', { ascending: true });
+    .in('subject_id', [...visibleSubjectIds])
+    .order('order_index', { ascending: true }) : { data: [] };
 
   const chaptersBySubject: Record<string, { id: string; name: string }[]> = {};
-  (allChapters || []).forEach((c) => {
-    if (!visibleSubjectIds.has(c.subject_id)) return;
-    const boards = c.boards || [];
-    const levels = c.grade_levels || [];
-    const subjectGradeCount = subjectGradeCounts.get(c.subject_id) || 0;
-    const boardVisible = boards.length === 0 || boards.includes(board);
-    const gradeVisible = levels.length > 0 ? levels.includes(grade) : subjectGradeCount <= 1;
-    const visible = boardVisible && gradeVisible;
-    if (!visible) return;
+  const practiceChapters = visiblePracticeChapters(allChapters || [], subjects || [], board, grade);
+  const chapterIds = new Set(practiceChapters.map(c => c.id));
+  practiceChapters.forEach(c => {
     if (!chaptersBySubject[c.subject_id]) chaptersBySubject[c.subject_id] = [];
     chaptersBySubject[c.subject_id]!.push({ id: c.id, name: c.name });
   });
@@ -81,7 +76,7 @@ export default async function PracticePage() {
 
   const resourcesByChapter: Record<string, { id: string; title: string }[]> = {};
   sourceFiles.forEach((resource) => {
-    if (!resource.chapter_id || !resource.subject_id || !visibleSubjectIds.has(resource.subject_id)) return;
+    if (!resource.chapter_id || !chapterIds.has(resource.chapter_id) || !resource.subject_id || !visibleSubjectIds.has(resource.subject_id)) return;
     if (resource.board && resource.board !== board) return;
     if (resource.grade_level && resource.grade_level !== grade) return;
     if (!resourcesByChapter[resource.chapter_id]) resourcesByChapter[resource.chapter_id] = [];
