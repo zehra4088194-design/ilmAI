@@ -185,12 +185,17 @@ export async function middleware(request: NextRequest) {
   else forwardedHeaders.delete(PLAY_CONSUMPTION_ONLY_HEADER);
   const { user, response, supabase } = await updateSession(request, forwardedHeaders);
   sessionResponse = response;
+  // All signed-in study pages (including deep links and student API calls) share
+  // the same missing-field gate. It intentionally leaves account/auth/recovery
+  // routes accessible and does not restrict anonymous public resources.
+  if (user) {
+    const onboardingRedirect = await enforceOnboarding(request, supabase, user.id);
+    if (onboardingRedirect) return secure(onboardingRedirect);
+  }
 
   // Reuse the Study session for the exact two static documents. JS/CSS are public build assets.
   if (projectDocument) {
     if (!user) return secure(NextResponse.redirect(`${origin}/login?redirect=${encodeURIComponent(projectDocument.href)}`));
-    const onboardingRedirect = await enforceOnboarding(request, supabase);
-    if (onboardingRedirect) return secure(onboardingRedirect);
     return secure(response);
   }
 
@@ -279,8 +284,6 @@ export async function middleware(request: NextRequest) {
       if (portalHome && portalHome !== pathname && !recoveringFromSchool)
         return secure(NextResponse.redirect(`${origin}${portalHome}`));
     }
-    const onboardingRedirect = await enforceOnboarding(request, supabase);
-    if (onboardingRedirect) return secure(onboardingRedirect);
     return secure(response);
   }
 

@@ -1,17 +1,15 @@
 // @vitest-environment node
 import { NextRequest } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-const mocks = vi.hoisted(() => ({ exchange: vi.fn(), profile: vi.fn(), sessionInsert: vi.fn(), sessionUpdate: vi.fn(), adminInsert: vi.fn(), adminUpdate: vi.fn(), adminEq: vi.fn() }));
+const mocks = vi.hoisted(() => ({ exchange: vi.fn(), profile: vi.fn(), sessionInsert: vi.fn(), sessionUpdate: vi.fn(), sessionEq: vi.fn(), membership: vi.fn(), adminInsert: vi.fn(), adminUpdate: vi.fn(), adminEq: vi.fn() }));
 vi.mock('@/lib/supabase/server', () => ({
   createClient: async () => ({ auth: { exchangeCodeForSession: mocks.exchange }, from: () => ({ select: () => ({ eq: () => ({ maybeSingle: mocks.profile }) }), insert: mocks.sessionInsert, update: mocks.sessionUpdate }) }),
   createAdminClient: async () => ({ from: () => ({ insert: mocks.adminInsert, update: mocks.adminUpdate }) }),
 }));
 vi.mock('@/lib/utils/siteUrl', () => ({ getRequestSiteUrl: () => 'https://ilmai.study' }));
-vi.mock('@/lib/utils/checkProfileComplete', () => ({ needsProfileCompletion: () => false }));
-vi.mock('@/lib/auth/resolveMembershipRedirect', () => ({ resolveMembershipRedirect: async () => null }));
+vi.mock('@/lib/auth/resolveMembershipRedirect', () => ({ resolveMembershipRedirect: mocks.membership }));
 vi.mock('@/lib/auth/enforceSessionLimit', () => ({ decodeSessionIdFromJwt: () => null, enforceSessionLimit: async () => {} }));
 vi.mock('@/lib/school-erp/join-request-signup', () => ({ createInstitutionalJoinRequestFromSignup: vi.fn() }));
-vi.mock('@/lib/kids/eligibility', () => ({ isYoungLearnerByAge: () => false }));
 import { GET } from './route';
 const user = { id: 'u1', email: 'student@example.test', user_metadata: { role: 'student' }, email_confirmed_at: null };
 beforeEach(() => {
@@ -21,6 +19,9 @@ beforeEach(() => {
   mocks.adminInsert.mockResolvedValue({ error: null });
   mocks.adminEq.mockResolvedValue({ error: null });
   mocks.adminUpdate.mockReturnValue({ eq: mocks.adminEq });
+  mocks.sessionEq.mockResolvedValue({error:null});
+  mocks.sessionUpdate.mockReturnValue({eq:mocks.sessionEq});
+  mocks.membership.mockResolvedValue(null);
 });
 describe('OAuth callback profile writes after column privilege lockdown', () => {
   it('creates a missing profile with trusted server defaults using the admin writer', async () => {
@@ -47,4 +48,35 @@ describe('OAuth callback profile writes after column privilege lockdown', () => 
     expect(mocks.adminInsert).not.toHaveBeenCalled();
     expect(mocks.adminUpdate).not.toHaveBeenCalled();
   });
+  it('requires missing gender and class after new Google sign-in',async()=>{
+    const res=await GET(new NextRequest('https://ilmai.study/api/auth/callback?code=valid'));
+    expect(res.headers.get('location')).toBe('https://ilmai.study/onboarding/class');
+    expect(mocks.adminInsert).toHaveBeenCalledWith(expect.objectContaining({gender:null,grade_level:null,onboarding_completed:false}));
+  });
+  it('keeps existing valid class and gender on returning Google sign-in',async()=>{
+    mocks.profile.mockResolvedValue({data:{role:'student',grade_level:'GRADE_9',gender:'girl',education_level:'school',onboarding_completed:true},error:null});
+    mocks.exchange.mockResolvedValue({data:{user:{...user,user_metadata:{grade_level:'GRADE_12',gender:'boy',education_level:'college'}},session:null},error:null});
+    const res=await GET(new NextRequest('https://ilmai.study/api/auth/callback?code=valid'));
+    expect(res.headers.get('location')).toBe('https://ilmai.study/dashboard');
+    expect(mocks.sessionUpdate).not.toHaveBeenCalled();
+  });
+  it('does not replace returning university mode with stale school signup metadata',async()=>{
+    mocks.profile.mockResolvedValue({data:{role:'student',education_level:'university',university_program:'BS',university_semester:'Year 2',gender:'boy',onboarding_completed:true},error:null});
+    mocks.exchange.mockResolvedValue({data:{user:{...user,user_metadata:{grade_level:'GRADE_9',education_level:'school'}},session:null},error:null});
+    const res=await GET(new NextRequest('https://ilmai.study/api/auth/callback?code=valid'));
+    expect(res.headers.get('location')).toBe('https://ilmai.study/dashboard');
+    expect(mocks.sessionUpdate).not.toHaveBeenCalled();
+  });
+  it('asks only missing fields before opening the kids dashboard, preserving the destination',async()=>{
+    mocks.profile.mockResolvedValue({data:{role:'student',education_level:'school',date_of_birth:'2024-01-01',gender:null,grade_level:null,early_learning_class:null,onboarding_completed:false},error:null});
+    const res=await GET(new NextRequest('https://ilmai.study/api/auth/callback?code=valid'));
+    expect(res.headers.get('location')).toBe('https://ilmai.study/onboarding/class?next=%2Fkids');
+  });
+  it('does not force non-student or institutional staff through onboarding',async()=>{
+    mocks.profile.mockResolvedValue({data:{role:'student',onboarding_completed:false},error:null});
+    mocks.membership.mockResolvedValue({institutionType:'school',destination:'/school-admin'});
+    const res=await GET(new NextRequest('https://ilmai.study/api/auth/callback?code=valid'));
+    expect(res.headers.get('location')).toBe('https://ilmai.study/school-admin');
+  });
+
 });

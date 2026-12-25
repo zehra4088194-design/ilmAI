@@ -6996,6 +6996,7 @@ export type Database = {
           created_at: string
           date_of_birth: string | null
           education_level: string
+          early_learning_class: string | null
           email: string
           full_name: string
           gender: string | null
@@ -7058,6 +7059,7 @@ export type Database = {
           created_at?: string
           date_of_birth?: string | null
           education_level?: string
+          early_learning_class?: string | null
           email: string
           full_name: string
           gender?: string | null
@@ -7120,6 +7122,7 @@ export type Database = {
           created_at?: string
           date_of_birth?: string | null
           education_level?: string
+          early_learning_class?: string | null
           email?: string
           full_name?: string
           gender?: string | null
