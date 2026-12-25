@@ -1,3 +1,5 @@
+import { paperQuestionIdentity } from './question-identity';
+
 // Pure selection/randomization helpers used by the teacher test generator.
 // Kept side-effect free so they can be unit tested without touching Supabase.
 
@@ -14,17 +16,11 @@ export function shuffle<T>(items: T[]): T[] {
   return copy;
 }
 
-/** De-duplicates items by a normalized version of their question text. */
+/** De-duplicates normalized stems, except generic spelling choices identify the exercise. */
 export function uniqueByQuestion<T extends { q: string }>(items: T[]): T[] {
   const seen = new Set<string>();
   return items.filter((item) => {
-    const key = item.q
-      .normalize('NFC')
-      .toLowerCase()
-      .replace(/\s+/gu, ' ')
-      .trim()
-      .replace(/[?؟]+$/u, '')
-      .trim();
+    const key = paperQuestionIdentity(item);
     if (!key || seen.has(key)) return false;
     seen.add(key);
     return true;
@@ -78,7 +74,6 @@ export function pickDistinctQuestionGroups<T extends Record<string, Array<{ q: s
   type Key = Extract<keyof T, string>;
   type Question = T[Key][number];
   const keys = Object.keys(pools) as Key[];
-  const stem = (q: string) => q.normalize('NFC').toLowerCase().replace(/\s+/gu, ' ').trim().replace(/[?؟]+$/u, '').trim();
   const slots: Array<{ key: Key; candidates: Question[] }> = [];
   for (const key of keys) {
     const candidates = prioritizeByDifficulty(uniqueByQuestion(pools[key]), difficulty) as Question[];
@@ -88,7 +83,7 @@ export function pickDistinctQuestionGroups<T extends Record<string, Array<{ q: s
   const owner = new Map<string, number>();
   function assign(slot: number, visited: Set<string>): boolean {
     for (const candidate of slots[slot]!.candidates) {
-      const key = stem(candidate.q);
+      const key = paperQuestionIdentity(candidate);
       if (visited.has(key)) continue;
       visited.add(key);
       const prior = owner.get(key);
