@@ -1,5 +1,5 @@
 import { legacyQuestionAccessAllowed } from '@/lib/syllabus/legacy-access';
-import { smartSyllabusEnabled, selectSyllabusQuestions, SyllabusShortageError } from '@/lib/syllabus/policy';
+import { smartSyllabusEnabled, selectSyllabusQuestions, SyllabusShortageError, type SyllabusQuestion } from '@/lib/syllabus/policy';
 import { syllabusDb,readAll,syllabusPool,syllabusChapterPool, selectableSyllabusBooks } from '@/lib/syllabus/server';
 import { nanoid } from 'nanoid';
 import { getCorrectOptionIndex } from '@/lib/diagnostic/questions';
@@ -206,6 +206,7 @@ async function fullChapterBank(subjectId:string,gradeLevel:string,fullBookId?:st
  if(chapterIds&&(!ids.length||ids.length>100||ids.some(id=>!nodes.some(n=>n.id===id))))throw Error('Invalid chapter for this textbook edition');
  const rows=ids.length?await readAll<any>(()=>db.from('questions').select('id,chapter_id,type,question_type,text,options,correct_answer,explanation,marks,difficulty,metadata').eq('subject_id',subjectId).eq('is_verified',true).is('metadata->>duplicate_of',null).in('chapter_id',ids).order('id')):[];
  const pools=new Map<string,FullPools>(ids.map(id=>[id,blankPools()]));
+ const sourceQuestions:SyllabusQuestion[]=[];
  const linkedIds=[...new Set<string>(rows.map(r=>r.metadata?.sourceSmartQuestionId).filter((id:unknown):id is string=>typeof id==='string'&&/^[0-9a-f-]{36}$/i.test(id)))];
  const numericalSources=new Map<string,string>();
  for(let i=0;i<linkedIds.length;i+=100){
@@ -214,14 +215,24 @@ async function fullChapterBank(subjectId:string,gradeLevel:string,fullBookId?:st
  }
  for(const row of rows){
   const pool=pools.get(row.chapter_id);if(!pool)continue;
-  if(row.type==='MCQ'){const q=normalizeMcq(row);if(q)pool.mcqs.push(q);}
+  if(row.type==='MCQ'){const q=normalizeMcq(row);if(q){pool.mcqs.push(q);
+   // Legacy IDs deliberately remain separate from smart-syllabus IDs.
+   if(Number.isInteger(row.marks)&&row.marks>0&&row.marks<=100)sourceQuestions.push({id:row.id,node_id:row.chapter_id,question_type:'mcq',question_text:q.q,options:q.opts,correct_index:q.correct,model_answer:'',explanation:q.exp,marks:row.marks,difficulty:q.difficulty||'MEDIUM'});
+  }}
   else if(row.type==='SHORT'||row.type==='LONG'){
    const q=normalizeSubjective(row,row.type==='SHORT'?3:8);if(!q?.modelAnswer)continue;
    const numerical=row.type==='LONG'&&(String(row.question_type||'').toUpperCase()==='NUMERICAL'||numericalSources.get(row.metadata?.sourceSmartQuestionId)===q.q);
    if(numerical)pool.numericalQuestions.push({...q,subtype:'numerical'});else if(row.type==='SHORT')pool.shortQuestions.push(q);else pool.longQuestions.push(q);
+   if(Number.isInteger(q.marks)&&q.marks>0&&q.marks<=100)sourceQuestions.push({id:row.id,node_id:row.chapter_id,question_type:numerical?'numerical':row.type==='SHORT'?'short':'long',question_text:q.q,options:[],correct_index:null,model_answer:q.modelAnswer,explanation:q.guide||String(row.explanation||''),marks:q.marks,difficulty:q.difficulty||'MEDIUM'});
   }
  }
- return {subject,nodes,pools,ids};
+ return {subject,nodes,pools,ids,sourceQuestions};
+}
+/** The student attempt route uses the same verified current-edition pool,
+ * with canonical IDs retained for exact snapshot revalidation. */
+export async function fullSyllabusQuestionPool(subjectId:string,gradeLevel:string,bookId:string,chapterIds?:string[]){
+ const {nodes,sourceQuestions}=await fullChapterBank(subjectId,gradeLevel,bookId,chapterIds);
+ return {nodes,questions:sourceQuestions};
 }
 export async function fullChapterCatalog(subjectId:string,gradeLevel:string,fullBookId?:string){
  const {nodes,pools}=await fullChapterBank(subjectId,gradeLevel,fullBookId);

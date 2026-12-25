@@ -30,6 +30,7 @@ vi.mock('@/lib/syllabus/server',()=>({
 }));
 import { GET } from './route';
 import { POST } from '../generate/route';
+import { fullSyllabusQuestionPool } from '@/lib/tests/chapter-question-bank';
 const mk=(chapter_id:string,type:string,n:number,extra={})=>({id:chapter_id+n+type,subject_id:f.subject,chapter_id,type,is_verified:true,text:'Question '+chapter_id+' '+type+' '+n+' asks this?',options:['One','Two','Three','Four'],correct_answer:type==='MCQ'?'A':'Verified answer.',marks:type==='MCQ'?1:3,...extra});
 beforeEach(()=>{
  f.enabled=true;f.captured=[];f.rows={
@@ -47,6 +48,11 @@ describe('teacher full syllabus paper entry points',()=>{
   const data=await response.json();expect(data.nodes.map((x:any)=>x.id)).toEqual([f.included,f.excluded]);
   expect(data.availability[f.included]).toEqual({mcq:620,short:45,long:30,numerical:0});
   expect(data.availability[f.excluded].mcq).toBe(1);
+ });
+ it('provides canonical source IDs for Full student attempts, including retained and ALP-excluded current chapters only',async()=>{
+  const {questions}=await fullSyllabusQuestionPool(f.subject,'GRADE_10',f.current,[f.included,f.excluded]);
+  expect(questions.some(q=>q.node_id===f.excluded)).toBe(true);expect(questions.some(q=>q.node_id===f.old||q.node_id===f.other||q.id.includes('999'))).toBe(false);
+  expect(questions.filter(q=>q.question_type==='mcq').length).toBe(622);
  });
  it('generates requested distinct questions from the same verified pool in full scope without Smart IDs',async()=>{
   const res=await post([f.included,f.excluded]);expect(res.status).toBe(200);

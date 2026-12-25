@@ -1,0 +1,7 @@
+# Study native Full and Smart syllabus parity
+
+The authenticated `/api/syllabus` endpoint provides mode discovery (`GET ?scope=modes`), explicit Full catalog (`GET ?scope=full&chaptersOnly=1`, then `?scope=full&bookId=<current-book>`), Full attempts (`POST {scope:"full",bookId,chapterIds,counts}`), and resume/submit with the same explicit scope. Smart callers that omit scope retain the earlier Smart behavior. Full creation requires the administrator's legacy question-bank switch, current mapped textbook chapters and the real learner profile class/board. Full source rows are verified, normalized and deduplicated; an immutable server-only snapshot is marked `question_scope: full`, never considered an approved Smart attempt. Resume and submit revalidate the current scope, flag and each exact source answer before revealing the submission result. The existing attempt table is service-only; no migration or new client grants are required.
+
+Native teacher Full catalog requires teacher authorization. The exact shared Web teacher generator is used, with the existing native `generateMobilePaper` wallet/reward reservation, success consumption and failure release. Requests cannot mix Full and Smart IDs or claim local ad completion.
+
+Deploy the compatible web API before releasing the updated native application. Verify paid teacher and free/rewarded paths on authorized test accounts, and verify both Full and Smart student tests, drafts/resume, and disable/re-enable flag behavior. Never change production moderation or reward flags merely to test them.
