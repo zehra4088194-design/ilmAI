@@ -88,6 +88,15 @@ jobs:
             docker exec -i play-wallet-check psql -U postgres -v ON_ERROR_STOP=1 < "$migration"
           done
 
+      - name: Verify Online Play shared-wallet isolation on disposable PostgreSQL
+        run: |
+          docker run -d --name online-play-wallet-check -e POSTGRES_PASSWORD=ci-only postgres:17
+          trap 'docker rm -f online-play-wallet-check >/dev/null 2>&1 || true' EXIT
+          for i in $(seq 1 60); do docker exec online-play-wallet-check pg_isready -U postgres && break; sleep 1; done
+          for migration in database/migrations/verification/030_study_play_fixture.sql database/migrations/verification/032_online_play_fixture.sql database/migrations/016_wallet_schema.sql database/migrations/017_wallet_functions.sql database/migrations/030_study_play_billing.sql database/migrations/031_study_play_price_sync.sql database/migrations/032_online_play_billing.sql database/migrations/verification/032_online_play_assertions.sql; do
+            docker exec -i online-play-wallet-check psql -U postgres -v ON_ERROR_STOP=1 < "$migration"
+          done
+
       - name: Verify Smart Syllabus SQL on disposable PostgreSQL
         run: |
           docker run -d --name syllabus-check -e POSTGRES_PASSWORD=ci-only postgres:17

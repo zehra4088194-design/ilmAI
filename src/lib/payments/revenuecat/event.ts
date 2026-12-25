@@ -2,7 +2,10 @@
 export const STUDY_PLAY_APP_ID = 'appefece4e96f';
 export const STUDY_PLAY_OFFERING = 'study_play';
 const uuidPattern = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
-const productPattern = /^study_(student|parent|teacher|university)_(pro|elite):(monthly|annual)$/;
+const studyProduct = /^study_(student|parent|teacher|university)_(pro|elite):(monthly|annual)$/;
+export const ONLINE_PLAY_APP_ID = 'app787476b764';
+export const ONLINE_PLAY_OFFERING = 'online_play';
+const onlineProduct = /^online_student_(pro|elite):(monthly|annual)$/;
 const allowedCurrencies = new Set(['PKR', 'USD', 'EUR', 'INR']);
 const idPattern = /^[A-Za-z0-9._:\-]{1,200}$/;
 const types = new Set(['INITIAL_PURCHASE', 'RENEWAL', 'CANCELLATION', 'UNCANCELLATION', 'BILLING_ISSUE', 'EXPIRATION', 'SUBSCRIPTION_PAUSED']);
@@ -43,14 +46,14 @@ export type ParsedPlayEvent =
   | { kind: 'review'; eventId: string; reason: 'transfer' | 'unrecognized_product' | 'unrecognized_owner' }
   | { kind: 'event'; event: StudyPlayEvent };
 
-export function parsePlayEvent(body: unknown): ParsedPlayEvent {
+function normalizePlayEvent(body: unknown, appId: string, offering: string, productPattern: RegExp): ParsedPlayEvent {
   const envelope = object(body);
   if (envelope.api_version !== '1.0') throw new Error('Invalid API version');
   const e = object(envelope.event);
   const id = required(e.id, idPattern);
   const type = required(e.type, /^[A-Z_]{1,64}$/);
   if (type === 'TEST') return { kind: 'ignored', reason: 'test' };
-  if (e.app_id !== STUDY_PLAY_APP_ID || e.store !== 'PLAY_STORE') return { kind: 'ignored', reason: 'unrelated' };
+  if (e.app_id !== appId || e.store !== 'PLAY_STORE') return { kind: 'ignored', reason: 'unrelated' };
   if (e.environment !== 'PRODUCTION') return { kind: 'ignored', reason: 'sandbox' };
   // Transfers must never assign allowance twice; configure Keep with original App User ID.
   if (type === 'TRANSFER') return { kind: 'review', eventId: id, reason: 'transfer' };
@@ -62,7 +65,7 @@ export function parsePlayEvent(body: unknown): ParsedPlayEvent {
       e.original_app_user_id !== e.app_user_id || e.is_family_share === true)
     return { kind: 'review', eventId: id, reason: 'unrecognized_owner' };
   const event: StudyPlayEvent = {
-    id, type, appId: STUDY_PLAY_APP_ID, store: 'PLAY_STORE', environment: 'PRODUCTION',
+    id, type, appId, store: 'PLAY_STORE', environment: 'PRODUCTION',
     userId: e.app_user_id, originalUserId: e.app_user_id, productId: e.product_id,
     originalTransactionId: required(e.original_transaction_id, idPattern),
     transactionId: required(e.transaction_id, idPattern),
@@ -82,7 +85,10 @@ export function parsePlayEvent(body: unknown): ParsedPlayEvent {
     // No promotional or trial credits. Purchased currency must be reported by the store.
     if (event.periodType !== 'NORMAL' || !event.country || (!event.currency || !allowedCurrencies.has(event.currency)) || event.amount === null || event.amount <= 0)
       throw new Error('Unsupported purchase amount or period');
-    if (event.offering && event.offering !== STUDY_PLAY_OFFERING) throw new Error('Wrong Play offering');
+    if (event.offering && event.offering !== offering) throw new Error('Wrong Play offering');
   }
   return { kind: 'event', event };
 }
+
+export function parsePlayEvent(body: unknown): ParsedPlayEvent { return normalizePlayEvent(body, STUDY_PLAY_APP_ID, STUDY_PLAY_OFFERING, studyProduct); }
+export function parseOnlinePlayEvent(body: unknown): ParsedPlayEvent { return normalizePlayEvent(body, ONLINE_PLAY_APP_ID, ONLINE_PLAY_OFFERING, onlineProduct); }
