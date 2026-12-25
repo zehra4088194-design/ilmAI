@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Zap, BookOpen, X } from 'lucide-react';
 import { cn } from '@/lib/utils/cn';
 import { toast } from 'sonner';
+import { ChapterQuizQuotaNotice, useChapterQuizQuota, useChapterQuizRequest } from '@/components/features/quiz/ChapterQuizQuota';
 
 type Chapter = { id: string; name: string };
 
@@ -21,21 +22,20 @@ export function SubjectSelector({
   const [chapterId, setChapterId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const router = useRouter();
+  const chapterQuota = useChapterQuizQuota(Boolean(openSubjectId));
+  const chapterRequest = useChapterQuizRequest();
 
   const startQuiz = async (subjectId: string, selectedChapterId: string) => {
     setLoading(true);
     try {
-      const res = await fetch('/api/ai/generate-quiz', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ subjectId, chapterId: selectedChapterId, count: 10, difficulty: 'MEDIUM' }),
-      });
-      const json = await res.json();
-      if (json.status === 'error') {
-        toast.error(json.error);
+      const { response, json } = await chapterRequest.submit({ subjectId, chapterId: selectedChapterId, count: 10, difficulty: 'MEDIUM' });
+      if (!response.ok || json.status === 'error') {
+        chapterQuota.noteResponse(json.quota);
+        toast.error(json.error || 'The chapter test could not be started.');
         return;
       }
       sessionStorage.setItem('current-quiz', JSON.stringify(json.data.session));
+      chapterRequest.finish();
       router.push('/mcq/session');
     } catch {
       toast.error('The quiz could not be started.');
@@ -145,15 +145,16 @@ export function SubjectSelector({
                 )}
               </div>
 
+              <div className="mt-3"><ChapterQuizQuotaNotice quota={chapterQuota.quota} /></div>
               <Button
                 variant="gradient"
                 size="lg"
                 className="mt-4 w-full"
-                disabled={!chapterId || loading}
+                disabled={!chapterId || loading || (chapterQuota.exhausted && !chapterRequest.hasPending)}
                 onClick={() => chapterId && startQuiz(openSubjectId, chapterId)}
               >
                 <Zap className="h-4 w-4" />
-                {loading ? 'Starting...' : 'Start practice'}
+                {loading ? 'Starting...' : chapterQuota.exhausted && chapterRequest.hasPending ? 'Retry last test' : 'Start practice'}
               </Button>
             </motion.div>
           </motion.div>

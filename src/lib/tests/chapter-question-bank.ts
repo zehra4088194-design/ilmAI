@@ -10,7 +10,7 @@ import {
   sanitizeSourceQuestionText,
 } from '@/lib/resources/source-fallback';
 import { fetchResourceContext, getResourceForProcessing } from '@/lib/resources/server';
-import { pickRandomQuestions, type DifficultyFilter } from '@/lib/tests/paper-selection';
+import { pickDistinctQuestionGroups, type DifficultyFilter } from '@/lib/tests/paper-selection';
 
 export type BankMcq = {
   q: string;
@@ -124,7 +124,7 @@ function normalizeExtended(value: any, defaultMarks: number): BankExtendedQuesti
   const keyPoints = Array.isArray(value?.keyPoints)
     ? value.keyPoints.map(String).filter(Boolean)
     : [];
-  const modelAnswer = String(value?.modelAnswer || value?.model_answer || '').trim();
+  const modelAnswer = String(value?.modelAnswer || value?.model_answer || (typeof value?.correct_answer === 'string' ? value.correct_answer : '') || keyPoints.join(' ')).trim();
   return {
     q,
     marks: Number(value?.marks) || defaultMarks,
@@ -202,7 +202,7 @@ export async function generateChapterQuestionPaper(options: GenerateOptions): Pr
     resourcesQuery,
     questionBank
       .from('questions')
-      .select('id, type, text, options, correct_answer, explanation, marks, tags, difficulty').is('metadata->>duplicate_of', null)
+      .select('id, type, text, options, correct_answer, explanation, marks, tags, difficulty, metadata').is('metadata->>duplicate_of', null)
       .eq('subject_id', options.subjectId)
       .eq('chapter_id', options.chapterId)
       .eq('is_verified',true)
@@ -238,6 +238,21 @@ export async function generateChapterQuestionPaper(options: GenerateOptions): Pr
   const grammarQuestions: BankExtendedQuestion[] = [];
   const numericalQuestions: BankExtendedQuestion[] = [];
 
+  // Canonical legacy schema stores only MCQ/SHORT/LONG. A vetted LONG with an
+  // explicit Smart source ID may nevertheless be a numerical. Recover only
+  // the recorded source type (never guess from the wording or mix chapters).
+  const numericalSourceIds = new Map<string, string>();
+  if (options.numericalCount) {
+    const linkedIds = [...new Set<string>((databaseQuestions || [])
+      .map((row: any) => row.metadata?.sourceSmartQuestionId)
+      .filter((id: unknown): id is string => typeof id === 'string' && /^[0-9a-f-]{36}$/i.test(id)))];
+    for (let i = 0; i < linkedIds.length; i += 100) {
+      const { data: linked, error } = await questionBank.from('smart_syllabus_questions')
+        .select('id,question_type,question_text').eq('question_type', 'numerical').in('id', linkedIds.slice(i, i + 100));
+      if (error) throw error;
+      for (const source of linked || []) numericalSourceIds.set(source.id, sanitizeSourceQuestionText(source.question_text));
+    }
+  }
   for (const row of databaseQuestions || []) {
     const type = String(row.type || '').toUpperCase();
     if (type === 'MCQ') {
@@ -248,7 +263,12 @@ export async function generateChapterQuestionPaper(options: GenerateOptions): Pr
       if (item) shortQuestions.push(item);
     } else if (type === 'LONG') {
       const item = normalizeSubjective(row, 8);
-      if (item) longQuestions.push(item);
+      if (item) {
+        longQuestions.push(item);
+        if (numericalSourceIds.get(row.metadata?.sourceSmartQuestionId) === item.q && item.modelAnswer) {
+          numericalQuestions.push({ ...item, subtype: 'numerical' });
+        }
+      }
     } else if (type === 'LETTER') {
       const item = normalizeExtended(row, 3);
       if (item) letterQuestions.push(item);
@@ -334,13 +354,13 @@ export async function generateChapterQuestionPaper(options: GenerateOptions): Pr
     subject: { id: subject.id, name: subject.name },
     chapter: { id: chapter.id, name: chapter.name },
     gradeLevel: options.gradeLevel || subject.grade_levels?.[0] || '',
-    mcqs: pickRandomQuestions(mcqs, options.mcqCount, options.difficulty),
-    shortQuestions: pickRandomQuestions(shortQuestions, options.shortCount, options.difficulty),
-    longQuestions: pickRandomQuestions(longQuestions, options.longCount, options.difficulty),
-    letterQuestions: pickRandomQuestions(letterQuestions, options.letterCount || 0, options.difficulty),
-    vocabQuestions: pickRandomQuestions(vocabQuestions, options.vocabCount || 0, options.difficulty),
-    grammarQuestions: pickRandomQuestions(grammarQuestions, options.grammarCount || 0, options.difficulty),
-    numericalQuestions: pickRandomQuestions(numericalQuestions, options.numericalCount || 0, options.difficulty),
+    ...pickDistinctQuestionGroups({
+      mcqs, shortQuestions, longQuestions, letterQuestions, vocabQuestions, grammarQuestions, numericalQuestions,
+    }, {
+      mcqs: options.mcqCount, shortQuestions: options.shortCount, longQuestions: options.longCount,
+      letterQuestions: options.letterCount || 0, vocabQuestions: options.vocabCount || 0,
+      grammarQuestions: options.grammarCount || 0, numericalQuestions: options.numericalCount || 0,
+    }, options.difficulty),
     extraQuestions: [],
     sourceCount: resourceRows.length,
   };
