@@ -29,11 +29,13 @@ type TestState = 'setup' | 'loading' | 'paper' | 'grading' | 'result';
 
 export function FullTestSetup({
   subjects,
+  chaptersBySubject = {},
   defaultBoard,
   defaultGrade,
   userTier,
 }: {
   subjects: any[];
+  chaptersBySubject?: Record<string, { id: string; name: string }[]>;
   defaultBoard: string;
   defaultGrade: string;
   userTier: SubscriptionTier;
@@ -65,6 +67,7 @@ export function FullTestSetup({
   const bp = BOARD_PATTERNS[grade] || BOARD_PATTERNS['GRADE_10']!;
   const counts = pattern === 'board' ? { mcq: bp.mcq, short: bp.short, long: bp.long } : custom;
   const selectedSubject = subjects.find((s) => s.id === subject);
+  const sourceBased = /^GRADE_(9|10|11|12)$/.test(grade);
 
   async function loadHistory() {
     if (!user?.id) return;
@@ -134,6 +137,8 @@ export function FullTestSetup({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          subjectId: subject,
+          chapterId: sourceBased && chapter !== 'Full Book' ? chapter : null,
           subjectName: selectedSubject?.name || 'Subject',
           chapterName: chapter,
           className: grade.replace('GRADE_', 'Class ').replace('_', '-'),
@@ -146,8 +151,8 @@ export function FullTestSetup({
         }),
       });
       const json = await res.json();
-      if (json.status === 'error') {
-        toast.error(json.error);
+      if (!res.ok || json.status !== 'success' || !json.data) {
+        toast.error(json.error || 'The test could not be generated.');
         setState('setup');
         return;
       }
@@ -309,7 +314,7 @@ export function FullTestSetup({
                   </label>
                   <select
                     value={subject}
-                    onChange={(e) => setSubject(e.target.value)}
+                    onChange={(e) => { setSubject(e.target.value); setChapter('Full Book'); }}
                     className="border-input bg-background h-10 w-full rounded-lg border px-3 text-sm"
                   >
                     <option value="">Select subject</option>
@@ -358,12 +363,16 @@ export function FullTestSetup({
                   <label className="text-muted-foreground mb-2 block text-xs font-bold tracking-wide uppercase">
                     Chapter
                   </label>
-                  <input
-                    value={chapter}
-                    onChange={(e) => setChapter(e.target.value)}
-                    placeholder="e.g. Chapter 5 or Full Book"
-                    className="border-input bg-background h-10 w-full rounded-lg border px-3 text-sm"
-                  />
+                  {sourceBased ? (
+                    <select value={chapter} onChange={e => setChapter(e.target.value)} disabled={!subject}
+                      className="border-input bg-background h-10 w-full rounded-lg border px-3 text-sm">
+                      <option value="Full Book">Full Book</option>
+                      {(chaptersBySubject[subject] || []).map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                    </select>
+                  ) : (
+                    <input value={chapter} onChange={e => setChapter(e.target.value)} placeholder="e.g. Chapter 5 or Full Book"
+                      className="border-input bg-background h-10 w-full rounded-lg border px-3 text-sm" />
+                  )}
                 </div>
               </div>
 
@@ -384,12 +393,13 @@ export function FullTestSetup({
                           : 'border-border text-muted-foreground hover:border-primary/50'
                       )}
                     >
-                      {p === 'board' ? '🏫 Board Pattern' : '⚙️ Custom'}
+                      {p === 'board' ? (sourceBased ? '🏫 Practice Preset' : '🏫 Board Pattern') : '⚙️ Custom'}
                     </button>
                   ))}
                 </div>
               </div>
 
+              {sourceBased && <p className="text-muted-foreground text-xs">Questions and answers are selected from the verified bank for your current class and board. This is a practice paper, not a claim of the official exam blueprint. Actual marks depend on the selected questions.</p>}
               {/* Pattern details */}
               {pattern === 'board' ? (
                 <div className="grid grid-cols-3 gap-3">
@@ -481,7 +491,7 @@ export function FullTestSetup({
 
       {state === 'loading' && (
         <motion.div key="loading" className="py-20 text-center">
-          <BrandLoader label="AI is generating the full paper..." />
+          <BrandLoader label={sourceBased ? "Selecting verified questions..." : "AI is generating the full paper..."} />
         </motion.div>
       )}
 
@@ -502,6 +512,7 @@ export function FullTestSetup({
                 </Badge>
               )}
               <p className="text-muted-foreground mt-1 flex items-center gap-3 text-sm">
+                {paper.source === 'verified-question-bank' && <Badge variant="outline">Verified question bank</Badge>}
                 {paper.totalMarks && <span>📊 {paper.totalMarks} marks</span>}
                 {paper.timeAllowed && (
                   <span>

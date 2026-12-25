@@ -1,13 +1,15 @@
 import { legacyQuestionAccessAllowed } from '@/lib/syllabus/legacy-access';
 import { syllabusRequiredMessage } from '@/lib/syllabus/policy';
-import { meteredRoute } from '@/lib/wallet/metering-context';
+import { withWalletActor } from '@/lib/wallet/metering-context';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { createServiceClient } from '@/lib/supabase/service';
 import { gatewayChat } from '@/lib/ai/gateway';
 import { resolveAiRoutingProvider } from '@/lib/platform-settings/server';
-import { checkAiMessageLimit, consumeAiCredits } from '@/lib/rate-limit';
+import { checkAiMessageLimit, consumeAiCredits, checkQuizLimit } from '@/lib/rate-limit';
 import { parseAiJson } from '@/lib/utils/json-extract';
+import { generateSourceFullTest, schoolGrade, validateFullTestCounts } from '@/lib/tests/source-full-test';
+import { StudentChapterScopeError } from '@/lib/tests/student-chapter-scope';
 import type { SubscriptionTier } from '@/types';
 
 export const runtime = 'nodejs';
@@ -18,8 +20,8 @@ export interface FullTestPaper {
   totalMarks: number | null;
   timeAllowed: number;
   mcqs: { q: string; opts: string[]; correct: number; exp: string }[];
-  shortQs: { q: string; marks: number; keyPoints: string[] }[];
-  longQs: { q: string; marks: number; keyPoints: string[]; guide: string }[];
+  shortQs: { q: string; marks: number; keyPoints: string[]; modelAnswer?: string }[];
+  longQs: { q: string; marks: number; keyPoints: string[]; guide?: string; modelAnswer?: string }[];
 }
 
 // Best-effort history save into public.full_tests. Never blocks/fails generation
@@ -43,8 +45,24 @@ async function post(req: NextRequest) {
     } = await supabase.auth.getUser();
     if (!user) return NextResponse.json({ status: 'error', error: 'Login required' }, { status: 401 });
 
-    const { data: profile } = await supabase.from('profiles').select('subscription_tier').eq('id', user.id).single();
+    const { data: profile, error: profileError } = await supabase.from('profiles').select('subscription_tier,board,grade_level').eq('id', user.id).single();
+    if (profileError || !profile) return NextResponse.json({ status: 'error', error: 'Unable to load your test profile. Please try again.' }, { status: 503 });
+    if (!profile.grade_level || !profile.board) return NextResponse.json({ status: 'error', error: 'Select your class and board in Profile Settings first.' }, { status: 400 });
     const tier = (profile?.subscription_tier as SubscriptionTier) || 'FREE';
+    const body = await req.json();
+    if (!body || typeof body !== 'object' || Array.isArray(body)) return NextResponse.json({ status: 'error', error: 'Invalid test request.' }, { status: 400 });
+    if (schoolGrade(profile.grade_level)) {
+      const { subjectId, chapterId } = body;
+      if (typeof subjectId !== 'string' || !subjectId.trim() || (chapterId != null && typeof chapterId !== 'string')) return NextResponse.json({ status: 'error', error: 'Select a subject and current chapter (or full book).' }, { status: 400 });
+      const counts = validateFullTestCounts(body);
+      const paper = await generateSourceFullTest(subjectId, chapterId || null, profile, counts);
+      if (!(await checkQuizLimit(user.id, tier)).success) return NextResponse.json({ status: 'error', error: 'Your daily test limit has been reached. Try again after reset.' }, { status: 429 });
+      await saveFullTestHistory(user.id, paper.title, paper).catch(error => console.error('Source full test history could not be saved (non-fatal):', error));
+      return NextResponse.json({ status: 'success', data: paper, providerUsed: 'verified-question-bank' });
+    }
+
+    // Non-school profiles retain their previous AI-generated test path.
+    return await withWalletActor(user.id, 'ai_full-test', async () => {
     const limitCheck = await checkAiMessageLimit(user.id, tier, 'full_test');
     if (!limitCheck.success)
       return NextResponse.json({ status: 'error', error: 'The daily AI limit has been reached.' }, { status: 429 });
@@ -57,7 +75,7 @@ async function post(req: NextRequest) {
       mcqCount = 15,
       shortCount = 6,
       longCount = 3,
-    } = await req.json();
+    } = body;
 
     const BOARD_PATTERNS: Record<string, { totalMarks: number; time: number }> = {
       '9': { totalMarks: 75, time: 180 },
@@ -124,7 +142,9 @@ Return ONLY valid JSON, no markdown, no extra text:
       console.error('Full test history could not be saved (non-fatal):', error)
     );
     return NextResponse.json({ status: 'success', data: parsed, providerUsed: result.providerUsed });
+    });
   } catch (error) {
+    if (error instanceof StudentChapterScopeError) return NextResponse.json({ status: 'error', error: error.message }, { status: error.status });
     console.error('Full test error:', error);
     return NextResponse.json(
       { status: 'error', error: 'The test paper could not be generated. Please try again.' },
@@ -133,4 +153,4 @@ Return ONLY valid JSON, no markdown, no extra text:
   }
 }
 
-export const POST = meteredRoute('ai_full-test', post);
+export const POST = post;
