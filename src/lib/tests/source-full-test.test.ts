@@ -68,6 +68,17 @@ describe('source based full paper selection', () => {
     expect(paper.shortQs).toHaveLength(1);
     expect(paper.longQs).toHaveLength(1);
   });
+  it.each([9,10])('builds Grade %s full-book tests using only the current edition, rejecting legacy chapters and ready old resource packs', async (grade) => {
+    const gradeLevel = `GRADE_${grade}`;
+    const scopedProfile = {...profile, grade_level:gradeLevel};
+    const prefix = grade===10 ? 'g10-pectaa-2026-' : 'g9-pectaa-2026-27-';
+    fixture.tables.subjects[0].grade_levels = [gradeLevel];
+    fixture.tables.chapters = [ {...chapter('old','legacy-maths'),grade_levels:[gradeLevel]}, {...chapter('current',`${prefix}u01-maths`),grade_levels:[gradeLevel]} ];
+    for (const r of fixture.tables.library_resources) r.grade_level = gradeLevel;
+    const paper = await generateSourceFullTest('math',null,scopedProfile,{mcq:2,short:1,long:1});
+    expect(paper.mcqs.map(q=>q.q).sort()).toEqual(['Different question?','Ready source question']);
+    await expect(generateSourceFullTest('math','old',scopedProfile,{mcq:1,short:0,long:0})).rejects.toMatchObject({status:409});
+  });
   it('rejects a historical chapter when current edition exists and reports a real shortage instead of fabricating', async () => {
     await expect(generateSourceFullTest('math','old',profile,{mcq:1,short:0,long:0})).rejects.toMatchObject({status:409});
     await expect(generateSourceFullTest('math','current',profile,{mcq:4,short:0,long:0})).rejects.toMatchObject({status:409});

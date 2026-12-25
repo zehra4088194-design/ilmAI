@@ -32,6 +32,15 @@ describe('learner chapter test API scope', () => {
     await expect(validateStudentChapterScope('math', 'old', profile)).rejects.toMatchObject({ status: 409 });
     await expect(validateStudentChapterScope('math', 'foreign', profile)).rejects.toMatchObject({ status: 409 });
   });
+  it.each([9,10])('validates Grade %s current markers and rejects historical selectors only when a current marker exists', async (grade) => {
+    const gradeLevel = `GRADE_${grade}`;
+    const scopedProfile = { ...profile, grade_level: gradeLevel };
+    const prefix = grade===10 ? 'g10-pectaa-2026-' : 'g9-pectaa-2026-27-';
+    db.subject.mockResolvedValue({ data: { id:'math', grade_levels:[gradeLevel], boards:[scopedProfile.board], is_active:true }, error:null });
+    db.chapters.mockResolvedValue({ data: [chapter('old','legacy',{grade_levels:[gradeLevel]}),chapter('new',`${prefix}u01-test`,{grade_levels:[gradeLevel]})], error:null });
+    await expect(validateStudentChapterScope('math','new',scopedProfile)).resolves.toEqual({board:scopedProfile.board,gradeLevel});
+    await expect(validateStudentChapterScope('math','old',scopedProfile)).rejects.toMatchObject({status:409});
+  });
   it('allows legacy for an unmigrated subject; an inactive or foreign-board current row does not hide it', async () => {
     db.chapters.mockResolvedValue({ data: [chapter('old', 'legacy'), chapter('foreign', 'g12-pectaa-2026-27-u01-test', { boards: ['FBISE'] })], error: null });
     await expect(validateStudentChapterScope('math', 'old', profile)).resolves.toEqual({ board: profile.board, gradeLevel: profile.grade_level });
