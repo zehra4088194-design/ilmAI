@@ -139,6 +139,8 @@ export function filterHighQualitySourceMcqs(values: unknown): SourceMcq[] {
 /** Validates persisted source questions without rewriting their wording, discarding
  * legitimate "all/none of the above" options, or excluding non-Latin text. */
 const savedQuestionKey = (text:string) => text.normalize('NFC').toLowerCase().replace(/\s+/gu,' ').trim();
+// Capitalization can be the assessed distinction (e.g. scientific naming and SI symbols).
+const savedOptionKey = (text:string) => text.normalize('NFC').replace(/\s+/gu,' ').trim();
 const visibleText = (v:unknown):v is string => typeof v==='string' && !!v.trim() && !/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffd]/u.test(v);
 export function filterSavedSourceMcqs(values:unknown):SourceMcq[]{
   if(!Array.isArray(values))return [];
@@ -147,7 +149,7 @@ export function filterSavedSourceMcqs(values:unknown):SourceMcq[]{
     if(!raw || !visibleText(raw.q) || hasMetaSourceWording(raw.q) || !Array.isArray(raw.opts) || raw.opts.length!==4 || !raw.opts.every(visibleText))return [];
     if(typeof raw.correct!=='number' || !Number.isInteger(raw.correct) || raw.correct<0 || raw.correct>3)return [];
     const key=savedQuestionKey(raw.q);
-    if(seen.has(key)||new Set((raw.opts as string[]).map(savedQuestionKey)).size!==4)return [];
+    if(seen.has(key)||new Set((raw.opts as string[]).map(savedOptionKey)).size!==4)return [];
     seen.add(key);
     return [{q:raw.q,opts:raw.opts,correct:raw.correct,exp:typeof raw.exp==='string'?raw.exp:''}];
   });
