@@ -1,4 +1,5 @@
 import 'server-only';
+import { allowStoreTarget } from './storeProductsFeed';
 import { createServiceClient } from '@/lib/supabase/service';
 import type { AdPlacement, AdTargetAudience } from './constants';
 
@@ -102,9 +103,11 @@ async function fetchEligibleBanners(placement: AdPlacement, audience: string | n
     .or(`ends_at.is.null,ends_at.gte.${nowIso}`);
 
   if (error || !data) return [];
-  return (data as BannerRow[])
+  const eligible = (data as BannerRow[])
     .map(toBanner)
     .filter((banner) => !banner.targetAudience || banner.targetAudience === audience);
+  const visible = await Promise.all(eligible.map((banner) => allowStoreTarget(banner.targetUrl)));
+  return eligible.filter((_, index) => visible[index]);
 }
 
 /**
