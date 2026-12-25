@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { DashboardNavbar } from '@/components/layout/DashboardNavbar';
 import { DashboardSidebar } from '@/components/layout/DashboardSidebar';
 import { DashboardFooter } from '@/components/layout/DashboardFooter';
+import { DashboardStoreAd } from '@/components/features/ads/DashboardStoreAd';
 import { SideChatWidget } from '@/components/features/ai-selector/SideChatWidget';
 import { FeatureTour } from '@/components/features/onboarding/FeatureTour';
 import { PracticeStartNudge } from '@/components/features/onboarding/PracticeStartNudge';
@@ -51,6 +52,7 @@ export function DashboardShell({ children, branding }: { children: ReactNode; br
         />
         <main className="mt-16 min-w-0 flex-1 p-3 pb-24 sm:p-4 sm:pb-6 md:p-6 lg:p-8">
           {children}
+          <DashboardStoreAd />
         </main>
         <DashboardFooter />
       </div>

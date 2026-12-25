@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { readCookieConsent, type CookieConsentPreferences } from '@/lib/utils/cookieConsent';
 import type { AdPlacement } from '@/lib/ads/constants';
@@ -13,6 +13,7 @@ interface HouseAdBannerProps {
   /** e.g. a subject name like "Chemistry" on a subject-scoped page — prefers matching banners,
    * never restricts to only them (see selectActiveBanners' fallback in lib/ads/queries.ts). */
   categoryContext?: string | null;
+  autoRotate?: boolean;
 }
 
 const ROTATE_MS = 3000;
@@ -25,12 +26,15 @@ const ROTATE_MS = 3000;
  * /api/ads/click/[id] so a click_id exists before the ilmai.store redirect, and fires a
  * fire-and-forget impression bump the first time it's shown.
  */
-export function HouseAdBanner({ slot, className = '', categoryContext }: HouseAdBannerProps) {
+export function HouseAdBanner({ slot, className = '', categoryContext, autoRotate = true }: HouseAdBannerProps) {
   const [banners, setBanners] = useState<Banner[] | undefined>(undefined);
   const [index, setIndex] = useState(0);
   const [direction, setDirection] = useState(1);
   const [preferences, setPreferences] = useState<CookieConsentPreferences | null>(null);
   const trackedImpressions = useRef<Set<string>>(new Set());
+  const bannerRef = useRef<HTMLDivElement>(null);
+  const [isVisible, setIsVisible] = useState(false);
+  const prefersReducedMotion = useReducedMotion();
   // The box used to appear the instant a banner was picked, with its <img> still fetching — a
   // blank flash before the picture popped in. Every banner in the list is preloaded as soon as it
   // arrives (not just the current one) so rotating to the next banner never re-triggers that same
@@ -90,9 +94,26 @@ export function HouseAdBanner({ slot, className = '', categoryContext }: HouseAd
 
   const current = banners && banners.length ? banners[index % banners.length] : null;
   const ready = current != null && loadedIds.has(current.id);
+  const canShow = Boolean(preferences?.marketing && ready);
+
+  // A below-content ad may be far offscreen. Count an impression only once its creative is
+  // visible, not merely preloaded, otherwise long study pages would report unseen ads.
+  useEffect(() => {
+    if (!canShow || !bannerRef.current || typeof IntersectionObserver === 'undefined') {
+      setIsVisible(false);
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      setIsVisible(Boolean(entry?.isIntersecting && entry.intersectionRatio >= 0.25));
+    }, { threshold: 0.25 });
+    observer.observe(bannerRef.current);
+    return () => {
+      observer.disconnect();
+    };
+  }, [canShow]);
 
   useEffect(() => {
-    if (!current || !ready || trackedImpressions.current.has(current.id)) return;
+    if (!current || !canShow || !isVisible || trackedImpressions.current.has(current.id)) return;
     trackedImpressions.current.add(current.id);
     // Not awaited — never blocks the banner from rendering.
     fetch('/api/ads/impression', {
@@ -101,23 +122,23 @@ export function HouseAdBanner({ slot, className = '', categoryContext }: HouseAd
       body: JSON.stringify({ bannerId: current.id }),
       keepalive: true,
     }).catch(() => {});
-  }, [current, ready]);
+  }, [current, canShow, isVisible]);
 
   // Auto-advance every 3s once the current picture has actually finished loading — starting the
   // countdown before then could rotate away from a banner nobody ever got to see.
   useEffect(() => {
-    if (!banners || banners.length <= 1 || !ready) return;
+    if (!autoRotate || prefersReducedMotion || !isVisible || !banners || banners.length <= 1 || !canShow) return;
     const timer = setTimeout(() => {
       setDirection(1);
       setIndex((value) => (value + 1) % banners.length);
     }, ROTATE_MS);
     return () => clearTimeout(timer);
-  }, [banners, index, ready]);
+  }, [autoRotate, prefersReducedMotion, isVisible, banners, index, canShow]);
 
   // Nothing renders — not even the "Promoted" box — until the picture has actually finished
   // loading. It used to pop the box in first with a still-loading <img> behind it; now the whole
   // thing appears at once, already fully loaded (the preload above means this paints from cache).
-  if (!banners || !current || !ready) return null;
+  if (!canShow || !banners || !current) return null;
 
   const goNext = () => {
     setDirection(1);
@@ -135,7 +156,7 @@ export function HouseAdBanner({ slot, className = '', categoryContext }: HouseAd
     // centered, aspect-locked box looks intentional (like a product card) no matter what shape
     // the uploaded image actually is — kept deliberately modest (not full-width, not the biggest
     // thing on the page) since this shares the page with real content, not an ad-first layout.
-    <div className={`mx-auto w-full max-w-[160px] overflow-hidden ${className}`}>
+    <div ref={bannerRef} className={`mx-auto w-full max-w-[160px] overflow-hidden ${className}`}>
       <p className="text-[10px] text-muted-foreground text-center mb-1 select-none">Promoted</p>
       <div className="bg-muted/30 relative aspect-square w-full overflow-hidden rounded-lg">
         <AnimatePresence initial={false} custom={direction} mode="popLayout">
@@ -148,7 +169,7 @@ export function HouseAdBanner({ slot, className = '', categoryContext }: HouseAd
             initial={{ x: direction > 0 ? '30%' : '-30%', opacity: 0 }}
             animate={{ x: 0, opacity: 1 }}
             exit={{ x: direction > 0 ? '-30%' : '30%', opacity: 0 }}
-            transition={{ duration: 0.32, ease: 'easeInOut' }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.32, ease: 'easeInOut' }}
           >
             {/* object-contain (not cover) keeps the whole image visible either way, just
                 letterboxed instead of stretched or cropped — but now within a fixed square box
