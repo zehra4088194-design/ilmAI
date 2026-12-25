@@ -5,7 +5,7 @@ describe('signup step order', () => {
   it('offers independent teacher signup without class or institution selection', () => {
     expect(getSignupSteps('independent-teacher').map(step => step.id)).toEqual(['identity', 'account']);
   });
-  it('keeps school/college student signup to identity, account, and class only', () => {
+  it('keeps school/college student signup to identity, account, and class/gender', () => {
     expect(getSignupSteps('school-college').map((step) => step.id)).toEqual([
       'identity',
       'account',
@@ -28,7 +28,7 @@ describe('signup step order', () => {
     ]);
   });
 
-  it('routes institutional students through role, institution, and class without board/gender', () => {
+  it('routes institutional students through role, institution, and class/gender without board', () => {
     expect(getSignupSteps('institutional', 'student').map((step) => step.id)).toEqual([
       'identity',
       'role',
@@ -47,7 +47,7 @@ describe('signup step order', () => {
     ]);
   });
 
-  it('keeps the kid path compact and age-aware without regular student fields', () => {
+  it('keeps the kid path compact and age-aware with early-learning class and gender in account setup', () => {
     expect(getSignupSteps('kid').map((step) => step.id)).toEqual([
       'identity',
       'account',

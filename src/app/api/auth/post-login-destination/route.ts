@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { resolveMembershipRedirect } from '@/lib/auth/resolveMembershipRedirect';
+import { getStudentCompletionState } from '@/lib/supabase/student-profile-completion';
+import { studentCompletionPath } from '@/lib/utils/checkProfileComplete';
 import { decodeSessionIdFromJwt, enforceSessionLimit } from '@/lib/auth/enforceSessionLimit';
 
 export async function GET(request: NextRequest) {
@@ -22,5 +24,6 @@ export async function GET(request: NextRequest) {
   await enforceSessionLimit(user.id, currentSessionId);
 
   const { destination } = await resolveMembershipRedirect(supabase, user.id, redirectParam);
-  return NextResponse.json({ destination });
+  const setup = await getStudentCompletionState(supabase, user.id);
+  return NextResponse.json({ destination: setup.status === 'complete' ? destination : studentCompletionPath(destination) });
 }

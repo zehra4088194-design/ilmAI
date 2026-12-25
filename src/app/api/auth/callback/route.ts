@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient, createClient } from '@/lib/supabase/server';
 import type { Database } from '@/lib/supabase/database.types';
-import { needsProfileCompletion } from '@/lib/utils/checkProfileComplete';
+import { needsProfileCompletion, studentCompletionPath, validEarlyLearningClass, validStudyGrade, validStudyText, hasStudyText } from '@/lib/utils/checkProfileComplete';
 import { BOARDS, GRADE_LEVELS } from '@/lib/constants';
 import { nanoid } from 'nanoid';
 import { LOCALE_COOKIE_NAME } from '@/lib/i18n/config';
@@ -120,7 +120,7 @@ export async function GET(request: NextRequest) {
       const { data: existingProfile } = await (supabase
         .from('profiles')
         .select(
-          'id, role, username, gender, board, grade_level, education_level, university_program, university_semester, onboarding_completed, is_profile_complete, preferred_language, date_of_birth, phone'
+          'id, role, username, gender, board, grade_level, early_learning_class, education_level, university_program, university_semester, onboarding_completed, is_profile_complete, preferred_language, date_of_birth, phone'
         )
         .eq('id', data.user.id)
         .maybeSingle() as any);
@@ -176,17 +176,22 @@ export async function GET(request: NextRequest) {
       const isYoungChild =
         resolvedRole === 'student' &&
         isYoungLearnerByAge(metadataDateOfBirth ?? existingProfile?.date_of_birth ?? null);
-      const metadataOnboardingCompleted =
-        resolvedRole !== 'student' ||
-        (metadataEducationLevel === 'university'
-          ? Boolean(metadataUniversityProgram && metadataUniversitySemester)
-          : Boolean(metadataGradeLevel));
+      const metadataEarlyClass = validEarlyLearningClass(userMetadata?.early_learning_class, metadataDateOfBirth ?? existingProfile?.date_of_birth)
+        ? userMetadata.early_learning_class : null;
+      const metadataOnboardingCompleted = !needsProfileCompletion({
+        role: resolvedRole, gender: metadataGender, grade_level: metadataGradeLevel,
+        early_learning_class: metadataEarlyClass, education_level: metadataEducationLevel || 'school',
+        university_program: metadataUniversityProgram, university_semester: metadataUniversitySemester,
+        date_of_birth: metadataDateOfBirth,
+      });
       let profileForRedirect: {
         role: Database['public']['Enums']['user_role'];
         username: string | null;
         gender: 'girl' | 'boy' | null;
         board: Database['public']['Enums']['board_type'] | null;
         grade_level: Database['public']['Enums']['grade_level'] | null;
+        early_learning_class: string | null;
+        date_of_birth: string | null;
         education_level: 'school' | 'college' | 'university';
         university_program: string | null;
         university_semester: string | null;
@@ -206,6 +211,7 @@ export async function GET(request: NextRequest) {
           avatar_url: data.user.user_metadata?.avatar_url || null,
           board: metadataBoard,
           grade_level: metadataGradeLevel,
+          early_learning_class: metadataGradeLevel ? null : metadataEarlyClass,
           education_level: metadataEducationLevel || 'school',
           university_program: metadataUniversityProgram,
           university_semester: metadataUniversitySemester,
@@ -243,6 +249,8 @@ export async function GET(request: NextRequest) {
           gender: metadataGender,
           board: metadataBoard,
           grade_level: metadataGradeLevel,
+          early_learning_class: metadataGradeLevel ? null : metadataEarlyClass,
+          date_of_birth: metadataDateOfBirth,
           education_level: metadataEducationLevel || 'school',
           university_program: metadataUniversityProgram,
           university_semester: metadataUniversitySemester,
@@ -261,12 +269,13 @@ export async function GET(request: NextRequest) {
           updates.board = metadataBoard;
         }
 
-        if (metadataEducationLevel && existingProfile.education_level !== metadataEducationLevel) {
-          updates.education_level = metadataEducationLevel;
-        }
-
-        if (metadataGradeLevel && !existingProfile.grade_level) {
-          updates.grade_level = metadataGradeLevel;
+        const hasClass = validStudyGrade(existingProfile.grade_level) || validEarlyLearningClass(existingProfile.early_learning_class, existingProfile.date_of_birth);
+        if (!hasClass && existingProfile.education_level !== 'university') {
+          if (metadataGradeLevel) {
+            updates.grade_level = metadataGradeLevel;
+            if (metadataEducationLevel) updates.education_level = metadataEducationLevel;
+          } else if (metadataEarlyClass) updates.early_learning_class = metadataEarlyClass;
+          else if (metadataEducationLevel === 'university') updates.education_level = 'university';
         }
 
         if (metadataUsername) {
@@ -281,17 +290,17 @@ export async function GET(request: NextRequest) {
         if (metadataDateOfBirth && !existingProfile.date_of_birth) {
           (updates as any).date_of_birth = metadataDateOfBirth;
         }
-        if (metadataUniversityProgram && !(existingProfile.university_program || '').trim()) {
+        if ((existingProfile.education_level === 'university' || updates.education_level === 'university') && metadataUniversityProgram && !hasStudyText(existingProfile.university_program)) {
           updates.university_program = metadataUniversityProgram;
         }
-        if (metadataUniversitySemester && !(existingProfile.university_semester || '').trim()) {
+        if ((existingProfile.education_level === 'university' || updates.education_level === 'university') && metadataUniversitySemester && !hasStudyText(existingProfile.university_semester)) {
           updates.university_semester = metadataUniversitySemester;
         }
         if (metadataPhone && !existingProfile.phone) {
           (updates as any).phone = metadataPhone;
         }
 
-        if (metadataOnboardingCompleted && existingProfile.onboarding_completed === false) {
+        if (!needsProfileCompletion({ ...existingProfile, ...updates, role: resolvedRole }) && existingProfile.onboarding_completed === false) {
           updates.onboarding_completed = true;
           updates.is_profile_complete = true;
         }
@@ -326,6 +335,8 @@ export async function GET(request: NextRequest) {
           gender: (updates.gender as 'girl' | 'boy' | undefined) ?? (existingProfile.gender as 'girl' | 'boy' | null),
           board: updates.board ?? existingProfile.board,
           grade_level: updates.grade_level ?? existingProfile.grade_level,
+          early_learning_class: updates.early_learning_class ?? existingProfile.early_learning_class,
+          date_of_birth: updates.date_of_birth ?? existingProfile.date_of_birth,
           education_level:
             (updates.education_level as EducationLevel | undefined) ??
             (existingProfile.education_level as EducationLevel | null) ??
@@ -363,21 +374,19 @@ export async function GET(request: NextRequest) {
       // /onboarding/complete-profile forever, since that branch ran before this check ever did.
       // Checked first (right after the parent-link deep-link case) so it wins over every onboarding
       // branch below, matching resolveMembershipRedirect's own stated priority order.
-      const membershipRedirect = isParentLinkRedirect
-        ? null
-        : await resolveMembershipRedirect(supabase, data.user.id, redirectTo);
-
-      const normalDestination = isParentLinkRedirect
+      const membershipRedirect = await resolveMembershipRedirect(supabase, data.user.id, redirectTo);
+      const ordinaryDestination = isParentLinkRedirect
         ? redirectTo
         : membershipRedirect?.institutionType
           ? membershipRedirect.destination
           : isYoungChild
             ? '/kids'
-            : resolvedRole === 'student' && needsProfileCompletion(profileForRedirect)
-              ? '/onboarding/class'
-              : resolvedRole === 'parent'
-                ? '/parent'
-                : membershipRedirect?.destination === '/teacher' ? '/teacher' : redirectTo;
+            : resolvedRole === 'parent'
+              ? '/parent'
+              : membershipRedirect?.destination === '/teacher' ? '/teacher' : redirectTo;
+      const normalDestination = !membershipRedirect?.institutionType && resolvedRole === 'student' && needsProfileCompletion(profileForRedirect)
+        ? studentCompletionPath(ordinaryDestination)
+        : ordinaryDestination;
 
       // The "Enable 2-step verification after signup" checkbox on RegisterForm can't enroll MFA
       // directly — that needs an authenticated session, which doesn't exist during the wizard
