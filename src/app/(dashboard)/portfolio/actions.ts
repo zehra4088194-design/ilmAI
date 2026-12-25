@@ -1,10 +1,11 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { randomBytes } from 'node:crypto';
 import { createClient } from '@/lib/supabase/server';
 
 function slugify(value: string) {
-  return value.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 48);
+  return value.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 48).replace(/-$/, '');
 }
 
 export async function savePortfolioSettings(formData: FormData) {
@@ -12,7 +13,10 @@ export async function savePortfolioSettings(formData: FormData) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { status: 'error', error: 'Login required' };
   const isPublic = formData.get('is_public') === 'on';
-  const publicSlug = slugify(String(formData.get('public_slug') || user.email?.split('@')[0] || 'student'));
+  const requestedSlug = slugify(String(formData.get('public_slug') || ''));
+  const { data: existing } = await supabase.from('portfolio_settings' as any).select('public_slug').eq('student_id',user.id).maybeSingle();
+  // Never derive a publicly visible slug from a private email address.
+  const publicSlug = requestedSlug || (existing as any)?.public_slug || 'student-' + randomBytes(8).toString('hex');
   const payload = {
     student_id: user.id,
     is_public: isPublic,

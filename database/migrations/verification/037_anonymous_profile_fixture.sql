@@ -1,0 +1,25 @@
+-- Disposable snapshot-compatible fixture: no real profile rows or data.
+create role anon;
+create role authenticated;
+create role service_role bypassrls;
+create schema auth;
+create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
+grant usage on schema auth to anon,authenticated,service_role;
+create table public.profiles(id uuid primary key,full_name text,email text,phone text,date_of_birth date,parent_link_code text,previous_roll_number text,location text,xp int,level int,streak int);
+alter table public.profiles enable row level security;
+create policy "Profiles are viewable by everyone" on public.profiles for select using(true);
+create table public.portfolio_settings(id uuid primary key,student_id uuid references public.profiles(id),is_public bool,public_slug text unique,headline text,bio text);
+alter table public.portfolio_settings enable row level security;
+create policy "student manages own portfolio settings" on public.portfolio_settings for all using(auth.uid()=student_id) with check(auth.uid()=student_id);
+create policy "public reads public portfolios" on public.portfolio_settings for select using(is_public);
+create table public.achievements(id uuid primary key,name text,icon_url text);
+create table public.user_achievements(id uuid primary key,user_id uuid references public.profiles(id),achievement_id uuid references public.achievements(id),earned_at timestamptz);
+create function public.get_leaderboard(p_limit integer,p_offset integer) returns jsonb language sql as $$ select '[]'::jsonb $$;
+create function public.school_call_directory(p_org uuid) returns jsonb language sql security definer as $$ select '[]'::jsonb $$;
+create function public.college_call_directory(p_org uuid) returns jsonb language sql security definer as $$ select '[]'::jsonb $$;
+grant select on public.profiles,public.portfolio_settings to anon,authenticated;
+grant select,insert,update on all tables in schema public to service_role;
+insert into public.profiles values('10000000-0000-4000-8000-000000000001','Portfolio student','private-one@example.invalid','000-000-000','2010-01-01','PRIVATE-CODE','PRIVATE-ROLL','PRIVATE-LOCATION',123,2,5),('10000000-0000-4000-8000-000000000002','Private student','private-two@example.invalid','111-111-111','2011-01-01','OTHER-CODE','OTHER-ROLL','OTHER-LOCATION',50,1,1);
+insert into public.portfolio_settings values('20000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000001',true,'public-example','Public headline','Public bio'),('20000000-0000-4000-8000-000000000002','10000000-0000-4000-8000-000000000002',false,'private-example','Private headline','Private bio');
+insert into public.achievements values('30000000-0000-4000-8000-000000000001','First badge','star');
+insert into public.user_achievements values('40000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000001',now());

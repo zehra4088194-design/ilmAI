@@ -2,7 +2,8 @@ import { meteredRoute } from '@/lib/wallet/metering-context';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { createServiceClient } from '@/lib/supabase/service';
-import { nanoid } from 'nanoid';
+import { randomUUID } from 'node:crypto';
+import { getVisibleDoubts } from '@/lib/doubts/visible';
 import { checkAiMessageLimit, consumeAiCredits } from '@/lib/rate-limit';
 import { resolveAiRoutingProvider } from '@/lib/platform-settings/server';
 import type { SubscriptionTier } from '@/types';
@@ -19,7 +20,7 @@ async function post(req: NextRequest) {
     if (!title?.trim() || !body?.trim())
       return NextResponse.json({ status: 'error', error: 'Enter both a title and a question.' }, { status: 400 });
 
-    const id = nanoid();
+    const id = randomUUID();
     const { data, error } = await supabase
       .from('doubts')
       .insert({
@@ -60,7 +61,8 @@ async function post(req: NextRequest) {
       });
 
       // Find or create the AI teacher profile
-      const { data: aiTeacher } = await supabase
+      const serviceDb = createServiceClient() as any;
+      const { data: aiTeacher } = await serviceDb
         .from('profiles')
         .select('id')
         .eq('is_ai_operated', true)
@@ -72,9 +74,8 @@ async function post(req: NextRequest) {
         // asking student (auth.uid()) — RLS's "auth.uid() = teacher_id" check could never pass on
         // the request-scoped client, so the AI reply was silently failing every time. Service role
         // bypasses RLS the same way every other system-authored insert in this app does.
-        const serviceDb = createServiceClient() as any;
         const { error: replyError } = await serviceDb.from('doubt_replies').insert({
-          id: nanoid(),
+          id: randomUUID(),
           doubt_id: id,
           teacher_id: aiTeacher.id,
           body: aiReply.text,
@@ -98,17 +99,9 @@ export async function GET(req: NextRequest) {
     const supabase = await createClient();
     const { searchParams } = new URL(req.url);
     const subjectId = searchParams.get('subject');
-    let query = supabase
-      .from('doubts')
-      .select(
-        '*, profiles(full_name, avatar_url), doubt_replies(id, body, is_accepted, created_at, profiles(full_name, is_ai_operated))'
-      )
-      .order('created_at', { ascending: false })
-      .limit(30);
-    if (subjectId) query = query.eq('subject_id', subjectId);
-    const { data, error } = await query;
-    if (error) throw error;
-    return NextResponse.json({ status: 'success', data });
+    const {data:{user}}=await supabase.auth.getUser();
+    const data=await getVisibleDoubts(supabase,Boolean(user),subjectId);
+    return NextResponse.json({ status: 'success', data }, {headers:{'Cache-Control':'private, no-store'}});
   } catch (error) {
     return NextResponse.json({ status: 'error', error: 'Questions could not be loaded.' }, { status: 500 });
   }
