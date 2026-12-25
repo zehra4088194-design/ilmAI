@@ -86,7 +86,10 @@ WORKDIR /app
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     HOSTNAME=0.0.0.0 \
-    PORT=3000
+    PORT=3000 \
+    WALLET_CHARGING_ENABLED=false \
+    WALLET_BILLING_ENABLED=true \
+    STUDY_GOOGLE_PLAY_PRICE_SYNC_ENABLED=false
 
 RUN groupadd --system --gid 1001 nodejs \
     && useradd --system --uid 1001 --gid nodejs nextjs \
