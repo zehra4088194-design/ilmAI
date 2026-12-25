@@ -6,6 +6,7 @@ import { fabricState, setFabric } from "@/lib/sim/fabric";
 import { report } from "@/modules/campaign/events";
 import { play, setScale } from "@/modules/polish/audio";
 import { ZoomWorld } from "./zoom-world";
+import { projectEntry } from "@/modules/project-entry";
 
 /**
  * The whole app is one zoom: Earth -> Solar System -> Milky Way -> Universe (see zoom-world.tsx). Nothing sits on the screen
@@ -25,14 +26,17 @@ const reduced = () => typeof window !== "undefined" && window.matchMedia?.("(pre
 export function ModulesDock() {
   const scenes = useMemo(() => allScenes(), []);
   const panels = useMemo(() => allPanels(), []);
+  const [entry, setEntry] = useState(() => typeof window === "undefined" ? null : projectEntry(window.location.search));
+  const start = entry?.kind === "sandbox" ? "sandbox" :
+    entry?.kind === "scene" && scenes.some((scene) => scene.id === entry.id) ? entry.id : "world";
   const [menu, setMenu] = useState(false);
-  const [layers, setLayers] = useState<Layer[]>([{ id: "world", anim: "" }]);
-  const [panelId, setPanelId] = useState<string | null>(null);
+  const [layers, setLayers] = useState<Layer[]>(() => start === "sandbox" ? [] : [{ id: start, anim: "" }]);
+  const [panelId, setPanelId] = useState<string | null>(() => entry?.kind === "panel" && panels.some((p) => p.id === entry.id) ? entry.id : null);
   const [clean, setClean] = useState(true);
   const [jump, setJump] = useState({ rung: 0, n: 0 });
   const [toast, setToast] = useState<string | null>(null);
-  const [fabric, setFabricUi] = useState(fabricState.on);
-  const cur = useRef("world"); // "world" | "sandbox" | scene id
+  const [fabric, setFabricUi] = useState(entry?.kind === "sandbox" ? entry.id === "fabric" : fabricState.on);
+  const cur = useRef(start); // "world" | "sandbox" | scene id
   const worldRung = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const handoffTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -43,6 +47,14 @@ export function ModulesDock() {
   }, [scenes, panels]);
 
   useEffect(() => {
+    if (entry?.kind === "sandbox") {
+      setFabric(entry.id === "fabric");
+      noteQuest({ type: "fabric", on: entry.id === "fabric" });
+      setScale("sandbox");
+    } else if (cur.current !== "world") {
+      report("scene-open", { id: cur.current });
+      setScale(SCALE_OF_SCENE[cur.current] ?? "calm");
+    }
     window.__apsisSandboxActive = cur.current === "sandbox";
     window.dispatchEvent(new CustomEvent("apsis:sandbox-visibility", { detail: { active: window.__apsisSandboxActive } }));
   }, []);
@@ -63,6 +75,7 @@ export function ModulesDock() {
     }
     if (target !== "world" && target !== "sandbox" && !scenes.some((s) => s.id === target)) return;
     const from = cur.current;
+    if (from !== target) setEntry(null);
     if (from === target) { setMenu(false); setPanelId(null); return; }
     cur.current = target;
     window.__apsisSandboxActive = target === "sandbox";
@@ -207,7 +220,7 @@ export function ModulesDock() {
             if (!s) return null;
             return (
               <div key={l.id} className="apsis-layer absolute inset-0 bg-black" data-anim={l.anim || undefined} data-apsis-paused={leaving ? "true" : "false"} data-scene={l.id} style={{ pointerEvents: leaving ? "none" : "auto" }}>
-                <s.Component onExit={() => openTo("world")} />
+                <s.Component onExit={() => openTo("world")} entry={entry?.kind === "scene" && entry.id === l.id ? entry : undefined} />
               </div>
             );
           })}

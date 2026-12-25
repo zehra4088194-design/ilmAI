@@ -1,0 +1,480 @@
+[
+  {
+    "id": "experiments",
+    "title": "Experiments",
+    "description": "Open a physics lab directly and explore at your own pace.",
+    "entries": [
+      {
+        "id": "spacetime-curvature",
+        "title": "Spacetime curvature",
+        "description": "Drop masses onto a 2D grid and see how gravity bends it.",
+        "target": {
+          "kind": "sandbox",
+          "id": "fabric"
+        }
+      },
+      {
+        "id": "3d-space-fabric",
+        "title": "3D space fabric",
+        "description": "Explore the curved fabric from every angle.",
+        "target": {
+          "kind": "scene",
+          "id": "relativity:lab",
+          "view": "fabric"
+        }
+      },
+      {
+        "id": "gravity-sandbox",
+        "title": "Gravity sandbox",
+        "description": "Build your own systems with stars, planets and black holes.",
+        "target": {
+          "kind": "sandbox",
+          "id": "gravity"
+        }
+      },
+      {
+        "id": "gravitational-lensing",
+        "title": "Gravitational lensing",
+        "description": "Observe how gravity bends light.",
+        "target": {
+          "kind": "scene",
+          "id": "relativity:lab",
+          "view": "lens"
+        }
+      },
+      {
+        "id": "black-hole",
+        "title": "Black hole",
+        "description": "Explore an interactive black-hole view.",
+        "target": {
+          "kind": "scene",
+          "id": "relativity:lab",
+          "view": "hole"
+        }
+      },
+      {
+        "id": "special-relativity",
+        "title": "Time dilation & special relativity",
+        "description": "Compare moving clocks and explore the twin paradox.",
+        "target": {
+          "kind": "scene",
+          "id": "relativity:lab",
+          "view": "special"
+        }
+      },
+      {
+        "id": "orbital-mechanics",
+        "title": "Orbital mechanics lab",
+        "description": "Explore gravity, orbits and motion.",
+        "target": {
+          "kind": "scene",
+          "id": "orbmech:lab"
+        }
+      },
+      {
+        "id": "stellar-physics",
+        "title": "Stars & the Sun",
+        "description": "Explore stellar evolution, fusion and the Sun.",
+        "target": {
+          "kind": "scene",
+          "id": "astro:scene"
+        }
+      },
+      {
+        "id": "observation",
+        "title": "Light & observation",
+        "description": "See how astronomers learn from different wavelengths.",
+        "target": {
+          "kind": "scene",
+          "id": "observe:how-we-know"
+        }
+      },
+      {
+        "id": "extreme-physics",
+        "title": "Extreme physics lab",
+        "description": "Explore the extreme-physics teaching models.",
+        "target": {
+          "kind": "scene",
+          "id": "extreme:lab"
+        }
+      },
+      {
+        "id": "planet-lab",
+        "title": "Planet lab",
+        "description": "Explore planets, Earth, climate and the Moon.",
+        "target": {
+          "kind": "scene",
+          "id": "planetsci:scene"
+        }
+      },
+      {
+        "id": "planet-formation",
+        "title": "Planet formation lab",
+        "description": "See how planets form in the existing simulation.",
+        "target": {
+          "kind": "scene",
+          "id": "deep:formation"
+        }
+      },
+      {
+        "id": "roche-limit",
+        "title": "Roche limit lab",
+        "description": "Investigate how tidal effects break apart bodies.",
+        "target": {
+          "kind": "scene",
+          "id": "deep:roche"
+        }
+      },
+      {
+        "id": "stellar-zoo",
+        "title": "Stellar zoo",
+        "description": "Compare stars and stellar objects.",
+        "target": {
+          "kind": "scene",
+          "id": "deep:zoo"
+        }
+      },
+      {
+        "id": "phenomena-theatre",
+        "title": "Phenomena theatre",
+        "description": "Explore dramatic astronomical phenomena.",
+        "target": {
+          "kind": "scene",
+          "id": "deep:phenomena"
+        }
+      },
+      {
+        "id": "real-systems",
+        "title": "Real systems sandbox",
+        "description": "Open ready-made astronomical systems.",
+        "target": {
+          "kind": "panel",
+          "id": "deep:sandbox"
+        }
+      }
+    ]
+  },
+  {
+    "id": "explore",
+    "title": "Explore space",
+    "description": "Jump straight to a place or a scale of the universe.",
+    "entries": [
+      {
+        "id": "earth-orbit",
+        "title": "Earth orbit",
+        "description": "Explore Earth and the existing orbital simulation.",
+        "target": {
+          "kind": "scene",
+          "id": "orbit:earth-orbit"
+        }
+      },
+      {
+        "id": "solar-system",
+        "title": "Solar system",
+        "description": "Explore real planets and moons.",
+        "target": {
+          "kind": "scene",
+          "id": "solar:scene"
+        }
+      },
+      {
+        "id": "nearby-stars",
+        "title": "Voyager & nearby stars",
+        "description": "Explore beyond the planets.",
+        "target": {
+          "kind": "scene",
+          "id": "local:scene"
+        }
+      },
+      {
+        "id": "milky-way",
+        "title": "Milky Way",
+        "description": "Explore the structure of our galaxy.",
+        "target": {
+          "kind": "scene",
+          "id": "galaxy:milky-way"
+        }
+      },
+      {
+        "id": "universe",
+        "title": "Universe atlas",
+        "description": "Explore the universe beyond the Milky Way.",
+        "target": {
+          "kind": "scene",
+          "id": "cosmos:universe"
+        }
+      },
+      {
+        "id": "cosmic-timeline",
+        "title": "Cosmic timeline",
+        "description": "Explore the timeline of the universe.",
+        "target": {
+          "kind": "scene",
+          "id": "cosmos:timeline"
+        }
+      },
+      {
+        "id": "exoplanet-atlas",
+        "title": "Exoplanet atlas",
+        "description": "Discover planetary systems beyond our Sun.",
+        "target": {
+          "kind": "scene",
+          "id": "deep:atlas"
+        }
+      }
+    ]
+  },
+  {
+    "id": "missions",
+    "title": "Missions & journeys",
+    "description": "Choose an existing mission, destination or challenge.",
+    "entries": [
+      {
+        "id": "rocket-launch",
+        "title": "Starships & launch simulator",
+        "description": "Choose a starship and an existing spaceflight mission.",
+        "target": {
+          "kind": "scene",
+          "id": "launch-scene"
+        }
+      },
+      {
+        "id": "journeys",
+        "title": "Planet journeys",
+        "description": "Open the complete destination chooser.",
+        "target": {
+          "kind": "scene",
+          "id": "journeys:scene"
+        }
+      },
+      {
+        "id": "journey-moon",
+        "title": "Journey to the Moon",
+        "description": "Open this destination in the existing journey simulation.",
+        "target": {
+          "kind": "scene",
+          "id": "journeys:scene",
+          "view": "moon"
+        }
+      },
+      {
+        "id": "journey-venus",
+        "title": "Journey to Venus",
+        "description": "Open this destination in the existing journey simulation.",
+        "target": {
+          "kind": "scene",
+          "id": "journeys:scene",
+          "view": "venus"
+        }
+      },
+      {
+        "id": "journey-mars",
+        "title": "Journey to Mars",
+        "description": "Open this destination in the existing journey simulation.",
+        "target": {
+          "kind": "scene",
+          "id": "journeys:scene",
+          "view": "mars"
+        }
+      },
+      {
+        "id": "journey-jupiter",
+        "title": "Journey to Jupiter",
+        "description": "Open this destination in the existing journey simulation.",
+        "target": {
+          "kind": "scene",
+          "id": "journeys:scene",
+          "view": "jupiter"
+        }
+      },
+      {
+        "id": "journey-saturn",
+        "title": "Journey to Saturn",
+        "description": "Open this destination in the existing journey simulation.",
+        "target": {
+          "kind": "scene",
+          "id": "journeys:scene",
+          "view": "saturn"
+        }
+      },
+      {
+        "id": "journey-uranus",
+        "title": "Journey to Uranus",
+        "description": "Open this destination in the existing journey simulation.",
+        "target": {
+          "kind": "scene",
+          "id": "journeys:scene",
+          "view": "uranus"
+        }
+      },
+      {
+        "id": "journey-neptune",
+        "title": "Journey to Neptune",
+        "description": "Open this destination in the existing journey simulation.",
+        "target": {
+          "kind": "scene",
+          "id": "journeys:scene",
+          "view": "neptune"
+        }
+      },
+      {
+        "id": "exoplanet-missions",
+        "title": "Exoplanet missions",
+        "description": "Open the existing exoplanet challenges.",
+        "target": {
+          "kind": "scene",
+          "id": "deep:missions"
+        }
+      },
+      {
+        "id": "campaign",
+        "title": "Campaign & challenges",
+        "description": "Browse the guided campaign, missions and achievements.",
+        "target": {
+          "kind": "panel",
+          "id": "campaign:panel"
+        }
+      }
+    ]
+  },
+  {
+    "id": "spacecraft",
+    "title": "Spacecraft & mission maps",
+    "description": "See real missions and spacecraft in the atlas, separately from simulated journeys.",
+    "entries": [
+      {
+        "id": "mission-map",
+        "title": "Mission map",
+        "description": "Explore spacecraft across the Solar System.",
+        "target": {
+          "kind": "scene",
+          "id": "craft:mission-map"
+        }
+      },
+      {
+        "id": "spacecraft-atlas",
+        "title": "Spacecraft atlas",
+        "description": "Browse the complete spacecraft reference and timeline.",
+        "target": {
+          "kind": "panel",
+          "id": "craft:atlas"
+        }
+      }
+    ]
+  },
+  {
+    "id": "reference",
+    "title": "Reference & classroom",
+    "description": "Resources, classroom modes and tools are here instead of mixing with experiments.",
+    "entries": [
+      {
+        "id": "codex",
+        "title": "Space encyclopedia",
+        "description": "Read entries about astronomy and physics.",
+        "target": {
+          "kind": "panel",
+          "id": "codex:panel"
+        }
+      },
+      {
+        "id": "drake-fermi-seti",
+        "title": "Drake, Fermi & SETI",
+        "description": "Explore the existing questions and estimates about life beyond Earth.",
+        "target": {
+          "kind": "panel",
+          "id": "deep:drake"
+        }
+      },
+      {
+        "id": "orbital-formulas",
+        "title": "Orbital formulas",
+        "description": "Open the orbital mechanics reference.",
+        "target": {
+          "kind": "panel",
+          "id": "orbmech:formulas"
+        }
+      },
+      {
+        "id": "stellar-reference",
+        "title": "Stellar reference",
+        "description": "Explore the stellar codex and limits.",
+        "target": {
+          "kind": "panel",
+          "id": "astro:codex-panel"
+        }
+      },
+      {
+        "id": "observer-toolkit",
+        "title": "Observer’s toolkit",
+        "description": "Open the observation calculators.",
+        "target": {
+          "kind": "panel",
+          "id": "observe:toolkit"
+        }
+      },
+      {
+        "id": "extreme-atlas",
+        "title": "Extreme physics atlas",
+        "description": "Read the extreme physics reference.",
+        "target": {
+          "kind": "panel",
+          "id": "extreme:atlas"
+        }
+      },
+      {
+        "id": "planetary-tools",
+        "title": "Planetary science tools",
+        "description": "Open the planetary science reference tools.",
+        "target": {
+          "kind": "panel",
+          "id": "planetsci:panel"
+        }
+      },
+      {
+        "id": "launch-reference",
+        "title": "Spaceflight reference",
+        "description": "Explore the existing launch reference.",
+        "target": {
+          "kind": "panel",
+          "id": "launch-panel"
+        }
+      },
+      {
+        "id": "classroom",
+        "title": "Classroom",
+        "description": "Open the teacher and student workspace.",
+        "target": {
+          "kind": "panel",
+          "id": "classroom:panel"
+        }
+      },
+      {
+        "id": "present",
+        "title": "Teacher presentation",
+        "description": "Open the classroom presentation mode.",
+        "target": {
+          "kind": "scene",
+          "id": "classroom:present"
+        }
+      },
+      {
+        "id": "welcome",
+        "title": "Getting started",
+        "description": "Open the introductory tour.",
+        "target": {
+          "kind": "scene",
+          "id": "campaign:welcome"
+        }
+      },
+      {
+        "id": "settings",
+        "title": "Settings",
+        "description": "Adjust sound, accessibility and appearance.",
+        "target": {
+          "kind": "panel",
+          "id": "settings:panel"
+        }
+      }
+    ]
+  }
+]

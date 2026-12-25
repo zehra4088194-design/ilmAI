@@ -9,6 +9,7 @@ import { bodyPos, craftPos, distances, inTransit, launchMs, newPos, statusAt, ty
 import type { BodyId, Craft } from "../../../modules/craft/types";
 import { DetailCard, FilterBar, CraftRow, Timeline, reducedMotion } from "./parts";
 import { START_MS, TODAY_MS, useAtlas } from "./store";
+import type { ProjectTarget } from "@/modules/project-entry";
 
 const TAU = Math.PI * 2, D2R = Math.PI / 180;
 const PLANET_PX: Record<string, number> = { mercury: 2.2, venus: 3.2, earth: 3.4, mars: 2.8, jupiter: 6, saturn: 5.2, uranus: 4.2, neptune: 4.2 };
@@ -22,7 +23,7 @@ const STARS = (() => { const a: number[] = []; let s = 12345; const r = () => ((
 type Hit = { x: number; y: number; r: number; kind: "craft" | "cluster" | "body"; id: string; cx: number; cy: number };
 const newHits = (): Hit[] => Array.from({ length: 400 }, () => ({ x: 0, y: 0, r: 0, kind: "craft", id: "", cx: 0, cy: 0 }));
 
-export function MissionMap({ onExit }: { onExit: () => void }) {
+export function MissionMap({ onExit, entry }: { onExit: () => void; entry?: ProjectTarget }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const cvRef = useRef<HTMLCanvasElement>(null);
   const [bodyView, setBodyView] = useState<BodyId | null>(null);
@@ -41,6 +42,14 @@ export function MissionMap({ onExit }: { onExit: () => void }) {
   const list = useMemo(() => filterCrafts(CRAFTS, filters, dateMs), [filters, dateMs]);
   const craft = selected ? CRAFT_BY_ID[selected] : null;
   const bodiesWithCraft = useMemo(() => { const s = new Set<BodyId>(); for (const c of CRAFTS) { const b = placeBody(c); if (b) s.add(b); } return Array.from(s); }, []);
+
+  useEffect(() => {
+    if (entry?.view && Object.hasOwn(CRAFT_BY_ID, entry.view)) {
+      useAtlas.getState().resetFilters();
+      useAtlas.getState().setDate(TODAY_MS);
+      select(entry.view);
+    }
+  }, [entry, select]);
 
   const showBody = useCallback((b: string) => { setBodyView(b as BodyId); }, []);
   useEffect(() => { if (selected) api.current?.focus(selected); }, [selected]);

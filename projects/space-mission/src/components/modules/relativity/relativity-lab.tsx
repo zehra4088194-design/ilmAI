@@ -6,6 +6,7 @@ import { FabricView } from "./fabric-view";
 import { LensView } from "./lens-view";
 import { SpecialView } from "./special-view";
 import { report } from "@/modules/campaign/events";
+import type { ProjectTarget } from "@/modules/project-entry";
 import { Modal, btn, btnOn } from "./ui";
 
 const VIEWS: { id: ViewId; label: string }[] = [
@@ -43,11 +44,11 @@ const LEARN: Record<ViewId, { title: string; body: string[] }> = {
   },
 };
 
-export default function RelativityLab({ onExit }: { onExit: () => void }) {
+export default function RelativityLab({ onExit, entry }: { onExit: () => void; entry?: ProjectTarget }) {
   const lab = useRef<Lab | null>(null);
   if (!lab.current) lab.current = createLab();
   const L = lab.current;
-  const [view, setView] = useState<ViewId>("fabric");
+  const [view, setView] = useState<ViewId>(() => VIEWS.find((v) => v.id === entry?.view)?.id ?? "fabric");
   const [learn, setLearn] = useState(false);
   const [missions, setMissions] = useState(false);
   const [active, setActive] = useState<string | null>(null);
@@ -60,7 +61,7 @@ export default function RelativityLab({ onExit }: { onExit: () => void }) {
   const doneRef = useRef(done);
   doneRef.current = done;
 
-  useEffect(() => { try { if (!localStorage.getItem(SEEN)) { setLearn(true); localStorage.setItem(SEEN, "1"); } } catch { /* ignore */ } }, []);
+  useEffect(() => { try { if (!entry && !localStorage.getItem(SEEN)) { setLearn(true); localStorage.setItem(SEEN, "1"); } } catch { /* ignore */ } }, []);
   useEffect(() => {
     const id = setInterval(() => {
       updateBest(L);
@@ -96,7 +97,7 @@ export default function RelativityLab({ onExit }: { onExit: () => void }) {
       <header className="z-20 flex items-center gap-1.5 border-b border-border bg-surface/90 px-2 py-1.5">
         <button type="button" className={btn} onClick={onExit} aria-label="Exit Relativity Lab">✕</button>
         <div className="flex min-w-0 flex-1 gap-1 overflow-x-auto">
-          {VIEWS.map((v) => <button key={v.id} type="button" className={`shrink-0 ${view === v.id ? btnOn : btn}`} onClick={() => setView(v.id)}>{v.label}</button>)}
+          {VIEWS.map((v) => <button key={v.id} type="button" aria-pressed={view === v.id} className={`shrink-0 ${view === v.id ? btnOn : btn}`} onClick={() => setView(v.id)}>{v.label}</button>)}
         </div>
         <button type="button" className={btn} onClick={() => setMissions(true)}>Missions {Object.keys(done).length}/{MISSIONS.length}</button>
         <button type="button" className={btn} onClick={() => setLearn(true)} aria-label="Learn">ⓘ</button>

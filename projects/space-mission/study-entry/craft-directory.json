@@ -1,0 +1,1032 @@
+{
+  "dataAsOf": "30 Nov 2026",
+  "groups": [
+    {
+      "id": "earth",
+      "label": "Earth orbit",
+      "entries": [
+        {
+          "id": "craft:sputnik-1",
+          "name": "Sputnik 1",
+          "aliases": [],
+          "agency": "USSR (OKB-1)",
+          "year": "1957"
+        },
+        {
+          "id": "craft:explorer-1",
+          "name": "Explorer 1",
+          "aliases": [],
+          "agency": "NASA / JPL / Army",
+          "year": "1958"
+        },
+        {
+          "id": "craft:vostok-1",
+          "name": "Vostok 1",
+          "aliases": [
+            "Gagarin"
+          ],
+          "agency": "USSR",
+          "year": "1961"
+        },
+        {
+          "id": "craft:friendship-7",
+          "name": "Mercury-Atlas 6 “Friendship 7”",
+          "aliases": [
+            "Mercury",
+            "Glenn"
+          ],
+          "agency": "NASA",
+          "year": "1962"
+        },
+        {
+          "id": "craft:gemini-4",
+          "name": "Gemini 4",
+          "aliases": [
+            "Gemini"
+          ],
+          "agency": "NASA",
+          "year": "1965"
+        },
+        {
+          "id": "craft:gemini-8",
+          "name": "Gemini 8",
+          "aliases": [
+            "Gemini"
+          ],
+          "agency": "NASA",
+          "year": "1966"
+        },
+        {
+          "id": "craft:soyuz-1",
+          "name": "Soyuz 1",
+          "aliases": [],
+          "agency": "USSR",
+          "year": "1967"
+        },
+        {
+          "id": "craft:apollo-9",
+          "name": "Apollo 9",
+          "aliases": [],
+          "agency": "NASA",
+          "year": "1969"
+        },
+        {
+          "id": "craft:salyut-1",
+          "name": "Salyut 1",
+          "aliases": [],
+          "agency": "USSR",
+          "year": "1971"
+        },
+        {
+          "id": "craft:skylab",
+          "name": "Skylab",
+          "aliases": [],
+          "agency": "NASA",
+          "year": "1973"
+        },
+        {
+          "id": "craft:enterprise",
+          "name": "Space Shuttle Enterprise",
+          "aliases": [],
+          "agency": "NASA",
+          "year": "1977"
+        },
+        {
+          "id": "craft:columbia",
+          "name": "Space Shuttle Columbia",
+          "aliases": [],
+          "agency": "NASA",
+          "year": "1981"
+        },
+        {
+          "id": "craft:salyut-7",
+          "name": "Salyut 7",
+          "aliases": [],
+          "agency": "USSR",
+          "year": "1982"
+        },
+        {
+          "id": "craft:challenger",
+          "name": "Space Shuttle Challenger",
+          "aliases": [],
+          "agency": "NASA",
+          "year": "1983"
+        },
+        {
+          "id": "craft:discovery",
+          "name": "Space Shuttle Discovery",
+          "aliases": [],
+          "agency": "NASA",
+          "year": "1984"
+        },
+        {
+          "id": "craft:atlantis",
+          "name": "Space Shuttle Atlantis",
+          "aliases": [],
+          "agency": "NASA",
+          "year": "1985"
+        },
+        {
+          "id": "craft:mir",
+          "name": "Mir",
+          "aliases": [],
+          "agency": "USSR / Russia",
+          "year": "1986"
+        },
+        {
+          "id": "craft:hubble",
+          "name": "Hubble Space Telescope",
+          "aliases": [],
+          "agency": "NASA / ESA",
+          "year": "1990"
+        },
+        {
+          "id": "craft:endeavour",
+          "name": "Space Shuttle Endeavour",
+          "aliases": [],
+          "agency": "NASA",
+          "year": "1992"
+        },
+        {
+          "id": "craft:iss",
+          "name": "International Space Station",
+          "aliases": [
+            "ISS"
+          ],
+          "agency": "NASA / Roscosmos / ESA / JAXA / CSA",
+          "year": "1998"
+        },
+        {
+          "id": "craft:chandra",
+          "name": "Chandra X-ray Observatory",
+          "aliases": [],
+          "agency": "NASA",
+          "year": "1999"
+        },
+        {
+          "id": "craft:shenzhou-5",
+          "name": "Shenzhou 5",
+          "aliases": [],
+          "agency": "CNSA",
+          "year": "2003"
+        },
+        {
+          "id": "craft:fermi",
+          "name": "Fermi Gamma-ray Space Telescope",
+          "aliases": [],
+          "agency": "NASA",
+          "year": "2008"
+        },
+        {
+          "id": "craft:soyuz-ms",
+          "name": "Soyuz MS",
+          "aliases": [],
+          "agency": "Roscosmos",
+          "year": "2016"
+        },
+        {
+          "id": "craft:tess",
+          "name": "TESS",
+          "aliases": [],
+          "agency": "NASA / MIT",
+          "year": "2018"
+        },
+        {
+          "id": "craft:crew-dragon",
+          "name": "Crew Dragon",
+          "aliases": [],
+          "agency": "SpaceX / NASA",
+          "year": "2020"
+        },
+        {
+          "id": "craft:tiangong",
+          "name": "Tiangong",
+          "aliases": [],
+          "agency": "CNSA (CMSA)",
+          "year": "2021"
+        },
+        {
+          "id": "craft:shenzhou",
+          "name": "Shenzhou (Tiangong crews)",
+          "aliases": [],
+          "agency": "CNSA (CMSA)",
+          "year": "2021"
+        },
+        {
+          "id": "craft:starship",
+          "name": "Starship",
+          "aliases": [],
+          "agency": "SpaceX",
+          "year": "2023"
+        }
+      ]
+    },
+    {
+      "id": "moon",
+      "label": "Moon",
+      "entries": [
+        {
+          "id": "craft:luna-2",
+          "name": "Luna 2",
+          "aliases": [],
+          "agency": "USSR",
+          "year": "1959"
+        },
+        {
+          "id": "craft:luna-9",
+          "name": "Luna 9",
+          "aliases": [],
+          "agency": "USSR",
+          "year": "1966"
+        },
+        {
+          "id": "craft:surveyor-1",
+          "name": "Surveyor 1",
+          "aliases": [],
+          "agency": "NASA",
+          "year": "1966"
+        },
+        {
+          "id": "craft:surveyor-3",
+          "name": "Surveyor 3",
+          "aliases": [],
+          "agency": "NASA",
+          "year": "1967"
+        },
+        {
+          "id": "craft:surveyor-7",
+          "name": "Surveyor 7",
+          "aliases": [],
+          "agency": "NASA",
+          "year": "1968"
+        },
+        {
+          "id": "craft:apollo-8",
+          "name": "Apollo 8",
+          "aliases": [],
+          "agency": "NASA",
+          "year": "1968"
+        },
+        {
+          "id": "craft:apollo-10",
+          "name": "Apollo 10",
+          "aliases": [],
+          "agency": "NASA",
+          "year": "1969"
+        },
+        {
+          "id": "craft:apollo-11",
+          "name": "Apollo 11",
+          "aliases": [],
+          "agency": "NASA",
+          "year": "1969"
+        },
+        {
+          "id": "craft:apollo-12",
+          "name": "Apollo 12",
+          "aliases": [],
+          "agency": "NASA",
+          "year": "1969"
+        },
+        {
+          "id": "craft:apollo-13",
+          "name": "Apollo 13",
+          "aliases": [],
+          "agency": "NASA",
+          "year": "1970"
+        },
+        {
+          "id": "craft:luna-16",
+          "name": "Luna 16",
+          "aliases": [],
+          "agency": "USSR",
+          "year": "1970"
+        },
+        {
+          "id": "craft:lunokhod-1",
+          "name": "Lunokhod 1 (Luna 17)",
+          "aliases": [],
+          "agency": "USSR",
+          "year": "1970"
+        },
+        {
+          "id": "craft:apollo-14",
+          "name": "Apollo 14",
+          "aliases": [],
+          "agency": "NASA",
+          "year": "1971"
+        },
+        {
+          "id": "craft:apollo-15",
+          "name": "Apollo 15",
+          "aliases": [],
+          "agency": "NASA",
+          "year": "1971"
+        },
+        {
+          "id": "craft:apollo-16",
+          "name": "Apollo 16",
+          "aliases": [],
+          "agency": "NASA",
+          "year": "1972"
+        },
+        {
+          "id": "craft:apollo-17",
+          "name": "Apollo 17",
+          "aliases": [],
+          "agency": "NASA",
+          "year": "1972"
+        },
+        {
+          "id": "craft:lunokhod-2",
+          "name": "Lunokhod 2 (Luna 21)",
+          "aliases": [],
+          "agency": "USSR",
+          "year": "1973"
+        },
+        {
+          "id": "craft:luna-24",
+          "name": "Luna 24",
+          "aliases": [],
+          "agency": "USSR",
+          "year": "1976"
+        },
+        {
+          "id": "craft:chandrayaan-1",
+          "name": "Chandrayaan-1",
+          "aliases": [],
+          "agency": "ISRO",
+          "year": "2008"
+        },
+        {
+          "id": "craft:lro",
+          "name": "Lunar Reconnaissance Orbiter",
+          "aliases": [
+            "LRO"
+          ],
+          "agency": "NASA",
+          "year": "2009"
+        },
+        {
+          "id": "craft:chang-e-3",
+          "name": "Chang'e 3 + Yutu",
+          "aliases": [],
+          "agency": "CNSA",
+          "year": "2013"
+        },
+        {
+          "id": "craft:chang-e-4",
+          "name": "Chang'e 4 + Yutu-2",
+          "aliases": [],
+          "agency": "CNSA",
+          "year": "2018"
+        },
+        {
+          "id": "craft:beresheet",
+          "name": "Beresheet",
+          "aliases": [],
+          "agency": "SpaceIL / IAI",
+          "year": "2019"
+        },
+        {
+          "id": "craft:chandrayaan-2",
+          "name": "Chandrayaan-2 Vikram",
+          "aliases": [],
+          "agency": "ISRO",
+          "year": "2019"
+        },
+        {
+          "id": "craft:chang-e-5",
+          "name": "Chang'e 5",
+          "aliases": [],
+          "agency": "CNSA",
+          "year": "2020"
+        },
+        {
+          "id": "craft:artemis-1",
+          "name": "Artemis I (Orion)",
+          "aliases": [],
+          "agency": "NASA / ESA",
+          "year": "2022"
+        },
+        {
+          "id": "craft:chandrayaan-3",
+          "name": "Chandrayaan-3",
+          "aliases": [],
+          "agency": "ISRO",
+          "year": "2023"
+        },
+        {
+          "id": "craft:luna-25",
+          "name": "Luna 25",
+          "aliases": [],
+          "agency": "Roscosmos",
+          "year": "2023"
+        },
+        {
+          "id": "craft:slim",
+          "name": "SLIM",
+          "aliases": [],
+          "agency": "JAXA",
+          "year": "2023"
+        },
+        {
+          "id": "craft:odysseus",
+          "name": "Odysseus (IM-1)",
+          "aliases": [],
+          "agency": "Intuitive Machines / NASA",
+          "year": "2024"
+        },
+        {
+          "id": "craft:chang-e-6",
+          "name": "Chang'e 6",
+          "aliases": [],
+          "agency": "CNSA",
+          "year": "2024"
+        },
+        {
+          "id": "craft:blue-ghost-1",
+          "name": "Blue Ghost Mission 1",
+          "aliases": [],
+          "agency": "Firefly / NASA",
+          "year": "2025"
+        },
+        {
+          "id": "craft:artemis-2",
+          "name": "Artemis II (Orion)",
+          "aliases": [],
+          "agency": "NASA / CSA",
+          "year": "2026"
+        }
+      ]
+    },
+    {
+      "id": "sun",
+      "label": "Sun",
+      "entries": [
+        {
+          "id": "craft:ulysses",
+          "name": "Ulysses",
+          "aliases": [],
+          "agency": "ESA / NASA",
+          "year": "1990"
+        },
+        {
+          "id": "craft:soho",
+          "name": "SOHO",
+          "aliases": [],
+          "agency": "ESA / NASA",
+          "year": "1995"
+        },
+        {
+          "id": "craft:parker-solar-probe",
+          "name": "Parker Solar Probe",
+          "aliases": [],
+          "agency": "NASA / APL",
+          "year": "2018"
+        },
+        {
+          "id": "craft:solar-orbiter",
+          "name": "Solar Orbiter",
+          "aliases": [],
+          "agency": "ESA / NASA",
+          "year": "2020"
+        },
+        {
+          "id": "craft:aditya-l1",
+          "name": "Aditya-L1",
+          "aliases": [],
+          "agency": "ISRO",
+          "year": "2023"
+        }
+      ]
+    },
+    {
+      "id": "mercury",
+      "label": "Mercury",
+      "entries": [
+        {
+          "id": "craft:mariner-10",
+          "name": "Mariner 10",
+          "aliases": [],
+          "agency": "NASA",
+          "year": "1973"
+        },
+        {
+          "id": "craft:messenger",
+          "name": "MESSENGER",
+          "aliases": [],
+          "agency": "NASA / APL",
+          "year": "2004"
+        },
+        {
+          "id": "craft:bepicolombo",
+          "name": "BepiColombo",
+          "aliases": [],
+          "agency": "ESA / JAXA",
+          "year": "2018"
+        }
+      ]
+    },
+    {
+      "id": "venus",
+      "label": "Venus",
+      "entries": [
+        {
+          "id": "craft:mariner-2",
+          "name": "Mariner 2",
+          "aliases": [],
+          "agency": "NASA",
+          "year": "1962"
+        },
+        {
+          "id": "craft:venera-4",
+          "name": "Venera 4",
+          "aliases": [],
+          "agency": "USSR",
+          "year": "1967"
+        },
+        {
+          "id": "craft:venera-7",
+          "name": "Venera 7",
+          "aliases": [],
+          "agency": "USSR",
+          "year": "1970"
+        },
+        {
+          "id": "craft:venera-9",
+          "name": "Venera 9",
+          "aliases": [],
+          "agency": "USSR",
+          "year": "1975"
+        },
+        {
+          "id": "craft:venera-10",
+          "name": "Venera 10",
+          "aliases": [],
+          "agency": "USSR",
+          "year": "1975"
+        },
+        {
+          "id": "craft:venera-13",
+          "name": "Venera 13",
+          "aliases": [],
+          "agency": "USSR",
+          "year": "1981"
+        },
+        {
+          "id": "craft:venera-14",
+          "name": "Venera 14",
+          "aliases": [],
+          "agency": "USSR",
+          "year": "1981"
+        },
+        {
+          "id": "craft:magellan",
+          "name": "Magellan",
+          "aliases": [],
+          "agency": "NASA",
+          "year": "1989"
+        },
+        {
+          "id": "craft:akatsuki",
+          "name": "Akatsuki (Venus Climate Orbiter)",
+          "aliases": [],
+          "agency": "JAXA",
+          "year": "2010"
+        }
+      ]
+    },
+    {
+      "id": "mars",
+      "label": "Mars",
+      "entries": [
+        {
+          "id": "craft:mariner-4",
+          "name": "Mariner 4",
+          "aliases": [],
+          "agency": "NASA",
+          "year": "1964"
+        },
+        {
+          "id": "craft:mars-3",
+          "name": "Mars 3",
+          "aliases": [],
+          "agency": "USSR",
+          "year": "1971"
+        },
+        {
+          "id": "craft:viking-1",
+          "name": "Viking 1",
+          "aliases": [],
+          "agency": "NASA",
+          "year": "1975"
+        },
+        {
+          "id": "craft:viking-2",
+          "name": "Viking 2",
+          "aliases": [],
+          "agency": "NASA",
+          "year": "1975"
+        },
+        {
+          "id": "craft:pathfinder",
+          "name": "Mars Pathfinder + Sojourner",
+          "aliases": [],
+          "agency": "NASA / JPL",
+          "year": "1996"
+        },
+        {
+          "id": "craft:mars-odyssey",
+          "name": "Mars Odyssey",
+          "aliases": [],
+          "agency": "NASA",
+          "year": "2001"
+        },
+        {
+          "id": "craft:mars-express",
+          "name": "Mars Express",
+          "aliases": [],
+          "agency": "ESA",
+          "year": "2003"
+        },
+        {
+          "id": "craft:spirit",
+          "name": "Spirit (MER-A)",
+          "aliases": [],
+          "agency": "NASA",
+          "year": "2003"
+        },
+        {
+          "id": "craft:opportunity",
+          "name": "Opportunity (MER-B)",
+          "aliases": [],
+          "agency": "NASA",
+          "year": "2003"
+        },
+        {
+          "id": "craft:mro",
+          "name": "Mars Reconnaissance Orbiter",
+          "aliases": [
+            "MRO"
+          ],
+          "agency": "NASA",
+          "year": "2005"
+        },
+        {
+          "id": "craft:phoenix",
+          "name": "Phoenix",
+          "aliases": [],
+          "agency": "NASA",
+          "year": "2007"
+        },
+        {
+          "id": "craft:curiosity",
+          "name": "Curiosity (MSL)",
+          "aliases": [],
+          "agency": "NASA",
+          "year": "2011"
+        },
+        {
+          "id": "craft:mangalyaan",
+          "name": "Mangalyaan (Mars Orbiter Mission)",
+          "aliases": [
+            "MOM"
+          ],
+          "agency": "ISRO",
+          "year": "2013"
+        },
+        {
+          "id": "craft:maven",
+          "name": "MAVEN",
+          "aliases": [],
+          "agency": "NASA",
+          "year": "2013"
+        },
+        {
+          "id": "craft:schiaparelli",
+          "name": "Schiaparelli (EDM)",
+          "aliases": [],
+          "agency": "ESA / Roscosmos",
+          "year": "2016"
+        },
+        {
+          "id": "craft:insight",
+          "name": "InSight",
+          "aliases": [],
+          "agency": "NASA",
+          "year": "2018"
+        },
+        {
+          "id": "craft:hope",
+          "name": "Hope (Emirates Mars Mission)",
+          "aliases": [
+            "Al-Amal"
+          ],
+          "agency": "MBRSC (UAE)",
+          "year": "2020"
+        },
+        {
+          "id": "craft:tianwen-1",
+          "name": "Tianwen-1 orbiter",
+          "aliases": [],
+          "agency": "CNSA",
+          "year": "2020"
+        },
+        {
+          "id": "craft:zhurong",
+          "name": "Zhurong",
+          "aliases": [],
+          "agency": "CNSA",
+          "year": "2020"
+        },
+        {
+          "id": "craft:ingenuity",
+          "name": "Ingenuity",
+          "aliases": [],
+          "agency": "NASA",
+          "year": "2020"
+        },
+        {
+          "id": "craft:perseverance",
+          "name": "Perseverance",
+          "aliases": [],
+          "agency": "NASA",
+          "year": "2020"
+        }
+      ]
+    },
+    {
+      "id": "smallbody",
+      "label": "Asteroids & comets",
+      "entries": [
+        {
+          "id": "craft:giotto",
+          "name": "Giotto",
+          "aliases": [],
+          "agency": "ESA",
+          "year": "1985"
+        },
+        {
+          "id": "craft:near-shoemaker",
+          "name": "NEAR Shoemaker",
+          "aliases": [],
+          "agency": "NASA / APL",
+          "year": "1996"
+        },
+        {
+          "id": "craft:stardust",
+          "name": "Stardust",
+          "aliases": [],
+          "agency": "NASA",
+          "year": "1999"
+        },
+        {
+          "id": "craft:hayabusa-1",
+          "name": "Hayabusa",
+          "aliases": [],
+          "agency": "JAXA",
+          "year": "2003"
+        },
+        {
+          "id": "craft:philae",
+          "name": "Philae",
+          "aliases": [],
+          "agency": "ESA / DLR",
+          "year": "2004"
+        },
+        {
+          "id": "craft:rosetta",
+          "name": "Rosetta",
+          "aliases": [],
+          "agency": "ESA",
+          "year": "2004"
+        },
+        {
+          "id": "craft:deep-impact",
+          "name": "Deep Impact",
+          "aliases": [],
+          "agency": "NASA",
+          "year": "2005"
+        },
+        {
+          "id": "craft:dawn",
+          "name": "Dawn",
+          "aliases": [],
+          "agency": "NASA / JPL",
+          "year": "2007"
+        },
+        {
+          "id": "craft:hayabusa-2",
+          "name": "Hayabusa2",
+          "aliases": [
+            "Hayabusa 2"
+          ],
+          "agency": "JAXA",
+          "year": "2014"
+        },
+        {
+          "id": "craft:osiris-rex",
+          "name": "OSIRIS-REx",
+          "aliases": [
+            "OSIRIS-APEX"
+          ],
+          "agency": "NASA",
+          "year": "2016"
+        },
+        {
+          "id": "craft:lucy",
+          "name": "Lucy",
+          "aliases": [],
+          "agency": "NASA",
+          "year": "2021"
+        },
+        {
+          "id": "craft:dart",
+          "name": "DART",
+          "aliases": [],
+          "agency": "NASA / APL",
+          "year": "2021"
+        },
+        {
+          "id": "craft:psyche",
+          "name": "Psyche",
+          "aliases": [],
+          "agency": "NASA",
+          "year": "2023"
+        },
+        {
+          "id": "craft:hera",
+          "name": "Hera",
+          "aliases": [],
+          "agency": "ESA",
+          "year": "2024"
+        },
+        {
+          "id": "craft:tianwen-2",
+          "name": "Tianwen-2",
+          "aliases": [],
+          "agency": "CNSA",
+          "year": "2025"
+        }
+      ]
+    },
+    {
+      "id": "jupiter",
+      "label": "Jupiter",
+      "entries": [
+        {
+          "id": "craft:galileo",
+          "name": "Galileo",
+          "aliases": [],
+          "agency": "NASA",
+          "year": "1989"
+        },
+        {
+          "id": "craft:juno",
+          "name": "Juno",
+          "aliases": [],
+          "agency": "NASA",
+          "year": "2011"
+        },
+        {
+          "id": "craft:juice",
+          "name": "JUICE",
+          "aliases": [],
+          "agency": "ESA",
+          "year": "2023"
+        },
+        {
+          "id": "craft:europa-clipper",
+          "name": "Europa Clipper",
+          "aliases": [],
+          "agency": "NASA",
+          "year": "2024"
+        }
+      ]
+    },
+    {
+      "id": "saturn",
+      "label": "Saturn",
+      "entries": [
+        {
+          "id": "craft:cassini",
+          "name": "Cassini–Huygens",
+          "aliases": [],
+          "agency": "NASA / ESA / ASI",
+          "year": "1997"
+        },
+        {
+          "id": "craft:huygens",
+          "name": "Huygens probe",
+          "aliases": [],
+          "agency": "ESA",
+          "year": "1997"
+        }
+      ]
+    },
+    {
+      "id": "outer",
+      "label": "Outer system",
+      "entries": [
+        {
+          "id": "craft:pioneer-10",
+          "name": "Pioneer 10",
+          "aliases": [],
+          "agency": "NASA",
+          "year": "1972"
+        },
+        {
+          "id": "craft:pioneer-11",
+          "name": "Pioneer 11",
+          "aliases": [],
+          "agency": "NASA",
+          "year": "1973"
+        },
+        {
+          "id": "craft:voyager-2",
+          "name": "Voyager 2",
+          "aliases": [
+            "Voyager"
+          ],
+          "agency": "NASA / JPL",
+          "year": "1977"
+        },
+        {
+          "id": "craft:voyager-1",
+          "name": "Voyager 1",
+          "aliases": [
+            "Voyager"
+          ],
+          "agency": "NASA / JPL",
+          "year": "1977"
+        },
+        {
+          "id": "craft:new-horizons",
+          "name": "New Horizons",
+          "aliases": [],
+          "agency": "NASA / APL",
+          "year": "2006"
+        }
+      ]
+    },
+    {
+      "id": "deep",
+      "label": "Deep space / L-points",
+      "entries": [
+        {
+          "id": "craft:spitzer",
+          "name": "Spitzer Space Telescope",
+          "aliases": [],
+          "agency": "NASA / JPL",
+          "year": "2003"
+        },
+        {
+          "id": "craft:kepler",
+          "name": "Kepler",
+          "aliases": [],
+          "agency": "NASA",
+          "year": "2009"
+        },
+        {
+          "id": "craft:planck",
+          "name": "Planck",
+          "aliases": [],
+          "agency": "ESA",
+          "year": "2009"
+        },
+        {
+          "id": "craft:gaia",
+          "name": "Gaia",
+          "aliases": [],
+          "agency": "ESA",
+          "year": "2013"
+        },
+        {
+          "id": "craft:tesla-roadster",
+          "name": "Tesla Roadster (Starman)",
+          "aliases": [],
+          "agency": "SpaceX",
+          "year": "2018"
+        },
+        {
+          "id": "craft:jwst",
+          "name": "James Webb Space Telescope",
+          "aliases": [
+            "JWST",
+            "Webb"
+          ],
+          "agency": "NASA / ESA / CSA",
+          "year": "2021"
+        },
+        {
+          "id": "craft:euclid",
+          "name": "Euclid",
+          "aliases": [],
+          "agency": "ESA",
+          "year": "2023"
+        }
+      ]
+    }
+  ]
+}

@@ -5,6 +5,7 @@ import { assessArrival, DEG, journeyFor, missDistanceLabel, nextLaunchWindow, tr
 import { improveStars, loadStars, saveStars, type Stars } from "@/modules/journeys/store";
 import { FLIGHT_SECONDS, JourneyMap, type Flight } from "./journey-map";
 import { JOURNEYS_STYLE } from "./styles";
+import type { ProjectTarget } from "@/modules/project-entry";
 
 type Phase = "choose" | "ready" | "flying" | "result";
 export type JourneySnapshot = {
@@ -21,10 +22,11 @@ function waitLabel(days: number): string {
   return travelTimeLabel(days);
 }
 
-export default function JourneysScene({ onExit }: { onExit: () => void }) {
+export default function JourneysScene({ onExit, entry }: { onExit: () => void; entry?: ProjectTarget }) {
+  const start = DESTINATIONS.find((item) => item.id === entry?.view)?.id ?? null;
   const mainRef = useRef<HTMLElement>(null);
-  const [phase, setPhase] = useState<Phase>("choose");
-  const [selectedId, setSelectedId] = useState<DestinationId | null>(null);
+  const [phase, setPhase] = useState<Phase>(start ? "ready" : "choose");
+  const [selectedId, setSelectedId] = useState<DestinationId | null>(start);
   const [epochDay, setEpochDay] = useState(0);
   const [departureDay, setDepartureDay] = useState(0);
   const [waitedDays, setWaitedDays] = useState(0);

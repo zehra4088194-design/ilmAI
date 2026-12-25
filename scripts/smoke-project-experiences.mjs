@@ -41,6 +41,36 @@ try {
       } finally { await context.close(); }
     }
   }
+  // Make sure that the direct links load the selected real activity, not the default zoom scene.
+  for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
+    const context = await browser.newContext({ viewport, isMobile: viewport.width < 500, hasTouch: viewport.width < 500, reducedMotion: 'reduce' });
+    try {
+      const page = await context.newPage();
+      const errors = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      const open = async (entry) => {
+        const response = await page.goto(origin + '/project-experiences/space-exploration/index.html?' + new URLSearchParams({ welcome: '0', entry }), { waitUntil: 'domcontentloaded' });
+        if (!response?.ok()) throw new Error('Missing direct entry ' + entry);
+      };
+      await open('spacetime-curvature');
+      await page.waitForFunction(() => window.__apsisSandbox?.active === true);
+      await page.getByRole('button', { name: 'Menu', exact: true }).click();
+      await page.getByRole('button', { name: /Spacetime fabric/ }).and(page.locator('[aria-pressed="true"]')).waitFor();
+      await open('3d-space-fabric');
+      await page.getByRole('img', { name: /3D spacetime fabric/ }).waitFor({ timeout: 40000 });
+      await open('gravitational-lensing');
+      await page.getByRole('button', { name: 'Lensing', exact: true }).and(page.locator('[aria-pressed="true"]')).waitFor({ timeout: 40000 });
+      await open('journey-mars');
+      await page.waitForFunction(() => window.__apsisJourneys?.snapshot().destination === 'mars' && window.__apsisJourneys?.snapshot().phase === 'ready');
+      await open('craft:voyager-1');
+      await page.getByRole('article', { name: 'Voyager 1 details' }).waitFor({ timeout: 40000 });
+      await open('not-a-real-entry');
+      await page.waitForFunction(() => window.__apsisEarth && window.__apsisZ === 0);
+      if (errors.length) throw new Error('Space directory: ' + errors.join('; '));
+      console.log('PASS direct space entries ' + viewport.width + 'x' + viewport.height);
+    } finally { await context.close(); }
+  }
+
 } finally {
   if (browser) await browser.close();
   await new Promise((done) => server.close(done));
