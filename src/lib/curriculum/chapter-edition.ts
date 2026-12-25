@@ -1,14 +1,19 @@
-/** Keep the historical catalogue intact; when assembling a current Grade 12 scope,
+/** Keep the historical catalogue intact; when assembling a current Grade 9, 10 or 12 scope,
  * prefer the explicit 2026–27 PECTAA chapter edition for each subject independently.
  * Callers must scope rows by board, grade and active status before applying this rule.
  */
-export const CURRENT_GRADE12_CHAPTER_PREFIX = 'g12-pectaa-2026-27-';
+const CURRENT_CHAPTER_PREFIXES: Readonly<Record<string, string>> = {
+  GRADE_9: 'g9-pectaa-2026-27-',
+  GRADE_10: 'g10-pectaa-2026-',
+  GRADE_12: 'g12-pectaa-2026-27-',
+};
 
 export function preferCurrentChapterEdition<T extends { subject_id: string; slug?: string | null }>(
   chapters: T[], grade: string,
 ): T[] {
-  if (grade !== 'GRADE_12') return chapters;
-  const isCurrent = (chapter: T) => chapter.slug?.startsWith(CURRENT_GRADE12_CHAPTER_PREFIX) === true;
+  const prefix = CURRENT_CHAPTER_PREFIXES[grade];
+  if (!prefix) return chapters;
+  const isCurrent = (chapter: T) => chapter.slug?.startsWith(prefix) === true;
   const currentSubjects = new Set(chapters.filter(isCurrent).map(c => c.subject_id));
   return chapters.filter(c => !currentSubjects.has(c.subject_id) || isCurrent(c));
 }
