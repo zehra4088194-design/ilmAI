@@ -558,13 +558,15 @@ export function AiPracticeHub({ subjects, chaptersBySubject, resourcesByChapter 
                     variant="gradient"
                     size="lg"
                     className="w-full"
-                    disabled={!chapterId || loading || (bankTest && chapterQuota.exhausted)}
+                    disabled={!chapterId || loading || (bankTest && chapterQuota.exhausted && !chapterRequest.hasPending)}
                     onClick={startPractice}
                   >
                     {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Zap className="h-4 w-4" />}
                     {loading
                       ? 'Building from chapter sources...'
-                      : selectedModes.length > 1
+                      : bankTest && chapterQuota.exhausted && chapterRequest.hasPending
+                        ? 'Retry last chapter test'
+                        : selectedModes.length > 1
                         ? 'Start combined chapter test'
                         : `Start random ${selectedModes[0]} test`}
                   </Button>

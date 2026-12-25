@@ -150,11 +150,11 @@ export function SubjectSelector({
                 variant="gradient"
                 size="lg"
                 className="mt-4 w-full"
-                disabled={!chapterId || loading || chapterQuota.exhausted}
+                disabled={!chapterId || loading || (chapterQuota.exhausted && !chapterRequest.hasPending)}
                 onClick={() => chapterId && startQuiz(openSubjectId, chapterId)}
               >
                 <Zap className="h-4 w-4" />
-                {loading ? 'Starting...' : 'Start practice'}
+                {loading ? 'Starting...' : chapterQuota.exhausted && chapterRequest.hasPending ? 'Retry last test' : 'Start practice'}
               </Button>
             </motion.div>
           </motion.div>

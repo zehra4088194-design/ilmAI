@@ -13,6 +13,7 @@ export function useChapterQuizQuota(enabled: boolean) {
   const [quota, setQuota] = useState<ChapterQuizQuota | null>(null);
   useEffect(() => {
     if (!enabled) return;
+    setQuota(null);
     let alive = true;
     const controller = new AbortController();
     const refresh = async () => {
@@ -59,7 +60,7 @@ export function useChapterQuizRequest() {
     if (!response.ok && response.status < 500) pending.current = null;
     return { response, json };
   }
-  return { submit, finish: () => { pending.current = null; } };
+  return { submit, hasPending: pending.current !== null, finish: () => { pending.current = null; } };
 }
 
 export function ChapterQuizQuotaNotice({ quota }: { quota: ChapterQuizQuota | null }) {
