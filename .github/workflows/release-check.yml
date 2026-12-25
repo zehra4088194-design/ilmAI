@@ -83,7 +83,8 @@ jobs:
         run: |
           docker run -d --name play-wallet-check -e POSTGRES_PASSWORD=ci-only postgres:17
           trap 'docker rm -f play-wallet-check >/dev/null 2>&1 || true' EXIT
-          for i in $(seq 1 60); do docker exec play-wallet-check pg_isready -U postgres && break; sleep 1; done
+          for i in $(seq 1 60); do docker exec play-wallet-check pg_isready -h 127.0.0.1 -U postgres && break; sleep 1; done
+          docker exec play-wallet-check pg_isready -h 127.0.0.1 -U postgres
           for migration in database/migrations/verification/030_study_play_fixture.sql database/migrations/016_wallet_schema.sql database/migrations/017_wallet_functions.sql database/migrations/030_study_play_billing.sql database/migrations/031_study_play_price_sync.sql database/migrations/verification/031_study_play_price_sync_assertions.sql; do
             docker exec -i play-wallet-check psql -U postgres -v ON_ERROR_STOP=1 < "$migration"
           done
@@ -92,16 +93,28 @@ jobs:
         run: |
           docker run -d --name online-play-wallet-check -e POSTGRES_PASSWORD=ci-only postgres:17
           trap 'docker rm -f online-play-wallet-check >/dev/null 2>&1 || true' EXIT
-          for i in $(seq 1 60); do docker exec online-play-wallet-check pg_isready -U postgres && break; sleep 1; done
+          for i in $(seq 1 60); do docker exec online-play-wallet-check pg_isready -h 127.0.0.1 -U postgres && break; sleep 1; done
+          docker exec online-play-wallet-check pg_isready -h 127.0.0.1 -U postgres
           for migration in database/migrations/verification/030_study_play_fixture.sql database/migrations/verification/032_online_play_fixture.sql database/migrations/016_wallet_schema.sql database/migrations/017_wallet_functions.sql database/migrations/030_study_play_billing.sql database/migrations/031_study_play_price_sync.sql database/migrations/032_online_play_billing.sql database/migrations/verification/032_online_play_assertions.sql; do
             docker exec -i online-play-wallet-check psql -U postgres -v ON_ERROR_STOP=1 < "$migration"
+          done
+
+      - name: Verify direct message relationship and role isolation on disposable PostgreSQL
+        run: |
+          docker run -d --name direct-message-check -e POSTGRES_PASSWORD=ci-only postgres:17
+          trap 'docker rm -f direct-message-check >/dev/null 2>&1 || true' EXIT
+          for i in $(seq 1 60); do docker exec direct-message-check pg_isready -h 127.0.0.1 -U postgres && break; sleep 1; done
+          docker exec direct-message-check pg_isready -h 127.0.0.1 -U postgres
+          for migration in database/migrations/verification/036_direct_message_fixture.sql database/migrations/036_direct_message_relationship_guard.sql database/migrations/verification/036_direct_message_assertions.sql; do
+            docker exec -i direct-message-check psql -U postgres -v ON_ERROR_STOP=1 < "$migration"
           done
 
       - name: Verify Smart Syllabus SQL on disposable PostgreSQL
         run: |
           docker run -d --name syllabus-check -e POSTGRES_PASSWORD=ci-only postgres:17
           trap 'docker rm -f syllabus-check >/dev/null 2>&1 || true' EXIT
-          for i in $(seq 1 60); do docker exec syllabus-check pg_isready -U postgres && break; sleep 1; done
+          for i in $(seq 1 60); do docker exec syllabus-check pg_isready -h 127.0.0.1 -U postgres && break; sleep 1; done
+          docker exec syllabus-check pg_isready -h 127.0.0.1 -U postgres
           docker exec -i syllabus-check psql -U postgres -v ON_ERROR_STOP=1 < database/migrations/verification/025_smart_syllabus_fixture.sql
           docker exec -i syllabus-check psql -U postgres -v ON_ERROR_STOP=1 < database/migrations/025_smart_syllabus.sql
           docker exec -i syllabus-check psql -U postgres -v ON_ERROR_STOP=1 < database/migrations/verification/025_smart_syllabus_assertions.sql
@@ -115,7 +128,8 @@ jobs:
         run: |
           docker run -d --name student-profile-check -e POSTGRES_PASSWORD=ci-only postgres:17
           trap 'docker rm -f student-profile-check >/dev/null 2>&1 || true' EXIT
-          for i in $(seq 1 60); do docker exec student-profile-check pg_isready -U postgres && break; sleep 1; done
+          for i in $(seq 1 60); do docker exec student-profile-check pg_isready -h 127.0.0.1 -U postgres && break; sleep 1; done
+          docker exec student-profile-check pg_isready -h 127.0.0.1 -U postgres
           docker exec -i student-profile-check psql -U postgres -v ON_ERROR_STOP=1 < database/migrations/verification/034_student_early_learning_class_fixture.sql
           docker exec -i student-profile-check psql -U postgres -v ON_ERROR_STOP=1 < database/migrations/034_student_early_learning_class.sql
           docker exec -i student-profile-check psql -U postgres -v ON_ERROR_STOP=1 < database/migrations/034_student_early_learning_class.sql

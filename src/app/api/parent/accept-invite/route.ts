@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
       .select('full_name, role, subscription_tier')
       .eq('id', user.id)
       .single();
-    if (profile?.role && profile.role !== 'student') {
+    if (profile?.role !== 'student') {
       return NextResponse.json(
         { status: 'error', error: 'A parent link can only be accepted from a student account.' },
         { status: 400 }
@@ -84,9 +84,10 @@ export async function POST(req: NextRequest) {
     // OWN row, unrelated to any child's tier above) caps how many children they can link at all.
     const { data: parentProfile } = await admin
       .from('profiles')
-      .select('subscription_tier')
+      .select('subscription_tier, role')
       .eq('id', invite.parent_id)
       .single();
+    if (parentProfile?.role !== 'parent') return NextResponse.json({ status: 'error', error: 'This parent invite is no longer available.' }, { status: 403 });
     const parentTier: SubscriptionTier =
       parentProfile?.subscription_tier === 'PRO' || parentProfile?.subscription_tier === 'ELITE'
         ? parentProfile.subscription_tier
@@ -109,15 +110,21 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    const { error } = await (admin.from('parent_student_links') as any)
+    const { data: accepted, error } = await (admin.from('parent_student_links') as any)
       .update({
         student_id: user.id,
         status: 'approved',
         linked_at: new Date().toISOString(),
       })
-      .eq('id', invite.id);
+      .eq('id', invite.id)
+      .eq('parent_id', invite.parent_id)
+      .eq('status', 'pending')
+      .is('student_id', null)
+      .gt('invite_expires_at', new Date().toISOString())
+      .select('id').maybeSingle();
 
     if (error) throw error;
+    if (!accepted) return NextResponse.json({ status: 'error', error: 'This invite has expired or has already been used.' }, { status: 409 });
 
     await createNotificationIfEnabled(admin, 'parentMessages', {
       user_id: invite.parent_id,

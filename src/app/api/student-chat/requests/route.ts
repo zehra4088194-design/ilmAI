@@ -158,15 +158,20 @@ export async function PATCH(req: NextRequest) {
     .maybeSingle();
 
   if (!existing) return NextResponse.json({ error: 'The pending request was not found.' }, { status: 404 });
+  const { data: currentProfiles, error: roleError } = await admin.from('profiles').select('id, role').in('id', [existing.requester_id, existing.recipient_id]);
+  if (roleError || currentProfiles?.length !== 2 || currentProfiles.some((p: { role: string }) => p.role !== 'student')) return NextResponse.json({ error: 'This request is no longer available.' }, { status: 403 });
 
   const { data, error } = await chatsAdmin
     .from('student_chat_requests')
     .update({ status, updated_at: new Date().toISOString() })
     .eq('id', requestId)
+    .eq('recipient_id', user.id)
+    .eq('status', 'pending')
     .select('*')
-    .single();
+    .maybeSingle();
 
   if (error) return NextResponse.json({ error: 'The request could not be updated.' }, { status: 500 });
+  if (!data) return NextResponse.json({ error: 'The pending request is no longer available.' }, { status: 409 });
 
   await createNotificationIfEnabled(admin, 'studentChat', {
     user_id: existing.requester_id,

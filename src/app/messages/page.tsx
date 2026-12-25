@@ -25,7 +25,7 @@ export default async function MessagesPage() {
     // conversation RPC enforces the participant boundary for the selected users.
     return (
       <main className="mx-auto w-full max-w-[1500px] space-y-4 py-2">
-        <UniversalMessagesClient currentUserId={user.id} />
+        <UniversalMessagesClient currentUserId={user.id} contextType="college" organizationId={college.context.organization.id} />
       </main>
     );
   }

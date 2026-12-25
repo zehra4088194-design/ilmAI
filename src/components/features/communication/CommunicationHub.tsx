@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { MessageCircle, Phone, Plus, Search, Users, X, UserRound, Layers3 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -20,6 +20,7 @@ function Avatar({ name, url }: { name: string; url?: string | null }) {
 }
 
 export function CommunicationHub({ organizationId, currentUserId, currentRole }: { organizationId: string; currentUserId: string; currentRole: string }) {
+  const openSequence = useRef(0);
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [groups, setGroups] = useState<Group[]>([]);
   const [tab, setTab] = useState<'people' | 'groups'>('people');
@@ -49,6 +50,7 @@ export function CommunicationHub({ organizationId, currentUserId, currentRole }:
   const filteredGroups = useMemo(() => groups.filter((item) => item.name.toLowerCase().includes(search.toLowerCase())), [groups, search]);
 
   const openContact = async (contact: Contact) => {
+    const seq = ++openSequence.current;
     setSelectedGroup(null);
     setSelectedContact(contact);
     setSelectedConversationId(null);
@@ -56,8 +58,9 @@ export function CommunicationHub({ organizationId, currentUserId, currentRole }:
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ otherProfileId: contact.id }),
     });
     const json = await res.json();
+    if (seq !== openSequence.current) return;
     if (res.ok) setSelectedConversationId(json.conversation?.id || null);
-    else toast.error(json.error || 'Conversation could not be opened.');
+    else { setSelectedContact(null); setSelectedConversationId(null); toast.error(json.error || 'Conversation could not be opened.'); }
   };
 
   const createGroup = async () => {
@@ -75,7 +78,7 @@ export function CommunicationHub({ organizationId, currentUserId, currentRole }:
       }
       if (json.group) {
         setGroups((prev) => [...prev, json.group]);
-        setShowCreateGroup(false); setGroupName(''); setSelectedMembers([]); setTab('groups'); setSelectedGroup(json.group);
+        setShowCreateGroup(false); setGroupName(''); setSelectedMembers([]); setTab('groups'); openSequence.current++; setSelectedContact(null); setSelectedConversationId(null); setSelectedGroup(json.group);
         toast.success('Group created.');
       }
     } finally {
@@ -98,7 +101,7 @@ export function CommunicationHub({ organizationId, currentUserId, currentRole }:
           {!selectedContact && !selectedGroup ? (
             <div className="flex min-h-[520px] flex-col items-center justify-center rounded-2xl border border-dashed bg-muted/20 text-center">
               <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-violet-500/10 text-violet-400"><MessageCircle className="h-7 w-7" /></div>
-              <h2 className="text-lg font-semibold">Pick a conversation</h2><p className="text-muted-foreground mt-1 max-w-sm text-sm">Choose a person or group from the right side to start chatting. Calls use the same contacts.</p>
+              <h2 className="text-lg font-semibold">Pick a conversation</h2><p className="text-muted-foreground mt-1 max-w-sm text-sm">Choose an approved contact or class group to start chatting. Calls use the same contacts.</p>
             </div>
           ) : selectedGroup ? (
             <GroupMessageThread groupId={selectedGroup.id} currentUserId={currentUserId} groupName={selectedGroup.name} />
@@ -116,7 +119,7 @@ export function CommunicationHub({ organizationId, currentUserId, currentRole }:
               <button className={`flex-1 rounded-lg px-3 py-2 text-xs font-semibold ${tab === 'people' ? 'bg-background shadow-sm' : 'text-muted-foreground'}`} onClick={() => setTab('people')}>People</button>
               <button className={`flex-1 rounded-lg px-3 py-2 text-xs font-semibold ${tab === 'groups' ? 'bg-background shadow-sm' : 'text-muted-foreground'}`} onClick={() => setTab('groups')}>Groups</button>
             </div>
-            <div className="relative mb-3"><Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" /><Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={tab === 'people' ? 'Search people…' : 'Search groups…'} className="pl-9" /></div>
+            <div className="relative mb-3"><Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" /><Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={tab === 'people' ? 'Search approved contacts…' : 'Search groups…'} className="pl-9" /></div>
             <div className="max-h-[calc(100dvh-18rem)] space-y-1 overflow-y-auto pr-1">
               {tab === 'people' ? filteredContacts.map((contact) => (
                 <div key={contact.id} className={`flex items-center gap-2 rounded-xl p-2.5 transition ${selectedContact?.id === contact.id ? 'bg-violet-500/10' : 'hover:bg-muted/60'}`}>
@@ -124,7 +127,7 @@ export function CommunicationHub({ organizationId, currentUserId, currentRole }:
                   <div className="flex shrink-0 items-center gap-1"><CallButton institutionType="school" organizationId={organizationId} target={{ userId: contact.id, name: contact.name, avatarUrl: contact.avatarUrl }} /><button onClick={() => openContact(contact)} className="flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground hover:bg-muted"><MessageCircle className="h-3.5 w-3.5" /></button></div>
                 </div>
               )) : filteredGroups.map((group) => (
-                <button key={group.id} onClick={() => { setSelectedContact(null); setSelectedConversationId(null); setSelectedGroup(group); }} className={`flex w-full items-center gap-3 rounded-xl p-2.5 text-left ${selectedGroup?.id === group.id ? 'bg-violet-500/10' : 'hover:bg-muted/60'}`}><span className="flex h-10 w-10 items-center justify-center rounded-full bg-violet-500/10 text-violet-400">{group.group_type === 'class' ? <Users className="h-4 w-4" /> : <Layers3 className="h-4 w-4" />}</span><span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold">{group.name}</span><span className="text-muted-foreground text-[10px]">{group.group_type === 'class' ? 'School class group' : 'Custom group'}</span></span></button>
+                <button key={group.id} onClick={() => { openSequence.current++; setSelectedContact(null); setSelectedConversationId(null); setSelectedGroup(group); }} className={`flex w-full items-center gap-3 rounded-xl p-2.5 text-left ${selectedGroup?.id === group.id ? 'bg-violet-500/10' : 'hover:bg-muted/60'}`}><span className="flex h-10 w-10 items-center justify-center rounded-full bg-violet-500/10 text-violet-400">{group.group_type === 'class' ? <Users className="h-4 w-4" /> : <Layers3 className="h-4 w-4" />}</span><span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold">{group.name}</span><span className="text-muted-foreground text-[10px]">{group.group_type === 'class' ? 'School class group' : 'Custom group'}</span></span></button>
               ))}
             </div>
           </div>

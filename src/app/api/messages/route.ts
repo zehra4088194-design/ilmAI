@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { isMessageUuid, messageCreationError, validMessageScope } from '@/lib/messages/authorization';
 
 /**
  * Generic direct-messaging inbox, built on top of the direct_conversations /
@@ -46,7 +47,7 @@ export async function GET(req: NextRequest) {
     return { ...c, otherProfile: profileById.get(otherId) || null };
   });
 
-  return NextResponse.json({ conversations });
+  return NextResponse.json({ conversations }, { headers: { 'Cache-Control': 'private, no-store' } });
 }
 
 export async function POST(req: NextRequest) {
@@ -56,19 +57,20 @@ export async function POST(req: NextRequest) {
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: 'Login required' }, { status: 401 });
 
-  const { contextType, organizationId, relationshipType, otherProfileId } = await req.json();
-  if (!contextType || !relationshipType || !otherProfileId) {
-    return NextResponse.json({ error: 'contextType, relationshipType, and otherProfileId are required' }, { status: 400 });
+  const body = await req.json().catch(() => ({}));
+  const { contextType, organizationId, relationshipType, otherProfileId } = body ?? {};
+  if (!isMessageUuid(otherProfileId) || otherProfileId.toLowerCase() === user.id.toLowerCase() || !validMessageScope(contextType, organizationId ?? null, relationshipType)) {
+    return NextResponse.json({ error: 'Choose a valid approved contact and relationship.' }, { status: 400 });
   }
 
   const db = supabase as any;
   const { data, error } = await db.rpc('get_or_create_direct_conversation', {
     p_context_type: contextType,
-    p_organization_id: organizationId || null,
+    p_organization_id: organizationId ?? null,
     p_relationship_type: relationshipType,
     p_other_profile_id: otherProfileId,
   });
 
-  if (error) return NextResponse.json({ error: error.message || 'The conversation could not be started.' }, { status: 403 });
+  if (error || !data) return messageCreationError(error);
   return NextResponse.json({ conversation: data });
 }

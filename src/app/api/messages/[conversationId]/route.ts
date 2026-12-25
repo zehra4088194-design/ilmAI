@@ -2,12 +2,12 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient, createClient } from '@/lib/supabase/server';
 import { createNotificationIfEnabled } from '@/lib/notifications/preferences';
 import { resolveAttachmentSignedUrl, uploadChatAttachment } from '@/lib/storage/chat-attachments';
+import { isMessageUuid } from '@/lib/messages/authorization';
 
 /**
  * Messages within one direct_conversations thread. RLS on direct_conversations /
- * direct_messages already restricts every query below to the two participants —
- * this route does no extra membership checks of its own, same trust boundary as
- * /api/parent/messages.
+ * direct_messages restrict every query to currently authorized participants.
+ * Check the authorized conversation before reading or uploading.
  */
 
 async function getUser() {
@@ -23,6 +23,9 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ con
   const { supabase, user } = await getUser();
   if (!user) return NextResponse.json({ error: 'Login required' }, { status: 401 });
   const db = supabase as any;
+  if (!isMessageUuid(conversationId)) return NextResponse.json({ error: 'Conversation not found' }, { status: 404 });
+  const { data: authorized } = await db.from('direct_conversations').select('id').eq('id', conversationId).maybeSingle();
+  if (!authorized) return NextResponse.json({ error: 'Conversation not found' }, { status: 404 });
 
   const { data: messages, error } = await db
     .from('direct_messages')
@@ -48,7 +51,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ con
       ),
     }))
   );
-  return NextResponse.json({ messages: withUrls });
+  return NextResponse.json({ messages: withUrls }, { headers: { 'Cache-Control': 'private, no-store' } });
 }
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ conversationId: string }> }) {
@@ -56,6 +59,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ con
   const { supabase, user } = await getUser();
   if (!user) return NextResponse.json({ error: 'Login required' }, { status: 401 });
 
+  if (!isMessageUuid(conversationId)) return NextResponse.json({ error: 'Conversation not found' }, { status: 404 });
   const contentType = req.headers.get('content-type') || '';
   let content = '';
   let file: File | null = null;
@@ -64,8 +68,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ con
     content = ((formData.get('content') as string | null) || '').trim();
     file = (formData.get('file') as File | null) || null;
   } else {
-    const body = await req.json();
-    content = typeof body.content === 'string' ? body.content.trim() : '';
+    const body = await req.json().catch(() => ({}));
+    content = typeof body?.content === 'string' ? body.content.trim() : '';
   }
   if (!content && !file) return NextResponse.json({ error: 'Message content or a file is required' }, { status: 400 });
 
@@ -105,7 +109,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ con
     })
     .select()
     .single();
-  if (error) return NextResponse.json({ error: 'The message could not be sent.' }, { status: 500 });
+  if (error) return NextResponse.json({ error: error.code === '42501' ? 'This contact is no longer available.' : 'The message could not be sent.' }, { status: error.code === '42501' ? 403 : 500 });
   message.attachment_signed_url = await resolveAttachmentSignedUrl(
     message.attachment_url,
     message.attachment_type?.startsWith('image/') ? null : message.attachment_name
@@ -136,6 +140,7 @@ export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ 
   if (!user) return NextResponse.json({ error: 'Login required' }, { status: 401 });
 
   const db = supabase as any;
+  if (!isMessageUuid(conversationId)) return NextResponse.json({ error: 'Conversation not found' }, { status: 404 });
   const { data: conversation } = await db
     .from('direct_conversations')
     .select('id, participant_one_id, participant_two_id')

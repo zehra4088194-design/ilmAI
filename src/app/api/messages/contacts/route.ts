@@ -1,54 +1,27 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { isMessageUuid } from '@/lib/messages/authorization';
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: 'Login required' }, { status: 401 });
-
-  const db = supabase as any;
-  const { data: profile } = await db.from('profiles').select('role').eq('id', user.id).maybeSingle();
-
-  if (profile?.role === 'parent') {
-    const { data: links } = await db
-      .from('parent_student_links')
-      .select('student_id')
-      .eq('parent_id', user.id)
-      .eq('status', 'approved');
-    const studentIds = (links || []).map((row: any) => row.student_id).filter(Boolean);
-    if (!studentIds.length) return NextResponse.json({ people: [] });
-
-    const { data: children, error } = await db
-      .from('profiles')
-      .select('id, full_name, avatar_url, role')
-      .in('id', studentIds)
-      .order('full_name', { ascending: true });
-    if (error) return NextResponse.json({ error: 'People could not be loaded.' }, { status: 500 });
-
-    return NextResponse.json({
-      people: (children || []).map((person: any) => ({
-        id: person.id,
-        name: person.full_name || 'Linked student',
-        avatar_url: person.avatar_url || null,
-        role: person.role || 'student',
-      })),
-    });
+  const context = req.nextUrl.searchParams.get('context') || 'consumer';
+  const organization = req.nextUrl.searchParams.get('organizationId');
+  if ((context !== 'consumer' && context !== 'college') || (context === 'consumer' ? organization !== null : !isMessageUuid(organization))) {
+    return NextResponse.json({ error: 'Invalid message contact scope.' }, { status: 400 });
   }
-
-  const { data: people, error } = await db
-    .from('profiles')
-    .select('id, full_name, avatar_url, role')
-    .neq('id', user.id)
-    .order('full_name', { ascending: true })
-    .limit(300);
-  if (error) return NextResponse.json({ error: 'People could not be loaded.' }, { status: 500 });
-
-  return NextResponse.json({
-    people: (people || []).map((person: any) => ({
-      id: person.id,
-      name: person.full_name || 'ilm AI user',
-      avatar_url: person.avatar_url || null,
-      role: person.role || 'student',
-    })),
+  const db = supabase as any;
+  // Only the authenticated caller's own approved/enrolled contacts; no platform-wide profile lookup.
+  const relationship = context === 'consumer' ? 'consumer_peer' : 'college_member';
+  const { data, error } = await db.rpc('list_direct_message_contacts', {
+    p_context: context, p_org: organization, p_relationship: relationship,
   });
+  if (error) return NextResponse.json({ error: 'Contacts could not be loaded. Please try again shortly.' }, { status: 503 });
+  const { data: own } = await db.from('profiles').select('role').eq('id', user.id).maybeSingle();
+  const people = (data || []).map((person: any) => ({
+    id: person.id, name: person.name || 'Contact', avatar_url: person.avatar_url || null, role: person.role,
+    kind: person.kind, requestId: person.request_id || null,
+  }));
+  return NextResponse.json({ people, currentRole: own?.role || null }, { headers: { 'Cache-Control': 'private, no-store' } });
 }

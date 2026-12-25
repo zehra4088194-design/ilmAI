@@ -30,7 +30,14 @@ interface Message {
  * parent<->teacher messaging; reusable as-is for any future relationship built on the same
  * direct_conversations/direct_messages tables (see the Phase 1a migration).
  */
-export function DirectMessageThread({
+type ThreadProps = { conversationId: string; currentUserId: string; onDeleted?: () => void };
+
+// A contact switch must never reuse another conversation's draft or visible history.
+export function DirectMessageThread(props: ThreadProps) {
+  return <DirectMessageThreadContent key={props.conversationId} {...props} />;
+}
+
+function DirectMessageThreadContent({
   conversationId,
   currentUserId,
   onDeleted,
@@ -44,18 +51,23 @@ export function DirectMessageThread({
   const [messages, setMessages] = useState<Message[]>([]);
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
+  const [accessible, setAccessible] = useState<boolean | null>(null);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let active = true;
+    let seq = 0;
     const load = () => {
-      fetch(`/api/messages/${conversationId}`)
-        .then((r) => r.json())
-        .then((json) => {
-          if (active) setMessages(json.messages || []);
+      const request = ++seq;
+      fetch(`/api/messages/${conversationId}`, { cache: 'no-store' })
+        .then(async (res) => ({ ok: res.ok, json: await res.json() }))
+        .then(({ ok, json }) => {
+          if (!active || request !== seq) return;
+          setAccessible(ok);
+          setMessages(ok ? json.messages || [] : []);
         })
-        .catch(() => {});
+        .catch(() => { if (active && request === seq) { setAccessible(false); setMessages([]); } });
     };
     load();
     const timer = window.setInterval(load, 4000);
@@ -70,7 +82,7 @@ export function DirectMessageThread({
   }, [messages]);
 
   const send = async (file?: File) => {
-    if (!text.trim() && !file) return;
+    if (!accessible || (!text.trim() && !file)) return;
     setSending(true);
     const content = text.trim();
     setText('');
@@ -87,6 +99,12 @@ export function DirectMessageThread({
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ content }),
         });
+      }
+      if (res.status === 401 || res.status === 403 || res.status === 404) {
+        setAccessible(false);
+        setMessages([]);
+        toast.error('This contact is no longer available.');
+        return;
       }
       if (!res.ok) throw new Error();
     } catch {
@@ -113,6 +131,7 @@ export function DirectMessageThread({
       <div className="border-border bg-muted/30 flex items-center justify-end border-b px-3 py-1.5">
         <button
           onClick={() => setShowDeleteConfirm(true)}
+          disabled={!accessible}
           aria-label="Delete chat"
           title="Delete chat"
           className="text-muted-foreground hover:text-destructive"
@@ -122,7 +141,7 @@ export function DirectMessageThread({
       </div>
       <div className="bg-background/50 h-64 space-y-2 overflow-y-auto p-3">
         {messages.length === 0 && (
-          <p className="text-muted-foreground mt-4 text-center text-xs">No messages yet. Say hello to start.</p>
+          <p className="text-muted-foreground mt-4 text-center text-xs">{accessible === null ? 'Checking contact…' : accessible ? 'No messages yet. Say hello to start.' : 'This conversation is no longer available.'}</p>
         )}
         {messages.map((m) => {
           const mine = m.sender_id === currentUserId;
@@ -145,16 +164,17 @@ export function DirectMessageThread({
         <div ref={bottomRef} />
       </div>
       <div className="border-border flex gap-2 border-t p-2">
-        <EmojiPickerButton onSelect={(emoji) => setText((current) => current + emoji)} />
-        <ChatAttachmentButton onSelect={(file) => send(file)} disabled={sending} />
+        <EmojiPickerButton disabled={!accessible} onSelect={(emoji) => setText((current) => current + emoji)} />
+        <ChatAttachmentButton onSelect={(file) => send(file)} disabled={sending || !accessible} />
         <Input
           value={text}
+          disabled={!accessible}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && !sending && send()}
           placeholder="Write a message..."
           className="text-sm"
         />
-        <Button size="icon" variant="gradient" onClick={() => send()} disabled={sending}>
+        <Button size="icon" variant="gradient" onClick={() => send()} disabled={sending || !accessible}>
           <Send className="h-4 w-4" />
         </Button>
       </div>

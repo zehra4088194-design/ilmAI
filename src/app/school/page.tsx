@@ -70,15 +70,11 @@ export default async function SchoolPortalPage() {
   const callDirectory = callingSettings.enabled
     ? await getCallDirectory(supabase, 'school', context.organization.id, user.id)
     : [];
-  // Phase 2c: reuses the exact same "every teacher in the org" contact list the PTM request form
-  // (below) already fetches for a parent — no separate query for this.
-  const messagingContacts =
-    role === 'parent'
-      ? data.ptmTeacherOptions.map((item: any) => {
-          const profile = Array.isArray(item.profiles) ? item.profiles[0] : item.profiles;
-          return { profileId: item.profile_id, fullName: profile?.full_name || 'Teacher' };
-        })
-      : [];
+  // Messaging uses the assigned-teacher relation, not the wider appointment directory.
+  const { data: allowedMessageContacts } = role === 'parent'
+    ? await (supabase as any).rpc('list_direct_message_contacts', { p_context: 'school', p_org: context.organization.id, p_relationship: 'parent_teacher' })
+    : { data: [] };
+  const messagingContacts = (allowedMessageContacts || []).map((p: any) => ({ profileId: p.id, fullName: p.name, avatarUrl: p.avatar_url }));
   // The principal is whichever member has member_role 'owner' (self-service Principal signup was
   // removed — see RegisterForm's comment — so this is always exactly the platform-admin-
   // provisioned owner). Separate small query since messagingContacts above only fetches teachers.
