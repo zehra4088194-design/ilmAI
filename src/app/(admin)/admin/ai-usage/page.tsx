@@ -5,6 +5,8 @@ import { Badge } from '@/components/ui/badge';
 import { createAdminClient } from '@/lib/supabase/server';
 import { getPlatformSettings } from '@/lib/platform-settings/server';
 import { getPlanFromSettings } from '@/lib/platform-settings/shared';
+import { walletChargingEnabled } from '@/lib/wallet/charge';
+import { getPublicSignupCredits, getDailyFreeCreditTarget } from '@/lib/wallet/public-signup';
 import { getRedisClient, isRedisConfigured, scanRedisKeys } from '@/lib/redis/client';
 
 export const metadata: Metadata = { title: 'Admin - AI Usage' };
@@ -150,6 +152,10 @@ async function getGatewayKeyHealth(): Promise<GatewayKeyHealth> {
 export default async function AdminAiUsagePage() {
   const db = await createAdminClient();
   const settings = await getPlatformSettings();
+  const sharedWallet = walletChargingEnabled();
+  const [signupCredits, dailyTopUpTarget] = sharedWallet
+    ? await Promise.all([getPublicSignupCredits(), getDailyFreeCreditTarget()])
+    : [null, null];
   const redisStats = await getRedisStats();
   const [profilesRes, feedbackCount, gatewayKeyHealth] = await Promise.all([
     db.from('profiles').select('subscription_tier').limit(10000),
@@ -196,8 +202,16 @@ export default async function AdminAiUsagePage() {
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Card>
-          <CardHeader><CardTitle className="flex items-center gap-2"><Sparkles className="h-5 w-5 text-violet-400" />Shared AI Limits</CardTitle></CardHeader>
+          <CardHeader><CardTitle className="flex items-center gap-2"><Sparkles className="h-5 w-5 text-violet-400" />{sharedWallet ? "Legacy AI Limits (fallback/institutions)" : "Shared AI Limits"}</CardTitle></CardHeader>
           <CardContent className="space-y-3">
+            {sharedWallet && (
+              <div className="rounded-lg border border-border/60 p-3 space-y-1 text-xs text-muted-foreground">
+                <p className="font-semibold text-foreground">Shared wallet settings</p>
+                <p>New account signup grant: {signupCredits === null ? 'Unavailable' : `${signupCredits.toLocaleString()} credits`}</p>
+                <p>Configured daily FREE top-up target: {dailyTopUpTarget === null ? 'Unavailable' : `${dailyTopUpTarget.toLocaleString()} credits`}</p>
+                <p>Target is not a daily guaranteed grant. Top-ups depend on the scheduled job and wallet balance.</p>
+              </div>
+            )}
             {[
               ['Free', free.limits.aiCreditsWeekly, free.limits.aiCreditsWeekly],
               ['Pro', pro.limits.aiCreditsDaily, pro.limits.aiCreditsMonthly],

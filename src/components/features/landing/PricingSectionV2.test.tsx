@@ -50,11 +50,12 @@ describe('public pricing credit and catalogue consistency', () => {
     render(
       <PricingSectionV2
         initialSettings={DEFAULT_PLATFORM_SETTINGS}
-        walletCatalog={{ plans: [free, pro, parent], signupCredits: 500 }}
+        walletCatalog={{ plans: [free, pro, parent], signupCredits: 500, dailyFreeCreditTarget: 240 }}
       />
     );
     expect(screen.getByText('New accounts receive 500 shared AI credits at signup.')).toBeInTheDocument();
     expect(screen.getByText('Shared AI credits at signup')).toBeInTheDocument();
+    expect(screen.getByText('Daily free top-up target: 240 credits')).toBeInTheDocument();
     expect(screen.getByText('12,000')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Get started' })).toHaveAttribute('href', '/register');
     expect(screen.getByRole('link', { name: 'Choose plan Pro (Monthly)' })).toHaveAttribute(

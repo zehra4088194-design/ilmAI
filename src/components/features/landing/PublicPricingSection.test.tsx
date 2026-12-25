@@ -7,11 +7,12 @@ const mocks = vi.hoisted(() => ({
   settings: vi.fn(),
   plans: vi.fn(),
   signup: vi.fn(),
+  dailyTarget: vi.fn(),
 }));
 vi.mock('@/lib/wallet/charge', () => ({ walletChargingEnabled: mocks.walletEnabled }));
 vi.mock('@/lib/platform-settings/server', () => ({ getPlatformSettings: mocks.settings }));
 vi.mock('@/lib/wallet/plans', () => ({ listPublicPlans: mocks.plans }));
-vi.mock('@/lib/wallet/public-signup', () => ({ getPublicSignupCredits: mocks.signup }));
+vi.mock('@/lib/wallet/public-signup', () => ({ getPublicSignupCredits: mocks.signup, getDailyFreeCreditTarget: mocks.dailyTarget }));
 vi.mock('./PricingSectionV2', () => ({ PricingSectionV2: () => null }));
 
 import { PublicPricingSection } from './PublicPricingSection';
@@ -26,11 +27,12 @@ describe('public marketing pricing source', () => {
     const plans = [{ id: 'student-free' }] as PublicPlan[];
     mocks.walletEnabled.mockReturnValue(true);
     mocks.plans.mockResolvedValue(plans);
-    mocks.signup.mockResolvedValue(500);
+    mocks.signup.mockResolvedValue(825);
+    mocks.dailyTarget.mockResolvedValue(240);
     const section = await PublicPricingSection({ allowCheckout: false });
     expect(section.props).toMatchObject({
       initialSettings: DEFAULT_PLATFORM_SETTINGS,
-      walletCatalog: { plans, signupCredits: 500 },
+      walletCatalog: { plans, signupCredits: 825, dailyFreeCreditTarget: 240 },
       allowCheckout: false,
     });
   });
@@ -39,8 +41,9 @@ describe('public marketing pricing source', () => {
     mocks.walletEnabled.mockReturnValue(true);
     mocks.plans.mockRejectedValue(new Error('Unavailable'));
     mocks.signup.mockResolvedValue(null);
+    mocks.dailyTarget.mockResolvedValue(null);
     const section = await PublicPricingSection({});
-    expect(section.props.walletCatalog).toEqual({ plans: null, signupCredits: null });
+    expect(section.props.walletCatalog).toEqual({ plans: null, signupCredits: null, dailyFreeCreditTarget: null });
   });
 
   it('uses actual legacy settings only when wallet charging is disabled', async () => {
@@ -50,5 +53,6 @@ describe('public marketing pricing source', () => {
     expect(section.props.walletCatalog).toBeUndefined();
     expect(mocks.plans).not.toHaveBeenCalled();
     expect(mocks.signup).not.toHaveBeenCalled();
+    expect(mocks.dailyTarget).not.toHaveBeenCalled();
   });
 });

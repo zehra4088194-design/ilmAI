@@ -48,6 +48,11 @@ describe('admin billing route authorization and validation', () => {
     expect((await settings.POST(request('settings', body))).status).toBe(400);
     expect(mocks.saveSettings).not.toHaveBeenCalled();
   });
+  it('does not show stale/default admin settings when the live read fails', async () => {
+    mocks.settings.mockRejectedValueOnce(new Error('Unavailable'));
+    expect((await settings.GET()).status).toBe(503);
+    expect(mocks.settings).toHaveBeenCalledWith(true, true);
+  });
   it('saves positive decimal online model multipliers in the central billing admin', async () => {
     expect((await settings.POST(request('settings', { standardModelMultiplier: 1.25, premiumModelMultiplier: 3.5 }))).status).toBe(200);
     expect(mocks.saveSettings).toHaveBeenCalledWith({ standardModelMultiplier: 1.25, premiumModelMultiplier: 3.5 });

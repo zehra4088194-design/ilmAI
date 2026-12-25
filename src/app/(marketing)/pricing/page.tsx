@@ -6,6 +6,7 @@ import { LandingFooter } from '@/components/features/landing/Footer';
 import { PublicPricingSection } from '@/components/features/landing/PublicPricingSection';
 import { FaqSection } from '@/components/features/landing/FaqSection';
 
+export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: 'Pricing - ilm AI',
   description: 'Compare ilm AI plans for students, parents, teachers, universities, and schools or colleges.',

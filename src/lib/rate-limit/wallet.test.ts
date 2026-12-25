@@ -9,7 +9,7 @@ vi.mock('@/lib/supabase/service', () => ({ createServiceClient: () => ({ from: (
 vi.mock('@/lib/platform-settings/server', () => ({ getPlatformSettings: mocks.settings }));
 vi.mock('@/lib/redis/client', () => ({ getRedisCounter: mocks.counter, getRedisClient: vi.fn().mockResolvedValue(null), consumeRedisWindows: vi.fn().mockResolvedValue(null), consumeRedisWeightedWindows: vi.fn().mockResolvedValue(null) }));
 
-import { checkAiToolLimit, consumeAiCredits } from './index';
+import { checkAiToolLimit, consumeAiCredits, getConfiguredLimitExceededMessage, getLimitExceededMessage } from './index';
 import { DEFAULT_PLATFORM_SETTINGS } from '@/lib/platform-settings/shared';
 
 beforeEach(() => {
@@ -27,6 +27,11 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllEnvs(); vi.restoreAllMocks(); });
 
 describe('walletOrLegacy through the public study quota APIs', () => {
+  it('does not advertise a weekly/monthly credit cap for the shared wallet', async () => {
+    expect(await getConfiguredLimitExceededMessage('FREE')).not.toMatch(/weekly|monthly|20/);
+    expect(await getConfiguredLimitExceededMessage('PRO')).not.toMatch(/600|monthly/);
+    expect(getLimitExceededMessage('PRO')).not.toMatch(/600|monthly/);
+  });
   it('uses legacy quota when the master flag is off', async () => {
     vi.stubEnv('WALLET_CHARGING_ENABLED', 'false');
     expect((await checkAiToolLimit('flag-off', 'FREE')).success).toBe(true);

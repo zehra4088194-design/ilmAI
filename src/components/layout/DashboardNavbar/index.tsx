@@ -124,7 +124,7 @@ export function DashboardNavbar({
 
   const shareLink = referralUrl || (typeof window !== 'undefined' ? window.location.origin : 'https://ilmai.study');
   const shareMessage = 'Join ilm AI — study smarter with AI-powered learning tools.';
-  const shareText = `${shareMessage} Use my referral link and you’ll both unlock 10 free AI credits.`;
+  const shareText = `${shareMessage} Join using my referral link.`;
   const shareMessageWithReward = `${shareText} ${shareLink}`;
 
   const shareUrls = {
@@ -247,7 +247,7 @@ export function DashboardNavbar({
                   <p className="text-muted-foreground text-[10px] font-semibold tracking-wider uppercase">
                     Share ilm AI
                   </p>
-                  <p className="mt-1 text-xs text-violet-500">Both of you get 10 free AI credits.</p>
+                  <p className="mt-1 text-xs text-violet-500">Invite a friend to study with ilm AI.</p>
                 </div>
                 {(
                   [

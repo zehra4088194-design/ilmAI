@@ -8,7 +8,7 @@ const query = vi.hoisted(() => ({
 }));
 vi.mock('./client', () => ({ walletDb: () => ({ from: query.from }) }));
 
-import { getPublicSignupCredits } from './public-signup';
+import { getPublicSignupCredits, getDailyFreeCreditTarget } from './public-signup';
 
 describe('public signup credit offer', () => {
   beforeEach(() => {
@@ -34,6 +34,16 @@ describe('public signup credit offer', () => {
     expect(await getPublicSignupCredits()).toBe(500);
     query.maybeSingle.mockResolvedValueOnce({ data: { value: -1 }, error: null });
     expect(await getPublicSignupCredits()).toBe(500);
+  });
+
+  it('reads the separate configured daily top-up target including zero and unknown', async () => {
+    query.maybeSingle.mockResolvedValueOnce({ data: { value: 240 }, error: null });
+    expect(await getDailyFreeCreditTarget()).toBe(240);
+    expect(query.eq).toHaveBeenCalledWith('key', 'daily_free_credits');
+    query.maybeSingle.mockResolvedValueOnce({ data: { value: 0 }, error: null });
+    expect(await getDailyFreeCreditTarget()).toBe(0);
+    query.maybeSingle.mockResolvedValueOnce({ data: null, error: { message: 'DB unavailable' } });
+    expect(await getDailyFreeCreditTarget()).toBeNull();
   });
 
   it('does not present an unverified numeric offer if the database is unavailable', async () => {
