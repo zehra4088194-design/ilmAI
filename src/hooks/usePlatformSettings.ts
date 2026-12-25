@@ -13,9 +13,14 @@ export function usePlatformSettings(initialSettings: PlatformSettings = DEFAULT_
   useEffect(() => {
     let active = true;
     fetch('/api/platform-settings')
-      .then((res) => res.json())
+      .then((res) => {
+        if (!res.ok) throw new Error('Platform settings unavailable');
+        return res.json();
+      })
       .then((json) => {
-        if (active) setSettings(normalizePlatformSettings(json.settings));
+        if (active && json.settings && typeof json.settings === 'object') {
+          setSettings(normalizePlatformSettings(json.settings));
+        }
       })
       .catch(() => {});
     return () => {

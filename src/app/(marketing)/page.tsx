@@ -9,7 +9,8 @@ import { StatsSection } from '@/components/features/landing/StatsSection';
 import { FeaturesSection } from '@/components/features/landing/FeaturesSection';
 import { RecentUpdatesSection } from '@/components/features/landing/RecentUpdatesSection';
 import { BoardsSection } from '@/components/features/landing/BoardsSection';
-import { PricingSectionV2 } from '@/components/features/landing/PricingSectionV2';
+import { PublicPricingSection } from '@/components/features/landing/PublicPricingSection';
+import { isPlayConsumptionOnlyRequest } from '@/lib/payments/distribution';
 import { TestimonialsSection } from '@/components/features/landing/TestimonialsSection';
 import { FaqSection } from '@/components/features/landing/FaqSection';
 import { LandingFooter } from '@/components/features/landing/Footer';
@@ -48,7 +49,7 @@ export default async function HomePage() {
         <FeaturesSection />
         <RecentUpdatesSection />
         <BoardsSection />
-        <PricingSectionV2 />
+        <PublicPricingSection allowCheckout={!isPlayConsumptionOnlyRequest(requestHeaders)} />
         <TestimonialsSection />
         <FaqSection />
       </main>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { BookOpen, Camera, CheckCircle2, FileQuestion, ListChecks, Loader2, X, Zap } from 'lucide-react';
@@ -14,6 +14,7 @@ import { ScanUpload } from '@/components/features/ocr/ScanUpload';
 import { AiAnswerRenderer } from '@/components/features/ai/AiAnswerRenderer';
 import { useAuthStore } from '@/store/auth.store';
 import { cn } from '@/lib/utils/cn';
+import { ChapterQuizQuotaNotice, useChapterQuizQuota, useChapterQuizRequest } from '@/components/features/quiz/ChapterQuizQuota';
 
 type Subject = {
   id: string;
@@ -88,7 +89,6 @@ export function AiPracticeHub({ subjects, chaptersBySubject, resourcesByChapter 
   const updateUser = useAuthStore((state) => state.updateUser);
   const [openSubjectId, setOpenSubjectId] = useState<string | null>(null);
   const [chapterId, setChapterId] = useState<string | null>(null);
-  const [mode, setMode] = useState<PracticeMode>('mcq');
   const [selectedModes, setSelectedModes] = useState<PracticeMode[]>(['mcq']);
   const [counts, setCounts] = useState<Record<PracticeMode, number>>({ mcq: 10, short: 5, long: 3, letter: 2, vocab: 5, grammar: 5, numerical: 5 });
   const [loading, setLoading] = useState(false);
@@ -109,9 +109,11 @@ export function AiPracticeHub({ subjects, chaptersBySubject, resourcesByChapter 
   const chapterResources = chapterId ? resourcesByChapter[chapterId] || [] : [];
   const extraModes = EXTRA_MODES_BY_PROFILE[selectedSubject?.content_profile || 'general'];
   const currentSubjectiveQuestion = subjective?.questions[questionIndex] ?? null;
-  const count = counts[mode];
+  const bankTest = selectedModes.length > 1 || selectedModes[0] === 'mcq';
+  const chapterQuota = useChapterQuizQuota(Boolean(openSubjectId && bankTest));
+  const chapterRequest = useChapterQuizRequest();
 
-  function setCount(value: number) {
+  function setCount(mode: PracticeMode, value: number) {
     setCounts((current) => ({ ...current, [mode]: value }));
   }
 
@@ -125,17 +127,16 @@ export function AiPracticeHub({ subjects, chaptersBySubject, resourcesByChapter 
     }
   }, [chaptersBySubject, searchParams, subjects]);
 
-  const countOptions = useMemo(() => {
+  function countOptions(mode: PracticeMode) {
     if (mode === 'short') return SHORT_COUNTS;
     if (mode === 'long') return LONG_COUNTS;
     if (mode in EXTRA_MODE_COUNTS) return EXTRA_MODE_COUNTS[mode as keyof typeof EXTRA_MODE_COUNTS];
     return MCQ_COUNTS;
-  }, [mode]);
+  }
 
   function openChapters(subjectId: string) {
     setOpenSubjectId(subjectId);
     setChapterId(null);
-    setMode('mcq');
     setSelectedModes(['mcq']);
     setCounts({ mcq: 10, short: 5, long: 3, letter: 2, vocab: 5, grammar: 5, numerical: 5 });
   }
@@ -162,17 +163,14 @@ export function AiPracticeHub({ subjects, chaptersBySubject, resourcesByChapter 
     if (!openSubjectId || !chapterId) return;
     setLoading(true);
     try {
-      const res = await fetch('/api/ai/generate-quiz', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ subjectId: openSubjectId, chapterId, count: counts.mcq }),
-      });
-      const json = await res.json();
-      if (json.status === 'error') {
-        toast.error(json.error);
+      const { response, json } = await chapterRequest.submit({ subjectId: openSubjectId, chapterId, count: counts.mcq });
+      if (!response.ok || json.status === 'error') {
+        chapterQuota.noteResponse(json.quota);
+        toast.error(json.error || 'The chapter test could not be started.');
         return;
       }
       sessionStorage.setItem('current-quiz', JSON.stringify(json.data.session));
+      chapterRequest.finish();
       router.push('/mcq/session');
     } catch {
       toast.error('The saved file MCQs could not be loaded.');
@@ -221,19 +219,19 @@ export function AiPracticeHub({ subjects, chaptersBySubject, resourcesByChapter 
     if (!openSubjectId || !chapterId) return;
     setLoading(true);
     try {
-      const res = await fetch('/api/ai/generate-quiz', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          subjectId: openSubjectId,
-          chapterId,
-          mcqCount: selectedModes.includes('mcq') ? counts.mcq : 0,
-          shortCount: selectedModes.includes('short') ? counts.short : 0,
-          longCount: selectedModes.includes('long') ? counts.long : 0,
-        }),
+      const { response, json } = await chapterRequest.submit({
+        subjectId: openSubjectId,
+        chapterId,
+        mcqCount: selectedModes.includes('mcq') ? counts.mcq : 0,
+        shortCount: selectedModes.includes('short') ? counts.short : 0,
+        longCount: selectedModes.includes('long') ? counts.long : 0,
+        letterCount: selectedModes.includes('letter') ? counts.letter : 0,
+        vocabCount: selectedModes.includes('vocab') ? counts.vocab : 0,
+        grammarCount: selectedModes.includes('grammar') ? counts.grammar : 0,
+        numericalCount: selectedModes.includes('numerical') ? counts.numerical : 0,
       });
-      const json = await res.json();
-      if (!res.ok || json.status === 'error') {
+      if (!response.ok || json.status === 'error') {
+        chapterQuota.noteResponse(json.quota);
         toast.error(json.error || 'The chapter test could not be built.');
         return;
       }
@@ -241,6 +239,7 @@ export function AiPracticeHub({ subjects, chaptersBySubject, resourcesByChapter 
         'ilm-ai-resource-test',
         JSON.stringify({ paper: json.data.paper, resourceTitle: json.data.sourceTitle })
       );
+      chapterRequest.finish();
       router.push('/full-test');
     } catch {
       toast.error('The chapter test could not be built.');
@@ -507,7 +506,6 @@ export function AiPracticeHub({ subjects, chaptersBySubject, resourcesByChapter 
                           key={option}
                           type="button"
                           onClick={() => {
-                            setMode(option);
                             setSelectedModes((current) =>
                               current.includes(option)
                                 ? current.length === 1
@@ -530,19 +528,20 @@ export function AiPracticeHub({ subjects, chaptersBySubject, resourcesByChapter 
                     </div>
                   </div>
 
-                  <div>
+                  {selectedModes.map(mode => (
+                    <div key={mode}>
                     <p className="text-muted-foreground mb-2 text-xs font-medium tracking-wide uppercase">
-                      Number of {mode === 'mcq' ? 'MCQs' : `${mode} questions`}
+                      Number of {mode === 'mcq' ? 'MCQs' : (EXTRA_MODE_LABELS[mode as keyof typeof EXTRA_MODE_LABELS] || `${mode} questions`)}
                     </p>
                     <div className="grid grid-cols-4 gap-2">
-                      {countOptions.map((option) => (
+                      {countOptions(mode).map((option) => (
                         <button
                           key={option}
                           type="button"
-                          onClick={() => setCount(option)}
+                          onClick={() => setCount(mode, option)}
                           className={cn(
                             'rounded-lg border px-3 py-2 text-sm font-semibold transition-colors',
-                            count === option
+                            counts[mode] === option
                               ? 'border-violet-500 bg-violet-500/10 text-violet-300'
                               : 'border-border text-muted-foreground hover:text-foreground'
                           )}
@@ -551,19 +550,23 @@ export function AiPracticeHub({ subjects, chaptersBySubject, resourcesByChapter 
                         </button>
                       ))}
                     </div>
-                  </div>
+                    </div>
+                  ))}
 
+                  {bankTest && <ChapterQuizQuotaNotice quota={chapterQuota.quota} />}
                   <Button
                     variant="gradient"
                     size="lg"
                     className="w-full"
-                    disabled={!chapterId || loading}
+                    disabled={!chapterId || loading || (bankTest && chapterQuota.exhausted && !chapterRequest.hasPending)}
                     onClick={startPractice}
                   >
                     {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Zap className="h-4 w-4" />}
                     {loading
                       ? 'Building from chapter sources...'
-                      : selectedModes.length > 1
+                      : bankTest && chapterQuota.exhausted && chapterRequest.hasPending
+                        ? 'Retry last chapter test'
+                        : selectedModes.length > 1
                         ? 'Start combined chapter test'
                         : `Start random ${selectedModes[0]} test`}
                   </Button>

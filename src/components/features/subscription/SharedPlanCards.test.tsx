@@ -127,4 +127,21 @@ describe('SharedPlanCards', () => {
     expect(screen.getByRole('status')).toHaveTextContent('No plans are currently available.');
     expect(screen.queryByRole('article')).not.toBeInTheDocument();
   });
+  it('shows the verified public signup offer without presenting it as a daily or subscription grant', () => {
+    const { rerender } = render(<SharedPlanCards plans={[free, monthly]} signupCredits={750} />);
+    expect(screen.getByText('New accounts receive 750 shared AI credits at signup.')).toBeInTheDocument();
+    expect(screen.getByText('750')).toBeInTheDocument();
+    expect(screen.getByText('Shared AI credits at signup')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Get started' })).toHaveAttribute('href', '/register');
+    expect(screen.queryByText(/daily credit/i)).not.toBeInTheDocument();
+
+    rerender(<SharedPlanCards plans={[free, monthly]} signupCredits={null} />);
+    expect(screen.queryByText('750')).not.toBeInTheDocument();
+    expect(screen.getByText('Free allowance follows the current billing policy.')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Get started' })).toBeInTheDocument();
+
+    rerender(<SharedPlanCards plans={[free, monthly]} currentTier="FREE" />);
+    expect(screen.queryByRole('link', { name: 'Get started' })).not.toBeInTheDocument();
+    expect(screen.queryByText(/at signup/i)).not.toBeInTheDocument();
+  });
 });
