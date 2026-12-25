@@ -7,7 +7,6 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import type { ProtectedResourceKind } from '@/lib/resources/server';
-import { SmartAdCard } from '@/components/features/ads/SmartAdCard';
 import { AiAnswerRenderer } from '@/components/features/ai/AiAnswerRenderer';
 
 type StoredMcq = { q?: string; opts?: string[]; correct?: number; exp?: string };
@@ -67,7 +66,6 @@ export function ResourceQuizClient({ kind, resourceId }: { kind: ProtectedResour
       <Button variant="ghost" size="sm" onClick={() => router.back()}>
         <ArrowLeft className="h-4 w-4" /> Back to file
       </Button>
-      <SmartAdCard slot="store_products" googleAdSlot="1339708149" fluidFormat={false} />
 
       {loading ? (
         <div className="flex min-h-[50vh] flex-col items-center justify-center gap-3">

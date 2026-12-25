@@ -8,7 +8,6 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import type { QuizSession } from '@/types';
 import { useAuthStore } from '@/store/auth.store';
-import { SmartAdCard } from '@/components/features/ads/SmartAdCard';
 
 export function QuizResult({ session, onRetry }: { session: QuizSession; onRetry: () => void }) {
   const updateUser = useAuthStore((state) => state.updateUser);
@@ -65,7 +64,6 @@ export function QuizResult({ session, onRetry }: { session: QuizSession; onRetry
           </CardContent>
         </Card>
       </div>
-      <SmartAdCard slot="store_products" googleAdSlot="1339708149" fluidFormat={false} className="mx-auto mb-6 max-w-md" />
       <div className="flex justify-center gap-3">
         <Button variant="outline" onClick={onRetry}>
           <RotateCcw className="h-4 w-4" />
