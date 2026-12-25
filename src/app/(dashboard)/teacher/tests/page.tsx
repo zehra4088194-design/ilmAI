@@ -1,3 +1,4 @@
+import { legacyQuestionAccessAllowed } from '@/lib/syllabus/legacy-access';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -24,13 +25,14 @@ export default async function TeacherTestsPage() {
   ]);
 
   const smartBooks = smartSyllabusEnabled() ? await selectableSyllabusBooks() : undefined;
+  const legacyAllowed=await legacyQuestionAccessAllowed();
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       <div className="print:hidden flex flex-wrap items-end justify-between gap-3">
         <div><p className="text-sm font-semibold text-amber-400">Teacher tools</p><h1 className="text-2xl font-bold sm:text-3xl">Test Paper Studio</h1><p className="text-muted-foreground mt-1 max-w-3xl text-sm">Build a fresh paper from chapter material, brand it, and print/save it as a PDF.</p></div>
         <Button asChild variant="outline"><Link href="/teacher/tests/share">Share a generated test</Link></Button>
       </div>
-      <TeacherTestStudio smartBooks={smartBooks} subjects={(subjects as any) || []} chapters={chapters || []} planTier={planTier} initialInstitutionName={(profile as any).full_name || undefined} initialLogoUrl={(profile as any).avatar_url || undefined} />
+      <TeacherTestStudio smartBooks={smartBooks} legacyAllowed={legacyAllowed} subjects={(subjects as any) || []} chapters={chapters || []} planTier={planTier} initialInstitutionName={(profile as any).full_name || undefined} initialLogoUrl={(profile as any).avatar_url || undefined} />
     </div>
   );
 }

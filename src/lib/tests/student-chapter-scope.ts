@@ -1,3 +1,4 @@
+import { currentPunjabChapterIds } from '@/lib/curriculum/current-edition-server';
 import 'server-only';
 import { createServiceClient } from '@/lib/supabase/service';
 import { visiblePracticeChapters } from '@/lib/curriculum/chapter-edition';
@@ -20,7 +21,8 @@ export async function readStudentChapterScope(
     db.from('chapters').select('id,name,subject_id,slug,boards,grade_levels,is_active').eq('subject_id', subjectId).eq('is_active', true).order('id'),
   ]);
   if (subjectError || chapterError) throw new StudentChapterScopeError('Unable to verify the selected chapter. Please try again.', 503);
-  const visible = subject ? visiblePracticeChapters(chapters || [], [subject], board, grade) : [];
+  const currentIds=await currentPunjabChapterIds(board,grade);
+  const visible = subject ? visiblePracticeChapters(chapters || [], [subject], board, grade,currentIds) : [];
   if (!subject || !visible.length) throw new StudentChapterScopeError('No chapters are available for this subject in your current class and board.', 409);
   return { gradeLevel: grade, board, subject, chapters: visible };
 }

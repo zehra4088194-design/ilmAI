@@ -1,3 +1,6 @@
+import { smartSyllabusEnabled } from '@/lib/syllabus/policy';
+import { selectableSyllabusBooks } from '@/lib/syllabus/server';
+import { legacyQuestionAccessAllowed } from '@/lib/syllabus/legacy-access';
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { AdminPageHeader } from '@/components/features/institution-admin/AdminPageHeader';
@@ -29,6 +32,8 @@ export default async function SchoolAdminTestsPage() {
       .order('order_index'),
   ]);
 
+  const smartBooks=smartSyllabusEnabled()?await selectableSyllabusBooks():undefined;
+  const legacyAllowed=await legacyQuestionAccessAllowed();
   return (
     <div className="space-y-6">
       <AdminPageHeader
@@ -36,6 +41,7 @@ export default async function SchoolAdminTestsPage() {
         description="Build an AI-generated test paper from the chapter question bank, branded with your school's name, then print or save it as a PDF."
       />
       <TeacherTestStudio
+        smartBooks={smartBooks} legacyAllowed={legacyAllowed}
         subjects={(subjects as any) || []}
         chapters={(chapters as any) || []}
         planTier={planTier}

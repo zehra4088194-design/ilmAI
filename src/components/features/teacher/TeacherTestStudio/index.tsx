@@ -76,6 +76,7 @@ export function TeacherTestStudio({
   subjects,
   chapters,
   smartBooks,
+  legacyAllowed=false,
   planTier,
   initialInstitutionName,
   initialLogoUrl,
@@ -83,35 +84,40 @@ export function TeacherTestStudio({
   subjects: Subject[];
   chapters: Chapter[];
   smartBooks?: SmartBook[];
+  legacyAllowed?: boolean;
   planTier: PlanTier;
   /** School/college admins already have a registered institution — prefill instead of asking. */
   initialInstitutionName?: string;
   /** The institution's own uploaded logo, prefilled as the default watermark image (still editable). */
   initialLogoUrl?: string;
 }) {
-  const smart=smartBooks!==undefined;
-  const gradeLevels=useMemo(()=>[...new Set(smartBooks?smartBooks.map(b=>b.grade_level):subjects.flatMap(s=>s.grade_levels||[]))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})),[subjects,smartBooks]);
-  const [gradeLevel,setGradeLevel]=useState(smart?'':gradeLevels[0]||'');
-  const filteredSubjects=useMemo(()=>subjects.filter(s=>smartBooks?smartBooks.some(b=>b.grade_level===gradeLevel&&b.subject_id===s.id):!s.grade_levels?.length||s.grade_levels.includes(gradeLevel)),[gradeLevel,subjects,smartBooks]);
-  const [subjectId,setSubjectId]=useState(smart?'':subjects.find(s=>!s.grade_levels?.length||s.grade_levels.includes(gradeLevels[0]||''))?.id||'');
+  const [scope,setScope]=useState<"full"|"smart">(legacyAllowed?"full":"smart");
+  const smart=smartBooks!==undefined&&scope==="smart";
+  const full=smartBooks!==undefined&&legacyAllowed&&scope==="full";
+  const multi=smart||full;
+  const gradeLevels=useMemo(()=>[...new Set(smart?smartBooks!.map(b=>b.grade_level):subjects.flatMap(s=>s.grade_levels||[]))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})),[subjects,smartBooks,smart]);
+  const [gradeLevel,setGradeLevel]=useState(multi?'':gradeLevels[0]||'');
+  const filteredSubjects=useMemo(()=>subjects.filter(s=>(smart||(full&&/^GRADE_(9|10|11|12)$/.test(gradeLevel)))?smartBooks!.some(b=>b.grade_level===gradeLevel&&b.subject_id===s.id):!s.grade_levels?.length||s.grade_levels.includes(gradeLevel)),[gradeLevel,subjects,smartBooks,smart,full]);
+  const [subjectId,setSubjectId]=useState(multi?'':subjects.find(s=>!s.grade_levels?.length||s.grade_levels.includes(gradeLevels[0]||''))?.id||'');
   const editions=(smartBooks??[]).filter(b=>b.grade_level===gradeLevel&&b.subject_id===subjectId);
   const [editionId,setEditionId]=useState('');
   const bookId=editions.length===1?editions[0].id:editions.some(b=>b.id===editionId)?editionId:'';
+  const catalogKey=full&&gradeLevel&&subjectId&&(editions.length<=1||bookId)?[gradeLevel,subjectId,bookId].join(':'):smart?bookId:'';
   const [smartCatalog,setSmartCatalog]=useState<SmartCatalog|null>(null);
   const [catalogError,setCatalogError]=useState('');
   const [catalogBusy,setCatalogBusy]=useState(false);
   const [chapterIds,setChapterIds]=useState<string[]>([]);
   const [smartRequested,setSmartRequested]=useState<ChapterCounts|null>(null);
   useEffect(()=>{
-    if(!smart||!bookId){setSmartCatalog(null);setCatalogBusy(false);setCatalogError('');return;}
+    if(!multi||!catalogKey){setSmartCatalog(null);setCatalogBusy(false);setCatalogError('');return;}
     let live=true;setCatalogBusy(true);setCatalogError('');
-    fetch('/api/syllabus?chaptersOnly=1&bookId='+encodeURIComponent(bookId),{cache:'no-store'}).then(async response=>{
+    fetch(full?'/api/teacher/tests/catalog?'+new URLSearchParams({subjectId,gradeLevel,...(bookId?{bookId}:{})}):'/api/syllabus?chaptersOnly=1&bookId='+encodeURIComponent(bookId),{cache:'no-store'}).then(async response=>{
       const json=await response.json();if(!response.ok)throw Error(json.error||'Unable to load approved chapters');
-      if(live)setSmartCatalog({bookId,nodes:(json.nodes??[]).filter((n:SmartRoot)=>n.parent_id===null),availability:json.availability??{}});
+      if(live)setSmartCatalog({bookId:catalogKey,nodes:(json.nodes??[]).filter((n:SmartRoot)=>n.parent_id===null),availability:json.availability??{}});
     }).catch(e=>{if(live){setSmartCatalog(null);setCatalogError(e instanceof Error?e.message:'Unable to load approved chapters');}}).finally(()=>{if(live)setCatalogBusy(false);});
     return()=>{live=false;};
-  },[smart,bookId]);
-  const catalog=smartCatalog?.bookId===bookId?smartCatalog:null;
+  },[multi,full,bookId,catalogKey,subjectId,gradeLevel]);
+  const catalog=smartCatalog?.bookId===catalogKey?smartCatalog:null;
   const roots=catalog?.nodes??[];
   const usable=roots.filter(n=>n.effective_enabled&&availableTotal(catalog?.availability[n.id]??emptyChapterCounts())>0);
   const selectedIds=chapterIds.filter(id=>usable.some(n=>n.id===id));
@@ -142,7 +148,7 @@ export function TeacherTestStudio({
   const [letterCount, setLetterCount] = useState(3);
   const [vocabCount, setVocabCount] = useState(5);
   const [grammarCount, setGrammarCount] = useState(3);
-  const [numericalCount, setNumericalCount] = useState(smart?0:5);
+  const [numericalCount, setNumericalCount] = useState(multi?0:5);
   const [timeAllowed, setTimeAllowed] = useState(45);
   const [theme, setTheme] = useState<PaperTheme>('classic');
   const [difficulty, setDifficulty] = useState<DifficultyChoice>('MIXED');
@@ -223,9 +229,9 @@ export function TeacherTestStudio({
     }
   }
 
-  const isManualSection = (key: SectionKey) => !smart && builderMode === 'custom' && sectionMode[key] === 'manual';
+  const isManualSection = (key: SectionKey) => !multi && builderMode === 'custom' && sectionMode[key] === 'manual';
   const smartCounts=smartRequested?capChapterCounts(smartRequested,available,TEACHER_CAPS):defaultChapterCounts(available,TEACHER_DEFAULTS,TEACHER_CAPS);
-  const ready=smart?!!bookId&&!!catalog&&!catalogBusy&&!catalogError&&selectedIds.length>0&&availableTotal(smartCounts)>0:!!subjectId&&!!chapterId;
+  const ready=multi?!!catalogKey&&!!catalog&&!catalogBusy&&!catalogError&&selectedIds.length>0&&availableTotal(smartCounts)>0:!!subjectId&&!!chapterId;
   function resetSelection(){setChapterId('');setChapterIds([]);setEditionId('');setSmartCatalog(null);setSmartRequested(null);setPaper(null);}
   function changeChapters(ids:string[]){setChapterIds(ids);setSmartRequested(null);setPaper(null);}
 
@@ -269,19 +275,21 @@ export function TeacherTestStudio({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           subjectId,
-          chapterId: smart?undefined:chapterId,
+          chapterId: multi?undefined:chapterId,
+          fullChapterIds: full?selectedIds:undefined,
+          fullBookId: full&&bookId?bookId:undefined,
           syllabusBookId: smart?bookId:undefined,
           syllabusChapterIds: smart?selectedIds:undefined,
           gradeLevel,
           institutionName,
           title,
-          mcqCount: smart?smartCounts.mcq:mcqCount,
-          shortCount: smart?smartCounts.short:shortCount,
-          longCount: smart?smartCounts.long:longCount,
-          letterCount: smart?0:letterCount,
-          vocabCount: smart?0:vocabCount,
-          grammarCount: smart?0:grammarCount,
-          numericalCount: smart?smartCounts.numerical:numericalCount,
+          mcqCount: multi?smartCounts.mcq:mcqCount,
+          shortCount: multi?smartCounts.short:shortCount,
+          longCount: multi?smartCounts.long:longCount,
+          letterCount: multi?0:letterCount,
+          vocabCount: multi?0:vocabCount,
+          grammarCount: multi?0:grammarCount,
+          numericalCount: multi?smartCounts.numerical:numericalCount,
           timeAllowed,
           theme,
           difficulty,
@@ -304,7 +312,7 @@ export function TeacherTestStudio({
             : undefined,
           manualGrammarQuestions: isManualSection('grammar') ? manualGrammar : undefined,
           manualNumericalQuestions: isManualSection('numerical') ? manualNumericals : undefined,
-          manualExtraQuestions: !smart && manualExtras.length ? manualExtras : undefined,
+          manualExtraQuestions: !multi && manualExtras.length ? manualExtras : undefined,
         }),
       });
       const json = await response.json();
@@ -377,9 +385,15 @@ export function TeacherTestStudio({
           <Field label="Paper title">
             <Input value={title} onChange={(event) => setTitle(event.target.value)} />
           </Field>
+          {smartBooks!==undefined&&legacyAllowed&&<Field label="Question bank">
+            <select className="border-input bg-card h-10 w-full rounded-lg border px-3 text-sm" value={scope} disabled={loading} onChange={event=>{setScope(event.target.value as "full"|"smart");setGradeLevel('');setSubjectId('');resetSelection();}}>
+              <option value="full">Full syllabus — verified textbook and notes</option>
+              <option value="smart">Smart syllabus — ALP included topics only</option>
+            </select>
+          </Field>}
           <Field label="Class">
             <select className="border-input bg-card h-10 w-full rounded-lg border px-3 text-sm" value={gradeLevel} disabled={loading} onChange={event=>{
-              const next=event.target.value;setGradeLevel(next);setSubjectId(smart?'':subjects.find(s=>!s.grade_levels?.length||s.grade_levels.includes(next))?.id||'');resetSelection();
+              const next=event.target.value;setGradeLevel(next);setSubjectId(multi?'':subjects.find(s=>!s.grade_levels?.length||s.grade_levels.includes(next))?.id||'');resetSelection();
             }}>
               <option value="">Select class</option>
               {gradeLevels.map(grade=><option key={grade} value={grade}>{formatGrade(grade)}</option>)}
@@ -391,16 +405,16 @@ export function TeacherTestStudio({
               {filteredSubjects.map(subject=><option key={subject.id} value={subject.id}>{subject.name}</option>)}
             </select>
           </Field>
-          {smart?<>
+          {multi?<>
             {editions.length>1&&<Field label="Book / board"><select className="border-input bg-card h-10 w-full rounded-lg border px-3 text-sm" value={editionId} disabled={loading} onChange={e=>{setEditionId(e.target.value);setChapterIds([]);setSmartCatalog(null);setSmartRequested(null);setPaper(null);}}><option value="">Select edition</option>{editions.map(b=><option key={b.id} value={b.id}>{b.title} · {b.board}</option>)}</select></Field>}
             <div className="space-y-2 lg:col-span-2">
               <div className="flex items-center justify-between gap-2"><Label>Chapters</Label>{usable.length>0&&<div className="flex gap-2"><Button type="button" size="sm" variant="outline" disabled={loading||catalogBusy} onClick={()=>changeChapters(usable.map(n=>n.id))}>Select all</Button><Button type="button" size="sm" variant="outline" disabled={loading} onClick={()=>changeChapters([])}>Clear</Button></div>}</div>
-              {!bookId?<p className="text-muted-foreground text-sm">Choose your class and subject first.</p>:catalogBusy||!catalog&&!catalogError?<p className="text-muted-foreground text-sm">Loading approved question counts…</p>:catalogError?<p role="alert" className="text-sm text-destructive">{catalogError}</p>:<div className="max-h-72 overflow-auto rounded-lg border divide-y">{roots.length?roots.map(n=>{
+              {!catalogKey?<p className="text-muted-foreground text-sm">Choose your class and subject first.</p>:catalogBusy||!catalog&&!catalogError?<p className="text-muted-foreground text-sm">Loading question counts…</p>:catalogError?<p role="alert" className="text-sm text-destructive">{catalogError}</p>:<div className="max-h-72 overflow-auto rounded-lg border divide-y">{roots.length?roots.map(n=>{
                 const c=catalog?.availability[n.id]??emptyChapterCounts(),enabled=n.effective_enabled&&availableTotal(c)>0;
-                return <label key={n.id} className={cn('flex items-start gap-3 p-3 text-sm',!enabled&&'opacity-60')}><input type="checkbox" className="mt-1" checked={selectedIds.includes(n.id)} disabled={!enabled||loading} onChange={e=>changeChapters(e.target.checked?[...new Set([...selectedIds,n.id])]:selectedIds.filter(id=>id!==n.id))}/><span><span className="block font-medium" dir="auto">{n.title}</span><span className="text-xs text-muted-foreground">{!n.effective_enabled?'Excluded or unavailable':!availableTotal(c)?'No approved questions yet':c.mcq+' MCQ · '+c.short+' short · '+c.long+' long · '+c.numerical+' numerical'}</span></span></label>;
+                return <label key={n.id} className={cn('flex items-start gap-3 p-3 text-sm',!enabled&&'opacity-60')}><input type="checkbox" className="mt-1" checked={selectedIds.includes(n.id)} disabled={!enabled||loading} onChange={e=>changeChapters(e.target.checked?[...new Set([...selectedIds,n.id])]:selectedIds.filter(id=>id!==n.id))}/><span><span className="block font-medium" dir="auto">{n.title}</span><span className="text-xs text-muted-foreground">{!n.effective_enabled?'Excluded or unavailable':!availableTotal(c)?full?'No verified questions yet':'No approved questions yet':c.mcq+' MCQ · '+c.short+' short · '+c.long+' long · '+c.numerical+' numerical'}</span></span></label>;
               }):<p className="p-3 text-sm text-muted-foreground">No syllabus chapters found.</p>}</div>}
-              {catalog&&!usable.length&&<p role="status" className="text-sm text-muted-foreground">This book has no approved questions yet. Excluded and unreviewed questions are not used.</p>}
-              {!!selectedIds.length&&<p className="text-xs text-muted-foreground">{selectedIds.length} chapter(s) selected. Only included topics contribute questions.</p>}
+              {catalog&&!usable.length&&<p role="status" className="text-sm text-muted-foreground">{full?"This textbook has no verified questions yet.":"This book has no approved questions yet. Excluded and unreviewed questions are not used."}</p>}
+              {!!selectedIds.length&&<p className="text-xs text-muted-foreground">{selectedIds.length} chapter(s) selected. {full?"Only verified questions from this textbook contribute.":"Only ALP included topics contribute questions."}</p>}
             </div>
           </>:<Field label="Chapter"><select className="border-input bg-card h-10 w-full rounded-lg border px-3 text-sm" value={chapterId} onChange={e=>setChapterId(e.target.value)}><option value="">Select chapter</option>{filteredChapters.map(chapter=><option key={chapter.id} value={chapter.id}>{chapter.name}</option>)}</select></Field>}
           <div className="lg:col-span-2">
@@ -409,7 +423,7 @@ export function TeacherTestStudio({
 
           <div className="flex items-center justify-between lg:col-span-2">
             <Label>Questions</Label>
-            {smart?<span className="text-muted-foreground text-xs">Approved bank only</span>:<div className="bg-muted flex rounded-lg p-0.5 text-xs font-semibold">
+            {multi?<span className="text-muted-foreground text-xs">{full?"Verified source bank":"Approved ALP bank only"}</span>:<div className="bg-muted flex rounded-lg p-0.5 text-xs font-semibold">
               {(['auto', 'custom'] as const).map((m) => (
                 <button
                   key={m}
@@ -426,13 +440,13 @@ export function TeacherTestStudio({
             </div>}
           </div>
 
-          {smart?<div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:col-span-2">
+          {multi?<div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:col-span-2">
             {(['mcq','short','long','numerical'] as const).map(t=>{
               const labels={mcq:'MCQs',short:'Short',long:'Long',numerical:'Numericals'};
               const label=labels[t],max=Math.min(TEACHER_CAPS[t],available[t]);
               return <div key={t}><NumberField label={label} value={smartCounts[t]} max={max} disabled={loading||!selectedIds.length||max===0} onChange={n=>setSmartRequested({...smartCounts,[t]:Math.max(0,Math.min(max,Math.floor(n)||0))})}/><p className="text-xs text-muted-foreground mt-1">Available: {available[t]}</p></div>;
             })}
-            {!!selectedIds.length&&<p className="col-span-full text-xs text-muted-foreground">Counts are limited to the approved pool. <button type="button" className="underline" disabled={loading} onClick={()=>setSmartRequested(null)}>Use suggested counts</button></p>}
+            {!!selectedIds.length&&<p className="col-span-full text-xs text-muted-foreground">Counts are limited to the {full?"verified textbook":"approved ALP"} pool. <button type="button" className="underline" disabled={loading} onClick={()=>setSmartRequested(null)}>Use suggested counts</button></p>}
           </div>:builderMode === 'auto' ? (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:col-span-2">
               <NumberField label="MCQs" value={mcqCount} max={100} onChange={setMcqCount} />

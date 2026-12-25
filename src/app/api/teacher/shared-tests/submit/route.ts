@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { createServiceClient } from '@/lib/supabase/service';
 import { paperQuestions,scoreSharedMcqs } from '@/lib/teacher/shared-paper';
-import { approvedPaper } from '@/lib/syllabus/server';
+import { accessibleTeacherPaper } from '@/lib/syllabus/server';
 import { smartSyllabusEnabled,syllabusRequiredMessage } from '@/lib/syllabus/policy';
 
 export async function POST(req: NextRequest) {
@@ -27,7 +27,7 @@ export async function POST(req: NextRequest) {
 
   const test = Array.isArray(share.teacher_generated_tests) ? share.teacher_generated_tests[0] : share.teacher_generated_tests;
   const snapshot=test?.paper_snapshot;
-  if(smartSyllabusEnabled()&&!await approvedPaper(snapshot))return NextResponse.json({error:syllabusRequiredMessage},{status:409});
+  if(smartSyllabusEnabled()&&!await accessibleTeacherPaper(snapshot))return NextResponse.json({error:syllabusRequiredMessage},{status:409});
   const questions=paperQuestions(snapshot);
   if(!questions.length)return NextResponse.json({error:'This test has no questions.'},{status:409});
   const {mcqScore,mcqTotal,correctCount,incorrectCount,skippedCount,writtenPending}=scoreSharedMcqs(questions,answers);

@@ -1,3 +1,5 @@
+import { currentPunjabChapterIds } from '@/lib/curriculum/current-edition-server';
+import { readAll } from '@/lib/syllabus/server';
 import { legacyQuestionAccessAllowed } from '@/lib/syllabus/legacy-access';
 import { syllabusRequiredMessage } from '@/lib/syllabus/policy';
 import { NextRequest, NextResponse } from 'next/server';
@@ -35,12 +37,12 @@ async function loadDiagnosticScope(supabase: any, userId: string, db: any) {
     .from('subjects').select('id,name,slug,stream,is_optional')
     .eq('is_active', true).contains('boards', [profile.board]).contains('grade_levels', [profile.grade_level]);
   if (subjectError) return { ok: false, response: diagnosticError('Diagnostic subjects could not be loaded.', 503) } as const;
-  const scopedSubjects = ((subjects || []) as Array<{ id: string; name: string; slug?: string; stream?: string; is_optional?: boolean }>).filter(subject => {
+  let scopedSubjects = ((subjects || []) as Array<{ id: string; name: string; slug?: string; stream?: string; is_optional?: boolean }>).filter(subject => {
     if (!profile.science_group || !subject.is_optional || (profile.optional_subject_ids || []).includes(subject.id)) return true;
     const identity = `${subject.name} ${subject.slug || ''} ${subject.stream || ''}`.toLowerCase();
     return profile.science_group === 'biology' ? identity.includes('biology') || identity.includes('pre-medical') : identity.includes('computer');
   });
-  const subjectIds = scopedSubjects.map(subject => subject.id);
+  let subjectIds = scopedSubjects.map(subject => subject.id);
   if (!subjectIds.length) return { ok: false, response: diagnosticError('Diagnostic questions are not ready for your selected grade and board yet.', 404) } as const;
 
   // Chapters use the same board inheritance as Adaptive Practice: an empty
@@ -50,9 +52,11 @@ async function loadDiagnosticScope(supabase: any, userId: string, db: any) {
     .in('subject_id', subjectIds).contains('grade_levels', [profile.grade_level]);
   if (chapterError) return { ok: false, response: diagnosticError('Chapters could not be loaded.', 503) } as const;
   const subjectSet = new Set(subjectIds);
+  const currentIds=await currentPunjabChapterIds(profile.board,profile.grade_level);
   const visibleChapters = ((chapters || []) as Array<{ id: string; subject_id: string; slug?: string | null; boards?: string[] | null; grade_levels?: string[] | null; is_active?: boolean }>)
-    .filter(chapter => diagnosticChapterVisible(chapter, subjectSet, profile.board, profile.grade_level));
-  const scopedChapterIds = preferCurrentChapterEdition(visibleChapters, profile.grade_level).map(chapter => chapter.id);
+    .filter(chapter => currentIds ? currentIds.has(chapter.id) : diagnosticChapterVisible(chapter, subjectSet, profile.board, profile.grade_level));
+  const scopedChapterIds = (currentIds?visibleChapters:preferCurrentChapterEdition(visibleChapters, profile.grade_level)).map(chapter => chapter.id);
+  if(currentIds){const available=new Set(visibleChapters.map(c=>c.subject_id));scopedSubjects=scopedSubjects.filter(s=>available.has(s.id));subjectIds=scopedSubjects.map(s=>s.id);}
   if (!scopedChapterIds.length) return { ok: false, response: diagnosticError('No chapters are available for your class and board.', 404) } as const;
   return { ok: true, profile, scopedSubjects, subjectIds, scopedChapterIds } as const;
 }
@@ -77,7 +81,7 @@ export async function GET() {
   const questionBank = createServiceClient() as any;
   const questionResults = await Promise.all(
     subjectIds.map((subjectId: string) =>
-      questionBank
+      readAll<any>(()=>questionBank
         .from('questions')
         .select('id, text, options, correct_answer, subject_id, chapter_id, is_verified, subjects(name), chapters(name)')
         .is('metadata->>duplicate_of', null)
@@ -85,8 +89,7 @@ export async function GET() {
         .in('chapter_id',scopedChapterIds)
         .eq('type', 'MCQ')
         .eq('is_verified',true)
-        .order('is_verified', { ascending: false })
-        .limit(100)
+        .order('id')).then(data=>({data,error:null})).catch(error=>({data:[],error}))
     )
   );
   if (questionResults.every((result: any) => result.error))

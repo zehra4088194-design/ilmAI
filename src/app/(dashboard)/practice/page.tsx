@@ -1,3 +1,4 @@
+import { currentPunjabChapterIds } from '@/lib/curriculum/current-edition-server';
 import { Metadata } from 'next';
 import { createClient } from '@/lib/supabase/server';
 import { createServiceClient } from '@/lib/supabase/service';
@@ -51,7 +52,8 @@ export default async function PracticePage() {
     .order('order_index', { ascending: true }) : { data: [] };
 
   const chaptersBySubject: Record<string, { id: string; name: string }[]> = {};
-  const practiceChapters = visiblePracticeChapters(allChapters || [], subjects || [], board, grade);
+  const currentIds=await currentPunjabChapterIds(board,grade);
+  const practiceChapters = visiblePracticeChapters(allChapters || [], subjects || [], board, grade,currentIds);
   const chapterIds = new Set(practiceChapters.map(c => c.id));
   practiceChapters.forEach(c => {
     if (!chaptersBySubject[c.subject_id]) chaptersBySubject[c.subject_id] = [];
@@ -89,7 +91,7 @@ export default async function PracticePage() {
         <h1 className="text-2xl font-bold">Adaptive Practice</h1>
         <p className="text-muted-foreground">Choose a chapter and question type. Every attempt is rebuilt in a fresh random order from all of its uploaded source text.</p>
       </div>
-      <AiPracticeHub subjects={(subjects as any) || []} chaptersBySubject={chaptersBySubject} resourcesByChapter={resourcesByChapter} />
+      <AiPracticeHub subjects={((subjects as any[]) || []).filter(s=>chaptersBySubject[s.id]?.length)} chaptersBySubject={chaptersBySubject} resourcesByChapter={resourcesByChapter} />
     </div>
   );
 }

@@ -22,12 +22,13 @@ type Subject = { id: string; boards?: string[] | null; grade_levels?: string[] |
 type Chapter = { subject_id: string; slug?: string | null; boards?: string[] | null; grade_levels?: string[] | null; is_active?: boolean };
 
 /** Same board/grade inheritance used by the learner's Adaptive Practice list and API. */
-export function visiblePracticeChapters<T extends Chapter>(chapters: T[], subjects: Subject[], board: string, grade: string): T[] {
+export function visiblePracticeChapters<T extends Chapter>(chapters: T[], subjects: Subject[], board: string, grade: string, currentIds?:Set<string>|null): T[] {
   const visible = new Map(subjects.filter(s => s.is_active !== false && s.boards?.includes(board) && s.grade_levels?.includes(grade)).map(s => [s.id, s]));
-  return preferCurrentChapterEdition(chapters.filter(c => {
+  const scoped=chapters.filter(c => {
     const subject = visible.get(c.subject_id);
     if (!subject || c.is_active === false) return false;
-    return (!c.boards?.length || c.boards.includes(board)) &&
+    return (currentIds?currentIds.has((c as T&{id:string}).id):(!c.boards?.length || c.boards.includes(board))) &&
       (c.grade_levels?.length ? c.grade_levels.includes(grade) : (subject.grade_levels?.length || 0) <= 1);
-  }), grade);
+  });
+  return currentIds?scoped:preferCurrentChapterEdition(scoped,grade);
 }

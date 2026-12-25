@@ -1,5 +1,5 @@
 'use server';
-import { smartSyllabusEnabled,syllabusRequiredMessage } from '@/lib/syllabus/policy';
+import { buildVerifiedClassQuizTemplate } from '@/lib/teacher/class-quiz-template';
 
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
@@ -104,14 +104,15 @@ export async function createClassQuizTemplate(formData: FormData) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect('/login');
   const classId = String(formData.get('class_id'));
-  const count = Math.min(Math.max(Number(formData.get('count') || 10), 1), 30);
-  const { data: klass } = await db.from('teacher_classes').select('subject_id').eq('id', classId).single();
-  if (!klass?.subject_id) return { status: 'error', error: 'Class subject required' };
-  const questionBank = createServiceClient() as any;
-  if (smartSyllabusEnabled()) throw new Error(syllabusRequiredMessage);
-  const { data: questions } = await questionBank.from('questions').select('*').is('metadata->>duplicate_of', null).eq('subject_id', klass.subject_id).limit(count);
-  if (!questions?.length) return { status: 'error', error: 'No question bank items found' };
-  await supabase.from('quiz_sessions').insert({ user_id: user.id, subject_id: klass.subject_id, questions, current_index: 0, answers: {}, status: 'NOT_STARTED', mode: 'TEST', total_marks: questions.reduce((sum: number, q: any) => sum + (q.marks || 1), 0), class_id: classId } as any);
+  const count=Number(formData.get('count')||10);
+  const {data:klass}=await db.from('teacher_classes').select('subject_id,grade_level,board,teacher_id').eq('id',classId).maybeSingle();
+  if(!klass||klass.teacher_id!==user.id)return {status:'error',error:'Class access denied'};
+  if(!klass.subject_id||!klass.grade_level||!klass.board)return {status:'error',error:'Set the class subject, class level and board first.'};
+  try{
+    const paper=await buildVerifiedClassQuizTemplate(klass.subject_id,klass.grade_level,klass.board,count);
+    const {error}=await supabase.from('quiz_sessions').insert({user_id:user.id,subject_id:klass.subject_id,chapter_ids:paper.chapterIds,questions:paper.questions,current_index:0,answers:{},status:'NOT_STARTED',mode:'TEST',total_marks:paper.totalMarks,class_id:classId} as any);
+    if(error)return {status:'error',error:'Quiz template could not be saved.'};
+  }catch(error){return {status:'error',error:error instanceof Error?error.message:'Unable to load the verified question bank.'};}
   revalidatePath(`/teacher/classes/${classId}`);
   return { status: 'success' };
 }
