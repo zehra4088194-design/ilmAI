@@ -88,7 +88,7 @@ export const SUBSCRIPTION_PLANS = {
     limits: { aiMessages: 10, quizzes: 3, flashcards: 50, pastPapers: false, downloadPDF: false },
     features: [
       '10 side-chat messages/day',
-      '20 shared weighted AI credits/week',
+      'Shared AI credits according to the current plan',
       'Printed scan: 1 shared AI credit',
       'Handwritten scan: 3 shared AI credits',
       '3 University Hub uses/week',
