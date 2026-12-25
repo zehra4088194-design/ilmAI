@@ -14,7 +14,7 @@ export default async function AdminBillingPlansPage() {
   } catch (error) {
     loadError = error instanceof Error ? error.message : 'Could not load plans';
   }
-  const settings = await getWalletSettings(true);
+  const settings = await getWalletSettings(true, true).catch(() => null);
   return (
     <div className="space-y-6">
       <div>
@@ -25,7 +25,11 @@ export default async function AdminBillingPlansPage() {
         </p>
       </div>
       {loadError && <p className="rounded-md border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-600">{loadError}</p>}
-      <BillingPlansManager initialPlans={plans} initialSettings={settings} />
+      {settings ? <BillingPlansManager initialPlans={plans} initialSettings={settings} /> : (
+        <p role="alert" className="rounded-md border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-600">
+          Live wallet settings are temporarily unavailable. Please reload before making billing changes.
+        </p>
+      )}
     </div>
   );
 }

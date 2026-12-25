@@ -220,9 +220,10 @@ export function BillingPlansManager({ initialPlans, initialSettings }: { initial
       <Card>
         <CardHeader><CardTitle>Wallet settings</CardTitle></CardHeader>
         <CardContent className="grid gap-3 text-sm sm:grid-cols-3">
+          <p className="text-xs text-muted-foreground sm:col-span-3">Signup credits apply to new wallets. A scheduled free top-up only replenishes a balance below the configured target; it is not a guaranteed additional daily grant.</p>
           {([
             ['creditsPerUsd', 'Credits per USD (10000 = 1 credit is $0.0001)'],
-            ['defaultCredits', 'Signup credits'],
+            ['defaultCredits', 'New-account signup credits (one time)'],
             ['dailyFreeCredits', 'Daily free top-up target (FREE tier)'],
             ['minCreditsPerMsg', 'Minimum credits per message'],
             ['studyCreditWeight', 'Study: wallet credits per old AI-credit unit'],

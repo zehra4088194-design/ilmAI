@@ -29,8 +29,8 @@ const ACCESS_LABELS: Array<[keyof PlatformSettings['subscriptionPlans']['FREE'][
 ];
 
 const LIMIT_LABELS: Array<[keyof PlatformSettings['subscriptionPlans']['FREE']['limits'], string]> = [
-  ['aiCreditsWeekly', 'Shared AI/week (Free)'],
-  ['aiCreditsMonthly', 'Shared AI/month'],
+  ['aiCreditsWeekly', 'Legacy AI/week (Free)'],
+  ['aiCreditsMonthly', 'Legacy AI/month'],
   ['quizDaily', 'Testing/day'],
   ['flashcardsTotal', 'Flashcards total'],
   ['gameMinutesDaily', 'Game minutes/day'],
@@ -119,7 +119,7 @@ export function PlatformSettingsForm({ initialSettings }: { initialSettings: Pla
             <Badge className="mb-2 bg-violet-600">Admin controlled</Badge>
             <h2 className="text-xl font-bold">Subscription Plans & Feature Limits</h2>
             <p className="text-muted-foreground mt-1 text-sm">
-              Change plan prices and non-AI feature limits here. AI usage comes from one shared credit pool.
+              Change legacy plan prices and feature limits here. Shared wallet credits and wallet-mode prices are managed in Billing & Credits; legacy limits apply when wallet charging is off or an account is institution-sponsored.
             </p>
           </div>
           <Button variant="gradient" onClick={save} loading={saving} className="shrink-0">

@@ -130,7 +130,7 @@ function PlanCard({
             Shared AI balance
           </div>
           {isFree ? (
-            typeof signupCredits === 'number' && signupCredits > 0 ? (
+            typeof signupCredits === 'number' ? (
               <>
                 <p className="text-2xl font-bold tracking-tight break-words tabular-nums">
                   {signupCredits.toLocaleString('en-US')}
@@ -166,7 +166,7 @@ function PlanCard({
             <p className="border-primary/25 bg-primary/8 text-primary flex min-h-11 items-center justify-center gap-2 rounded-xl border px-3 py-2 text-center text-sm font-semibold">
               <Check aria-hidden="true" className="size-4" /> Current tier
             </p>
-          ) : isFree && signupCredits !== undefined ? (
+          ) : isFree && !currentTier && signupCredits !== undefined ? (
             <Link
               href="/register"
               className="border-primary/30 text-primary hover:bg-primary/10 focus-visible:outline-primary flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-center text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
@@ -205,7 +205,7 @@ export function SharedPlanCards({
   plans: PublicPlan[];
   currentTier?: string;
   allowCheckout?: boolean;
-  /** Public signup offer, read from wallet settings. Undefined for existing subscribers. */
+  /** New-account signup offer, never the existing user balance or a recurring grant. */
   signupCredits?: number | null;
 }) {
   const families = FAMILY_ORDER.filter((family) => plans.some((plan) => plan.family === family));
@@ -239,7 +239,7 @@ export function SharedPlanCards({
               Use the same balance on both platforms. AI usage is priced according to billing settings and provider
               usage. Your allowance is set by the central billing catalogue.
             </p>
-            {typeof signupCredits === 'number' && signupCredits > 0 && (
+            {typeof signupCredits === 'number' && (
               <p className="text-primary mt-3 text-sm font-semibold">
                 New accounts receive {signupCredits.toLocaleString('en-US')} shared AI credits at signup.
               </p>

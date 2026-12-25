@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import { SharedPlanCards } from '@/components/features/subscription/SharedPlanCards';
+import { getPublicSignupCredits } from '@/lib/wallet/public-signup';
 import { listPublicPlans } from '@/lib/wallet/plans';
 import { walletChargingEnabled } from '@/lib/wallet/charge';
 import { isPlayConsumptionOnlyRequest } from '@/lib/payments';
@@ -44,8 +45,9 @@ export default async function SubscriptionPage() {
 
   if (walletChargingEnabled() && planFamily !== 'institution') {
     try {
-      const plans = (await listPublicPlans()).filter(p => p.family === planFamily);
-      return <div className="mx-auto max-w-5xl space-y-6"><h1 className="text-2xl font-bold">Subscription</h1><SharedPlanCards plans={plans} currentTier={currentTier} allowCheckout={!isPlayConsumptionOnlyRequest(requestHeaders)} /></div>;
+      const [catalog, signupCredits] = await Promise.all([listPublicPlans(), getPublicSignupCredits()]);
+      const plans = catalog.filter(p => p.family === planFamily);
+      return <div className="mx-auto max-w-5xl space-y-6"><h1 className="text-2xl font-bold">Subscription</h1><SharedPlanCards plans={plans} signupCredits={signupCredits} currentTier={currentTier} allowCheckout={!isPlayConsumptionOnlyRequest(requestHeaders)} /></div>;
     } catch { return <p role="alert">Central billing is temporarily unavailable. Please try again later.</p>; }
   }
   return (

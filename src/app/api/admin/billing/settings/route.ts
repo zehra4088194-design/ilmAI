@@ -18,7 +18,11 @@ const schema = z.object({
 
 export async function GET() {
   if (!(await requireAdminUser())) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
-  return NextResponse.json({ settings: await getWalletSettings(true) });
+  try {
+    return NextResponse.json({ settings: await getWalletSettings(true, true) });
+  } catch {
+    return NextResponse.json({ error: 'Wallet settings are temporarily unavailable.' }, { status: 503 });
+  }
 }
 
 export async function POST(req: NextRequest) {
@@ -28,7 +32,7 @@ export async function POST(req: NextRequest) {
   if (!parsed.success) return NextResponse.json({ error: parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ') }, { status: 400 });
   try {
     await adminSaveWalletSettings(parsed.data, admin.email ?? null);
-    return NextResponse.json({ ok: true, settings: await getWalletSettings(true) });
+    return NextResponse.json({ ok: true, settings: await getWalletSettings(true, true) });
   } catch (error) {
     return NextResponse.json({ error: error instanceof Error ? error.message : 'Failed to save settings' }, { status: 500 });
   }

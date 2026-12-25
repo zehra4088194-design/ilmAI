@@ -55,8 +55,8 @@ export function parseWalletSettings(rows: Array<{ key: string; value: unknown }>
   };
 }
 
-export async function getWalletSettings(force = false): Promise<WalletSettings> {
-  if (!force && cache && Date.now() - cache.at < TTL_MS) return cache.value;
+export async function getWalletSettings(force = false, requireLive = false): Promise<WalletSettings> {
+  if (!force && !requireLive && cache && Date.now() - cache.at < TTL_MS) return cache.value;
   try {
     const { data, error } = await walletDb().from('settings').select('key, value');
     if (error) throw error;
@@ -64,6 +64,7 @@ export async function getWalletSettings(force = false): Promise<WalletSettings> 
     cache = { at: Date.now(), value };
     return value;
   } catch {
+    if (requireLive) throw new Error('Wallet settings are temporarily unavailable.');
     return cache?.value ?? DEFAULT_WALLET_SETTINGS;
   }
 }

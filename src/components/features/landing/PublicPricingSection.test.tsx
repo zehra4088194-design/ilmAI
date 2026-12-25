@@ -26,11 +26,11 @@ describe('public marketing pricing source', () => {
     const plans = [{ id: 'student-free' }] as PublicPlan[];
     mocks.walletEnabled.mockReturnValue(true);
     mocks.plans.mockResolvedValue(plans);
-    mocks.signup.mockResolvedValue(500);
+    mocks.signup.mockResolvedValue(825);
     const section = await PublicPricingSection({ allowCheckout: false });
     expect(section.props).toMatchObject({
       initialSettings: DEFAULT_PLATFORM_SETTINGS,
-      walletCatalog: { plans, signupCredits: 500 },
+      walletCatalog: { plans, signupCredits: 825 },
       allowCheckout: false,
     });
   });

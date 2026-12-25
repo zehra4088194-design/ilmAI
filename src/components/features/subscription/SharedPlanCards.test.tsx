@@ -140,6 +140,13 @@ describe('SharedPlanCards', () => {
     expect(screen.getByText('Free allowance follows the current billing policy.')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Get started' })).toBeInTheDocument();
 
+    rerender(<SharedPlanCards plans={[free, monthly]} currentTier="PRO" signupCredits={875} />);
+    expect(screen.getByText('New accounts receive 875 shared AI credits at signup.')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Get started' })).not.toBeInTheDocument();
+
+    rerender(<SharedPlanCards plans={[free, monthly]} signupCredits={0} />);
+    expect(screen.getByText('New accounts receive 0 shared AI credits at signup.')).toBeInTheDocument();
+
     rerender(<SharedPlanCards plans={[free, monthly]} currentTier="FREE" />);
     expect(screen.queryByRole('link', { name: 'Get started' })).not.toBeInTheDocument();
     expect(screen.queryByText(/at signup/i)).not.toBeInTheDocument();

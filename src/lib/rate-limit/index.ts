@@ -349,15 +349,17 @@ export async function getAudiencePlanLimits(
 }
 
 export function getLimitExceededMessage(tier: SubscriptionTier, featureLabel = 'AI tool') {
+  if (process.env.WALLET_CHARGING_ENABLED === 'true') return `Your available AI credits are insufficient for ${featureLabel}. Check your balance or plan allowance.`;
   if (tier === 'FREE')
     return `You have used all free weekly credits for ${featureLabel}. Upgrade to Pro for monthly credits.`;
   if (tier === 'PRO')
-    return `The shared Pro limit for ${featureLabel} has been reached. Elite includes 600 credits per month.`;
+    return `The shared Pro limit for ${featureLabel} has been reached. Check the current Elite plan allowance.`;
   return `The shared Elite limit for ${featureLabel} has been reached. Try again when the current quota window resets.`;
 }
 
 export async function getConfiguredLimitExceededMessage(tier: SubscriptionTier, featureLabel = 'AI tool') {
-  if (usageMeteringEnabled()) return `Your shared AI balance is insufficient for ${featureLabel}. Check your wallet or plan.`;
+  if (process.env.WALLET_CHARGING_ENABLED === 'true' || usageMeteringEnabled())
+    return `Your available AI credits are insufficient for ${featureLabel}. Check your balance or plan allowance.`;
   const settings = await getPlatformSettings();
   const pro = getPlanFromSettings(settings, 'PRO');
   const elite = getPlanFromSettings(settings, 'ELITE');
