@@ -4,7 +4,7 @@ import { getProtectedResource } from '@/lib/resources/server';
 import type { SyllabusQuestion } from './policy';
 // The whole immutable question/answer snapshot stays in the service-only DB.
 // Client responses intentionally exclude the answer and source answer references.
-function snapshot(q:SyllabusQuestion){return {id:q.id,node_id:q.node_id,question_type:q.question_type,question_text:q.question_text,options:q.options,correct_index:q.correct_index,model_answer:q.model_answer,explanation:q.explanation,marks:q.marks,difficulty:q.difficulty};}
+export function snapshot(q:SyllabusQuestion){return {id:q.id,node_id:q.node_id,question_type:q.question_type,question_text:q.question_text,options:q.options,correct_index:q.correct_index,model_answer:q.model_answer,explanation:q.explanation,marks:q.marks,difficulty:q.difficulty};}
 export function publicQuestions(questions:SyllabusQuestion[]){return questions.map(({id,question_type,question_text,options,marks})=>({id,question_type,question_text,options,marks}));}
 export async function createApprovedAttempt(userId:string,bookId:string,questions:SyllabusQuestion[],resourceId?:string){
  if(!questions.length)throw Error('No approved questions');
@@ -14,6 +14,7 @@ export async function createApprovedAttempt(userId:string,bookId:string,question
 export async function loadApprovedAttempt(userId:string,id:string){
  const db=syllabusDb();const {data:a,error}=await db.from('smart_syllabus_attempts').select('*').eq('id',id).eq('user_id',userId).is('submitted_at',null).maybeSingle();
  if(error||!a||!Array.isArray(a.question_snapshot)||!Array.isArray(a.question_ids)||!a.question_ids.length)throw Error('Attempt unavailable; start a new test');
+ if(a.question_snapshot.some((q:any)=>q.question_scope==='full'))throw Error('Choose Full syllabus to resume this test');
  if(a.source_resource_id){const resource=await getProtectedResource(userId,'library',a.source_resource_id,'light');if(!resource||resource.tier==='FREE')throw Error('Resource access is no longer available');}
  // Re-read the current approved view. When the source resource is remapped or a
  // node is skipped, the exact old attempt cannot be started or submitted again.
