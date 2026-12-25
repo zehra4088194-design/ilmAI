@@ -58,10 +58,12 @@ function PlanCard({
   plan,
   currentTier,
   allowCheckout,
+  signupCredits,
 }: {
   plan: PublicPlan;
   currentTier?: string;
   allowCheckout: boolean;
+  signupCredits?: number | null;
 }) {
   // Checkout accepts only the authoritative Paddle USD price for a recurring, paid plan.
   const price = plan.prices.find((p) => p.provider === 'paddle' && p.currency === 'USD');
@@ -128,7 +130,16 @@ function PlanCard({
             Shared AI balance
           </div>
           {isFree ? (
-            <p className="text-sm leading-relaxed">Free allowance follows the current billing policy.</p>
+            typeof signupCredits === 'number' && signupCredits > 0 ? (
+              <>
+                <p className="text-2xl font-bold tracking-tight break-words tabular-nums">
+                  {signupCredits.toLocaleString('en-US')}
+                </p>
+                <p className="text-muted-foreground mt-1 text-xs">Shared AI credits at signup</p>
+              </>
+            ) : (
+              <p className="text-sm leading-relaxed">Free allowance follows the current billing policy.</p>
+            )
           ) : (
             <>
               <p className="text-2xl font-bold tracking-tight break-words tabular-nums">
@@ -155,6 +166,13 @@ function PlanCard({
             <p className="border-primary/25 bg-primary/8 text-primary flex min-h-11 items-center justify-center gap-2 rounded-xl border px-3 py-2 text-center text-sm font-semibold">
               <Check aria-hidden="true" className="size-4" /> Current tier
             </p>
+          ) : isFree && signupCredits !== undefined ? (
+            <Link
+              href="/register"
+              className="border-primary/30 text-primary hover:bg-primary/10 focus-visible:outline-primary flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-center text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+            >
+              Get started <ArrowRight aria-hidden="true" className="size-4" />
+            </Link>
           ) : allowCheckout && canPurchase ? (
             <Link
               href={`/checkout?plan=${encodeURIComponent(plan.id)}`}
@@ -182,10 +200,13 @@ export function SharedPlanCards({
   plans,
   currentTier,
   allowCheckout = true,
+  signupCredits,
 }: {
   plans: PublicPlan[];
   currentTier?: string;
   allowCheckout?: boolean;
+  /** Public signup offer, read from wallet settings. Undefined for existing subscribers. */
+  signupCredits?: number | null;
 }) {
   const families = FAMILY_ORDER.filter((family) => plans.some((plan) => plan.family === family));
   const [requestedFamily, setRequestedFamily] = useState<PlanFamily | undefined>(families[0]);
@@ -218,6 +239,11 @@ export function SharedPlanCards({
               Use the same balance on both platforms. AI usage is priced according to billing settings and provider
               usage. Your allowance is set by the central billing catalogue.
             </p>
+            {typeof signupCredits === 'number' && signupCredits > 0 && (
+              <p className="text-primary mt-3 text-sm font-semibold">
+                New accounts receive {signupCredits.toLocaleString('en-US')} shared AI credits at signup.
+              </p>
+            )}
           </div>
         </div>
       </div>
@@ -289,7 +315,13 @@ export function SharedPlanCards({
             )}
           >
             {visiblePlans.map((plan) => (
-              <PlanCard key={plan.id} plan={plan} currentTier={currentTier} allowCheckout={allowCheckout} />
+              <PlanCard
+                key={plan.id}
+                plan={plan}
+                currentTier={currentTier}
+                allowCheckout={allowCheckout}
+                signupCredits={signupCredits}
+              />
             ))}
           </div>
         </>

@@ -1,11 +1,12 @@
 import { meteredRoute } from '@/lib/wallet/metering-context';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
-import { gatewayChat, type AiProviderId } from '@/lib/ai/gateway';
-import { checkAiMessageLimit, consumeAiCredits } from '@/lib/rate-limit';
+import { GatewayError, gatewayChat, type AiProviderId } from '@/lib/ai/gateway';
+import { checkAiMessageLimit, consumeAiCredits, getConfiguredLimitExceededMessage } from '@/lib/rate-limit';
 import type { SubscriptionTier } from '@/types';
 import { getPlatformSettings } from '@/lib/platform-settings/server';
 import { getAdminAiProvider } from '@/lib/platform-settings/shared';
+import { normalizeGradeMarks, parseGradeResult } from '@/lib/ai/grade-response';
 
 export const runtime = 'nodejs';
 async function post(req: NextRequest) {
@@ -16,15 +17,22 @@ async function post(req: NextRequest) {
     } = await supabase.auth.getUser();
     if (!user) return NextResponse.json({ status: 'error', error: 'Login required' }, { status: 401 });
 
-    const { data: profile } = await supabase.from('profiles').select('subscription_tier').eq('id', user.id).single();
+    const body = await req.json().catch(() => null);
+    const { question, studentAnswer, modelAnswer, marks } = body || {};
+    if (typeof question !== 'string' || !question.trim() || typeof studentAnswer !== 'string' || !studentAnswer.trim())
+      return NextResponse.json({ status: 'error', error: 'A question and answer are required' }, { status: 400 });
+    if (modelAnswer !== undefined && modelAnswer !== null && typeof modelAnswer !== 'string')
+      return NextResponse.json({ status: 'error', error: 'The model answer must be text.' }, { status: 400 });
+    const maxMarks = normalizeGradeMarks(marks);
+
+    const { data: profile, error: profileError } = await supabase.from('profiles').select('subscription_tier').eq('id', user.id).maybeSingle();
+    if (profileError) {
+      return NextResponse.json({ status: 'error', error: 'Unable to verify the AI grading allowance. Please try again.' }, { status: 503 });
+    }
     const tier = (profile?.subscription_tier as SubscriptionTier) || 'FREE';
     const limitCheck = await checkAiMessageLimit(user.id, tier, 'grade_answer');
     if (!limitCheck.success)
-      return NextResponse.json({ status: 'error', error: 'The daily AI limit has been reached.' }, { status: 429 });
-
-    const { question, studentAnswer, modelAnswer, marks } = await req.json();
-    if (!question || !studentAnswer)
-      return NextResponse.json({ status: 'error', error: 'A question and answer are required' }, { status: 400 });
+      return NextResponse.json({ status: 'error', error: await getConfiguredLimitExceededMessage(tier, 'Answer grading') }, { status: 429 });
 
     const messages = [
       {
@@ -42,10 +50,9 @@ Each "improvements" array item should be one concise sentence (plain text, no ma
       },
       {
         role: 'user' as const,
-        content: `Question (${marks || 5} marks): ${question}\n\nModel Answer: ${modelAnswer || 'N/A'}\n\nStudent Answer: ${studentAnswer}\n\nGrade this answer.`,
+        content: `Question (${maxMarks} marks): ${question}\n\nModel Answer: ${modelAnswer || 'N/A'}\n\nStudent Answer: ${studentAnswer}\n\nGrade this answer.`,
       },
     ];
-    let parsed: { score: number; maxScore: number; feedback: string; improvements: string[] } | null = null;
     const platformSettings = await getPlatformSettings();
     const adminProvider = getAdminAiProvider(platformSettings, 'grading');
     const providerToUse: AiProviderId = adminProvider === 'local' ? 'groq' : adminProvider;
@@ -57,23 +64,31 @@ Each "improvements" array item should be one concise sentence (plain text, no ma
       temperature: 0.2,
       strictProvider: true,
       routingPolicy: 'grading',
+      // The gateway validates each provider's answer before it can be returned
+      // or settled by token metering. Malformed JSON triggers fallback.
+      validateResponse: (text) => parseGradeResult(text, maxMarks) !== null,
     });
-    const candidate = JSON.parse(result.text.replace(/```json|```/g, '').trim());
-    if (!Number.isFinite(Number(candidate.score)) || typeof candidate.feedback !== 'string') {
-      throw new Error('Invalid grading response.');
-    }
-    parsed = {
-      score: Math.max(0, Math.min(Number(candidate.score), Number(marks) || 5)),
-      maxScore: Number(marks) || 5,
-      feedback: candidate.feedback,
-      improvements: Array.isArray(candidate.improvements) ? candidate.improvements.map(String).slice(0, 8) : [],
-    };
+    const parsed = parseGradeResult(result.text, maxMarks);
+    if (!parsed) throw new GatewayError('No grading provider returned a valid grade', 502);
 
     await consumeAiCredits(user.id, tier, 'grade_answer');
     return NextResponse.json({ status: 'success', data: parsed, provider: result?.providerUsed });
   } catch (error) {
-    console.error('Grade answer API error:', error);
-    return NextResponse.json({ status: 'error', error: 'Grading failed' }, { status: 500 });
+    // The provider may include the student's response in raw error details.
+    // Do not log or expose those details. Preserve actionable, safe categories.
+    console.error('Grade answer API error:', error instanceof GatewayError ? error.status : (error instanceof Error ? error.name : 'unknown'));
+    if (error instanceof GatewayError) {
+      if (error.status === 402) {
+        return NextResponse.json({ status: 'error', error: 'Not enough available AI credits for answer grading. Your answer was not graded.' }, { status: 402 });
+      }
+      if (error.message === 'Study text metering has not been configured' || error.message === 'Shared billing settings unavailable') {
+        return NextResponse.json({ status: 'error', error: 'AI grading is unavailable because the shared billing configuration is incomplete. Your answer was not graded.' }, { status: 503 });
+      }
+      if (error.status === 429) {
+        return NextResponse.json({ status: 'error', error: 'AI grading providers are busy or their request limits have been reached. Please try again later.' }, { status: 429 });
+      }
+    }
+    return NextResponse.json({ status: 'error', error: 'AI grading is temporarily unavailable. Your answer was not graded; please try again.' }, { status: 503 });
   }
 }
 
