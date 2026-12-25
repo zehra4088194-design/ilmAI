@@ -21,6 +21,8 @@ export async function POST(req: NextRequest) {
       .select('id, requester_id, buddy_id, status, invite_expires_at')
       .eq('invite_code', code)
       .eq('status', 'pending')
+      .is('buddy_id',null)
+      .is('verified_at',null)
       .maybeSingle();
 
     if (!invite) return NextResponse.json({ status: 'error', error: 'Invalid invite code' }, { status: 404 });
@@ -31,6 +33,9 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ status: 'error', error: 'The invite code has expired' }, { status: 410 });
     }
 
+    const {data:students,error:studentError} = await admin.from('profiles').select('id,role').in('id',[user.id,invite.requester_id]);
+    if (studentError || students?.length !== 2 || students.some((p:any)=>p.role !== 'student')) return NextResponse.json({status:'error',error:'Student accounts required'},{status:403});
+
     const { data: existingLink } = await admin
       .from('buddy_links')
       .select('id')
@@ -38,9 +43,10 @@ export async function POST(req: NextRequest) {
         `and(requester_id.eq.${invite.requester_id},buddy_id.eq.${user.id}),and(requester_id.eq.${user.id},buddy_id.eq.${invite.requester_id})`
       )
       .eq('status', 'accepted')
+      .not('verified_at','is',null)
       .maybeSingle();
     if (existingLink) {
-      await admin.from('buddy_links').delete().eq('id', invite.id);
+      await admin.from('buddy_links').delete().eq('id', invite.id).eq('status','pending').is('buddy_id',null).is('verified_at',null);
       return NextResponse.json({
         status: 'success',
         message: 'You are already study buddies with this person.',
@@ -48,11 +54,13 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    const { error } = await admin
-      .from('buddy_links')
-      .update({ buddy_id: user.id, status: 'accepted', linked_at: new Date().toISOString() })
-      .eq('id', invite.id);
+    const acceptedAt = new Date().toISOString();
+    const {data:accepted,error} = await admin.from('buddy_links')
+      .update({buddy_id:user.id,status:'accepted',linked_at:acceptedAt,verified_at:acceptedAt})
+      .eq('id',invite.id).eq('status','pending').is('buddy_id',null).is('verified_at',null)
+      .eq('invite_code',code).gt('invite_expires_at',acceptedAt).select('id').maybeSingle();
     if (error) throw error;
+    if (!accepted) return NextResponse.json({status:'error',error:'Invite is no longer available'},{status:409});
 
     const { data: profile } = await admin.from('profiles').select('full_name').eq('id', user.id).single();
     await createNotificationIfEnabled(admin, 'directMessages', {

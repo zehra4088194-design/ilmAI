@@ -119,6 +119,16 @@ jobs:
             docker exec -i anon-profile-check psql -U postgres -v ON_ERROR_STOP=1 < "$migration"
           done
 
+      - name: Verify scoped profiles and call consent on disposable PostgreSQL
+        run: |
+          docker run -d --name scoped-profile-check -e POSTGRES_PASSWORD=ci-only postgres:17
+          trap 'docker rm -f scoped-profile-check >/dev/null 2>&1 || true' EXIT
+          for i in $(seq 1 60); do docker exec scoped-profile-check pg_isready -h 127.0.0.1 -U postgres && break; sleep 1; done
+          docker exec scoped-profile-check pg_isready -h 127.0.0.1 -U postgres
+          for migration in database/migrations/verification/036_direct_message_fixture.sql database/migrations/verification/038_scoped_profile_fixture.sql database/migrations/036_direct_message_relationship_guard.sql database/migrations/037_anonymous_profile_privacy.sql database/migrations/038_scoped_profile_privacy_and_call_consent.sql database/migrations/verification/038_scoped_profile_assertions.sql; do
+            docker exec -i scoped-profile-check psql -U postgres -v ON_ERROR_STOP=1 < "$migration"
+          done
+
       - name: Verify Smart Syllabus SQL on disposable PostgreSQL
         run: |
           docker run -d --name syllabus-check -e POSTGRES_PASSWORD=ci-only postgres:17

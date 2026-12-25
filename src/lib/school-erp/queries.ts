@@ -1,3 +1,4 @@
+import { officialMembershipPhones, officialGuardianContacts } from '@/lib/profiles/institution-contacts';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { computeGrowthInsights } from './growth';
 import type { PublicSchoolOrganization, SchoolContext, SchoolJoinRequestWithRequester } from './types';
@@ -284,17 +285,18 @@ export async function getTodayAbsences(supabase: SupabaseClient, context: School
     db
       .from('school_guardians')
       .select(
-        'student_id, is_primary, receives_alerts, guardian:profiles!school_guardians_guardian_id_fkey(full_name, phone)'
+        'student_id, guardian_id, is_primary, receives_alerts'
       )
       .eq('organization_id', organizationId)
       .eq('receives_alerts', true)
       .in('student_id', studentIds)
   );
-  const guardianByStudent = new Map<string, { full_name: string | null; phone: string | null }>();
+  const official = await officialGuardianContacts(supabase,'school',context,'attendance',guardianLinks);
+  const guardianByStudent = new Map<string, { full_name: string | null; phone: string | null } | null>();
   for (const link of guardianLinks) {
     const existing = guardianByStudent.get(link.student_id);
     if (!existing || link.is_primary) {
-      const guardian = Array.isArray(link.guardian) ? link.guardian[0] : link.guardian;
+      const guardian = official.get(link.guardian_id);
       guardianByStudent.set(link.student_id, guardian || null);
     }
   }
@@ -438,7 +440,7 @@ export async function getSchoolPeople(supabase: SupabaseClient, context: SchoolC
     rows(
       db
         .from('school_memberships')
-        .select('*, profiles(id, full_name, email, phone, avatar_url)')
+        .select('*, profiles(id, full_name, email, avatar_url)')
         .eq('organization_id', organizationId)
         .order('member_role')
         .order('joined_at', { ascending: false })
@@ -481,8 +483,13 @@ export async function getSchoolPeople(supabase: SupabaseClient, context: SchoolC
       .eq('organization_id', organizationId)
       .eq('status', 'active'),
   ]);
+  const official = await officialMembershipPhones(context,memberships);
+  const decorated = memberships.map((row:any)=>{
+    const profile = Array.isArray(row.profiles) ? row.profiles[0] : row.profiles;
+    return {...row,profiles:profile ? {...profile,phone:official.get(row.profile_id)?.phone || null} : null};
+  });
   return {
-    memberships,
+    memberships:decorated,
     enrollments,
     guardians,
     sections,
@@ -559,17 +566,19 @@ export async function getSchoolAttendance(supabase: SupabaseClient, context: Sch
       rows(
         db
           .from('school_guardians')
-          .select('student_id, is_primary, profiles!school_guardians_guardian_id_fkey(phone)')
+          .select('student_id, guardian_id, is_primary')
           .eq('organization_id', organizationId)
           .in('student_id', absentStudentIds)
+          .eq('receives_alerts',true)
           .order('is_primary', { ascending: false })
       ),
       rows(db.from('profiles').select('id, full_name').in('id', absentStudentIds)),
     ]);
     const phoneByStudent = new Map<string, string>();
+    const official = await officialGuardianContacts(supabase,'school',context,'attendance',guardianLinks);
     for (const link of guardianLinks) {
       if (phoneByStudent.has(link.student_id)) continue;
-      const phone = (Array.isArray(link.profiles) ? link.profiles[0] : link.profiles)?.phone;
+      const phone = official.get(link.guardian_id)?.phone;
       if (phone) phoneByStudent.set(link.student_id, phone);
     }
     const nameByStudent = new Map(absentStudentProfiles.map((p: any) => [p.id, p.full_name]));
@@ -721,14 +730,15 @@ export async function getSchoolIdCardRoster(supabase: SupabaseClient, context: S
     const guardianLinks = await rows(
       db
         .from('school_guardians')
-        .select('student_id, is_primary, profiles!school_guardians_guardian_id_fkey(full_name, phone)')
+        .select('student_id, guardian_id, is_primary')
         .eq('organization_id', organizationId)
         .in('student_id', studentIds)
         .order('is_primary', { ascending: false })
     );
+    const official = await officialGuardianContacts(supabase,'school',context,'people',guardianLinks);
     for (const link of guardianLinks) {
       if (guardianPhoneByStudent.has(link.student_id)) continue;
-      const guardian = Array.isArray(link.profiles) ? link.profiles[0] : link.profiles;
+      const guardian = official.get(link.guardian_id);
       if (guardian?.phone) guardianPhoneByStudent.set(link.student_id, guardian.phone);
       if (guardian?.full_name) guardianNameByStudent.set(link.student_id, guardian.full_name);
     }
@@ -874,14 +884,15 @@ export async function getSchoolFees(supabase: SupabaseClient, context: SchoolCon
     const guardianLinks = await rows(
       db
         .from('school_guardians')
-        .select('student_id, is_primary, profiles!school_guardians_guardian_id_fkey(phone)')
+        .select('student_id, guardian_id, is_primary')
         .eq('organization_id', organizationId)
         .in('student_id', invoiceStudentIds)
         .order('is_primary', { ascending: false })
     );
+    const official = await officialGuardianContacts(supabase,'school',context,'fees',guardianLinks);
     for (const link of guardianLinks) {
       if (guardianPhoneByStudentId.has(link.student_id)) continue;
-      const phone = (Array.isArray(link.profiles) ? link.profiles[0] : link.profiles)?.phone;
+      const phone = official.get(link.guardian_id)?.phone;
       if (phone) guardianPhoneByStudentId.set(link.student_id, phone);
     }
   }
@@ -926,14 +937,15 @@ export async function getSchoolDefaulters(supabase: SupabaseClient, context: Sch
     const guardianLinks = await rows(
       db
         .from('school_guardians')
-        .select('student_id, is_primary, profiles!school_guardians_guardian_id_fkey(phone)')
+        .select('student_id, guardian_id, is_primary')
         .eq('organization_id', organizationId)
         .in('student_id', studentIds)
         .order('is_primary', { ascending: false })
     );
+    const official = await officialGuardianContacts(supabase,'school',context,'fees',guardianLinks);
     for (const link of guardianLinks) {
       if (guardianPhoneByStudentId.has(link.student_id)) continue;
-      const phone = (Array.isArray(link.profiles) ? link.profiles[0] : link.profiles)?.phone;
+      const phone = official.get(link.guardian_id)?.phone;
       if (phone) guardianPhoneByStudentId.set(link.student_id, phone);
     }
   }
@@ -952,7 +964,7 @@ export async function getSchoolFamilyAccounts(supabase: SupabaseClient, context:
       db
         .from('school_guardians')
         .select(
-          'student_id, guardian_id, guardian:profiles!school_guardians_guardian_id_fkey(id, full_name, phone), student:profiles!school_guardians_student_id_fkey(id, full_name)'
+          'student_id, guardian_id, guardian:profiles!school_guardians_guardian_id_fkey(id, full_name), student:profiles!school_guardians_student_id_fkey(id, full_name)'
         )
         .eq('organization_id', organizationId)
     ),
@@ -965,12 +977,13 @@ export async function getSchoolFamilyAccounts(supabase: SupabaseClient, context:
     ),
   ]);
 
+  const official = await officialGuardianContacts(supabase,'school',context,'fees',guardianLinks);
   const byGuardian = new Map<string, { guardian: any; students: Map<string, any> }>();
   for (const link of guardianLinks) {
     const guardian = Array.isArray(link.guardian) ? link.guardian[0] : link.guardian;
     const student = Array.isArray(link.student) ? link.student[0] : link.student;
     if (!guardian || !student) continue;
-    const bucket = byGuardian.get(guardian.id) || { guardian, students: new Map() };
+    const bucket = byGuardian.get(guardian.id) || { guardian:{...guardian,phone:official.get(link.guardian_id)?.phone || null}, students: new Map() };
     bucket.students.set(student.id, student);
     byGuardian.set(guardian.id, bucket);
   }

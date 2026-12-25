@@ -2,6 +2,7 @@ import { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
+import { getMyProfile } from '@/lib/supabase/my-profile';
 import { WelcomeSection } from '@/components/features/dashboard/WelcomeSection';
 import { StatsGrid } from '@/components/features/dashboard/StatsGrid';
 import { ContinueLearning } from '@/components/features/dashboard/ContinueLearning';
@@ -27,7 +28,7 @@ export default async function DashboardPage() {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  const { data: profile } = await supabase.from('profiles').select('*').eq('id', user!.id).single();
+  const profile = user ? await getMyProfile(supabase,user.id) : null;
 
   // Parents get redirected to their own dashboard automatically
   if (profile?.role === 'parent') redirect('/parent');

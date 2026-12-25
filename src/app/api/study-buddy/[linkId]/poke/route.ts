@@ -23,19 +23,22 @@ export async function POST(_req: NextRequest, { params }: { params: Promise<{ li
     .select('id, requester_id, buddy_id, status')
     .eq('id', linkId)
     .eq('status', 'accepted')
+    .not('verified_at','is',null)
     .maybeSingle();
   if (!link || (link.requester_id !== user.id && link.buddy_id !== user.id)) {
     return NextResponse.json({ status: 'error', error: 'Study buddy link not found.' }, { status: 404 });
   }
   const buddyId = link.requester_id === user.id ? link.buddy_id : link.requester_id;
 
+  const admin = await createAdminClient();
+  const {data:students,error:studentError} = await admin.from('profiles').select('id,role,full_name').in('id',[user.id,buddyId]);
+  if (studentError || students?.length !== 2 || students.some(p=>p.role !== 'student')) return NextResponse.json({status:'error',error:'Study buddy link not found.'},{status:404});
+  const profile = students.find(p=>p.id===user.id);
   const limit = await checkDailyLimit(user.id, `poke:${linkId}`, 1);
   if (!limit.success) {
     return NextResponse.json({ status: 'error', error: 'You already poked this buddy today.' }, { status: 429 });
   }
 
-  const admin = await createAdminClient();
-  const { data: profile } = await admin.from('profiles').select('full_name').eq('id', user.id).single();
   await createNotificationIfEnabled(admin, 'directMessages', {
     user_id: buddyId,
     type: 'SOCIAL',

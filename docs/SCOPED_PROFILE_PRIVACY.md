@@ -1,0 +1,9 @@
+# Signed-in profile and phone privacy (038)
+
+Apply after 036 and 037, in the same coordinated deployment as these app changes. This is a security change, not an enrollment cleanup. No historical records are deleted. Use synthetic roles on a disposable PostgreSQL database; never send real student messages or expose actual profile records for tests.
+
+- Raw profiles: self, active assigned class/family, scoped institutional staff, authorized college administrators and platform admin only. Direct phone and parent-link-code SELECT denied for authenticated callers (including related accounts); exact authenticated self RPC retains settings and account functionality.
+- Consumer calls now use approved relationships only. Organization calls additionally enforce enabled settings and current member/relationship checks. No saved number is shared by default. Owning account may opt in or revoke at /calls. Student accounts are age-unverified regardless of self-entered date of birth: only linked guardian(s) may receive an opted-in phone in the contact directory. Staff and parents must opt in too. Official authorized institutional administrative records/delivery use exact server projections, not the directory.
+- Native leaderboard uses bounded current weekly league student display only. Existing Study Buddy invite redemption is marked server-verified; direct forged accepted links denied.
+- Do not deploy migration without compatible web release; old wildcard profile queries and old directory reads intentionally stop working. Native Study self-profile projection and assigned teacher roster use non-private explicit fields; Online shared auth uses service-role scoped server queries. Confirm post-deploy role flows with authorized synthetic accounts.
+- Future profile columns are not automatically exposed. Any new legitimate public display requires a purpose-specific safe projection and verified relationship.

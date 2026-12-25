@@ -8,8 +8,8 @@ export const metadata: Metadata = { title: 'Admin Overview' };
 export default async function AdminOverviewPage() {
   const supabase = await createAdminClient();
   const questionBank = createServiceClient();
-  const { count: totalUsers } = await supabase.from('profiles').select('*', { count: 'exact', head: true });
-  const { count: proUsers } = await supabase.from('profiles').select('*', { count: 'exact', head: true }).neq('subscription_tier', 'FREE');
+  const { count: totalUsers } = await supabase.from('profiles').select('id', { count: 'exact', head: true });
+  const { count: proUsers } = await supabase.from('profiles').select('id', { count: 'exact', head: true }).neq('subscription_tier', 'FREE');
   const { count: totalQuestions } = await questionBank.from('questions').select('*', { count: 'exact', head: true });
 
   const stats = [

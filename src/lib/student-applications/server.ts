@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server';
+import { createAdminClient, createClient } from '@/lib/supabase/server';
 
 export type StudentInstitution = {
   id: string;
@@ -20,6 +20,8 @@ const asRows = (value: any) => (Array.isArray(value) ? value : []);
 export async function getStudentApplicationContext(userId: string): Promise<StudentInstitution[]> {
   const supabase = await createClient();
   const institutions: StudentInstitution[] = [];
+  const {data:{user}} = await supabase.auth.getUser();
+  if (!user || user.id !== userId) return institutions;
 
   const schoolEnrollmentResult = await (supabase.from('school_enrollments') as any)
     .select('id,organization_id,section_id,status')
@@ -49,7 +51,7 @@ export async function getStudentApplicationContext(userId: string): Promise<Stud
           .limit(1)
           .maybeSingle(),
         section.data.homeroom_teacher_id
-          ? (supabase.from('profiles') as any)
+          ? ((await createAdminClient()).from('profiles') as any)
               .select('id,full_name')
               .eq('id', section.data.homeroom_teacher_id)
               .maybeSingle()
@@ -67,7 +69,7 @@ export async function getStudentApplicationContext(userId: string): Promise<Stud
       const principalId = principal.data?.profile_id || null;
       let principalName: string | null = null;
       if (principalId) {
-        const profile = await (supabase.from('profiles') as any)
+        const profile = await ((await createAdminClient()).from('profiles') as any)
           .select('full_name')
           .eq('id', principalId)
           .maybeSingle();
@@ -125,7 +127,7 @@ export async function getStudentApplicationContext(userId: string): Promise<Stud
           .limit(1)
           .maybeSingle(),
         section.data.advisor_id
-          ? (supabase.from('profiles') as any).select('id,full_name').eq('id', section.data.advisor_id).maybeSingle()
+          ? ((await createAdminClient()).from('profiles') as any).select('id,full_name').eq('id', section.data.advisor_id).maybeSingle()
           : Promise.resolve({ data: null, error: null }),
         (supabase.from('college_guardians') as any)
           .select('guardian_id')
@@ -140,7 +142,7 @@ export async function getStudentApplicationContext(userId: string): Promise<Stud
       const principalId = principal.data?.profile_id || null;
       let principalName: string | null = null;
       if (principalId) {
-        const profile = await (supabase.from('profiles') as any)
+        const profile = await ((await createAdminClient()).from('profiles') as any)
           .select('full_name')
           .eq('id', principalId)
           .maybeSingle();

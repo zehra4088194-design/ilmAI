@@ -2,6 +2,7 @@
 import { useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
+import { getMyProfile } from '@/lib/supabase/my-profile';
 import { useAuthStore } from '@/store/auth.store';
 import type { UserProfile } from '@/types';
 import { toast } from 'sonner';
@@ -12,8 +13,8 @@ export function useAuth() {
   const supabase = createClient();
 
   const fetchProfile = useCallback(async (userId: string): Promise<UserProfile | null> => {
-    const { data, error } = await supabase.from('profiles').select('*').eq('id', userId).single();
-    if (error || !data) return null;
+    const data = await getMyProfile(supabase,userId);
+    if (!data) return null;
     return {
       id: data.id, email: data.email, fullName: data.full_name,
       avatarUrl: data.avatar_url ?? undefined, board: data.board as UserProfile['board'],

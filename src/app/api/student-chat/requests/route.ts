@@ -24,11 +24,11 @@ async function getUser() {
 // `admin` here is always the MAIN project's client — profiles/notifications live there.
 async function decorateRequests(admin: any, requests: ChatRequest[]) {
   const ids = Array.from(new Set(requests.flatMap((request) => [request.requester_id, request.recipient_id])));
-  const { data: profiles } = await admin
+  const { data: profiles } = ids.length ? await admin
     .from('profiles')
-    .select('id, full_name, email, username, avatar_url, subscription_tier, grade_level, board, gender')
-    .in('id', ids);
-  const profileMap = new Map((profiles || []).map((profile: any) => [profile.id, profile]));
+    .select('id, full_name, username, avatar_url')
+    .in('id', ids).eq('role','student') : {data:[]};
+  const profileMap = new Map((profiles || []).map((profile: any) => [profile.id, {id:profile.id, full_name:profile.full_name, username:profile.username, avatar_url:profile.avatar_url}]));
   return requests.map((request) => ({
     ...request,
     requester: profileMap.get(request.requester_id) || null,
@@ -41,6 +41,8 @@ export async function GET() {
   if (!user) return NextResponse.json({ error: 'Login required' }, { status: 401 });
 
   const admin = (await createAdminClient()) as any;
+  const {data:viewer} = await admin.from('profiles').select('role').eq('id',user.id).maybeSingle();
+  if (viewer?.role !== 'student') return NextResponse.json({error:'Student account required'},{status:403});
   const chatsAdmin = createServiceClient() as any;
   const { data, error } = await chatsAdmin
     .from('student_chat_requests')
@@ -74,7 +76,7 @@ export async function POST(req: NextRequest) {
   const admin = (await createAdminClient()) as any;
   const chatsAdmin = createServiceClient() as any;
   const { data: me } = await admin.from('profiles').select('id, role, gender').eq('id', user.id).maybeSingle();
-  if (me?.role && me.role !== 'student') {
+  if (me?.role !== 'student') {
     return NextResponse.json({ error: 'Student chat is available only to student accounts.' }, { status: 403 });
   }
   if (me?.gender !== 'girl' && me?.gender !== 'boy') {
