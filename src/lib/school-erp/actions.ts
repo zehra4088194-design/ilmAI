@@ -2,7 +2,8 @@
 
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
-import { createClient } from '@/lib/supabase/server';
+import { createAdminClient, createClient } from '@/lib/supabase/server';
+import { institutionDeliveryContacts } from '@/lib/profiles/institution-contacts';
 import { checkDailyLimit } from '@/lib/rate-limit';
 import { getActiveSchoolOrganizationId, getSchoolContext, hasSchoolModule, hasSchoolPermission } from './access';
 import type { SchoolModuleKey } from './modules';
@@ -688,7 +689,7 @@ export async function linkGuardian(_state: SchoolActionState, formData: FormData
     if (!studentId || !z.string().email().safeParse(guardianEmail).success)
       throw new Error('Student and guardian email are required.');
     const { db, context } = await mutationContext('people.manage', 'guardian', 'people');
-    const { data: profile } = await db.from('profiles').select('id').eq('email', guardianEmail).maybeSingle();
+    const { data: profile } = await (await createAdminClient()).from('profiles').select('id').eq('email', guardianEmail).maybeSingle();
     if (!profile) throw new Error('The guardian must register an ilm AI account first.');
     await db.from('school_memberships').upsert(
       {
@@ -820,7 +821,7 @@ export async function updateAdmissionStatus(_state: SchoolActionState, formData:
         .maybeSingle();
       const applicantEmail = admission?.applicant_email?.toLowerCase();
       if (applicantEmail) {
-        const { data: profile } = await db.from('profiles').select('id').eq('email', applicantEmail).maybeSingle();
+        const { data: profile } = await (await createAdminClient()).from('profiles').select('id').eq('email', applicantEmail).maybeSingle();
         if (profile) {
           await createEnrollmentRecord(db, context, {
             profileId: profile.id,
@@ -1633,14 +1634,12 @@ async function resolveAnnouncementRecipients(
   if (!sectionId) {
     const { data: recipients } = await db
       .from('school_memberships')
-      .select('profile_id, profiles(email, phone)')
+      .select('profile_id')
       .eq('organization_id', organizationId)
       .eq('status', 'active')
       .in('member_role', roles);
-    return (recipients || []).map((r: any) => {
-      const profile = Array.isArray(r.profiles) ? r.profiles[0] : r.profiles;
-      return { profile_id: r.profile_id, email: profile?.email || null, phone: profile?.phone || null };
-    });
+    const contacts=await institutionDeliveryContacts((recipients || []).map((r:any)=>r.profile_id));
+    return [...contacts.values()];
   }
 
   const wantsStudents = roles.includes('student');
@@ -1649,32 +1648,22 @@ async function resolveAnnouncementRecipients(
 
   const { data: enrollments } = await db
     .from('school_enrollments')
-    .select('student_id, profiles!school_enrollments_student_id_fkey(email, phone)')
+    .select('student_id')
     .eq('organization_id', organizationId)
     .eq('section_id', sectionId)
     .eq('status', 'active');
   const studentIds = (enrollments || []).map((e: any) => e.student_id);
-  const result: Array<{ profile_id: string; email: string | null; phone: string | null }> = [];
-
-  if (wantsStudents) {
-    for (const enrollment of enrollments || []) {
-      const profile = Array.isArray(enrollment.profiles) ? enrollment.profiles[0] : enrollment.profiles;
-      result.push({ profile_id: enrollment.student_id, email: profile?.email || null, phone: profile?.phone || null });
-    }
-  }
+  const recipientIds:string[] = wantsStudents ? [...studentIds] : [];
   if (wantsParents && studentIds.length) {
     const { data: guardians } = await db
       .from('school_guardians')
-      .select('guardian_id, profiles!school_guardians_guardian_id_fkey(email, phone)')
+      .select('guardian_id')
       .eq('organization_id', organizationId)
       .in('student_id', studentIds)
       .eq('receives_alerts', true);
-    for (const guardian of guardians || []) {
-      const profile = Array.isArray(guardian.profiles) ? guardian.profiles[0] : guardian.profiles;
-      result.push({ profile_id: guardian.guardian_id, email: profile?.email || null, phone: profile?.phone || null });
-    }
+    recipientIds.push(...(guardians||[]).map((g:any)=>g.guardian_id));
   }
-  return result;
+  return [...(await institutionDeliveryContacts(recipientIds)).values()];
 }
 
 function announcementDeliveries(

@@ -1,7 +1,8 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import { Flame, Shield, Users } from 'lucide-react';
-import { createClient } from '@/lib/supabase/server';
+import { createAdminClient, createClient } from '@/lib/supabase/server';
 import { createServiceClient } from '@/lib/supabase/service';
 import { getCurrentWeekStart } from '@/lib/gamification/week';
 import { cn } from '@/lib/utils/cn';
@@ -14,6 +15,9 @@ export default async function LeaderboardPage({ searchParams }: { searchParams: 
   const supabase = await createClient();
   const db = supabase as any;
   const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect('/login');
+  const { data: viewer } = await supabase.from('profiles').select('role').eq('id',user.id).maybeSingle();
+  if (viewer?.role !== 'student') redirect('/dashboard');
   const weekStart = getCurrentWeekStart();
   const { data: mine } = await db
     .from('league_memberships')
@@ -50,7 +54,7 @@ export default async function LeaderboardPage({ searchParams }: { searchParams: 
   const { data: standings } = await leagueQuery;
   const userIds = (standings || []).map((row: any) => row.user_id);
   const { data: profiles } = userIds.length
-    ? await supabase.from('profiles').select('id, full_name, avatar_url, board, streak, level').in('id', userIds)
+    ? await (await createAdminClient()).from('profiles').select('id, full_name, board, streak').in('id', userIds).eq('role','student')
     : { data: [] as any[] };
   const profileMap = new Map((profiles || []).map((profile: any) => [profile.id, profile]));
   const zoneSize = Math.max(1, Math.ceil((standings?.length || 0) * 0.1));

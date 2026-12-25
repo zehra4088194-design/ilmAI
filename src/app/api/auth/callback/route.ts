@@ -117,13 +117,17 @@ export async function GET(request: NextRequest) {
       const userMetadata = data.user.user_metadata;
       // Fetched early so metadataRole (below) can tell "brand-new OAuth sign-up" apart from
       // "existing account signing in again" — see that computation for why this ordering matters.
-      const { data: existingProfile } = await (supabase
+      const profileReader = await createAdminClient();
+      const { data: existingProfile, error: lookupError } = await (profileReader
         .from('profiles')
         .select(
           'id, role, username, gender, board, grade_level, early_learning_class, education_level, university_program, university_semester, onboarding_completed, is_profile_complete, preferred_language, date_of_birth, phone'
         )
         .eq('id', data.user.id)
         .maybeSingle() as any);
+      // The authenticated exchange supplied the exact user ID. Failure is not proof that
+      // a profile is absent; do not create/overwrite a returning user's profile on error.
+      if (lookupError) return NextResponse.redirect(`${origin}/login?error=profile_setup_failed`);
 
       // `redirectRole` is just a URL query hint (?role=teacher on the OAuth redirect link) — real
       // signup metadata (userMetadata.role) always wins when present. For an EXISTING profile,

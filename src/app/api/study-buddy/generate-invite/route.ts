@@ -13,6 +13,8 @@ export async function POST() {
     if (!user) return NextResponse.json({ status: 'error', error: 'Login required' }, { status: 401 });
 
     const admin = (await createAdminClient()) as any;
+    const {data:me} = await admin.from('profiles').select('role').eq('id',user.id).maybeSingle();
+    if (me?.role !== 'student') return NextResponse.json({status:'error',error:'Student account required'},{status:403});
     const code = `BUDDY-${nanoid(6).toUpperCase()}`;
     const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
 

@@ -5,7 +5,7 @@ import { ArrowLeft, Coins, Crown, Zap } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { createClient } from '@/lib/supabase/server';
+import { createAdminClient, createClient } from '@/lib/supabase/server';
 import { getCurrentWeekStart } from '@/lib/gamification/week';
 import { BOSS_QUIZ_WIN_SCORE } from '@/lib/gamification/constants';
 
@@ -18,6 +18,8 @@ export default async function SubjectChampionshipDetailPage({ params }: { params
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) redirect('/login');
+  const {data:viewer} = await supabase.from('profiles').select('role').eq('id',user.id).maybeSingle();
+  if (viewer?.role !== 'student') redirect('/dashboard');
   const db = supabase as any;
 
   const { data: bossQuiz } = await db.from('boss_quizzes').select('*, subjects(name)').eq('id', id).maybeSingle();
@@ -28,11 +30,17 @@ export default async function SubjectChampionshipDetailPage({ params }: { params
   const { data: myAttempt } = await db.from('boss_quiz_attempts').select('score, completed_at').eq('boss_quiz_id', id).eq('user_id', user.id).maybeSingle();
   const { data: attempts } = await db
     .from('boss_quiz_attempts')
-    .select('user_id, score, profiles(full_name)')
+    .select('user_id, score')
     .eq('boss_quiz_id', id)
     .not('completed_at', 'is', null)
     .order('score', { ascending: false })
     .limit(50);
+
+  const ids = [...new Set<string>((attempts || []).map((row: any) => row.user_id))];
+  const { data: profiles } = ids.length
+    ? await (await createAdminClient()).from('profiles').select('id,full_name').in('id', ids).eq('role','student')
+    : { data: [] };
+  const names = new Map((profiles || []).map(profile => [profile.id,profile.full_name]));
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
@@ -76,11 +84,10 @@ export default async function SubjectChampionshipDetailPage({ params }: { params
         <CardHeader><CardTitle className="text-base">Leaderboard</CardTitle></CardHeader>
         <CardContent className="space-y-2">
           {(attempts || []).map((row: any, index: number) => {
-            const profile = Array.isArray(row.profiles) ? row.profiles[0] : row.profiles;
             return (
               <div key={row.user_id} className={`flex items-center gap-3 rounded-lg border p-2.5 text-sm ${row.user_id === user.id ? 'border-violet-500/60 bg-violet-500/5' : 'border-border'}`}>
                 <span className="w-7 shrink-0 text-center font-bold">{index + 1}</span>
-                <span className="min-w-0 flex-1 truncate font-medium">{profile?.full_name || 'Student'}</span>
+                <span className="min-w-0 flex-1 truncate font-medium">{names.get(row.user_id) || 'Student'}</span>
                 <span className="shrink-0 font-bold text-violet-500">{row.score}%</span>
               </div>
             );

@@ -85,7 +85,7 @@ export function CallDirectoryList({
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold">{item.full_name || 'Member'}</p>
                   <p className="text-muted-foreground mt-1 truncate text-xs">
-                    {item.phone || 'Phone number required'}
+                    {item.phone || 'Number not shared'}
                   </p>
                 </div>
                 <CallButton
@@ -102,7 +102,7 @@ export function CallDirectoryList({
         </section>
       )) : (
         <p className="text-muted-foreground rounded-xl border border-dashed py-8 text-center text-sm">
-          {isFiltering ? 'No people match your search.' : 'No contacts are available yet.'}
+          {isFiltering ? 'No people match your search.' : 'No approved contacts are available yet.'}
         </p>
       )}
     </div>

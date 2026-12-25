@@ -27,6 +27,19 @@ function flag(formData: FormData, key: string) {
   return formData.get(key) === 'on' || formData.get(key) === 'true';
 }
 
+export async function saveCallPhoneConsent(formData: FormData): Promise<void> {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error('Sign in to update your phone privacy.');
+  const { error } = await (supabase as any).from('profile_call_preferences').upsert({
+    profile_id: user.id,
+    share_phone: formData.get('share_phone') === 'on',
+    updated_at: new Date().toISOString(),
+  }, { onConflict: 'profile_id' });
+  if (error) throw new Error('Could not save phone privacy. Please try again.');
+  revalidatePath('/calls');
+}
+
 export async function requestCallPermission(
   _institutionType: InstitutionType,
   _organizationId: string,

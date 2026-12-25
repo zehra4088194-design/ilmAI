@@ -23,12 +23,12 @@ export function CallButton({
   if (!dialValue) {
     return (
       <span
-        title={`No phone number is available for ${target.name}`}
+        title={`Phone number not shared by ${target.name}`}
         className={`inline-flex items-center gap-1.5 text-xs text-muted-foreground ${className}`}
-        aria-label={`No phone number is available for ${target.name}`}
+        aria-label={`Phone number not shared by ${target.name}`}
       >
         <Phone className="h-3.5 w-3.5" />
-        No number
+        Not shared
       </span>
     );
   }

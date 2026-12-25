@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { createClient } from '@/lib/supabase/server';
+import { createAdminClient, createClient } from '@/lib/supabase/server';
 
 /**
  * Phase 5b — the current user's accepted study buddies (with their streak, for the dashboard
@@ -13,24 +13,26 @@ export async function GET() {
   if (!user) return NextResponse.json({ status: 'error', error: 'Login required' }, { status: 401 });
 
   const db = supabase as any;
+  const {data:me} = await db.from('profiles').select('role').eq('id',user.id).maybeSingle();
+  if (me?.role !== 'student') return NextResponse.json({status:'error',error:'Student account required'}, {status:403});
   const { data: links } = await db
     .from('buddy_links')
-    .select('id, requester_id, buddy_id, status, invite_code, invite_expires_at, linked_at')
+    .select('id, requester_id, buddy_id, status, invite_code, invite_expires_at, linked_at, verified_at')
     .or(`requester_id.eq.${user.id},buddy_id.eq.${user.id}`)
     .order('created_at', { ascending: false });
 
-  const accepted = (links || []).filter((l: any) => l.status === 'accepted');
+  const accepted = (links || []).filter((l: any) => l.status === 'accepted' && l.verified_at && l.buddy_id && l.buddy_id !== l.requester_id);
   const pending = (links || []).find((l: any) => l.status === 'pending' && l.requester_id === user.id);
 
   const buddyIds = accepted.map((l: any) => (l.requester_id === user.id ? l.buddy_id : l.requester_id));
   const { data: profiles } = buddyIds.length
-    ? await db.from('profiles').select('id, full_name, avatar_url, streak').in('id', buddyIds)
+    ? await (await createAdminClient()).from('profiles').select('id, full_name, avatar_url, streak').in('id', buddyIds).eq('role','student')
     : { data: [] };
   const profileById = new Map<string, { full_name?: string; avatar_url?: string; streak?: number }>(
     (profiles || []).map((p: any) => [p.id, p])
   );
 
-  const buddies = accepted.map((link: any) => {
+  const buddies = accepted.filter((link:any) => profileById.has(link.requester_id === user.id ? link.buddy_id : link.requester_id)).map((link: any) => {
     const buddyId = link.requester_id === user.id ? link.buddy_id : link.requester_id;
     const profile = profileById.get(buddyId);
     return {

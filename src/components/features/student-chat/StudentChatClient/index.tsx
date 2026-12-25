@@ -24,12 +24,7 @@ import { useOnlineStatus } from '@/hooks/offline/useOnlineStatus';
 type StudentProfile = {
   id: string;
   full_name: string;
-  email: string;
   username?: string | null;
-  subscription_tier: 'FREE' | 'PRO' | 'ELITE';
-  grade_level?: string | null;
-  board?: string | null;
-  gender?: 'girl' | 'boy' | null;
 };
 
 type ChatRequest = {
@@ -415,7 +410,7 @@ export function StudentChatClient() {
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-semibold">{buddy?.full_name || 'Student'}</p>
                       <p className="text-muted-foreground/80 truncate text-xs">
-                        {buddy?.username ? `@${buddy.username}` : buddy?.email}
+                        {buddy?.username ? `@${buddy.username}` : 'Study buddy'}
                       </p>
                     </div>
                     {selected?.id === request.id && (
@@ -459,7 +454,7 @@ export function StudentChatClient() {
               </CardTitle>
               {selectedBuddy && (
                 <p className="text-muted-foreground/80 text-xs mt-0.5">
-                  {selectedBuddy.username ? `@${selectedBuddy.username}` : selectedBuddy.email}
+                  {selectedBuddy.username ? `@${selectedBuddy.username}` : 'Study buddy'}
                 </p>
               )}
             </div>
@@ -662,7 +657,7 @@ function RequestRow({
       <div className="min-w-0">
         <p className="truncate text-sm font-semibold">{buddy?.full_name || 'Student'}</p>
         <p className="text-muted-foreground truncate text-xs">
-          {buddy?.username ? `@${buddy.username}` : buddy?.email}
+          {buddy?.username ? `@${buddy.username}` : 'Study buddy'}
         </p>
       </div>
       {actions || <Badge variant="outline">Pending</Badge>}
