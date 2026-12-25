@@ -1,3 +1,4 @@
+import { questionIdentity } from '@/lib/tests/question-identity';
 import type { FullTestPaper } from '@/app/api/ai/full-test/route';
 
 export type ResourceAnalysis = {
@@ -125,11 +126,7 @@ export function filterHighQualitySourceMcqs(values: unknown): SourceMcq[] {
     })
     .filter(isHighQualitySourceMcq)
     .filter((mcq) => {
-      const key = mcq.q
-        .toLowerCase()
-        .normalize('NFC')
-        .replace(/\s+/gu, ' ')
-        .trim();
+      const key = questionIdentity(mcq.q, mcq.opts);
       if (!key || seen.has(key)) return false;
       seen.add(key);
       return true;
@@ -148,7 +145,7 @@ export function filterSavedSourceMcqs(values:unknown):SourceMcq[]{
   return values.flatMap((raw:any)=>{
     if(!raw || !visibleText(raw.q) || hasMetaSourceWording(raw.q) || !Array.isArray(raw.opts) || raw.opts.length!==4 || !raw.opts.every(visibleText))return [];
     if(typeof raw.correct!=='number' || !Number.isInteger(raw.correct) || raw.correct<0 || raw.correct>3)return [];
-    const key=savedQuestionKey(raw.q);
+    const key=questionIdentity(raw.q,raw.opts);
     if(seen.has(key)||new Set((raw.opts as string[]).map(savedOptionKey)).size!==4)return [];
     seen.add(key);
     return [{q:raw.q,opts:raw.opts,correct:raw.correct,exp:typeof raw.exp==='string'?raw.exp:''}];

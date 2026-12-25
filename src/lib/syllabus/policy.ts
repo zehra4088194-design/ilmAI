@@ -1,3 +1,4 @@
+import { questionIdentity } from '@/lib/tests/question-identity';
 export const smartSyllabusEnabled = () => process.env.SMART_SYLLABUS_ENABLED === 'true';
 /** The explicit legacy access switch is independent from Smart Syllabus approvals. */
 export const legacyAccessDecision = (smartMode: boolean, enabled: unknown): boolean => !smartMode || enabled === true;
@@ -5,9 +6,9 @@ export const syllabusRequiredMessage = 'This legacy question source is unavailab
 export type SyllabusQuestion = {id:string;node_id:string;question_type:'mcq'|'short'|'long'|'numerical';question_text:string;options:string[];correct_index:number|null;model_answer:string;explanation:string;marks:number;difficulty:string};
 export const questionTypes = ['mcq','short','long','numerical'] as const;
 export type Counts = Record<'mcq'|'short'|'long',number> & {numerical?:number};
-/** A mixed paper must not show identical stems twice, even if they have different source IDs or types.
- * Keep every source record in the bank; match distinct stems to requested type slots. */
-const normalizedStem=(text:string)=>text.normalize('NFC').toLowerCase().replace(/\s+/gu,' ').trim().replace(/[?؟]+$/u,'').trim();
+/** A mixed paper must not show identical question identities twice. Generic spelling
+ * instructions use the choice set; substantive stems still deduplicate across types. */
+const questionKey=(q:SyllabusQuestion)=>questionIdentity(q.question_text,q.question_type==='mcq'?q.options:undefined);
 export function selectSyllabusQuestions(pool:SyllabusQuestion[],counts:Counts,random=Math.random,difficulty?:string) {
  const candidates=new Map<SyllabusQuestion['question_type'],SyllabusQuestion[]>();
  const requested=new Map<SyllabusQuestion['question_type'],number>();
@@ -17,7 +18,7 @@ export function selectSyllabusQuestions(pool:SyllabusQuestion[],counts:Counts,ra
    for(let i=rows.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[rows[i],rows[j]]=[rows[j]!,rows[i]!];}
    if(difficulty&&difficulty!=='MIXED')rows.sort((a,b)=>Number((b.difficulty||'MEDIUM').toUpperCase()===difficulty)-Number((a.difficulty||'MEDIUM').toUpperCase()===difficulty));
    const unique=new Map<string,SyllabusQuestion>();
-   for(const row of rows){const key=normalizedStem(row.question_text);if(key&&!unique.has(key))unique.set(key,row);}
+   for(const row of rows){const key=questionKey(row);if(key&&!unique.has(key))unique.set(key,row);}
    candidates.set(type,[...unique.values()]);
    const count=Math.max(0,Math.floor(counts[type]??0)||0);
    requested.set(type,count);
@@ -30,12 +31,12 @@ export function selectSyllabusQuestions(pool:SyllabusQuestion[],counts:Counts,ra
  const fill=(slot:number,seen:Set<string>):boolean=>{
    const rows=candidates.get(slotTypes[slot]!)??[];
    for(const row of rows){
-     const key=normalizedStem(row.question_text);
+     const key=questionKey(row);
      if(seen.has(key)||owner.has(key))continue;
      seen.add(key);owner.set(key,slot);assigned[slot]=row;return true;
    }
    for(const row of rows){
-     const key=normalizedStem(row.question_text);
+     const key=questionKey(row);
      if(seen.has(key))continue;
      seen.add(key);const prior=owner.get(key);
      if(prior!==undefined&&fill(prior,seen)){owner.set(key,slot);assigned[slot]=row;return true;}
