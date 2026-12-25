@@ -16,6 +16,8 @@ if (!process.argv.includes('--skip-install')) {
   if (!npmCli) throw new Error('Run npm run build:projects (or use --skip-install after npm ci in both projects).');
   for (const dir of [space, plants]) runNode([npmCli, 'ci', '--include=dev', '--no-audit', '--no-fund'], dir);
 }
+// Prevent the Study directory from drifting away from the actual mission catalogue.
+runNode(['--experimental-strip-types', resolve(space, 'study-entry/generate-craft-directory.mjs'), '--check'], space);
 const vite = resolve(space, 'node_modules/vite/bin/vite.js');
 for (const slug of ['space-exploration', 'plants']) {
   const env = { ...process.env, ILMAI_BUILD_PROJECT: slug };

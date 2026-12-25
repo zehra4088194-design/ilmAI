@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import type { PresetDef } from "@/lib/sim/constants";
 import type { Level } from "@/lib/sim/levels";
+import type { ProjectTarget } from "./project-entry";
 
 export type CodexEntry = {
   id: string; // unique, prefixed with the module id, e.g. "solar:jupiter"
@@ -15,7 +16,7 @@ export type SceneDef = {
   id: string;
   title: string;
   scaleLabel: string; // e.g. "10^21 m"
-  Component: ComponentType<{ onExit: () => void }>;
+  Component: ComponentType<{ onExit: () => void; entry?: ProjectTarget }>;
 };
 
 /** A side drawer panel (atlas, codex, settings...). */
