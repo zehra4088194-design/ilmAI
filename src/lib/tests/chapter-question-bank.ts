@@ -1,3 +1,4 @@
+import { currentTextbookChapterIds,type MappedTextbookRoot } from '@/lib/curriculum/current-textbook-roots';
 import { bankNumericalRows, isStoredNumerical, withoutNumericalCopies, writtenKey } from './numerical-classification';
 import { loadNumericalEvidence } from './numerical-evidence';
 import { legacyQuestionAccessAllowed } from '@/lib/syllabus/legacy-access';
@@ -201,8 +202,8 @@ async function fullChapterBank(subjectId:string,gradeLevel:string,fullBookId?:st
  const chosen=fullBookId?candidates.find(b=>b.id===fullBookId):candidates.length===1?candidates[0]:undefined;
  if((fullBookId&&!chosen)||(candidates.length>1&&!chosen)||(/^GRADE_(9|10|11|12)$/.test(gradeLevel)&&!chosen))throw Error('Choose the current textbook edition');
  const chapters=await readAll<{id:string;name:string;order_index:number;grade_levels:string[]}>(()=>db.from('chapters').select('id,name,order_index,grade_levels').eq('subject_id',subjectId).eq('is_active',true).contains('grade_levels',[gradeLevel]).order('order_index').order('id'));
- const mapped=chosen?await readAll<{chapter_id:string|null}>(()=>db.from('smart_syllabus_tree').select('chapter_id').eq('book_id',chosen.id).is('parent_id',null).is('retired_at',null).order('sort_order').order('id')):null;
- const mappedIds=mapped?new Set(mapped.map(r=>r.chapter_id)):null;
+ const mapped=chosen?await readAll<MappedTextbookRoot>(()=>db.from('smart_syllabus_tree').select('chapter_id,source_metadata').eq('book_id',chosen.id).is('parent_id',null).is('retired_at',null).order('sort_order').order('id')):null;
+ const mappedIds=mapped?currentTextbookChapterIds(mapped):null;
  const nodes:FullRoot[]=chapters.filter(c=>!mappedIds||mappedIds.has(c.id)).map(c=>({id:c.id,title:c.name,parent_id:null,effective_enabled:true,number:null,sort_order:c.order_index}));
  const ids=chapterIds?[...new Set(chapterIds)]:nodes.map(n=>n.id);
  if(chapterIds&&(!ids.length||ids.length>100||ids.some(id=>!nodes.some(n=>n.id===id))))throw Error('Invalid chapter for this textbook edition');
