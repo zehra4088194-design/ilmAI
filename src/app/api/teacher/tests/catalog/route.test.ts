@@ -4,7 +4,7 @@ import { NextRequest } from 'next/server';
 const f=vi.hoisted(()=>({
  subject:'11111111-1111-4111-8111-111111111111', current:'22222222-2222-4222-8222-222222222222',
  included:'33333333-3333-4333-8333-333333333333', excluded:'44444444-4444-4444-8444-444444444444',
- old:'55555555-5555-4555-8555-555555555555', other:'66666666-6666-4666-8666-666666666666', enabled:true,
+ supplemental:'77777777-7777-4777-8777-777777777777', old:'55555555-5555-4555-8555-555555555555', other:'66666666-6666-4666-8666-666666666666', enabled:true,
  rows:{} as Record<string,any[]>, captured:[] as any[],
 }));
 vi.mock('@/lib/syllabus/legacy-access',()=>({legacyQuestionAccessAllowed:async()=>f.enabled}));
@@ -35,9 +35,9 @@ const mk=(chapter_id:string,type:string,n:number,extra={})=>({id:chapter_id+n+ty
 beforeEach(()=>{
  f.enabled=true;f.captured=[];f.rows={
  subjects:[{id:f.subject,name:'Chemistry',is_active:true,grade_levels:['GRADE_10']}],
- chapters:[f.included,f.excluded,f.old].map((id,i)=>({id,subject_id:f.subject,name:['Included chapter','ALP excluded chapter','Old edition chapter'][i],grade_levels:['GRADE_10'],order_index:i,is_active:true})).concat([{id:f.other,subject_id:f.subject,name:'Other class',grade_levels:['GRADE_9'],order_index:3,is_active:true}]),
- smart_syllabus_tree:[{book_id:f.current,chapter_id:f.included,parent_id:null,retired_at:null},{book_id:f.current,chapter_id:f.excluded,parent_id:null,retired_at:null,effective_enabled:false}],
- questions:[...Array.from({length:620},(_,i)=>mk(f.included,'MCQ',i)),...Array.from({length:45},(_,i)=>mk(f.included,'SHORT',i)),...Array.from({length:30},(_,i)=>mk(f.included,'LONG',i)),mk(f.included,'MCQ',0,{id:'dupe'}),mk(f.included,'MCQ',999,{is_verified:false}),mk(f.old,'MCQ',1),mk(f.other,'MCQ',1),mk(f.excluded,'MCQ',1)],
+ chapters:[f.included,f.excluded,f.old,f.supplemental].map((id,i)=>({id,subject_id:f.subject,name:['Included chapter','ALP excluded chapter','Old edition chapter','Supplemental archived chapter'][i],grade_levels:['GRADE_10'],order_index:i,is_active:true})).concat([{id:f.other,subject_id:f.subject,name:'Other class',grade_levels:['GRADE_9'],order_index:3,is_active:true}]),
+ smart_syllabus_tree:[{book_id:f.current,chapter_id:f.included,parent_id:null,retired_at:null},{book_id:f.current,chapter_id:f.excluded,parent_id:null,retired_at:null,effective_enabled:false,source_metadata:{alp2027:{status:'excluded',reviewHold:true}}},{book_id:f.current,chapter_id:f.supplemental,parent_id:null,retired_at:null,effective_enabled:false,source_metadata:{alp2027:{status:'supplemental_source_hold',reviewHold:true}}}],
+ questions:[...Array.from({length:620},(_,i)=>mk(f.included,'MCQ',i)),...Array.from({length:45},(_,i)=>mk(f.included,'SHORT',i)),...Array.from({length:30},(_,i)=>mk(f.included,'LONG',i)),mk(f.included,'MCQ',0,{id:'dupe'}),mk(f.included,'MCQ',999,{is_verified:false}),mk(f.old,'MCQ',1),mk(f.other,'MCQ',1),mk(f.excluded,'MCQ',1),mk(f.supplemental,'MCQ',1)],
  };
 });
 const catalog=()=>GET(new NextRequest('http://localhost/api/teacher/tests/catalog?'+new URLSearchParams({subjectId:f.subject,gradeLevel:'GRADE_10',bookId:f.current})));
@@ -73,6 +73,18 @@ describe('teacher full syllabus paper entry points',()=>{
   expect(response.status).toBe(200);const {data}=await response.json();
   expect(data.numericalQuestions).toHaveLength(3);expect(data.longQuestions).toHaveLength(1);
   expect(new Set([...data.numericalQuestions,...data.longQuestions].map(q=>q.q)).size).toBe(4);
+ });
+ it('excludes only supplemental_source_hold from Full teacher and native student catalogs, while retaining ALP-excluded current chapters',async()=>{
+  const c=await catalog();const data=await c.json();
+  expect(data.nodes.map((q:any)=>q.id)).toEqual([f.included,f.excluded]);
+  expect(data.availability[f.supplemental]).toBeUndefined();
+  expect(data.availability[f.excluded].mcq).toBe(1);
+  const full=await fullSyllabusQuestionPool(f.subject,'GRADE_10',f.current);
+  expect(full.nodes.map(q=>q.id)).toEqual([f.included,f.excluded]);
+  expect(full.questions.some(q=>q.node_id===f.excluded)).toBe(true);
+  expect(full.questions.some(q=>q.node_id===f.supplemental)).toBe(false);
+  await expect(fullSyllabusQuestionPool(f.subject,'GRADE_10',f.current,[f.supplemental])).rejects.toThrow('Invalid chapter');
+  expect((await post([f.supplemental])).status).not.toBe(200);
  });
  it('fails closed when full access is disabled and refuses unrelated edition chapter IDs',async()=>{
   expect((await post([f.old])).status).not.toBe(200);
