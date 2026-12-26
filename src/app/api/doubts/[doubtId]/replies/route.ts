@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { nanoid } from 'nanoid';
+import { randomUUID } from 'node:crypto';
 import { createClient } from '@/lib/supabase/server';
 import { createServiceClient } from '@/lib/supabase/service';
 import { moderatePeerRepliesIfNeeded } from '@/lib/doubts/moderation';
@@ -42,7 +42,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ dou
   const { data: reply, error } = await db
     .from('doubt_replies')
     .insert({
-      id: nanoid(),
+      id: randomUUID(),
       doubt_id: doubtId,
       teacher_id: user.id,
       body: body.trim().slice(0, 4000),

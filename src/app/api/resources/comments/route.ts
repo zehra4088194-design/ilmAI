@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 import type { ProtectedResourceKind } from '@/lib/resources/server';
+import { getVisiblePostAuthorCards,postAuthorCard } from '@/lib/profiles/post-authors';
 
 export const runtime = 'nodejs';
 
@@ -27,17 +28,23 @@ export async function GET(req: NextRequest) {
   }
 
   const supabase = (await createClient()) as any;
+  const { data:{user} } = await supabase.auth.getUser();
   const { data, error } = await supabase
     .from('resource_comments')
-    .select('id, resource_kind, resource_id, parent_id, user_id, body, created_at, updated_at, profiles(full_name, avatar_url)')
+    .select('id, resource_kind, resource_id, parent_id, user_id, body, created_at, updated_at')
     .eq('resource_kind', resourceKind)
     .eq('resource_id', resourceId)
     .eq('status', 'visible')
     .order('created_at', { ascending: true })
     .limit(200);
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json({ comments: data || [] });
+  if (error) return NextResponse.json({ error: 'Comments could not be loaded.' }, { status: 500 });
+  const cards=await getVisiblePostAuthorCards((data || []).map((row:any)=>row.user_id),Boolean(user));
+  return NextResponse.json({ comments:(data || []).map((row:any)=>{
+    const {user_id,...comment}=row;
+    const {full_name,avatar_url}=postAuthorCard(cards,user_id);
+    return {...comment,...(user ? {user_id}:{}),profiles:{full_name,avatar_url}};
+  }) }, {headers:{'Cache-Control':'private, no-store'}});
 }
 
 export async function POST(req: NextRequest) {
@@ -58,9 +65,11 @@ export async function POST(req: NextRequest) {
       user_id: user.id,
       body: parsed.data.body,
     })
-    .select('id, resource_kind, resource_id, parent_id, user_id, body, created_at, updated_at, profiles(full_name, avatar_url)')
+    .select('id, resource_kind, resource_id, parent_id, user_id, body, created_at, updated_at')
     .single();
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json({ comment: data }, { status: 201 });
+  if (error) return NextResponse.json({ error: 'The comment could not be posted.' }, { status: 500 });
+  const cards=await getVisiblePostAuthorCards([user.id],true);
+  const {full_name,avatar_url}=postAuthorCard(cards,user.id);
+  return NextResponse.json({ comment:{...data,profiles:{full_name,avatar_url}} }, { status: 201 });
 }
