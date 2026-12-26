@@ -21,7 +21,7 @@ async function getUser() {
 
 // `chatsAdmin` = chats-DB (student_chat_requests/messages, chat_archives).
 // `admin` = main DB (profiles, notifications).
-async function getApprovedRequest(chatsAdmin: any, _admin: any, requestId: string, userId: string) {
+async function getApprovedRequest(chatsAdmin: any, admin: any, requestId: string, userId: string) {
   const { data } = await chatsAdmin
     .from('student_chat_requests')
     .select('*')
@@ -29,6 +29,8 @@ async function getApprovedRequest(chatsAdmin: any, _admin: any, requestId: strin
     .eq('status', 'approved')
     .maybeSingle();
   if (!data || (data.requester_id !== userId && data.recipient_id !== userId)) return null;
+  const { data: profiles, error } = await admin.from('profiles').select('id, role').in('id', [data.requester_id, data.recipient_id]);
+  if (error || profiles?.length !== 2 || profiles.some((p: { role: string }) => p.role !== 'student')) return null;
   return data;
 }
 
@@ -252,8 +254,9 @@ async function post(req: NextRequest) {
 
   const admin = (await createAdminClient()) as any;
   const chatsAdmin = createServiceClient() as any;
-  const { data: profile } = await admin.from('profiles').select('subscription_tier').eq('id', user.id).maybeSingle();
-  const tier = (profile?.subscription_tier as SubscriptionTier) || 'FREE';
+  const { data: profile } = await admin.from('profiles').select('subscription_tier, subscription_expires_at').eq('id', user.id).maybeSingle();
+  const expiry=profile?.subscription_expires_at;
+  const tier = (expiry != null && !(Date.parse(expiry)>Date.now())) ? 'FREE' : (profile?.subscription_tier as SubscriptionTier) || 'FREE';
   const settings = await getPlatformSettings();
   const plan = getPlanFromSettings(settings, tier);
   if (!plan.access.studentChat) {
@@ -267,6 +270,7 @@ async function post(req: NextRequest) {
 
   const request = await getApprovedRequest(chatsAdmin, admin, requestId, user.id);
   if (!request) return NextResponse.json({ error: 'An approved chat was not found.' }, { status: 403 });
+  if (isBlocked(request)) return NextResponse.json({ error: 'This chat is temporarily blocked by moderation.', blockedUntil: request.moderation_blocked_until }, { status: 423 });
 
   let attachment: { url: string; name: string; type: string; sizeKb: number } | null = null;
   if (file) {
@@ -326,6 +330,7 @@ export async function PATCH(req: NextRequest) {
   const chatsAdmin = createServiceClient() as any;
   const request = await getApprovedRequest(chatsAdmin, admin, requestId, user.id);
   if (!request) return NextResponse.json({ error: 'An approved chat was not found.' }, { status: 403 });
+  if (isBlocked(request)) return NextResponse.json({ error: 'This chat is temporarily blocked by moderation.', blockedUntil: request.moderation_blocked_until }, { status: 423 });
 
   const { error } = await chatsAdmin
     .from('student_chat_messages')

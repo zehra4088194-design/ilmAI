@@ -1,0 +1,125 @@
+// @vitest-environment node
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { NextRequest } from 'next/server';
+const mocks = vi.hoisted(() => ({ createClient: vi.fn(), admin: vi.fn(), rpc: vi.fn(), from: vi.fn(), auth: vi.fn(), school: vi.fn(), upload: vi.fn(), signed: vi.fn(), notify: vi.fn() }));
+vi.mock('@/lib/supabase/server', () => ({ createClient: mocks.createClient, createAdminClient: mocks.admin }));
+vi.mock('@/lib/school-erp/access', () => ({ getSchoolContext: mocks.school }));
+vi.mock('@/lib/storage/chat-attachments', () => ({ uploadChatAttachment: mocks.upload, resolveAttachmentSignedUrl: mocks.signed }));
+vi.mock('@/lib/notifications/preferences', () => ({ createNotificationIfEnabled: mocks.notify }));
+import { GET as contacts } from './contacts/route';
+import { POST as open } from './conversation/route';
+import { POST as genericOpen } from './route';
+import { GET as messages, POST as send, DELETE as deleteThread } from './[conversationId]/route';
+import { GET as schoolContacts } from '../school-communication/contacts/route';
+import { POST as schoolOpen } from '../school-communication/conversation/route';
+
+const teacher='10000000-0000-4000-8000-000000000001';
+const student='20000000-0000-4000-8000-000000000001';
+const guardian='30000000-0000-4000-8000-000000000001';
+const organization='40000000-0000-4000-8000-000000000001';
+const thread='50000000-0000-4000-8000-000000000001';
+const context = { params: Promise.resolve({conversationId:thread}) };
+const request=(path:string,body?:unknown)=>new NextRequest('https://ilmai.study'+path,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+const approved={id:student,name:'Enrolled student',avatar_url:null,role:'student',kind:'direct',request_id:null,email:'must-not-leak@example.invalid'};
+function chain(data: unknown, error: unknown = null) {
+  const q: any = { select: vi.fn(()=>q), eq: vi.fn(()=>q), neq: vi.fn(()=>q), is: vi.fn(()=>q), order: vi.fn(()=>q), insert: vi.fn(()=>q), update: vi.fn(()=>q), maybeSingle: vi.fn(async()=>({data,error})), single:vi.fn(async()=>({data,error})), limit:vi.fn(async()=>({data,error})), then:(yes:any)=>Promise.resolve({data,error}).then(yes) };
+  return q;
+}
+beforeEach(()=>{
+  vi.resetAllMocks();
+  mocks.auth.mockResolvedValue({data:{user:{id:teacher}}});
+  mocks.createClient.mockResolvedValue({auth:{getUser:mocks.auth},rpc:mocks.rpc,from:mocks.from});
+  mocks.admin.mockResolvedValue({});
+  mocks.rpc.mockResolvedValue({data:[],error:null});
+  mocks.school.mockResolvedValue({organization:{id:organization,name:'Example school'},membership:{member_role:'teacher'}});
+  mocks.from.mockImplementation((table:string)=>chain(table==='profiles'?{role:'teacher'}:null));
+  mocks.signed.mockResolvedValue(null); mocks.notify.mockResolvedValue(undefined);
+});
+
+describe('approved message contact discovery and creation',()=>{
+  it('lists only RPC-approved teacher contacts, never scans profiles or returns private email',async()=>{
+    mocks.rpc.mockResolvedValue({data:[approved,{id:guardian,name:'Approved parent',role:'parent',avatar_url:null,kind:'direct',request_id:null}],error:null});
+    const result=await contacts(request('/api/messages/contacts'));
+    expect(result.status).toBe(200);
+    const body=await result.json(); expect(body.currentRole).toBe('teacher'); expect(body.people.map((p:any)=>p.id)).toEqual([student,guardian]);
+    expect(body.people[0]).not.toHaveProperty('email');
+    expect(mocks.rpc).toHaveBeenCalledExactlyOnceWith('list_direct_message_contacts',{p_context:'consumer',p_org:null,p_relationship:'consumer_peer'});
+    expect(mocks.from).toHaveBeenCalledExactlyOnceWith('profiles');
+    const selfQuery=mocks.from.mock.results[0].value;expect(selfQuery.select).toHaveBeenCalledWith('role');expect(selfQuery.eq).toHaveBeenCalledWith('id',teacher);
+    expect(result.headers.get('cache-control')).toContain('no-store');
+  });
+  it('independent teacher with no enrollment sees empty approved contacts',async()=>{
+    const result=await contacts(request('/api/messages/contacts'));
+    expect(await result.json()).toEqual({people:[],currentRole:'teacher'});
+    expect(mocks.rpc).toHaveBeenCalledTimes(1);
+  });
+  it('handles an approved study buddy as an existing moderated request, not a direct thread',async()=>{
+    mocks.rpc.mockResolvedValue({data:[{...approved,kind:'study_buddy',request_id:thread}],error:null});
+    expect((await (await contacts(request('/api/messages/contacts'))).json()).people[0]).toMatchObject({kind:'study_buddy',requestId:thread});
+    expect(mocks.rpc).not.toHaveBeenCalledWith('get_or_create_direct_conversation',expect.anything());
+  });
+  it('does not look up profiles or contacts when unauthenticated or scope malformed',async()=>{
+    mocks.auth.mockResolvedValueOnce({data:{user:null}});
+    expect((await contacts(request('/api/messages/contacts'))).status).toBe(401);
+    expect((await contacts(request('/api/messages/contacts?context=college&organizationId=invalid'))).status).toBe(400);
+    expect(mocks.rpc).not.toHaveBeenCalled();expect(mocks.from).not.toHaveBeenCalled();
+  });
+  it('college contacts are explicitly scoped, never a global directory',async()=>{
+    await contacts(request('/api/messages/contacts?context=college&organizationId='+organization));
+    expect(mocks.rpc).toHaveBeenCalledWith('list_direct_message_contacts',{p_context:'college',p_org:organization,p_relationship:'college_member'});
+  });
+  it('creates an approved consumer conversation using the exact checked relation',async()=>{
+    mocks.rpc.mockResolvedValue({data:{id:thread},error:null});
+    const res=await open(request('/api/messages/conversation',{otherProfileId:student}));
+    expect(res.status).toBe(200);expect(await res.json()).toEqual({conversation:{id:thread}});
+    expect(mocks.rpc).toHaveBeenCalledExactlyOnceWith('get_or_create_direct_conversation',{p_context_type:'consumer',p_organization_id:null,p_relationship_type:'consumer_peer',p_other_profile_id:student});
+    expect(mocks.from).not.toHaveBeenCalled();
+  });
+  it('hides arbitrary-user existence and raw constraint errors',async()=>{
+    mocks.rpc.mockResolvedValueOnce({data:null,error:{code:'42501',message:'private student ID'} });
+    const denied=await open(request('/api/messages/conversation',{otherProfileId:student}));
+    expect(denied.status).toBe(403);expect((await denied.text())).not.toContain('private student');
+    mocks.rpc.mockResolvedValueOnce({data:null,error:{code:'23514',message:'direct_conversations_relationship_type_check'} });
+    const unavailable=await open(request('/api/messages/conversation',{otherProfileId:student}));
+    expect(unavailable.status).toBe(503);expect((await unavailable.text())).not.toContain('constraint');
+    expect(mocks.from).not.toHaveBeenCalled();
+  });
+  it('rejects malformed or self IDs and caller-supplied wrong relationship scope before RPC',async()=>{
+    expect((await open(request('/api/messages/conversation',{otherProfileId:'not-a-uuid'}))).status).toBe(400);
+    expect((await open(request('/api/messages/conversation',{otherProfileId:teacher}))).status).toBe(400);
+    expect((await open(request('/api/messages/conversation',{otherProfileId:student,contextType:'school',organizationId:organization}))).status).toBe(400);
+    expect((await genericOpen(request('/api/messages',{otherProfileId:student,contextType:'consumer',relationshipType:'school_member'}))).status).toBe(400);
+    expect(mocks.rpc).not.toHaveBeenCalled();
+  });
+  it('school contact list and create use current server membership and approved RPC',async()=>{
+    mocks.rpc.mockResolvedValueOnce({data:[approved],error:null}).mockResolvedValueOnce({data:{id:thread},error:null});
+    const list=await schoolContacts(); const body=await list.json(); expect(body.contacts[0]).toEqual({id:student,name:'Enrolled student',avatarUrl:null,role:'student'});
+    expect(mocks.rpc).toHaveBeenNthCalledWith(1,'list_direct_message_contacts',{p_context:'school',p_org:organization,p_relationship:'school_member'});
+    const created=await schoolOpen(request('/api/school-communication/conversation',{otherProfileId:student,organizationId:student}));
+    expect(created.status).toBe(200);
+    expect(mocks.rpc).toHaveBeenNthCalledWith(2,'get_or_create_direct_conversation',{p_context_type:'school',p_organization_id:organization,p_relationship_type:'school_member',p_other_profile_id:student});
+    expect(mocks.from).not.toHaveBeenCalled();
+  });
+});
+
+describe('revoked direct access cannot read/send/upload/delete',()=>{
+  it('returns 404 on a known but now unauthorized conversation before reading messages',async()=>{
+    expect((await messages(request('/api/messages/'+thread),context)).status).toBe(404);
+    expect(mocks.from).toHaveBeenCalledExactlyOnceWith('direct_conversations');
+    expect(mocks.signed).not.toHaveBeenCalled();
+  });
+  it('does not write, upload or notify if relationship revoked',async()=>{
+    const form=new FormData();form.set('file',new File(['fixture'],'test.txt',{type:'text/plain'}));
+    const res=await send(new NextRequest('https://ilmai.study/api/messages/'+thread,{method:'POST',body:form}),context);
+    expect(res.status).toBe(404);expect(mocks.from).toHaveBeenCalledExactlyOnceWith('direct_conversations');expect(mocks.upload).not.toHaveBeenCalled();expect(mocks.notify).not.toHaveBeenCalled();
+    expect((await deleteThread(request('/api/messages/'+thread),context)).status).toBe(404);expect(mocks.admin).not.toHaveBeenCalled();
+  });
+  it('still reads an authorized conversation and marks only incoming messages read',async()=>{
+    const row={id:'fixture',sender_id:student,content:'synthetic',attachment_url:null};
+    mocks.from.mockImplementation((table:string)=>table==='direct_conversations'?chain({id:thread}):chain([row]));
+    const res=await messages(request('/api/messages/'+thread),context);
+    expect(res.status).toBe(200);expect((await res.json()).messages[0]).toMatchObject(row);
+    expect(mocks.from).toHaveBeenNthCalledWith(1,'direct_conversations');
+    const receipt=mocks.from.mock.results[2].value;expect(receipt.neq).toHaveBeenCalledWith('sender_id',teacher);expect(receipt.update).toHaveBeenCalledWith({read_at:expect.any(String)});
+  });
+});

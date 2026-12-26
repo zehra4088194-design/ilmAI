@@ -2,6 +2,8 @@
 import { buildVerifiedClassQuizTemplate } from '@/lib/teacher/class-quiz-template';
 
 import { redirect } from 'next/navigation';
+import { randomInt } from 'node:crypto';
+import { checkDailyLimit } from '@/lib/rate-limit';
 import { revalidatePath } from 'next/cache';
 import { nanoid } from 'nanoid';
 import slugify from 'slugify';
@@ -14,7 +16,8 @@ import { getLiveClassRoomServiceClient } from '@/lib/live-classes/livekit';
 import { getTeacherClassroomLimit, getTeacherStudentLimit, getTeacherUsage } from '@/lib/teacher/capacity';
 
 function code() {
-  return Math.random().toString(36).slice(2, 8).toUpperCase();
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  return Array.from({ length: 6 }, () => alphabet[randomInt(alphabet.length)]).join('');
 }
 
 async function getTeacherTier(supabase: any, userId: string) {
@@ -48,23 +51,35 @@ export async function createTeacherClass(formData: FormData) {
 
 export async function joinTeacherClass(formData: FormData) {
   const supabase = await createClient();
-  const db = supabase as any;
-  const service = createServiceClient() as any;
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect('/login');
+  const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).maybeSingle();
+  if (profile?.role !== 'student') redirect('/join-class?error=student-only');
   const joinCode = String(formData.get('join_code') || '').trim().toUpperCase();
-  const { data: klass } = await db.from('teacher_classes').select('id, teacher_id').eq('join_code', joinCode).single();
-  if (!klass) redirect('/join-class?error=not-found');
-  const tier = await getTeacherTier(supabase, klass.teacher_id);
+  if (!/^[A-Z0-9]{6}$/.test(joinCode)) redirect('/join-class?error=not-found');
+  if (!(await checkDailyLimit(user.id, 'erp_mutation:join-teacher-class', 15)).success) redirect('/join-class?error=rate-limit');
+  // Existing class RLS deliberately prevents nonmembers from enumerating teachers' classes.
+  // Only this server-side, rate-limited exact code lookup can create a student-initiated enrollment.
+  const service = createServiceClient() as any;
+  const { data: klass, error: classError } = await service.from('teacher_classes').select('id, teacher_id').eq('join_code', joinCode).maybeSingle();
+  if (classError || !klass || klass.teacher_id === user.id) redirect('/join-class?error=not-found');
+  const { data: owner } = await service.from('profiles').select('role, subscription_tier, subscription_expires_at').eq('id', klass.teacher_id).maybeSingle();
+  if (owner?.role !== 'teacher' && owner?.role !== 'admin') redirect('/join-class?error=not-found');
+  const expiry=owner.subscription_expires_at;
+  const tier: 'PRO'|'ELITE'|'FREE' = (expiry==null || Date.parse(expiry)>Date.now()) && (owner.subscription_tier==='PRO' || owner.subscription_tier==='ELITE') ? owner.subscription_tier : 'FREE';
   const limit = await getTeacherStudentLimit(tier);
-  const { data: teacherClasses } = await service.from('teacher_classes').select('id').eq('teacher_id', klass.teacher_id);
+  const { data: teacherClasses, error: classesError } = await service.from('teacher_classes').select('id').eq('teacher_id', klass.teacher_id);
+  if (classesError) redirect('/join-class?error=unavailable');
   const classIds = (teacherClasses || []).map((row: any) => row.id);
-  const { data: currentEnrollments } = classIds.length ? await service.from('class_enrollments').select('student_id').in('class_id', classIds) : { data: [] };
+  const { data: currentEnrollments, error: enrollmentError } = classIds.length ? await service.from('class_enrollments').select('student_id').in('class_id', classIds) : { data: [], error: null };
+  if (enrollmentError) redirect('/join-class?error=unavailable');
   const uniqueStudentIds = new Set((currentEnrollments || []).map((row: any) => row.student_id));
   if (!uniqueStudentIds.has(user.id) && limit !== null && uniqueStudentIds.size >= limit) redirect('/join-class?error=class-capacity');
-  await service.from('class_enrollments').upsert({ class_id: klass.id, student_id: user.id }, { onConflict: 'class_id,student_id' });
+  const { error } = await service.from('class_enrollments').upsert({ class_id: klass.id, student_id: user.id }, { onConflict: 'class_id,student_id' });
+  if (error) redirect('/join-class?error=unavailable');
   revalidatePath('/join-class');
-  redirect(`/teacher/classes/${klass.id}`);
+  revalidatePath('/messages');
+  redirect('/join-class?joined=1');
 }
 
 export async function createClassAssignment(formData: FormData) {

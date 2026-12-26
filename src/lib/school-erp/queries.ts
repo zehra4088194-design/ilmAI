@@ -1628,29 +1628,13 @@ export async function getPendingStudentAdditions(
   });
 }
 
-// Phase 2c: who a teacher is allowed to open a direct_conversations thread with. Deliberately
-// scoped as broadly as the existing PTM feature already scopes the reverse direction — a parent
-// can already request a PTM meeting with ANY teacher in the org (see ptmTeachers in
-// getSchoolPortalData below, not just their child's actual subject teachers) — so a teacher's
-// messaging contact list here is "every guardian in the org", the same breadth, rather than a new
-// narrower rule. The parent side of this feature reuses that existing ptmTeacherOptions list
-// directly (see src/app/school/page.tsx) instead of a second query.
-// get_or_create_direct_conversation (the direct-messaging migration) still independently enforces
-// "one parent + one teacher, same organization" server-side regardless of what this list offers.
+// Direct messages require a teacher assigned to the guardian’s enrolled child.
 export async function getTeacherMessagingContacts(supabase: SupabaseClient, context: SchoolContext) {
-  const db = supabase as any;
-  const { data: guardians } = await db
-    .from('school_guardians')
-    .select('guardian_id, profiles!school_guardians_guardian_id_fkey(id, full_name, avatar_url)')
-    .eq('organization_id', context.organization.id);
-
-  const seen = new Map<string, any>();
-  for (const link of guardians || []) {
-    const profile = Array.isArray(link.profiles) ? link.profiles[0] : link.profiles;
-    if (!profile || seen.has(profile.id)) continue;
-    seen.set(profile.id, { profileId: profile.id, fullName: profile.full_name, avatarUrl: profile.avatar_url });
-  }
-  return Array.from(seen.values());
+  const { data, error } = await (supabase as any).rpc('list_direct_message_contacts', {
+    p_context: 'school', p_org: context.organization.id, p_relationship: 'parent_teacher',
+  });
+  if (error) return [];
+  return (data || []).map((p: any) => ({ profileId: p.id, fullName: p.name, avatarUrl: p.avatar_url }));
 }
 
 // Fetch principal/admin contacts for a teacher to message directly (teacher_principal relationship).
