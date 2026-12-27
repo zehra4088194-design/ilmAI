@@ -2,15 +2,20 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createClient, createAdminClient } from '@/lib/supabase/server';
 import { newDeletionCode, deletionCodeHash } from '@/lib/auth/deletion-code';
 import { checkDailyLimit } from '@/lib/rate-limit';
-import { sendEmail } from '@/lib/email/send';
+import { EmailDeliveryError, isEmailConfigured, sendEmail } from '@/lib/email/send';
+
+const emailUnavailable = () => NextResponse.json(
+  { status: 'error', error: 'Account deletion email is temporarily unavailable. Please try again later or contact support. Your account has not been deleted.' },
+  { status: 503 }
+);
 
 function escapeHtml(value: string) {
   const entities: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
   return value.replace(/[&<>"']/g, (ch) => entities[ch] || ch);
 }
 
-// Send email via Brevo — same transport as every other transactional email in the app
-// (auth OTPs, school/college notifications, contact form). See src/lib/email/send.ts.
+// Send using the app's Resend transport. Supabase Auth SMTP and Brevo WhatsApp
+// do not deliver this verification code. See docs/BREVO_SETUP.md.
 async function sendDeletionEmail(email: string, otp: string, fullName: string): Promise<void> {
   await sendEmail({
     to: email,
@@ -95,6 +100,12 @@ export async function POST(_request: NextRequest) {
     if (!user.email || !user.email_confirmed_at) {
       return NextResponse.json({ status: 'error', error: 'Verify your email address before requesting deletion.' }, { status: 400 });
     }
+    // Missing runtime email configuration is a service outage, not a user
+    // mistake. Do not spend an attempt or replace a pending OTP in this case.
+    if (!isEmailConfigured()) {
+      console.error('Account deletion email unavailable:', { reason: 'not_configured' });
+      return emailUnavailable();
+    }
     const limit = await checkDailyLimit(user.id, 'ai_tool:account_deletion_request', 5);
     if (!limit.success) return NextResponse.json({ status: 'error', error: 'Too many deletion requests. Please try again later.' }, { status: 429 });
     const admin = await createAdminClient();
@@ -143,14 +154,19 @@ export async function POST(_request: NextRequest) {
     try {
       await sendDeletionEmail(user.email, otp, profile.full_name || 'User');
     } catch (emailError) {
-      console.error('Email error:', emailError);
-      // Clean up the database record if email fails
-      await admin.from('account_deletion_requests').delete().eq('user_id', user.id).eq('otp', digest);
-
-      return NextResponse.json(
-        { status: 'error', error: 'Could not send confirmation email. Please try again.' },
-        { status: 500 }
-      );
+      // Never log the address, OTP, provider response body, or secret.
+      console.error('Account deletion email unavailable:', emailError instanceof EmailDeliveryError
+        ? { reason: emailError.reason, httpStatus: emailError.httpStatus, providerCode: emailError.providerCode }
+        : { reason: 'unexpected_delivery_error' });
+      // Invalidate only this failed request, not a newer concurrent request.
+      try {
+        const { error: cleanupError } = await admin.from('account_deletion_requests')
+          .delete().eq('user_id', user.id).eq('otp', digest);
+        if (cleanupError) console.error('Account deletion email cleanup failed');
+      } catch {
+        console.error('Account deletion email cleanup failed');
+      }
+      return emailUnavailable();
     }
 
     return NextResponse.json({ status: 'success', message: 'Confirmation email sent. Check your inbox for the OTP.' });

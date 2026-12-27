@@ -167,8 +167,8 @@ In Oracle Email Delivery:
 2. Add SPF and DKIM DNS records.
 3. Create an approved sender such as `noreply@YOUR_DOMAIN`.
 4. Generate SMTP credentials; OCI console login credentials do not work as SMTP credentials.
-5. Put the SMTP host, port 587, username, password, and sender into Coolify.
-6. Put the same SMTP credentials into Supabase Auth SMTP settings.
+5. Put the SMTP host, port 587, username, password, and approved sender into Supabase Auth SMTP settings. These do not enable the Study application's email transport.
+6. Separately, verify the app sending domain in Resend and configure the Coolify web service runtime variables `RESEND_API_KEY` (a sending-access key) and `EMAIL_FROM` (address on the verified domain). Redeploy. App email includes the account-deletion OTP; see [application email setup](BREVO_SETUP.md).
 7. Leave `CONTACT_EMAIL` (and `MISTAKE_REPORT_EMAIL` / `SUGGESTION_EMAIL` / `PAYMENT_PROOF_EMAIL`) unset to default to `ilmai.study1@gmail.com`, or set any of them to send that form's submissions elsewhere.
 
 Customize Supabase Auth templates with the ilm AI name/logo. Include the normal confirmation/recovery link and the template token where Supabase supports it, so the email can present both a button and a code. Test signup, email confirmation, and password recovery before launch.
