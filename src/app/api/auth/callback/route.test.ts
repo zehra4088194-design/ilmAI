@@ -1,10 +1,10 @@
 // @vitest-environment node
 import { NextRequest } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-const mocks = vi.hoisted(() => ({ exchange: vi.fn(), profile: vi.fn(), sessionInsert: vi.fn(), sessionUpdate: vi.fn(), sessionEq: vi.fn(), membership: vi.fn(), adminInsert: vi.fn(), adminUpdate: vi.fn(), adminEq: vi.fn() }));
+const mocks = vi.hoisted(() => ({ exchange: vi.fn(), profile: vi.fn(), sessionInsert: vi.fn(), sessionUpdate: vi.fn(), sessionEq: vi.fn(), membership: vi.fn(), adminInsert: vi.fn(), adminUpdate: vi.fn(), adminEq: vi.fn(), adminProfileEq:vi.fn(),adminProfileSelect:vi.fn() }));
 vi.mock('@/lib/supabase/server', () => ({
   createClient: async () => ({ auth: { exchangeCodeForSession: mocks.exchange }, from: () => ({ select: () => ({ eq: () => ({ maybeSingle: mocks.profile }) }), insert: mocks.sessionInsert, update: mocks.sessionUpdate }) }),
-  createAdminClient: async () => ({ from: () => ({ insert: mocks.adminInsert, update: mocks.adminUpdate }) }),
+  createAdminClient: async () => ({ from: () => ({ select:mocks.adminProfileSelect,insert: mocks.adminInsert, update: mocks.adminUpdate }) }),
 }));
 vi.mock('@/lib/utils/siteUrl', () => ({ getRequestSiteUrl: () => 'https://ilmai.study' }));
 vi.mock('@/lib/auth/resolveMembershipRedirect', () => ({ resolveMembershipRedirect: mocks.membership }));
@@ -16,6 +16,8 @@ beforeEach(() => {
   vi.clearAllMocks();
   mocks.exchange.mockResolvedValue({ data: { user, session: null }, error: null });
   mocks.profile.mockResolvedValue({ data: null, error: null });
+  mocks.adminProfileEq.mockReturnValue({maybeSingle:mocks.profile});
+  mocks.adminProfileSelect.mockReturnValue({eq:mocks.adminProfileEq});
   mocks.adminInsert.mockResolvedValue({ error: null });
   mocks.adminEq.mockResolvedValue({ error: null });
   mocks.adminUpdate.mockReturnValue({ eq: mocks.adminEq });
@@ -29,6 +31,7 @@ describe('OAuth callback profile writes after column privilege lockdown', () => 
     expect(res.status).toBe(307);
     expect(mocks.adminInsert).toHaveBeenCalledWith(expect.objectContaining({ id: 'u1', role: 'student', subscription_tier: 'FREE', xp: 0 }));
     expect(mocks.sessionInsert).not.toHaveBeenCalled();
+    expect(mocks.adminProfileEq).toHaveBeenCalledWith('id',user.id);
   });
   it('ignores client metadata attempting to create an admin', async () => {
     mocks.exchange.mockResolvedValue({ data: { user: { ...user, user_metadata: { role: 'admin' } }, session: null }, error: null });
@@ -41,6 +44,13 @@ describe('OAuth callback profile writes after column privilege lockdown', () => 
     await GET(new NextRequest('https://ilmai.study/api/auth/callback?code=valid'));
     expect(mocks.adminUpdate).not.toHaveBeenCalledWith(expect.objectContaining({ role: 'teacher' }));
     expect(mocks.sessionUpdate).not.toHaveBeenCalled();
+  });
+  it('fails closed when the exact profile lookup errors rather than treating the account as missing',async()=>{
+    mocks.profile.mockResolvedValue({data:null,error:{message:'lookup unavailable'}});
+    const res=await GET(new NextRequest('https://ilmai.study/api/auth/callback?code=valid'));
+    expect(res.headers.get('location')).toBe('https://ilmai.study/login?error=profile_setup_failed');
+    expect(mocks.adminInsert).not.toHaveBeenCalled();
+    expect(mocks.adminUpdate).not.toHaveBeenCalled();
   });
   it('does not write a profile if code exchange fails', async () => {
     mocks.exchange.mockResolvedValue({ data: { user: null }, error: new Error('invalid code') });

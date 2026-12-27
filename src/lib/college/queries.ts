@@ -1,3 +1,6 @@
+import 'server-only';
+import { createAdminClient } from '@/lib/supabase/server';
+import { getCollegeAdminContext } from './access';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { createServiceClient } from '@/lib/supabase/service';
 import type {
@@ -109,32 +112,43 @@ export async function getStudentCollegeState(supabase: SupabaseClient, userId: s
   return { state: 'none' };
 }
 
+async function canReadCollegeRoster(supabase:SupabaseClient,collegeId:string) {
+  const {data:{user}} = await supabase.auth.getUser();
+  if (!user) return false;
+  const context = await getCollegeAdminContext(supabase,user.id);
+  return !!context && context.college.id === collegeId && context.college.is_active;
+}
+
 export async function getPendingJoinRequests(
   supabase: SupabaseClient,
   collegeId: string
 ): Promise<CollegeJoinRequestWithStudent[]> {
   const db = supabase as any;
-  // `student:profiles!college_join_requests_student_id_fkey` disambiguates
-  // the embed — college_join_requests has two FKs into profiles
-  // (student_id and resolved_by), so PostgREST needs the constraint name.
+  if (!await canReadCollegeRoster(supabase,collegeId)) return [];
+  // RLS-visible pending requests first; decorate only their student IDs.
   const { data, error } = await db
     .from('college_join_requests')
     .select(
-      'id, student_id, college_id, status, requested_at, resolved_at, resolved_by, student:profiles!college_join_requests_student_id_fkey ( id, full_name, email, avatar_url )'
+      'id, student_id, college_id, status, requested_at, resolved_at, resolved_by'
     )
     .eq('college_id', collegeId)
     .eq('status', 'pending')
     .order('requested_at', { ascending: true });
   if (error) throw new Error(error.message);
-  return (data ?? []) as unknown as CollegeJoinRequestWithStudent[];
+  const ids = [...new Set<string>((data || []).map((row:any)=>row.student_id))];
+  const {data:profiles} = ids.length ? await (await createAdminClient()).from('profiles').select('id,full_name,email,avatar_url').in('id',ids).eq('role','student') : {data:[]};
+  const students = new Map((profiles || []).map(profile=>[profile.id,profile]));
+  return (data || []).map((row:any)=>({...row,student:students.get(row.student_id)||null})) as CollegeJoinRequestWithStudent[];
 }
 
 export async function getApprovedStudents(supabase: SupabaseClient, collegeId: string) {
-  const db = supabase as any;
+  if (!await canReadCollegeRoster(supabase,collegeId)) return [];
+  const db = await createAdminClient();
   const { data, error } = await db
     .from('profiles')
     .select('id, full_name, email, avatar_url')
     .eq('college_id', collegeId)
+    .eq('role','student')
     .order('full_name');
   if (error) throw new Error(error.message);
   return data ?? [];

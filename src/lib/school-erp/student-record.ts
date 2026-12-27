@@ -76,7 +76,7 @@ export function studentRecordFromForm(formData: FormData): StudentRecordInput {
   };
 }
 
-function isStudentRecordComplete(record: Partial<StudentRecordInput> | null | undefined) {
+function isStudentRecordComplete(record: Partial<StudentRecordInput> | null | undefined, guardianPhoneOnFile = false) {
   if (!record) return false;
   return Boolean(
     record.b_form_number?.trim() &&
@@ -89,7 +89,7 @@ function isStudentRecordComplete(record: Partial<StudentRecordInput> | null | un
       record.gender &&
       record.address?.trim() &&
       record.guardian_name?.trim() &&
-      record.guardian_phone?.trim()
+      (record.guardian_phone?.trim() || guardianPhoneOnFile)
   );
 }
 
@@ -106,25 +106,30 @@ export async function saveSchoolStudentRecord(
     is_profile_complete: isStudentRecordComplete(input),
     updated_at: new Date().toISOString(),
   };
-  const { data, error } = await db
-    .from('school_student_records')
-    .upsert(record, { onConflict: 'organization_id,student_id' })
-    .select('*')
-    .single();
-  if (error) throw new Error(error.message);
-  return data;
+  // Upsert conflict expressions can require SELECT on private phone columns.
+  // Use narrowly projected, RLS-checked insert/update instead; never RETURNING *.
+  const existing = await db.from('school_student_records').select('id')
+    .eq('organization_id', organizationId).eq('student_id', studentId).maybeSingle();
+  if (existing.error) throw new Error(existing.error.message);
+  const update = () => db.from('school_student_records').update(record)
+    .eq('organization_id', organizationId).eq('student_id', studentId)
+    .select('id,is_profile_complete').single();
+  let result = existing.data ? await update() : await db.from('school_student_records')
+    .insert(record).select('id,is_profile_complete').single();
+  // Concurrent enrollment retry may have won the unique organization/student insert.
+  if (!existing.data && result.error?.code === '23505') result = await update();
+  if (result.error || !result.data) throw new Error(result.error?.message || 'Could not save school record.');
+  return result.data;
 }
 
 export async function getOwnSchoolStudentRecord(organizationId: string) {
   const supabase = await createClient();
   const { user } = await supabase.auth.getUser().then((x) => x.data);
   if (!user) return null;
-  const { data } = await (supabase as any)
-    .from('school_student_records')
-    .select('*')
-    .eq('organization_id', organizationId)
-    .eq('student_id', user.id)
-    .maybeSingle();
+  const { data, error } = await (supabase as any).rpc('get_my_school_student_record', {
+    p_organization_id: organizationId,
+  });
+  if (error || !data || data.student_id !== user.id) return null;
   return data || null;
 }
 
@@ -145,7 +150,23 @@ export async function updateSchoolStudentRecord(formData: FormData) {
   if (studentId !== user.id && !canManage) throw new Error('You cannot update another student record.');
 
   const input = studentRecordFromForm(formData);
-  const saved = await saveSchoolStudentRecord(supabase as any, context.organization.id, studentId, input);
+  // The own-record RPC intentionally never returns third-party numbers. Leaving a
+  // hidden contact blank means keep the stored value, not erase it or reveal it.
+  let saved;
+  if (studentId === user.id) {
+    const previous = await getOwnSchoolStudentRecord(context.organization.id);
+    if (!previous) throw new Error('School record could not be resolved.');
+    if (!input.guardian_phone && previous.guardian_phone_on_file) delete input.guardian_phone;
+    if (!input.emergency_contact_phone && previous.emergency_contact_phone_on_file) delete input.emergency_contact_phone;
+    const record = { ...input, is_profile_complete: isStudentRecordComplete(input, Boolean(previous.guardian_phone_on_file)), updated_at: new Date().toISOString() };
+    const { data, error } = await (supabase as any).from('school_student_records').update(record)
+      .eq('organization_id', context.organization.id).eq('student_id', user.id)
+      .select('id,is_profile_complete').single();
+    if (error || !data) throw new Error('Could not save school record.');
+    saved = data;
+  } else {
+    saved = await saveSchoolStudentRecord(supabase as any, context.organization.id, studentId, input);
+  }
   if (saved.is_profile_complete && studentId === user.id) redirect('/school');
   return { success: true, complete: saved.is_profile_complete };
 }

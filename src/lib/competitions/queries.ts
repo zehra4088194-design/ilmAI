@@ -2,6 +2,8 @@
 // `competitions` table; Subject Championships and Weekly Competitions are read straight off the
 // existing boss_quizzes and league_memberships tables — nothing about those two is duplicated.
 
+import 'server-only';
+import { createAdminClient } from '@/lib/supabase/server';
 import { getCurrentWeekStart } from '@/lib/gamification/week';
 import { medalFor } from './types';
 import type { CompetitionRow, CompetitionEntryRow } from './types';
@@ -95,8 +97,16 @@ export async function getWeeklyLeagueSummary(db: any, userId: string) {
 }
 
 export async function getCompetitionDetail(db: any, competitionId: string) {
+  const {data:{user}} = await db.auth.getUser();
+  if (!user) return null;
+  const {data:viewer} = await db.from('profiles').select('role').eq('id',user.id).maybeSingle();
+  if (viewer?.role !== 'student') return null;
   const { data: competition } = await db.from('competitions').select('*').eq('id', competitionId).maybeSingle();
   if (!competition) return null;
+  if (competition.scope !== 'global') {
+    const scope = await getUserInstitutionScope(db,user.id);
+    if (!scope || scope.kind !== competition.scope || scope.organizationId !== competition.organization_id) return null;
+  }
   const { data: entries } = await db
     .from('competition_entries')
     .select('*')
@@ -104,9 +114,9 @@ export async function getCompetitionDetail(db: any, competitionId: string) {
     .order('score', { ascending: false, nullsFirst: false })
     .order('time_spent', { ascending: true });
   const entryRows = rows<CompetitionEntryRow>(entries);
-  const userIds = entryRows.map((e) => e.user_id);
+  const userIds = entryRows.filter(e=>e.completed_at).map((e) => e.user_id);
   const { data: profiles } = userIds.length
-    ? await db.from('profiles').select('id, full_name, avatar_url').in('id', userIds)
+    ? await (await createAdminClient()).from('profiles').select('id, full_name, avatar_url').in('id', userIds).eq('role','student')
     : { data: [] };
   const profileMap = new Map<string, { full_name: string | null; avatar_url: string | null }>(
     (profiles || []).map((p: any) => [p.id, p])

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { createClient } from '@/lib/supabase/server';
+import { createAdminClient, createClient } from '@/lib/supabase/server';
 
 export async function GET() {
   const supabase = await createClient();
@@ -16,9 +16,9 @@ export async function GET() {
   const rows = Array.isArray(data) ? data : [];
   const studentIds = [...new Set(rows.map((row: any) => row.student_id).filter(Boolean))];
   const profiles = studentIds.length
-    ? await (supabase.from('profiles') as any).select('id,full_name,email').in('id', studentIds)
+    ? await ((await createAdminClient()).from('profiles') as any).select('id,full_name').in('id', studentIds)
     : { data: [] };
-  const profileMap = new Map<string, { full_name: string | null; email: string | null }>(
+  const profileMap = new Map<string, { full_name: string | null }>(
     (profiles.data || []).map((profile: any) => [profile.id, profile])
   );
 
@@ -36,7 +36,6 @@ export async function GET() {
     applications: rows.map((row: any) => ({
       ...row,
       studentName: profileMap.get(row.student_id)?.full_name || 'Student',
-      studentEmail: profileMap.get(row.student_id)?.email || '',
       institutionName: institutionMap.get(row.institution_id) || 'Institution',
     })),
   });

@@ -98,12 +98,12 @@ export async function GET(request: NextRequest) {
   } else {
     const { data, error } = await db
       .from('school_admissions')
-      .select('application_number, applicant_name, date_of_birth, gender, applying_for_class, guardian_name, guardian_email, guardian_phone, previous_school, status, submitted_at')
+      .select('application_number, applicant_name, date_of_birth, gender, applying_for_class, guardian_name, guardian_email, previous_school, status, submitted_at')
       .eq('organization_id', organizationId)
       .order('submitted_at', { ascending: false })
       .limit(10_000);
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-    headers = ['Application', 'Applicant', 'Date of birth', 'Gender', 'Class', 'Guardian', 'Email', 'Phone', 'Previous school', 'Status', 'Submitted'];
+    headers = ['Application', 'Applicant', 'Date of birth', 'Gender', 'Class', 'Guardian', 'Email', 'Previous school', 'Status', 'Submitted'];
     records = (data || []).map((item: any) => [
       item.application_number,
       item.applicant_name,
@@ -112,7 +112,6 @@ export async function GET(request: NextRequest) {
       item.applying_for_class,
       item.guardian_name,
       item.guardian_email,
-      item.guardian_phone,
       item.previous_school,
       item.status,
       item.submitted_at,

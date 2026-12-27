@@ -1,3 +1,5 @@
+import 'server-only';
+import { createAdminClient } from '@/lib/supabase/server';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 export type QuranGroupSummary = {
@@ -56,20 +58,28 @@ export type QuranStudentGroup = {
 /** Every active group the signed-in user belongs to as a student. */
 export async function getQuranStudentGroups(supabase: SupabaseClient, userId: string): Promise<QuranStudentGroup[]> {
   const db = supabase as any;
+  const {data:{user}} = await supabase.auth.getUser();
+  if (!user || user.id !== userId) return [];
   const { data: memberships } = await db
     .from('quran_group_members')
     .select(
-      'group_id, quran_groups(id, name, session_time, days_of_week, livekit_room_name, status, current_lesson, quran_teachers(profiles(full_name)))'
+      'group_id, quran_groups(id, name, session_time, days_of_week, livekit_room_name, status, current_lesson, quran_teachers(profile_id))'
     )
     .eq('student_id', userId)
     .eq('status', 'active');
 
+  const teachers = [...new Set<string>((memberships || []).flatMap((membership:any) => {
+    const group = Array.isArray(membership.quran_groups) ? membership.quran_groups[0] : membership.quran_groups;
+    const teacher = Array.isArray(group?.quran_teachers) ? group.quran_teachers[0] : group?.quran_teachers;
+    return teacher?.profile_id ? [teacher.profile_id] : [];
+  }))];
+  const {data: profiles} = teachers.length ? await (await createAdminClient()).from('profiles').select('id,full_name').in('id',teachers) : {data:[]};
+  const names = new Map((profiles || []).map(profile=>[profile.id,profile.full_name]));
   return (memberships || [])
     .map((membership: any) => {
       const group = Array.isArray(membership.quran_groups) ? membership.quran_groups[0] : membership.quran_groups;
       if (!group) return null;
       const teacher = Array.isArray(group.quran_teachers) ? group.quran_teachers[0] : group.quran_teachers;
-      const teacherProfile = teacher ? (Array.isArray(teacher.profiles) ? teacher.profiles[0] : teacher.profiles) : null;
       return {
         id: group.id,
         name: group.name,
@@ -77,7 +87,7 @@ export async function getQuranStudentGroups(supabase: SupabaseClient, userId: st
         days_of_week: group.days_of_week || [],
         livekit_room_name: group.livekit_room_name,
         status: group.status,
-        teacher_name: teacherProfile?.full_name || 'Teacher',
+        teacher_name: names.get(teacher?.profile_id) || 'Teacher',
         current_lesson: group.current_lesson || null,
       } as QuranStudentGroup;
     })
