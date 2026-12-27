@@ -4,12 +4,12 @@ The app supports both a clickable link and a 6-digit code for signup confirmatio
 
 ## 1. Custom SMTP
 
-Open `Authentication > SMTP Settings`, enable Custom SMTP, and configure your provider. Brevo's SMTP relay can be used with the same account/domain that already sends this app's own transactional email (see `docs/BREVO_SETUP.md`).
+Open `Authentication > SMTP Settings`, enable Custom SMTP, and configure your provider. Brevo's SMTP relay is one option. This is separate from Study's application email: account deletion, admin and school/college notifications use Resend's HTTP API (see [application email setup](BREVO_SETUP.md)). Configuring Supabase SMTP alone does not enable account-deletion messages.
 
 - Host: `smtp-relay.brevo.com`
 - Port: `587`
 - Username: your Brevo account login email
-- Password: an SMTP key from Brevo > SMTP & API > SMTP (not the same as `BREVO_API_KEY`, which is the HTTP API key this app's own `sendEmail()` uses)
+- Password: an SMTP key from Brevo > SMTP & API > SMTP (not `BREVO_API_KEY`, which this app uses for optional WhatsApp, and not `RESEND_API_KEY`, which the application email sender uses)
 - Sender name: `ilm AI`
 - Sender email: a verified address such as `noreply@ilmai.study`
 - Disable email-link tracking in the SMTP provider.
