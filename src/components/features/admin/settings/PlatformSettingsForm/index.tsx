@@ -117,9 +117,9 @@ export function PlatformSettingsForm({ initialSettings }: { initialSettings: Pla
         <CardContent className="flex flex-col gap-3 p-5 md:flex-row md:items-center md:justify-between">
           <div>
             <Badge className="mb-2 bg-violet-600">Admin controlled</Badge>
-            <h2 className="text-xl font-bold">Subscription Plans & Feature Limits</h2>
+            <h2 className="text-xl font-bold">Platform Settings & Legacy Subscription Limits</h2>
             <p className="text-muted-foreground mt-1 text-sm">
-              Change legacy plan prices and feature limits here. Shared wallet credits and wallet-mode prices are managed in Billing & Credits; legacy limits apply when wallet charging is off or an account is institution-sponsored.
+              Save these platform settings for Study access, test quotas and institution or legacy AI limits. Editing legacy prices, allowances or feature bullets below does not change shared-wallet checkout or credits. Use Billing & Credits above for the shared catalogue.
             </p>
           </div>
           <Button variant="gradient" onClick={save} loading={saving} className="shrink-0">
@@ -560,7 +560,7 @@ export function PlatformSettingsForm({ initialSettings }: { initialSettings: Pla
 
                 <div className="grid grid-cols-2 gap-3">
                   <NumberField
-                    label="USD/month"
+                    label="Legacy USD/month"
                     value={plan.price.USD.monthly}
                     onChange={(value) =>
                       updatePlan(tier, (item) => {
@@ -580,7 +580,7 @@ export function PlatformSettingsForm({ initialSettings }: { initialSettings: Pla
                     }
                   />
                   <NumberField
-                    label="USD/year"
+                    label="Legacy USD/year"
                     value={plan.price.USD.annual}
                     onChange={(value) =>
                       updatePlan(tier, (item) => {
@@ -599,8 +599,8 @@ export function PlatformSettingsForm({ initialSettings }: { initialSettings: Pla
                       })
                     }
                   />
-                  <NumberField label="PKR/month (auto)" value={plan.price.PKR.monthly} onChange={() => {}} disabled />
-                  <NumberField label="PKR/year (auto)" value={plan.price.PKR.annual} onChange={() => {}} disabled />
+                  <NumberField label="Legacy PKR/month (auto)" value={plan.price.PKR.monthly} onChange={() => {}} disabled />
+                  <NumberField label="Legacy PKR/year (auto)" value={plan.price.PKR.annual} onChange={() => {}} disabled />
                 </div>
 
                 <div className="space-y-3">
@@ -618,8 +618,7 @@ export function PlatformSettingsForm({ initialSettings }: { initialSettings: Pla
                     ))}
                   </div>
                   <p className="text-muted-foreground text-xs">
-                    In the Usage field, -1 means unlimited. AI credits use a shared pool rather than separate per-tool
-                    pools.
+                    A value of -1 means unlimited. Legacy AI allowances are separate from the shared wallet. Testing/day and other feature limits are managed here.
                   </p>
                 </div>
 
@@ -644,7 +643,7 @@ export function PlatformSettingsForm({ initialSettings }: { initialSettings: Pla
                 </div>
 
                 <div className="space-y-2">
-                  <p className="text-sm font-semibold">Feature bullets</p>
+                  <p className="text-sm font-semibold">Legacy plan feature bullets</p>
                   <Textarea
                     value={plan.features.join('\n')}
                     onChange={(event) =>
