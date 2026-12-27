@@ -92,6 +92,11 @@ export function LoginForm({ institutionAccessEnabled = false }: { institutionAcc
     }
     const { error } = await supabase.auth.signInWithPassword({ email: data.email, password: data.password });
     if (error) {
+      if (error.code === 'email_not_confirmed') {
+        window.sessionStorage.setItem('ilm-ai-pending-verification-email', data.email.trim().toLowerCase());
+        window.location.assign('/verify-email');
+        return;
+      }
       toast.error(error.message === 'Invalid login credentials' ? 'Incorrect email or password.' : error.message);
       return;
     }

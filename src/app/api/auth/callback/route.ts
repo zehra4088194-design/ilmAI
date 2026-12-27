@@ -1,3 +1,4 @@
+import { confirmedEmail } from '@/lib/confirmed-email';
 import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient, createClient } from '@/lib/supabase/server';
 import type { Database } from '@/lib/supabase/database.types';
@@ -120,7 +121,7 @@ export async function GET(request: NextRequest) {
       const { data: existingProfile } = await (supabase
         .from('profiles')
         .select(
-          'id, role, username, gender, board, grade_level, early_learning_class, education_level, university_program, university_semester, onboarding_completed, is_profile_complete, preferred_language, date_of_birth, phone'
+          'id, email, is_email_verified, role, username, gender, board, grade_level, early_learning_class, education_level, university_program, university_semester, onboarding_completed, is_profile_complete, preferred_language, date_of_birth, phone'
         )
         .eq('id', data.user.id)
         .maybeSingle() as any);
@@ -224,7 +225,7 @@ export async function GET(request: NextRequest) {
           level: 1,
           streak: 0,
           total_study_time: 0,
-          is_email_verified: !!data.user.email_confirmed_at,
+          is_email_verified: Boolean(confirmedEmail(data.user)),
           is_profile_complete: metadataOnboardingCompleted,
           onboarding_step: 0,
         };
@@ -259,6 +260,15 @@ export async function GET(request: NextRequest) {
       } else {
         const updates: Database['public']['Tables']['profiles']['Update'] = {};
 
+        const email = confirmedEmail(data.user);
+        const verified = !!email && email === existingProfile.email?.trim().toLowerCase();
+        if (existingProfile.is_email_verified !== verified) {
+          // Keep the privileged write separate from onboarding and role changes.
+          const admin = await createAdminClient();
+          const { error: syncError } = await admin.from('profiles')
+            .update({ is_email_verified: verified }).eq('id', data.user.id).eq('email', existingProfile.email);
+          if (syncError) return NextResponse.redirect(`${origin}/login?error=profile_setup_failed`);
+        }
         if (metadataPreferredLanguage) (updates as any).preferred_language = metadataPreferredLanguage;
 
         if (existingProfile.role !== resolvedRole) {
