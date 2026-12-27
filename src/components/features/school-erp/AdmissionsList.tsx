@@ -77,7 +77,7 @@ export function AdmissionsList({
                   </Badge>
                 </div>
                 <p className="text-muted-foreground mt-1 text-sm">
-                  {item.application_number} - {item.applying_for_class} - {item.guardian_name} - {item.guardian_phone}
+                  {item.application_number} - {item.applying_for_class} - {item.guardian_name}
                 </p>
                 {(item.b_form_number || item.guardian_cnic) && (
                   <p className="text-muted-foreground mt-1 text-xs">

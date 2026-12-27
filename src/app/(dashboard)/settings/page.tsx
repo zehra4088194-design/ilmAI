@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import { createClient } from '@/lib/supabase/server';
+import { getMyProfile } from '@/lib/supabase/my-profile';
 import { SettingsTabs } from '@/components/features/settings/SettingsTabs';
 import { getUserGradeLevel } from '@/lib/supabase/getUserGradeLevel';
 import { CurriculumFeatureToggle } from '@/components/features/curriculum/CurriculumFeatureToggle';
@@ -15,7 +16,7 @@ export default async function SettingsPage({
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  const { data: profile } = await supabase.from('profiles').select('*').eq('id', user!.id).single();
+  const profile = user ? await getMyProfile(supabase,user.id) : null;
   const { gradeLevel } = await getUserGradeLevel(supabase, user!.id);
   const institutions = profile?.role === 'student' ? await getStudentApplicationContext(user!.id) : [];
   const params = await searchParams;

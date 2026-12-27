@@ -64,7 +64,7 @@ export function AdmissionsList({
                   </Badge>
                 </div>
                 <p className="text-muted-foreground mt-1 text-sm">
-                  {item.application_number} - {item.applying_for_program} - {item.guardian_name} - {item.guardian_phone}
+                  {item.application_number} - {item.applying_for_program} - {item.guardian_name}
                 </p>
                 <p className="text-muted-foreground mt-2 text-xs">Submitted {new Date(item.submitted_at).toLocaleDateString()}</p>
               </div>

@@ -40,10 +40,10 @@ export default async function CompleteSchoolStudentProfilePage() {
             {field('Address', 'address', record.address, true)}
             {field('City', 'city', record.city)}
             {field('Guardian name', 'guardian_name', record.guardian_name, true)}
-            {field('Guardian phone', 'guardian_phone', record.guardian_phone, true)}
+            {field('Guardian phone (enter only to add or replace)', 'guardian_phone', null, !record.guardian_phone_on_file, 'tel')}
             {field('Relationship', 'guardian_relationship', record.guardian_relationship)}
             {field('Emergency contact name', 'emergency_contact_name', record.emergency_contact_name)}
-            {field('Emergency contact phone', 'emergency_contact_phone', record.emergency_contact_phone)}
+            {field('Emergency contact phone (enter only to add or replace)', 'emergency_contact_phone', null, false, 'tel')}
             {field('Previous school', 'previous_school', record.previous_school)}
             {field('Nationality', 'nationality', record.nationality)}
             {field('Religion', 'religion', record.religion)}
