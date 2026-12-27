@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { KeyRound, MailCheck, RotateCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { confirmedEmail } from '@/lib/confirmed-email';
 import { createClient } from '@/lib/supabase/client';
 import { toast } from 'sonner';
 import { THEME_COOKIE_NAME } from '@/lib/constants/themes';
@@ -32,8 +33,8 @@ export function VerifyEmailForm() {
       toast.error('Enter the email address used to create your account.');
       return;
     }
-    if (!/^\d{6}$/.test(code)) {
-      toast.error('Enter the 6-digit code from your email.');
+    if (!/^\d{6,10}$/.test(code)) {
+      toast.error('Enter the code from your email.');
       return;
     }
 
@@ -44,7 +45,7 @@ export function VerifyEmailForm() {
       type: 'signup',
     });
 
-    if (error || !data.user) {
+    if (error || !data.session || !data.user || confirmedEmail(data.user) !== normalizedEmail) {
       setVerifying(false);
       toast.error(error?.message || 'The code could not be verified.');
       return;
@@ -145,7 +146,7 @@ export function VerifyEmailForm() {
       </div>
       <h1 className="mb-2 text-center text-2xl font-bold">Verify your email</h1>
       <p className="text-muted-foreground mb-6 text-center text-sm">
-        ilm AI sends a verification link and a 6-digit code. Open the link or enter the code here.
+        ilm AI sends a verification link and a code. Open the link or enter the code here.
       </p>
 
       <form onSubmit={verifyCode} className="space-y-4">
@@ -165,10 +166,10 @@ export function VerifyEmailForm() {
           <KeyRound className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
           <Input
             value={code}
-            onChange={(event) => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))}
+            onChange={(event) => setCode(event.target.value.replace(/\D/g, '').slice(0, 10))}
             inputMode="numeric"
             autoComplete="one-time-code"
-            maxLength={6}
+            maxLength={10}
             placeholder="000000"
             aria-label="Email verification code"
             required

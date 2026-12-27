@@ -1,64 +1,57 @@
-import { createHmac, timingSafeEqual } from 'crypto';
+import 'server-only';
+import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
+import type { User } from '@supabase/supabase-js';
+import { z } from 'zod';
+import { confirmedEmail } from './confirmed-email';
 
-// Short-lived, HMAC-signed handoff token that lets a logged-in ilm AI Study
-// user land on ilmai.store already signed in — the two apps use separate
-// Supabase Auth projects (see PROJECT_OVERVIEW.md's ilmai.store note), so
-// there is no shared session cookie to piggyback on; this is the bridge.
-// Mirrored verifier lives at ilmai-store's src/lib/auth/handoff.ts — the
-// payload shape and signing scheme must stay byte-for-byte identical between
-// the two, and STORE_HANDOFF_SECRET must be the same value on both deploys.
-const TOKEN_TTL_MS = 2 * 60 * 1000;
+export const STORE_ORIGIN = 'https://ilmai.store';
+const TTL = 120_000;
+const schema = z.object({
+  iss: z.literal('https://ilmai.study'),
+  aud: z.literal(STORE_ORIGIN),
+  sub: z.string().uuid(),
+  email: z.string().email().max(254),
+  email_verified: z.literal(true),
+  jti: z.string().uuid(),
+  iat: z.number().int(),
+  exp: z.number().int(),
+});
+export type StoreHandoffPayload = z.infer<typeof schema>;
 
-export type StoreHandoffPayload = {
-  sub: string; // this app's auth.users.id — the cross-link key (profiles.ilmai_study_user_id on the store side)
-  email: string;
-  fullName: string | null;
-  avatarUrl: string | null;
-  iat: number;
-  exp: number;
-};
-
-function base64url(input: Buffer | string) {
-  return Buffer.from(input).toString('base64url');
+function secretKey() {
+  const key = process.env.STORE_HANDOFF_SECRET;
+  return key && key.trim() === key && key.length >= 32 ? key : null;
 }
 
-function sign(payloadB64: string, secret: string) {
-  return createHmac('sha256', secret).update(payloadB64).digest('hex');
-}
-
-export function signStoreHandoffToken(
-  input: Pick<StoreHandoffPayload, 'sub' | 'email' | 'fullName' | 'avatarUrl'>
-): string | null {
-  const secret = process.env.STORE_HANDOFF_SECRET;
-  if (!secret) return null;
-
+// The caller must retrieve the current user via server-side auth.getUser().
+export function signStoreHandoffToken(user: User): string | null {
+  const key = secretKey();
+  const email = confirmedEmail(user);
+  if (!key || !email || user.new_email || user.deleted_at) return null;
   const now = Date.now();
-  const payload: StoreHandoffPayload = {
-    ...input,
-    iat: now,
-    exp: now + TOKEN_TTL_MS,
-  };
-  const payloadB64 = base64url(JSON.stringify(payload));
-  const signature = sign(payloadB64, secret);
-  return `${payloadB64}.${signature}`;
+  const claims = schema.safeParse({
+    iss: 'https://ilmai.study', aud: STORE_ORIGIN, sub: user.id, email,
+    email_verified: true, jti: randomUUID(), iat: now, exp: now + TTL,
+  });
+  if (!claims.success) return null;
+  const body = Buffer.from(JSON.stringify(claims.data)).toString('base64url');
+  return body + '.' + createHmac('sha256', key).update(body).digest('hex');
 }
 
-/** Only used by tests/debugging on this side — the store does the real verification. */
+// Diagnostics only. The Store consumes jti atomically before creating any session.
 export function verifyStoreHandoffTokenLocally(token: string): StoreHandoffPayload | null {
-  const secret = process.env.STORE_HANDOFF_SECRET;
-  if (!secret) return null;
-  const [payloadB64, signature] = token.split('.');
-  if (!payloadB64 || !signature) return null;
-
-  const expected = sign(payloadB64, secret);
-  const a = Buffer.from(signature);
-  const b = Buffer.from(expected);
-  if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
-
+  const key = secretKey();
+  if (!key || token.length > 8192) return null;
+  const parts = token.split('.');
+  const [body, signature] = parts;
+  if (parts.length !== 2 || !body || !signature || !/^[0-9a-f]{64}$/.test(signature)) return null;
+  const expected = createHmac('sha256', key).update(body).digest();
+  if (!timingSafeEqual(Buffer.from(signature, 'hex'), expected)) return null;
   try {
-    const payload = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8')) as StoreHandoffPayload;
-    if (typeof payload.exp !== 'number' || Date.now() > payload.exp) return null;
-    return payload;
+    const data = schema.parse(JSON.parse(Buffer.from(body, 'base64url').toString('utf8')));
+    const now = Date.now();
+    if (data.iat > now + 5000 || data.exp <= now || data.exp - data.iat !== TTL) return null;
+    return data;
   } catch {
     return null;
   }

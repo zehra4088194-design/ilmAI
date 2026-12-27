@@ -1,3 +1,4 @@
+import { confirmedEmail } from '@/lib/confirmed-email';
 import { NextResponse } from 'next/server';
 import { createAdminClient, createClient } from '@/lib/supabase/server';
 import { BOARDS, GRADE_LEVELS } from '@/lib/constants';
@@ -104,7 +105,7 @@ export async function POST() {
   const admin = (await createAdminClient()) as any;
   const { data: existing } = await admin
     .from('profiles')
-    .select('id, role, username, gender, grade_level, early_learning_class, education_level, university_program, university_semester, board, date_of_birth, phone')
+    .select('id, email, role, username, gender, grade_level, early_learning_class, education_level, university_program, university_semester, board, date_of_birth, phone')
     .eq('id', user.id)
     .maybeSingle();
 
@@ -136,7 +137,7 @@ export async function POST() {
       level: 1,
       streak: 0,
       total_study_time: 0,
-      is_email_verified: Boolean(user.email_confirmed_at),
+      is_email_verified: Boolean(confirmedEmail(user)),
       is_profile_complete: onboardingCompleted,
       onboarding_completed: onboardingCompleted,
       onboarding_step: 0,
@@ -155,6 +156,8 @@ export async function POST() {
     sendWelcomeNotification(String(insertPayload.full_name || ''), user.email || null, user.id);
   } else {
     const updates: Record<string, unknown> = {};
+    const email = confirmedEmail(user);
+    updates.is_email_verified = !!email && email === existing.email?.trim().toLowerCase();
     updates.preferred_language = preferredLanguage;
     if (phone && !existing.phone) updates.phone = phone;
     if (username && !existing.username) updates.username = username;
