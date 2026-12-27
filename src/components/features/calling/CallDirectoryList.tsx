@@ -85,7 +85,7 @@ export function CallDirectoryList({
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold">{item.full_name || 'Member'}</p>
                   <p className="text-muted-foreground mt-1 truncate text-xs">
-                    {item.phone || 'Number not shared'}
+                    {item.phone || 'Number private'}
                   </p>
                 </div>
                 <CallButton

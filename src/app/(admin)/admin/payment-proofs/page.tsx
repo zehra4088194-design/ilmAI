@@ -15,7 +15,7 @@ export default async function PaymentProofsPage({ searchParams }: { searchParams
   const db = createServiceClient() as any;
   const { data, count, error } = await db
     .from('payment_proofs')
-    .select('*', { count: 'exact' })
+    .select('id,user_id,account_email,payer_name,context,status,email_sent_at,created_at', { count: 'exact' })
     .order('created_at', { ascending: false })
     .order('id')
     .range((page - 1) * 25, page * 25 - 1);
@@ -34,7 +34,7 @@ export default async function PaymentProofsPage({ searchParams }: { searchParams
       ) : (
         <>
           {!data?.length && <p>No payment proofs on this page.</p>}
-          {(data || []).map((proof: PaymentProof) => (
+          {(data || []).map((proof: Pick<PaymentProof, 'id' | 'user_id' | 'account_email' | 'payer_name' | 'context' | 'status' | 'email_sent_at' | 'created_at'>) => (
             <article key={proof.id} className="space-y-3 rounded-xl border p-4">
               <div className="flex flex-wrap justify-between gap-2">
                 <h2 className="font-semibold">{proof.payer_name}</h2>
@@ -55,10 +55,6 @@ export default async function PaymentProofsPage({ searchParams }: { searchParams
                     {proof.account_email || 'Guest'}
                     {proof.user_id && <span className="block break-all">{proof.user_id}</span>}
                   </dd>
-                </div>
-                <div>
-                  <dt className="text-muted-foreground">Sender account or phone</dt>
-                  <dd>{proof.payer_phone}</dd>
                 </div>
                 <div className="sm:col-span-2">
                   <dt className="text-muted-foreground">Payment details</dt>

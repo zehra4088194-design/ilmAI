@@ -70,7 +70,6 @@ export async function notifyPaymentProof(proof: PaymentProof) {
       'Account email': proof.account_email,
       'Account user ID': proof.user_id || '',
       'Name on transaction': proof.payer_name,
-      'Sender number': proof.payer_phone,
       Context: proof.context,
       Review: `${(process.env.NEXT_PUBLIC_APP_URL || 'https://ilmai.study').replace(/\/$/, '')}/admin/payment-proofs`,
     },

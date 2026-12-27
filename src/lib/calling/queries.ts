@@ -6,10 +6,6 @@ const SETTINGS_TABLE: Partial<Record<InstitutionType, string>> = {
   school: 'school_calling_settings',
   college: 'college_calling_settings',
 };
-const DIRECTORY_RPC: Partial<Record<InstitutionType, string>> = {
-  school: 'school_call_directory',
-  college: 'college_call_directory',
-};
 
 export async function getCallingSettings(
   supabase: SupabaseClient,
@@ -38,9 +34,10 @@ export async function getCallDirectory(
 ): Promise<CallDirectoryEntry[]> {
   const db = supabase as any;
 
-  const { data, error } = institutionType === 'consumer'
-    ? await db.rpc('consumer_call_directory')
-    : await db.rpc(DIRECTORY_RPC[institutionType]!, { p_organization_id: organizationId });
+  const { data, error } = await db.rpc('get_scoped_call_directory', {
+    p_context: institutionType,
+    p_organization_id: institutionType === 'consumer' ? null : organizationId,
+  });
   if (error || !data) return [];
   const list = data as CallDirectoryEntry[];
   return excludeUserId ? list.filter((item) => item.profile_id !== excludeUserId) : list;

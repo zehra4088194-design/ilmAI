@@ -22,29 +22,40 @@ function mayDisplay(context:Context,purpose:Purpose) {
     && allowedRoles[purpose].includes(context.membership.member_role)
     && (context.permissions as readonly string[]).includes(requiredPermission[purpose]);
 }
-async function contactCards(ids:string[]):Promise<Map<string,ContactCard>> {
+async function contactCards(
+  supabase:SupabaseClient,kind:'school'|'college',organizationId:string,ids:string[]
+):Promise<Map<string,ContactCard>> {
   const unique=[...new Set(ids.filter(Boolean))];
-  if (!unique.length) return new Map();
-  const admin=await createAdminClient();
-  // Batch requests to avoid excessive URL lengths on large institution rosters.
   const output=new Map<string,ContactCard>();
   for(let i=0;i<unique.length;i+=100) {
-    const {data,error}=await admin.from('profiles').select('id,full_name,phone').in('id',unique.slice(i,i+100));
-    if(error) continue;
-    for(const p of data||[]) output.set(p.id,{id:p.id,full_name:p.full_name,phone:p.phone});
+    const batch=unique.slice(i,i+100);
+    // Names retain ordinary scoped profile RLS. Phones are returned only by the database's
+    // current relationship oracle, carrying this request's authenticated user, not service role.
+    const {data:cards,error:cardError}=await supabase.from('profiles').select('id,full_name').in('id',batch);
+    if(!cardError) for(const p of cards||[]) if(batch.includes(p.id)) output.set(p.id,{id:p.id,full_name:p.full_name,phone:null});
+    const {data:phones,error}=await supabase.rpc('get_institution_personal_phones',{
+      p_context:kind,p_organization_id:organizationId,p_targets:batch
+    });
+    if(error) continue; // fail closed for phone without losing allowed names
+    for(const p of (phones||[]) as ContactCard[]) {
+      if(batch.includes(p.id)) output.set(p.id,{id:p.id,full_name:p.full_name,phone:p.phone});
+    }
   }
   return output;
 }
 
-/** Only trusted server callers; source rows must be selected under request RLS, filtered
- * by current organization. Raw institutional phone data is never a general contact directory. */
-export async function officialMembershipPhones(context:Context,rows:MemberSource[]) {
-  if(!mayDisplay(context,'people')) return new Map<string,ContactCard>();
-  return contactCards(rows.filter(row=>row.status==='active').map(row=>row.profile_id));
+/** Request-authenticated organization lookup. A broad page permission is not phone authority:
+ * the DB independently verifies the current owner or the teacher's actual active assignment. */
+export async function officialMembershipPhones(
+  supabase:SupabaseClient,kind:'school'|'college',context:Context,rows:MemberSource[]
+) {
+  if(context.membership.status!=='active'||context.membership.organization_id!==context.organization.id)
+    return new Map<string,ContactCard>();
+  return contactCards(supabase,kind,context.organization.id,rows.filter(row=>row.status==='active').map(row=>row.profile_id));
 }
 
-/** Official guardian contact data only for current enrollments returned by request RLS,
- * and authorized administrative attendance, people or fee management contexts. */
+/** Existing guardian name workflows are preserved under request RLS. Only the active principal
+ * may receive an active linked guardian's personal number; teacher, staff and other roles get null. */
 export async function officialGuardianContacts(
   supabase:SupabaseClient,kind:'school'|'college',context:Context,
   purpose:Purpose,links:GuardianSource[]
@@ -57,7 +68,7 @@ export async function officialGuardianContacts(
       .eq('organization_id',context.organization.id).eq('status','active').in('student_id',studentIds.slice(i,i+100));
     if(!error) for(const row of data||[]) active.add(row.student_id);
   }
-  return contactCards(links.filter(row=>active.has(row.student_id)).map(row=>row.guardian_id));
+  return contactCards(supabase,kind,context.organization.id,links.filter(row=>active.has(row.student_id)).map(row=>row.guardian_id));
 }
 
 /** Only for server notification delivery, after the existing authenticated

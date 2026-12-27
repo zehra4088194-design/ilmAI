@@ -420,11 +420,28 @@ export async function getCollegePeople(supabase: SupabaseClient, context: Colleg
       .eq('organization_id', organizationId)
       .eq('status', 'active'),
   ]);
-  const official = await officialMembershipPhones(context,memberships);
+  const teacherEnrollmentRows = context.membership.member_role==='teacher'
+    ? enrollments.filter((row:any)=>row.status==='active')
+    : [];
+  const official = await officialMembershipPhones(supabase,'college',context,[
+    ...memberships,
+    ...teacherEnrollmentRows.map((row:any)=>({profile_id:row.student_id,status:row.status})),
+  ]);
   const decorated = memberships.map((row:any)=>{
     const profile = Array.isArray(row.profiles) ? row.profiles[0] : row.profiles;
     return {...row,profiles:profile ? {...profile,phone:official.get(row.profile_id)?.phone || null} : null};
   });
+  // Teachers may not have broad membership-table RLS, but can read assigned enrollment
+  // rows. Add only those whose phone was independently returned by the strict DB oracle.
+  // These are read-only display rows, not fabricated or writable memberships.
+  const known=new Set(decorated.map((row:any)=>row.profile_id));
+  for(const row of teacherEnrollmentRows){
+    const phone=official.get(row.student_id)?.phone;
+    const profile=Array.isArray(row.profiles)?row.profiles[0]:row.profiles;
+    if(!phone||!profile||known.has(row.student_id))continue;
+    decorated.push({id:row.id,profile_id:row.student_id,member_role:'student',designation:null,status:'active',profiles:{...profile,phone}});
+    known.add(row.student_id);
+  }
   return {
     memberships:decorated,
     enrollments,
@@ -442,7 +459,7 @@ export async function getCollegeAdmissions(supabase: SupabaseClient, context: Co
     db
       .from('college_admissions')
       .select(
-        '*, college_campuses!college_admissions_campus_id_fkey(name), college_academic_years!college_admissions_academic_year_id_fkey(name), college_admission_documents!college_admission_documents_admission_id_fkey(id, document_type, file_name, verification_status)'
+        'id, applicant_name, application_number, applying_for_program, guardian_name, status, submitted_at, college_admission_documents!college_admission_documents_admission_id_fkey(id, document_type, file_name, verification_status)'
       )
       .eq('organization_id', context.organization.id)
       .order('created_at', { ascending: false })
@@ -1016,7 +1033,7 @@ export async function getCollegeCommunication(supabase: SupabaseClient, context:
     rows(
       db
         .from('college_notification_deliveries')
-        .select('channel, status, attempts, last_error, created_at')
+        .select('channel, status, attempts, created_at')
         .eq('organization_id', organizationId)
         .order('created_at', { ascending: false })
         .limit(200)

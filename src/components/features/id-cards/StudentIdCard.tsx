@@ -55,7 +55,6 @@ export function StudentIdCard({ student, branding }: { student: IdCardStudent; b
           <p><span className="text-muted-foreground">{branding.idLabel}</span> {student.idNumber}</p>
           <p><span className="text-muted-foreground">Class</span> {student.classLabel || '—'}</p>
           <p className="truncate"><span className="text-muted-foreground">Guardian</span> {student.guardianName || '—'}</p>
-          <p><span className="text-muted-foreground">Contact</span> {student.guardianPhone || '—'}</p>
         </div>
       </div>
 

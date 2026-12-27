@@ -1,4 +1,4 @@
--- Stage 2: current approved relationship scopes for signed-in profile reads, explicit call-phone consent,
+-- Stage 2: current approved relationship scopes for signed-in profile reads and strict phone authorization,
 -- and bounded leaderboard display. No historical profile/chat/enrollment records are deleted or modified.
 begin;
 create schema if not exists ilmai_private;
@@ -99,40 +99,174 @@ grant execute on function public.get_my_profile() to authenticated;
 alter table public.buddy_links add column if not exists verified_at timestamptz;
 revoke insert,update on public.buddy_links from public,anon,authenticated;
 
--- A saved phone is private by default. Contact-directory sharing is a distinct, revocable choice.
-create table public.profile_call_preferences (
-  profile_id uuid primary key references public.profiles(id) on delete cascade,
-  share_phone boolean not null default false,
-  updated_at timestamptz not null default now()
-);
-alter table public.profile_call_preferences enable row level security;
-revoke all on public.profile_call_preferences from public,anon,authenticated;
-grant select,insert,update on public.profile_call_preferences to authenticated;
-grant select,insert,update,delete on public.profile_call_preferences to service_role;
-create policy "own phone sharing reads" on public.profile_call_preferences for select to authenticated using(profile_id=auth.uid());
-create policy "own phone sharing insert" on public.profile_call_preferences for insert to authenticated with check(profile_id=auth.uid());
-create policy "own phone sharing update" on public.profile_call_preferences for update to authenticated using(profile_id=auth.uid()) with check(profile_id=auth.uid());
+-- A phone number is never shared by consent, classmate status, delegated administrative permission,
+-- a contact relationship, or caller-supplied JWT metadata. Authorization is independent of chat.
+-- Principal is the protected active institution owner membership (owner accounts are often teacher
+-- profiles), not any admin/coordinator. Teacher must have both the genuine teacher profile and
+-- active teacher membership plus a current active student enrollment in an assigned class.
+create or replace function ilmai_private.phone_school_current_student(p_org uuid,p_student uuid,p_teacher uuid default null)
+returns boolean language sql stable security definer set search_path='' as $$
+  select exists(
+    select 1 from public.school_enrollments e
+    join public.school_sections s on s.id=e.section_id and s.organization_id=e.organization_id and s.is_active
+    join public.school_classes c on c.id=s.class_id and c.organization_id=e.organization_id and c.academic_year_id=e.academic_year_id and c.is_active
+    join public.school_academic_years y on y.id=e.academic_year_id and y.organization_id=e.organization_id and y.status='active'
+      and current_date between y.starts_on and y.ends_on
+    join public.school_memberships m on m.organization_id=e.organization_id and m.profile_id=e.student_id and m.member_role='student' and m.status='active'
+    where e.organization_id=p_org and e.student_id=p_student and e.status='active'
+      and (p_teacher is null or s.homeroom_teacher_id=p_teacher or exists(
+        select 1 from public.school_subject_offerings o where o.organization_id=p_org and o.section_id=s.id and o.teacher_id=p_teacher))
+  )
+$$;
+create or replace function ilmai_private.phone_college_current_student(p_org uuid,p_student uuid,p_teacher uuid default null)
+returns boolean language sql stable security definer set search_path='' as $$
+  select exists(
+    select 1 from public.college_enrollments e
+    join public.college_sections s on s.id=e.section_id and s.organization_id=e.organization_id and s.is_active
+    join public.college_semesters c on c.id=s.semester_id and c.organization_id=e.organization_id and c.academic_year_id=e.academic_year_id and c.is_active
+    join public.college_academic_years y on y.id=e.academic_year_id and y.organization_id=e.organization_id and y.status='active'
+      and current_date between y.starts_on and y.ends_on
+    join public.college_memberships m on m.organization_id=e.organization_id and m.profile_id=e.student_id and m.member_role='student' and m.status='active'
+    where e.organization_id=p_org and e.student_id=p_student and e.status='active'
+      and (p_teacher is null or s.advisor_id=p_teacher or exists(
+        select 1 from public.college_course_offerings o where o.organization_id=p_org and o.section_id=s.id and o.teacher_id=p_teacher))
+  )
+$$;
+revoke all on function ilmai_private.phone_school_current_student(uuid,uuid,uuid),ilmai_private.phone_college_current_student(uuid,uuid,uuid) from public,anon,authenticated;
 
--- A minor or student with unverified age can share a number ONLY with their verified linked guardian,
--- never other students/teachers through this directory. Consent is necessary for every target.
 create or replace function ilmai_private.can_reveal_call_phone(p_context text,p_org uuid,p_target uuid,p_target_member_role text)
 returns boolean language plpgsql stable security definer set search_path='' as $$
-declare uid uuid:=auth.uid(); target_role text; dob date;
+declare uid uuid:=auth.uid(); caller_role text; target_role text;
 begin
-  if uid is null or p_target is null or uid=p_target or not exists(select 1 from public.profile_call_preferences c where c.profile_id=p_target and c.share_phone) then return false; end if;
-  select p.role::text,p.date_of_birth into target_role,dob from public.profiles p where p.id=p_target;
-  if target_role is null then return false; end if;
-  -- Profile DOB is self-reported, not evidence of adulthood. Student accounts are always
-  -- treated as age-unverified; a known minor in another role also cannot share broadly.
-  if target_role='student' or p_target_member_role='student' or (dob is not null and dob > (current_date-interval '18 years')::date) then
-      if p_context='consumer' then return exists(select 1 from public.parent_student_links l where l.parent_id=uid and l.student_id=p_target and l.status='approved'); end if;
-      if p_context='school' then return exists(select 1 from public.school_guardians g where g.organization_id=p_org and g.guardian_id=uid and g.student_id=p_target); end if;
-      if p_context='college' then return exists(select 1 from public.college_guardians g where g.organization_id=p_org and g.guardian_id=uid and g.student_id=p_target); end if;
-      return false;
+  if uid is null or p_target is null or uid=p_target then return false; end if;
+  select role::text into caller_role from public.profiles where id=uid;
+  select role::text into target_role from public.profiles where id=p_target;
+  if caller_role is null or target_role is null then return false; end if;
+  -- Existing consumer enrolments are created by the server; both roles and actual current row
+  -- must be present. A student or guardian never obtains a number by joining a class.
+  if p_context='consumer' and p_org is null then
+    return caller_role='teacher' and target_role='student' and exists(
+      select 1 from public.teacher_classes c join public.class_enrollments e on e.class_id=c.id
+      where c.teacher_id=uid and e.student_id=p_target);
   end if;
-  return true;
+  if p_org is null then return false; end if;
+  if p_context='school' then
+    if not exists(select 1 from public.school_organizations o where o.id=p_org and o.status in ('active','trial')) then return false; end if;
+    if caller_role in ('teacher','principal') and exists(
+      select 1 from public.school_memberships m where m.organization_id=p_org and m.profile_id=uid and m.member_role='owner' and m.status='active') then
+      return exists(select 1 from public.school_memberships m where m.organization_id=p_org and m.profile_id=p_target and m.status='active'
+        and (m.member_role not in ('student','parent')
+          or (m.member_role='student' and ilmai_private.phone_school_current_student(p_org,p_target))
+          or (m.member_role='parent' and exists(select 1 from public.school_guardians g where g.organization_id=p_org and g.guardian_id=p_target
+            and ilmai_private.phone_school_current_student(p_org,g.student_id)))));
+    end if;
+    return caller_role='teacher' and target_role='student' and exists(select 1 from public.school_memberships m
+      where m.organization_id=p_org and m.profile_id=uid and m.member_role='teacher' and m.status='active')
+      and ilmai_private.phone_school_current_student(p_org,p_target,uid);
+  elsif p_context='college' then
+    if not exists(select 1 from public.college_organizations o where o.id=p_org and o.status in ('active','trial')) then return false; end if;
+    if caller_role in ('teacher','principal') and exists(
+      select 1 from public.college_memberships m where m.organization_id=p_org and m.profile_id=uid and m.member_role='owner' and m.status='active') then
+      return exists(select 1 from public.college_memberships m where m.organization_id=p_org and m.profile_id=p_target and m.status='active'
+        and (m.member_role not in ('student','parent')
+          or (m.member_role='student' and ilmai_private.phone_college_current_student(p_org,p_target))
+          or (m.member_role='parent' and exists(select 1 from public.college_guardians g where g.organization_id=p_org and g.guardian_id=p_target
+            and ilmai_private.phone_college_current_student(p_org,g.student_id)))));
+    end if;
+    return caller_role='teacher' and target_role='student' and exists(select 1 from public.college_memberships m
+      where m.organization_id=p_org and m.profile_id=uid and m.member_role='teacher' and m.status='active')
+      and ilmai_private.phone_college_current_student(p_org,p_target,uid);
+  end if;
+  return false;
 end $$;
 revoke all on function ilmai_private.can_reveal_call_phone(text,uuid,uuid,text) from public,anon,authenticated;
+
+-- Existing organization administration remains intact, but a signed-in person must
+-- not create/activate their own phone-authorizing teacher/owner membership using a
+-- different role's management policy. Service-role provisioning (auth.uid() NULL)
+-- and a genuine principal assigning another person remain unaffected.
+create or replace function ilmai_private.guard_self_phone_membership()
+returns trigger language plpgsql set search_path='' as $$
+begin
+  if current_user='service_role' then return new; end if;
+  if auth.uid() is not null and new.profile_id=auth.uid() and new.member_role in ('teacher','owner') then
+    if tg_op='INSERT' then
+      raise exception 'Teacher or principal membership must be assigned by another authorized account' using errcode='42501';
+    elsif new.status='active' and (old.profile_id is distinct from new.profile_id or
+      old.organization_id is distinct from new.organization_id or old.member_role is distinct from new.member_role
+      or old.status is distinct from new.status) then
+      raise exception 'Teacher or principal membership cannot be self-activated' using errcode='42501';
+    end if;
+  end if;
+  return new;
+end $$;
+revoke all on function ilmai_private.guard_self_phone_membership() from public,anon,authenticated;
+drop trigger if exists strict_phone_no_self_membership on public.school_memberships;
+create trigger strict_phone_no_self_membership before insert or update on public.school_memberships for each row execute function ilmai_private.guard_self_phone_membership();
+drop trigger if exists strict_phone_no_self_membership on public.college_memberships;
+create trigger strict_phone_no_self_membership before insert or update on public.college_memberships for each row execute function ilmai_private.guard_self_phone_membership();
+
+-- Human-facing ERP lookups use this same authorization oracle under the actual request JWT.
+-- No service-role human contact lookup, arbitrary actor argument, or consent override.
+create or replace function public.get_institution_personal_phones(p_context text,p_organization_id uuid,p_targets uuid[])
+returns table(id uuid,full_name text,phone text)
+language sql stable security definer set search_path='' as $$
+  select p.id,p.full_name,coalesce(nullif(trim(p.phone),''),case when p_context='school' then (select r.student_phone from public.school_student_records r where r.organization_id=p_organization_id and r.student_id=p.id) end) from public.profiles p
+  where auth.uid() is not null and p_context in ('school','college') and p_organization_id is not null
+    and coalesce(cardinality(p_targets),0) between 1 and 100
+    and p.id=any(p_targets)
+    and ilmai_private.can_reveal_call_phone(p_context,p_organization_id,p.id,null)
+$$;
+revoke all on function public.get_institution_personal_phones(text,uuid,uuid[]) from public,anon;
+grant execute on function public.get_institution_personal_phones(text,uuid,uuid[]) to authenticated;
+
+-- These tables also hold human contact numbers independent of profiles. Column grants,
+-- not a UI-only redaction, protect raw REST/joins/filters/returning against all client roles.
+-- Keep permitted non-phone row reads and operational writes; delivery and verification service
+-- accounts are unaffected. Recipient addresses and provider errors can include phone numbers.
+do $$
+declare r record; cols text; all_cols text; restricted_cols text;
+begin
+  for r in select * from (values
+    ('school_student_records',array['student_phone','guardian_phone','emergency_contact_phone','extra_details']::text[]),
+    ('school_admissions',array['guardian_phone']::text[]),
+    ('college_admissions',array['guardian_phone']::text[]),
+    ('school_notification_deliveries',array['recipient_address','last_error','provider_reference']::text[]),
+    ('college_notification_deliveries',array['recipient_address','last_error','provider_reference']::text[])
+  ) as policies(table_name,private_cols) loop
+    select string_agg(quote_ident(column_name),',' order by ordinal_position) into all_cols from information_schema.columns
+      where table_schema='public' and table_name=r.table_name;
+    if all_cols is null then raise exception 'Required phone-bearing table % missing',r.table_name; end if;
+    select string_agg(quote_ident(column_name),',' order by ordinal_position) into cols from information_schema.columns
+      where table_schema='public' and table_name=r.table_name and not (column_name=any(r.private_cols))
+        and has_column_privilege('authenticated',format('public.%I',r.table_name),column_name,'SELECT');
+    execute format('revoke select on public.%I from public,anon,authenticated',r.table_name);
+    execute format('revoke select (%s) on public.%I from public,anon,authenticated',all_cols,r.table_name);
+    if cols is not null then execute format('grant select (%s) on public.%I to authenticated',cols,r.table_name); end if;
+  end loop;
+end $$;
+-- WhatsApp transport stores phone digits and raw conversation history; no human-facing
+-- caller is authorized to browse these service-only records, including ordinary platform admin.
+do $$ declare name text; cols text; begin
+  foreach name in array array['whatsapp_inbound_messages','whatsapp_ai_conversations'] loop
+    select string_agg(quote_ident(column_name),',' order by ordinal_position) into cols from information_schema.columns where table_schema='public' and table_name=name;
+    if cols is null then raise exception 'Required phone-bearing table % missing',name; end if;
+    execute format('revoke select on public.%I from public,anon,authenticated',name);
+    execute format('revoke select (%s) on public.%I from public,anon,authenticated',cols,name);
+  end loop;
+end $$;
+
+-- Own student record may show the student's own phone, never unverified third-party guardian
+-- or emergency numbers. Presence flags keep existing self-completion flow from clearing them.
+create or replace function public.get_my_school_student_record(p_organization_id uuid)
+returns jsonb language sql stable security definer set search_path='' as $$
+ select (to_jsonb(r)-'guardian_phone'-'emergency_contact_phone'-'extra_details') ||
+   jsonb_build_object('guardian_phone_on_file',nullif(trim(r.guardian_phone),'') is not null,
+                     'emergency_contact_phone_on_file',nullif(trim(r.emergency_contact_phone),'') is not null)
+ from public.school_student_records r where auth.uid() is not null and r.student_id=auth.uid() and r.organization_id=p_organization_id
+$$;
+revoke all on function public.get_my_school_student_record(uuid) from public,anon;
+grant execute on function public.get_my_school_student_record(uuid) to authenticated;
 
 create or replace function public.consumer_call_directory()
 returns table(profile_id uuid,full_name text,avatar_url text,member_role text,phone text)
@@ -158,7 +292,7 @@ revoke all on function ilmai_private.call_role_allowed(text,text,boolean,boolean
 create or replace function public.school_call_directory(p_organization_id uuid)
 returns table(profile_id uuid,full_name text,avatar_url text,member_role text,phone text)
 language sql stable security definer set search_path='' as $$
-  select m.profile_id,p.full_name,p.avatar_url,m.member_role,case when ilmai_private.can_reveal_call_phone('school',p_organization_id,m.profile_id,m.member_role) then p.phone else null end
+  select m.profile_id,p.full_name,p.avatar_url,m.member_role,case when ilmai_private.can_reveal_call_phone('school',p_organization_id,m.profile_id,m.member_role) then coalesce(nullif(trim(p.phone),''),(select r.student_phone from public.school_student_records r where r.organization_id=p_organization_id and r.student_id=m.profile_id)) else null end
   from public.school_memberships me join public.school_calling_settings s on s.organization_id=me.organization_id and s.enabled
   join public.school_memberships m on m.organization_id=me.organization_id and m.status='active' and m.profile_id<>me.profile_id
   join public.profiles p on p.id=m.profile_id
@@ -181,6 +315,25 @@ language sql stable security definer set search_path='' as $$
 $$;
 revoke all on function public.school_call_directory(uuid),public.college_call_directory(uuid) from public,anon;
 grant execute on function public.school_call_directory(uuid),public.college_call_directory(uuid) to authenticated;
+
+-- The web client uses only this migration-specific entrypoint so it cannot fall
+-- back to the older broad directory during a staggered application deployment.
+create or replace function public.get_scoped_call_directory(p_context text,p_organization_id uuid)
+returns table(profile_id uuid,full_name text,avatar_url text,member_role text,phone text)
+language plpgsql stable security invoker set search_path='' as $$
+begin
+  if auth.uid() is null then return; end if;
+  if p_context='consumer' and p_organization_id is null then
+    return query select * from public.consumer_call_directory();
+  elsif p_context='school' and p_organization_id is not null then
+    return query select * from public.school_call_directory(p_organization_id);
+  elsif p_context='college' and p_organization_id is not null then
+    return query select * from public.college_call_directory(p_organization_id);
+  end if;
+end $$;
+revoke all on function public.get_scoped_call_directory(text,uuid) from public,anon;
+grant execute on function public.get_scoped_call_directory(text,uuid) to authenticated;
+
 
 -- Native leader list is a signed-in student display in their current weekly league, not a profile directory.
 -- Exact existing signature/returned fields; actual native client uses limit 30/offset 0.

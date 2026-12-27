@@ -25,3 +25,25 @@ create function public.get_leaderboard(p_limit int,p_offset int) returns table(r
 create function public.school_call_directory(p_organization_id uuid) returns table(profile_id uuid,full_name text,avatar_url text,member_role text,phone text) language sql as $$ select null::uuid,null::text,null::text,null::text,null::text where false $$;
 create function public.college_call_directory(p_organization_id uuid) returns table(profile_id uuid,full_name text,avatar_url text,member_role text,phone text) language sql as $$ select null::uuid,null::text,null::text,null::text,null::text where false $$;
 grant select,insert,update,delete on all tables in schema public to service_role;
+
+-- Strict phone test: current academic/cohort relations, alternate phone-bearing tables.
+create table public.school_academic_years(id uuid primary key,organization_id uuid,status text,starts_on date,ends_on date);
+create table public.school_classes(id uuid primary key,organization_id uuid,academic_year_id uuid,is_active boolean);
+alter table public.school_sections add column class_id uuid;
+alter table public.school_enrollments add column academic_year_id uuid;
+create table public.college_academic_years(id uuid primary key,organization_id uuid,status text,starts_on date,ends_on date);
+create table public.college_semesters(id uuid primary key,organization_id uuid,academic_year_id uuid,is_active boolean);
+alter table public.college_sections add column semester_id uuid;
+alter table public.college_enrollments add column academic_year_id uuid;
+create table public.school_student_records(organization_id uuid,student_id uuid,student_phone text,guardian_phone text,emergency_contact_phone text,extra_details jsonb,is_profile_complete boolean,primary key(organization_id,student_id));
+create table public.school_admissions(id uuid primary key,organization_id uuid,guardian_phone text,applicant_name text);
+create table public.college_admissions(id uuid primary key,organization_id uuid,guardian_phone text,applicant_name text);
+create table public.school_notification_deliveries(id uuid primary key,recipient_address text,last_error text,provider_reference text,status text);
+create table public.college_notification_deliveries(id uuid primary key,recipient_address text,last_error text,provider_reference text,status text);
+create table public.whatsapp_inbound_messages(id uuid primary key,phone_digits text,message text);
+create table public.whatsapp_ai_conversations(id uuid primary key,phone_digits text,history jsonb);
+-- Deliberately start with broad table + column grants. Migration must remove both while preserving service use.
+grant select on public.school_student_records,public.school_admissions,public.college_admissions,public.school_notification_deliveries,public.college_notification_deliveries,public.whatsapp_inbound_messages,public.whatsapp_ai_conversations to public,anon,authenticated,service_role;
+grant select(student_phone,guardian_phone,emergency_contact_phone) on public.school_student_records to authenticated;
+grant select(guardian_phone) on public.school_admissions,public.college_admissions to authenticated;
+grant select(phone_digits) on public.whatsapp_inbound_messages,public.whatsapp_ai_conversations to authenticated;
