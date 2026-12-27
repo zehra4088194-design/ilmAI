@@ -40,6 +40,9 @@ export async function POST(req: NextRequest) {
       } catch (planError) {
         return NextResponse.json({ status: 'error', error: planError instanceof Error ? planError.message : 'Invalid plan selected' }, { status: 400 });
       }
+      if (req.headers.get('x-ilmai-online-checkout') === '1' && (!walletPlan.plan.showOnOnline || walletPlan.family !== 'student')) {
+        return NextResponse.json({ status: 'error', error: 'This plan is not available on Online.' }, { status: 400 });
+      }
       body.tier = walletPlan.tier;
       body.billingCycle = walletPlan.cycle;
       body.planFamily = walletPlan.family === 'student' ? undefined : walletPlan.family;
