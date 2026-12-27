@@ -167,7 +167,7 @@ export async function middleware(request: NextRequest) {
   if (
     playConsumptionOnly &&
     request.method === 'POST' &&
-    (pathname === '/api/payments/create-session' || pathname === '/api/institution-plan-inquiry')
+    (pathname === '/api/payments/create-session' || pathname === '/api/payments/online-checkout' || pathname === '/api/institution-plan-inquiry')
   ) {
     return secure(
       NextResponse.json(

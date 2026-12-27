@@ -12,6 +12,8 @@ export function PaddleCheckoutClient() {
   const openedTransaction = useRef<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const transactionId = searchParams.get('transaction_id') || searchParams.get('_ptxn');
+  const fromOnline = searchParams.get('source') === 'online';
+  const returnPlans = fromOnline ? 'https://ilmai.online/plans' : '/subscription';
 
   useEffect(() => {
     const token = process.env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN;
@@ -35,7 +37,7 @@ export function PaddleCheckoutClient() {
           ...(token.startsWith('test_') ? { environment: 'sandbox' as const } : {}),
           eventCallback: (event: PaddleEventData) => {
             if (event.name === 'checkout.completed') {
-              window.location.assign('/subscription?success=true');
+              window.location.assign(fromOnline ? 'https://ilmai.online/plans?checkout=complete' : '/subscription?success=true');
             }
           },
         });
@@ -64,7 +66,7 @@ export function PaddleCheckoutClient() {
       active = false;
       paddle?.Checkout.close();
     };
-  }, [transactionId]);
+  }, [transactionId, fromOnline]);
 
   return (
     <div className="mx-auto flex min-h-[70vh] w-full max-w-3xl items-center justify-center px-4 py-10">
@@ -86,7 +88,7 @@ export function PaddleCheckoutClient() {
             <AlertCircle className="mx-auto h-10 w-10 text-amber-500" />
             <p className="mt-4 text-sm">{error}</p>
             <Button asChild variant="outline" className="mt-5">
-              <Link href="/subscription">Back to plans</Link>
+              <Link href={returnPlans}>Back to plans</Link>
             </Button>
           </div>
         ) : (
@@ -95,6 +97,7 @@ export function PaddleCheckoutClient() {
             <p className="text-muted-foreground mt-3 text-center text-xs">
               Your plan will activate after payment is verified by the webhook.
             </p>
+            {fromOnline && <div className="mt-4 text-center"><Link className="text-sm underline" href={returnPlans}>Return to Online plans</Link></div>}
           </div>
         )}
       </div>
