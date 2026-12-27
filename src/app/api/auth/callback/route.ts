@@ -262,7 +262,7 @@ export async function GET(request: NextRequest) {
 
         const email = confirmedEmail(data.user);
         const verified = !!email && email === existingProfile.email?.trim().toLowerCase();
-        if (existingProfile.is_email_verified !== verified) {
+        if (Boolean(existingProfile.is_email_verified) !== verified) {
           // Keep the privileged write separate from onboarding and role changes.
           const admin = await createAdminClient();
           const { error: syncError } = await admin.from('profiles')

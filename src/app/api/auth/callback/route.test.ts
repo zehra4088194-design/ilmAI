@@ -80,3 +80,20 @@ describe('OAuth callback profile writes after column privilege lockdown', () => 
   });
 
 });
+
+it('syncs confirmation only for the matching profile email and subject', async () => {
+  const confirmed = { ...user, email_confirmed_at: '2024-01-01T00:00:00Z' };
+  mocks.exchange.mockResolvedValue({ data: { user: confirmed, session: null }, error: null });
+  const profile = { id: user.id, role: 'student', is_email_verified: false };
+  mocks.profile.mockResolvedValueOnce({ data: { ...profile, email: 'other@example.test' } });
+  const visit = () => GET(new NextRequest('https://ilmai.study/api/auth/callback?code=valid'));
+  await visit();
+  expect(mocks.adminUpdate).not.toHaveBeenCalled();
+  mocks.profile.mockResolvedValueOnce({ data: { ...profile, email: user.email } });
+  const matchEmail = vi.fn().mockResolvedValue({ error: null });
+  mocks.adminEq.mockReturnValueOnce({ eq: matchEmail });
+  await visit();
+  expect(mocks.adminUpdate).toHaveBeenCalledWith({ is_email_verified: true });
+  expect(mocks.adminEq).toHaveBeenCalledWith('id', user.id);
+  expect(matchEmail).toHaveBeenCalledWith('email', user.email);
+});
