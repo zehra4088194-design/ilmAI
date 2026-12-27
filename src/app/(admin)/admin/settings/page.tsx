@@ -3,10 +3,20 @@ import Link from 'next/link';
 import { PlatformSettingsForm } from '@/components/features/admin/settings/PlatformSettingsForm';
 import { getPlatformSettings } from '@/lib/platform-settings/server';
 import { Button } from '@/components/ui/button';
+import { WalletBillingOverview } from '@/components/features/admin/settings/WalletBillingOverview';
+import { walletChargingEnabled } from '@/lib/wallet/charge';
+import { getPublicSignupCredits, getDailyFreeCreditTarget } from '@/lib/wallet/public-signup';
+import { listPublicPlans } from '@/lib/wallet/plans';
+export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Admin - Settings' };
 
 export default async function AdminSettingsPage() {
-  const settings = await getPlatformSettings();
+  const [settings, signupCredits, dailyTarget, plans] = await Promise.all([
+    getPlatformSettings(),
+    getPublicSignupCredits(),
+    getDailyFreeCreditTarget(),
+    listPublicPlans().catch(() => null),
+  ]);
 
   return (
     <div className="space-y-6">
@@ -18,6 +28,12 @@ export default async function AdminSettingsPage() {
           <Button asChild variant="outline"><Link href="/admin/institution-plans">Institution Student Plans</Link></Button>
         </div>
       </div>
+      <WalletBillingOverview
+        walletCharging={walletChargingEnabled()}
+        signupCredits={signupCredits}
+        dailyTarget={dailyTarget}
+        plans={plans}
+      />
       <PlatformSettingsForm initialSettings={settings} />
     </div>
   );
