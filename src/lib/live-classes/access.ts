@@ -36,7 +36,7 @@ export async function getLiveSessionForViewer(supabase: SupabaseClient, sessionI
   if (!klass) return null;
 
   if (klass.teacher_id === userId) {
-    return { session, role: 'teacher' as const, className: klass.name as string };
+    return { session, role: 'teacher' as const, className: klass.name as string, teacherIdentity: klass.teacher_id as string };
   }
   const { data: enrollment } = await db
     .from('class_enrollments')
@@ -45,5 +45,5 @@ export async function getLiveSessionForViewer(supabase: SupabaseClient, sessionI
     .eq('student_id', userId)
     .maybeSingle();
   if (!enrollment) return null;
-  return { session, role: 'student' as const, className: klass.name as string };
+  return { session, role: 'student' as const, className: klass.name as string, teacherIdentity: klass.teacher_id as string };
 }

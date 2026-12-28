@@ -41,5 +41,6 @@ export async function POST(req: NextRequest) {
     role: context.role,
     title: context.session.title,
     className: context.className,
+    teacherIdentity: context.teacherIdentity,
   });
 }

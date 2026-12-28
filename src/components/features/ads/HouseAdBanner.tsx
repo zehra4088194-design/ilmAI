@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { readCookieConsent, type CookieConsentPreferences } from '@/lib/utils/cookieConsent';
 import type { AdPlacement } from '@/lib/ads/constants';
+import { adjacentBannerIndex, shuffleBanners } from '@/lib/ads/rotation';
 
 type Banner = { id: string; title: string; imageUrl: string; clickHref: string };
 
@@ -17,29 +18,28 @@ interface HouseAdBannerProps {
 }
 
 const ROTATE_MS = 3000;
+const STORE_ROTATE_MS = 5000;
 
-/**
- * Self-served promotional banner carousel for ilmai.store — the AdSense replacement. Fetches every
- * active, weighted banner for `slot` (scoped to the viewer's role and FREE/PRO/ELITE tier
- * server-side — PRO/ELITE always get an empty list), auto-advances every 3s with a slide
- * transition, and exposes manual prev/next controls. Each banner links through
- * /api/ads/click/[id] so a click_id exists before the ilmai.store redirect, and fires a
- * fire-and-forget impression bump the first time it's shown.
- */
+/** First-party promotional carousel; rotate only loaded, actually visible products. */
 export function HouseAdBanner({ slot, className = '', categoryContext, autoRotate = true }: HouseAdBannerProps) {
   const [banners, setBanners] = useState<Banner[] | undefined>(undefined);
   const [index, setIndex] = useState(0);
-  const [direction, setDirection] = useState(1);
+  const [direction, setDirection] = useState<1 | -1>(1);
+  const [pendingIndex, setPendingIndex] = useState<number | null>(null);
+  const pendingAutomatic = useRef(false);
+  const [failedIds, setFailedIds] = useState<Set<string>>(new Set());
+  const [loadedIds, setLoadedIds] = useState<Set<string>>(new Set());
+  const generation = useRef(0);
+  const preloading = useRef(new Set<string>());
+  const [responseKey, setResponseKey] = useState<string | null>(null);
+  const requestKey = JSON.stringify([slot, categoryContext ?? null]);
   const [preferences, setPreferences] = useState<CookieConsentPreferences | null>(null);
   const trackedImpressions = useRef<Set<string>>(new Set());
   const bannerRef = useRef<HTMLDivElement>(null);
   const [isVisible, setIsVisible] = useState(false);
+  const visibleRef = useRef(false);
+  const [pageVisible, setPageVisible] = useState(false);
   const prefersReducedMotion = useReducedMotion();
-  // The box used to appear the instant a banner was picked, with its <img> still fetching — a
-  // blank flash before the picture popped in. Every banner in the list is preloaded as soon as it
-  // arrives (not just the current one) so rotating to the next banner never re-triggers that same
-  // flash — by the time its turn comes around it's already sitting in the browser's cache.
-  const [loadedIds, setLoadedIds] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     setPreferences(readCookieConsent());
@@ -51,103 +51,149 @@ export function HouseAdBanner({ slot, className = '', categoryContext, autoRotat
   }, []);
 
   useEffect(() => {
-    if (!preferences?.marketing) {
-      setBanners(undefined);
-      return;
-    }
-    let cancelled = false;
+    const update = () => setPageVisible(document.visibilityState !== 'hidden');
+    update();
+    document.addEventListener('visibilitychange', update);
+    return () => document.removeEventListener('visibilitychange', update);
+  }, []);
+
+  useEffect(() => {
+    const thisGeneration = ++generation.current;
+    preloading.current.clear();
+    setBanners(undefined);
+    setResponseKey(null);
+    setLoadedIds(new Set());
+    setFailedIds(new Set());
+    setPendingIndex(null);
+    pendingAutomatic.current = false;
+    setIndex(0);
+    visibleRef.current = false;
+    setIsVisible(false);
+    if (!preferences?.marketing) return;
     const params = new URLSearchParams({ slot });
     if (categoryContext) params.set('category', categoryContext);
     fetch(`/api/ads/banners?${params.toString()}`)
       .then((response) => (response.ok ? response.json() : { banners: [] }))
       .then((json) => {
-        if (cancelled) return;
-        setBanners(Array.isArray(json.banners) ? json.banners : []);
-        setLoadedIds(new Set());
-        setIndex(0);
+        if (thisGeneration !== generation.current) return;
+        const list: Banner[] = Array.isArray(json.banners) ? json.banners : [];
+        setBanners(slot === 'store_products' ? shuffleBanners(list) : list);
+        setResponseKey(requestKey);
       })
       .catch(() => {
-        if (!cancelled) setBanners([]);
+        if (thisGeneration === generation.current) {
+          setBanners([]);
+          setResponseKey(requestKey);
+        }
       });
-    return () => {
-      cancelled = true;
-    };
-  }, [slot, categoryContext, preferences?.marketing]);
+    return () => { generation.current++; };
+  }, [slot, categoryContext, requestKey, preferences?.marketing]);
 
-  // Preload every banner off-DOM as soon as the list arrives — not just the current one — so
-  // rotating to the next banner every 3s never re-triggers the same load flash; by the time its
-  // turn comes around it's already sitting in the browser's cache. Falls through to "loaded" on
-  // error too, so one broken image can't stall the whole carousel on that slide forever.
+  const active = responseKey === requestKey ? banners : undefined;
+  const current = active?.[index] ?? null;
+  const ready = current != null && loadedIds.has(current.id) && !failedIds.has(current.id);
+  const canShow = Boolean(preferences?.marketing && ready);
+  const adjacent = (from: number, way: 1 | -1) => active ? adjacentBannerIndex(active, from, way, failedIds) : null;
+
+  // Only a bounded neighboring window is preloaded; never download the full catalog.
   useEffect(() => {
-    if (!banners?.length) return;
-    let cancelled = false;
-    for (const banner of banners) {
+    if (!preferences?.marketing || !active?.length) return;
+    const thisGeneration = generation.current;
+    const candidates = new Set([index, pendingIndex,
+      adjacentBannerIndex(active, index, 1, failedIds),
+      adjacentBannerIndex(active, index, -1, failedIds)]);
+    for (const i of candidates) {
+      if (i === null) continue;
+      const banner = active[i];
+      if (!banner || preloading.current.has(banner.id) || failedIds.has(banner.id)) continue;
+      preloading.current.add(banner.id);
       const preload = new window.Image();
-      preload.onload = () => { if (!cancelled) setLoadedIds((prev) => new Set(prev).add(banner.id)); };
-      preload.onerror = () => { if (!cancelled) setLoadedIds((prev) => new Set(prev).add(banner.id)); };
+      preload.onload = () => {
+        if (generation.current === thisGeneration) setLoadedIds((prev) => new Set(prev).add(banner.id));
+      };
+      preload.onerror = () => {
+        if (generation.current === thisGeneration) setFailedIds((prev) => new Set(prev).add(banner.id));
+      };
       preload.src = banner.imageUrl;
     }
-    return () => {
-      cancelled = true;
-    };
-  }, [banners]);
+  }, [active, index, pendingIndex, failedIds, preferences?.marketing]);
 
-  const current = banners && banners.length ? banners[index % banners.length] : null;
-  const ready = current != null && loadedIds.has(current.id);
-  const canShow = Boolean(preferences?.marketing && ready);
+  useEffect(() => {
+    if (!active?.length || !current || !failedIds.has(current.id)) return;
+    const next = adjacentBannerIndex(active, index, 1, failedIds);
+    if (next !== null) setIndex(next);
+    setPendingIndex(null);
+  }, [active, current, index, failedIds]);
 
-  // A below-content ad may be far offscreen. Count an impression only once its creative is
-  // visible, not merely preloaded, otherwise long study pages would report unseen ads.
+  // Keep the displayed creative while a slow neighbor loads. If it fails, skip it.
+  useEffect(() => {
+    if (!active?.length || pendingIndex === null || !pageVisible ||
+        (pendingAutomatic.current && (!isVisible || prefersReducedMotion || !autoRotate))) return;
+    const pending = active[pendingIndex];
+    if (!pending || failedIds.has(pending.id)) {
+      const next = adjacentBannerIndex(active, pendingIndex, direction, failedIds);
+      setPendingIndex(next === index ? null : next);
+    } else if (loadedIds.has(pending.id)) {
+      setIndex(pendingIndex);
+      setPendingIndex(null);
+    }
+  }, [active, pendingIndex, direction, index, failedIds, loadedIds, pageVisible, isVisible, prefersReducedMotion, autoRotate]);
+
   useEffect(() => {
     if (!canShow || !bannerRef.current || typeof IntersectionObserver === 'undefined') {
+      visibleRef.current = false;
       setIsVisible(false);
       return;
     }
+    let disposed = false;
     const observer = new IntersectionObserver(([entry]) => {
-      setIsVisible(Boolean(entry?.isIntersecting && entry.intersectionRatio >= 0.25));
+      if (disposed) return;
+      visibleRef.current = Boolean(entry?.isIntersecting && entry.intersectionRatio >= 0.25);
+      setIsVisible(visibleRef.current);
     }, { threshold: 0.25 });
     observer.observe(bannerRef.current);
     return () => {
+      disposed = true;
+      visibleRef.current = false;
       observer.disconnect();
     };
   }, [canShow]);
 
   useEffect(() => {
-    if (!current || !canShow || !isVisible || trackedImpressions.current.has(current.id)) return;
+    if (!current || !canShow || !isVisible || !pageVisible || !visibleRef.current ||
+        document.visibilityState === 'hidden' || trackedImpressions.current.has(current.id)) return;
     trackedImpressions.current.add(current.id);
-    // Not awaited — never blocks the banner from rendering.
     fetch('/api/ads/impression', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ bannerId: current.id }),
       keepalive: true,
     }).catch(() => {});
-  }, [current, canShow, isVisible]);
+  }, [current, canShow, isVisible, pageVisible]);
 
-  // Auto-advance every 3s once the current picture has actually finished loading — starting the
-  // countdown before then could rotate away from a banner nobody ever got to see.
   useEffect(() => {
-    if (!autoRotate || prefersReducedMotion || !isVisible || !banners || banners.length <= 1 || !canShow) return;
+    if (!autoRotate || prefersReducedMotion || !isVisible || !pageVisible || !active ||
+        active.length <= 1 || !canShow || pendingIndex !== null) return;
+    const next = adjacentBannerIndex(active, index, 1, failedIds);
+    if (next === null || next === index) return;
     const timer = setTimeout(() => {
+      if (!visibleRef.current || document.visibilityState === 'hidden') return;
+      pendingAutomatic.current = true;
       setDirection(1);
-      setIndex((value) => (value + 1) % banners.length);
-    }, ROTATE_MS);
+      setPendingIndex(next);
+    }, slot === 'store_products' ? STORE_ROTATE_MS : ROTATE_MS);
     return () => clearTimeout(timer);
-  }, [autoRotate, prefersReducedMotion, isVisible, banners, index, canShow]);
+  }, [autoRotate, prefersReducedMotion, isVisible, pageVisible, active, index, canShow, pendingIndex, failedIds, slot]);
 
-  // Nothing renders — not even the "Promoted" box — until the picture has actually finished
-  // loading. It used to pop the box in first with a still-loading <img> behind it; now the whole
-  // thing appears at once, already fully loaded (the preload above means this paints from cache).
-  if (!canShow || !banners || !current) return null;
-
-  const goNext = () => {
-    setDirection(1);
-    setIndex((value) => (value + 1) % banners.length);
+  if (!canShow || !active || !current) return null;
+  const go = (way: 1 | -1) => {
+    const target = adjacent(index, way);
+    if (target === null || target === index) return;
+    pendingAutomatic.current = false;
+    setDirection(way);
+    setPendingIndex(target);
   };
-  const goPrev = () => {
-    setDirection(-1);
-    setIndex((value) => (value - 1 + banners.length) % banners.length);
-  };
+  const hasOther = adjacent(index, 1) !== null;
 
   return (
     // Fixed square "box" instead of stretching full-width — a portrait/product-shot creative
@@ -178,11 +224,11 @@ export function HouseAdBanner({ slot, className = '', categoryContext, autoRotat
             <img src={current.imageUrl} alt={current.title} className="h-full w-full object-contain" />
           </motion.a>
         </AnimatePresence>
-        {banners.length > 1 && (
+        {hasOther && (
           <>
             <button
               type="button"
-              onClick={goPrev}
+              onClick={() => go(-1)}
               aria-label="Previous ad"
               className="absolute left-1 top-1/2 -translate-y-1/2 rounded-full bg-black/40 p-1 text-white transition hover:bg-black/60"
             >
@@ -190,7 +236,7 @@ export function HouseAdBanner({ slot, className = '', categoryContext, autoRotat
             </button>
             <button
               type="button"
-              onClick={goNext}
+              onClick={() => go(1)}
               aria-label="Next ad"
               className="absolute right-1 top-1/2 -translate-y-1/2 rounded-full bg-black/40 p-1 text-white transition hover:bg-black/60"
             >

@@ -105,7 +105,7 @@ jobs:
           trap 'docker rm -f direct-message-check >/dev/null 2>&1 || true' EXIT
           for i in $(seq 1 60); do docker exec direct-message-check pg_isready -h 127.0.0.1 -U postgres && break; sleep 1; done
           docker exec direct-message-check pg_isready -h 127.0.0.1 -U postgres
-          for migration in database/migrations/verification/036_direct_message_fixture.sql database/migrations/036_direct_message_relationship_guard.sql database/migrations/verification/036_direct_message_assertions.sql; do
+          for migration in database/migrations/verification/036_direct_message_fixture.sql database/migrations/036_direct_message_relationship_guard.sql database/migrations/verification/036_direct_message_assertions.sql database/migrations/040_direct_message_text_actions.sql database/migrations/verification/040_direct_message_text_actions_assertions.sql database/migrations/042_direct_message_reactions.sql database/migrations/verification/042_direct_message_reactions_assertions.sql; do
             docker exec -i direct-message-check psql -U postgres -v ON_ERROR_STOP=1 < "$migration"
           done
 

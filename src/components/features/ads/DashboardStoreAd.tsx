@@ -11,5 +11,5 @@ export function DashboardStoreAd() {
 
   // This reuses the existing FREE-tier, consent, placement switch and store catalog checks.
   // No advertising provider script or new tracking is registered here.
-  return <SmartAdCard key={pathname} slot="store_products" className="mt-8 print:hidden" autoRotate={false} />;
+  return <SmartAdCard key={pathname} slot="store_products" className="mt-8 print:hidden" autoRotate={true} />;
 }

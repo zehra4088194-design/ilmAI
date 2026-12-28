@@ -27,9 +27,15 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ con
   const { data: authorized } = await db.from('direct_conversations').select('id').eq('id', conversationId).maybeSingle();
   if (!authorized) return NextResponse.json({ error: 'Conversation not found' }, { status: 404 });
 
+  if (_req.nextUrl.searchParams.get('notes') === '1') {
+    const { data, error } = await db.from('notes').select('id,title').eq('user_id', user.id).order('updated_at', { ascending: false }).limit(100);
+    if (error) return NextResponse.json({ error: 'Notes could not be loaded.' }, { status: 503 });
+    return NextResponse.json({ notes: data || [] }, { headers: { 'Cache-Control': 'private, no-store' } });
+  }
+
   const { data: messages, error } = await db
     .from('direct_messages')
-    .select('id, conversation_id, sender_id, content, read_at, created_at, attachment_url, attachment_name, attachment_type, attachment_size_kb')
+    .select('id, conversation_id, sender_id, content, read_at, created_at, edited_at, attachment_url, attachment_name, attachment_type, attachment_size_kb, direct_message_reactions(user_id,emoji)')
     .eq('conversation_id', conversationId)
     .order('created_at', { ascending: true })
     .limit(200);
@@ -63,6 +69,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ con
   const contentType = req.headers.get('content-type') || '';
   let content = '';
   let file: File | null = null;
+  let noteId: string | null = null;
   if (contentType.includes('multipart/form-data')) {
     const formData = await req.formData();
     content = ((formData.get('content') as string | null) || '').trim();
@@ -70,8 +77,12 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ con
   } else {
     const body = await req.json().catch(() => ({}));
     content = typeof body?.content === 'string' ? body.content.trim() : '';
+    if (body?.noteId != null) {
+      if (!isMessageUuid(body.noteId)) return NextResponse.json({ error: 'Invalid note' }, { status: 400 });
+      noteId = body.noteId;
+    }
   }
-  if (!content && !file) return NextResponse.json({ error: 'Message content or a file is required' }, { status: 400 });
+  if (!content && !file && !noteId) return NextResponse.json({ error: 'Message content or a file is required' }, { status: 400 });
 
   const db = supabase as any;
   const { data: conversation } = await db
@@ -82,6 +93,14 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ con
   if (!conversation) return NextResponse.json({ error: 'Conversation not found' }, { status: 404 });
   if (user.id !== conversation.participant_one_id && user.id !== conversation.participant_two_id) {
     return NextResponse.json({ error: 'This conversation does not belong to your account.' }, { status: 403 });
+  }
+
+  // Share a private, immutable text snapshot, never a public note link or storage ACL.
+  if (noteId) {
+    const { data: note } = await db.from('notes').select('title,content').eq('id', noteId).eq('user_id', user.id).maybeSingle();
+    if (!note) return NextResponse.json({ error: 'Note not found' }, { status: 404 });
+    content = [content, '📄 Note: ' + note.title + '\n' + note.content].filter(Boolean).join('\n\n');
+    if (content.length > 4000) return NextResponse.json({ error: 'This note is too long for a message. Share a shorter excerpt or PDF.' }, { status: 400 });
   }
 
   let attachment: { url: string; name: string; type: string; sizeKb: number } | null = null;
@@ -122,7 +141,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ con
     user_id: recipientId,
     type: 'SOCIAL',
     title: 'New message',
-    message: content ? content.slice(0, 120) : `Sent a file: ${attachment?.name || 'attachment'}`,
+    message: noteId ? 'Shared a note' : content ? content.slice(0, 120) : `Sent a file: ${attachment?.name || 'attachment'}`,
     link: '/messages?conversationId=' + encodeURIComponent(conversationId),
     is_read: false,
   }).catch((err) => console.error('Direct message notification failed:', err));
@@ -156,4 +175,33 @@ export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ 
   if (error) return NextResponse.json({ error: 'The chat could not be deleted.' }, { status: 500 });
 
   return NextResponse.json({ success: true });
+}
+
+// Scoped text-only mutation is authorized again inside the database. Do not use
+// an admin client or grant UPDATE(content) to the recipient.
+export async function PATCH(req: NextRequest, { params }: { params: Promise<{ conversationId: string }> }) {
+  const { conversationId } = await params;
+  const { supabase, user } = await getUser();
+  if (!user) return NextResponse.json({ error: 'Login required' }, { status: 401 });
+  const body = await req.json().catch(() => ({}));
+  if (!isMessageUuid(conversationId) || !isMessageUuid(body?.messageId) || !['edit','delete','react'].includes(body?.action))
+    return NextResponse.json({ error: 'Invalid message action' }, { status: 400 });
+  if (body.action === 'react') {
+    if (body.emoji !== null && !['👍','❤️','😂','😮','😢','🙏'].includes(body.emoji))
+      return NextResponse.json({error:'Invalid reaction'}, {status:400});
+    const { data, error } = await (supabase as any).rpc('set_direct_message_reaction', { p_conversation_id: conversationId, p_message_id: body.messageId, p_emoji:body.emoji });
+    if (error) return NextResponse.json({error:'Reaction could not be saved.'},{status:503});
+    if (data !== true) return NextResponse.json({error:'Message unavailable.'},{status:404});
+    return NextResponse.json({success:true},{headers:{'Cache-Control':'private, no-store'}});
+  }
+  const content = typeof body.content === 'string' ? body.content.trim() : '';
+  if (body.action === 'edit' && (!content || content.length > 4000))
+    return NextResponse.json({ error: 'Enter a message of 1–4000 characters.' }, { status: 400 });
+  const { data, error } = await (supabase as any).rpc('change_own_direct_message', {
+    p_conversation_id: conversationId, p_message_id: body.messageId, p_action: body.action,
+    p_content: body.action === 'edit' ? content : null,
+  });
+  if (error) return NextResponse.json({ error: 'The message could not be changed.' }, { status: 503 });
+  if (data !== true) return NextResponse.json({ error: 'Message unavailable or not editable.' }, { status: 404 });
+  return NextResponse.json({ success: true }, { headers: { 'Cache-Control': 'private, no-store' } });
 }
