@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation';
 import { PhoneOff, Loader2, Send, Users, Hand, Mic, MicOff } from 'lucide-react';
 import {
   LiveKitRoom,
-  RoomAudioRenderer,
   useTracks,
   useParticipants,
   useLocalParticipant,
@@ -15,6 +14,7 @@ import { Track } from 'livekit-client';
 import '@livekit/components-styles';
 import { Button } from '@/components/ui/button';
 import { createClient } from '@/lib/supabase/client';
+import { RemotePlaybackMixer } from './RemotePlaybackMixer';
 
 type CallRole = 'teacher' | 'student';
 
@@ -58,7 +58,7 @@ export function ClassLiveRoom({
   onEnd,
 }: ClassLiveRoomProps) {
   const router = useRouter();
-  const [connection, setConnection] = useState<{ token: string; url: string; roomName: string } | null>(null);
+  const [connection, setConnection] = useState<{ token: string; url: string; roomName: string; teacherIdentity: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [ended, setEnded] = useState(false);
   const [connected, setConnected] = useState(false);
@@ -75,13 +75,13 @@ export function ClassLiveRoom({
     })
       .then(async (res) => {
         const json = await res.json().catch(()=>null);
-        if (!res.ok || !json || typeof json.token!=='string' || typeof json.url!=='string') {
+        if (!res.ok || !json || typeof json.token!=='string' || typeof json.url!=='string' || typeof json.teacherIdentity!=='string' || !json.teacherIdentity) {
           throw new Error(typeof json?.error==='string' ? json.error : 'Could not join the class. Please retry shortly.');
         }
         return json;
       })
       .then((json) => {
-        if (!cancelled) setConnection({ token: json.token, url: json.url, roomName: json.roomName });
+        if (!cancelled) setConnection({ token: json.token, url: json.url, roomName: json.roomName, teacherIdentity: json.teacherIdentity });
       })
       .catch((err) => {
         if (!cancelled) setError(err instanceof Error ? err.message : 'Could not join the class.');
@@ -195,7 +195,6 @@ export function ClassLiveRoom({
       data-lk-theme="default"
       className="min-h-[70vh]"
     >
-      <RoomAudioRenderer />
       {!connected && <p role="status" className="p-2 text-sm">Connecting to the live classroom…</p>}
       {mediaWarning && <p role="alert" className="p-2 text-sm text-muted-foreground">{mediaWarning}</p>}
       <ClassLiveInner
@@ -204,6 +203,7 @@ export function ClassLiveRoom({
         className={className}
         title={title}
         role={role}
+        teacherIdentity={connection.teacherIdentity}
         initialMessages={initialMessages}
         initialHandRaises={initialHandRaises}
         onLeave={leave}
@@ -219,6 +219,7 @@ function ClassLiveInner({
   className,
   title,
   role,
+  teacherIdentity,
   initialMessages,
   initialHandRaises,
   onLeave,
@@ -229,6 +230,7 @@ function ClassLiveInner({
   className: string;
   title: string;
   role: CallRole;
+  teacherIdentity: string;
   initialMessages: ChatMessage[];
   initialHandRaises: HandRaise[];
   onLeave: () => void;
@@ -238,7 +240,7 @@ function ClassLiveInner({
   const nameByIdentity = useMemo(() => new Map(participants.map((p) => [p.identity, p.name])), [participants]);
   const connectedIdentities = useMemo(() => new Set(participants.map((p) => p.identity)), [participants]);
   const cameraTracks = useTracks([Track.Source.Camera]);
-  const teacherCameraTrack = useMemo(() => cameraTracks[0], [cameraTracks]);
+  const teacherCameraTrack = useMemo(() => cameraTracks.find(t => t.participant.identity === teacherIdentity), [cameraTracks, teacherIdentity]);
   const ownCameraTrack = useMemo(() => cameraTracks.find((t) => t.participant.isLocal), [cameraTracks]);
   const { localParticipant, isMicrophoneEnabled } = useLocalParticipant();
 
@@ -402,6 +404,12 @@ function ClassLiveInner({
             </div>
           )}
         </div>
+
+        <RemotePlaybackMixer
+          role={role}
+          teacherIdentity={teacherIdentity}
+          grantedStudentIdentities={Array.from(handRaises.values()).filter(hand => hand.status === 'granted').map(hand => hand.studentId)}
+        />
 
         {role === 'student' && (
           <div className="flex items-center justify-center gap-3">

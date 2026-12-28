@@ -24,7 +24,7 @@ create table public.college_sections(id uuid primary key,organization_id uuid,ad
 create table public.college_enrollments(organization_id uuid,student_id uuid,section_id uuid,status text);
 create table public.college_course_offerings(organization_id uuid,section_id uuid,teacher_id uuid);
 create table public.direct_conversations(id uuid primary key default gen_random_uuid(),context_type text not null check(context_type in ('consumer','school','college')),organization_id uuid,relationship_type text not null constraint direct_conversations_relationship_type_check check(relationship_type in ('parent_teacher','parent_principal','teacher_principal','principal_principal','peer_help')),participant_one_id uuid references public.profiles(id),participant_two_id uuid references public.profiles(id),last_message_at timestamptz,created_at timestamptz default now(),check(participant_one_id<>participant_two_id),check(context_type='consumer' or organization_id is not null),unique(context_type,organization_id,relationship_type,participant_one_id,participant_two_id));
-create table public.direct_messages(id uuid primary key default gen_random_uuid(),conversation_id uuid references public.direct_conversations(id),sender_id uuid references public.profiles(id),content text,read_at timestamptz);
+create table public.direct_messages(id uuid primary key default gen_random_uuid(),conversation_id uuid references public.direct_conversations(id),sender_id uuid references public.profiles(id),content text,read_at timestamptz,attachment_url text);
 alter table public.direct_conversations enable row level security;
 alter table public.direct_messages enable row level security;
 alter table public.parent_student_links enable row level security;

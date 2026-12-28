@@ -5,17 +5,18 @@ import { isAdPlacement } from '@/lib/ads/constants';
 import { getStoreProductBanners, type Viewer } from '@/lib/ads/storeProductsFeed';
 
 export const runtime = 'nodejs';
+const privateHeaders = { 'Cache-Control': 'private, no-store' };
 
 // Public — <HouseAdBanner> calls this from both logged-out pages (library/past-papers/blog)
 // and logged-in ones, so it must work without a session.
 export async function GET(req: NextRequest) {
   const slot = req.nextUrl.searchParams.get('slot');
   if (!isAdPlacement(slot)) {
-    return NextResponse.json({ error: 'Unknown ad placement.' }, { status: 400 });
+    return NextResponse.json({ error: 'Unknown ad placement.' }, { status: 400, headers: privateHeaders });
   }
 
   if (!(await isPlacementEnabled(slot))) {
-    return NextResponse.json({ banners: [] });
+    return NextResponse.json({ banners: [] }, { headers: privateHeaders });
   }
 
   const supabase = await createClient();
@@ -35,7 +36,7 @@ export async function GET(req: NextRequest) {
     // wasted space for a paying user. A guest (no profile at all) is treated as FREE, same as
     // every other FREE-gated feature in the app.
     if (profile?.subscription_tier === 'PRO' || profile?.subscription_tier === 'ELITE') {
-      return NextResponse.json({ banners: [] });
+      return NextResponse.json({ banners: [] }, { headers: privateHeaders });
     }
     audience = profile?.role || null;
     viewer.gender = profile?.gender ?? null;
@@ -50,7 +51,7 @@ export async function GET(req: NextRequest) {
   // look up); PRO/ELITE and the per-placement enable/disable toggle above still both apply, and
   // audience/category scope it exactly like a manually-created banner (see matchesViewer there).
   if (slot === 'store_products') {
-    return NextResponse.json({ banners: await getStoreProductBanners(audience, category, 8, viewer) });
+    return NextResponse.json({ banners: await getStoreProductBanners(audience, category, undefined, viewer) }, { headers: privateHeaders });
   }
 
   const banners = await selectActiveBanners(slot, audience, category, viewer);
@@ -64,5 +65,5 @@ export async function GET(req: NextRequest) {
       imageUrl: banner.imageUrl,
       clickHref: `/api/ads/click/${banner.id}`,
     })),
-  });
+  }, { headers: privateHeaders });
 }

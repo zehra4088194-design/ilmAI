@@ -22,7 +22,7 @@ const shell = (child: React.ReactNode) => <DashboardShell>{child}</DashboardShel
 afterEach(() => { cleanup(); mocks.pathname = '/diagnostic'; mocks.tier = 'FREE'; });
 
 describe('authenticated dashboard store ad integration', () => {
-  it('renders the first-party product below Diagnostic Test and above the footer, without a rotating test distraction', () => {
+  it('renders the first-party product below Diagnostic Test and above the footer, with gradual visible-only rotation', () => {
     mocks.pathname = '/diagnostic';
     render(shell(<section><h1>Diagnostic Test</h1><button>Next question</button></section>));
     const test = screen.getByRole('button', { name: 'Next question' });
@@ -30,7 +30,7 @@ describe('authenticated dashboard store ad integration', () => {
     expect(test.compareDocumentPosition(ad) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(ad.compareDocumentPosition(screen.getByRole('contentinfo')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(ad).toHaveAttribute('data-slot', 'store_products');
-    expect(ad).toHaveAttribute('data-rotate', 'false');
+    expect(ad).toHaveAttribute('data-rotate', 'true');
     expect(ad).toHaveClass('print:hidden');
   });
 

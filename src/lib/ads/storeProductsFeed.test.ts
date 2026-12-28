@@ -62,3 +62,51 @@ it('accepts both genders and all classes, and uses the profile for old class lab
   expect(await getStoreProductBanners('student','Class 9',8,{grade:'GRADE_10',gender:'boy'})).toHaveLength(1);
   expect(await getStoreProductBanners('student',null,8,{grade:'GRADE_9',gender:'girl'})).toHaveLength(2);
 });
+
+it('loads every catalog page, including older goods beyond the first page', async () => {
+  const make = (n:number) => ({...item('physical'), id:`goods-${n}`, slug:`goods-${n}`});
+  const goods = Array.from({length:65}, (_,i)=>make(i+1));
+  const request = vi.fn(async (input: string) => {
+    const url = new URL(input);
+    expect(url.searchParams.get('pageSize')).toBe('50');
+    if(url.searchParams.get('productType') === 'book') return Response.json({items:[item('book')],total:1});
+    const page = Number(url.searchParams.get('page'));
+    return Response.json({items:goods.slice((page-1)*50,page*50), total:goods.length});
+  });
+  vi.stubGlobal('fetch',request);
+  const result=await getStoreProductBanners(null,null);
+  expect(result).toHaveLength(66);
+  expect(result.map(b=>b.id)).toContain('goods-65');
+  expect(request).toHaveBeenCalledTimes(3);
+});
+
+it('preserves duplicate targeting and earlier pages on a failed later page', async () => {
+  const first = Array.from({length:50},(_,i)=>({...item('physical'),id:`goods-${i}`,slug:`goods-${i}`}));
+  first[0] = {...first[0],adTargeting:{audience:'teacher'}} as typeof first[number];
+  const request=vi.fn(async (input:string)=>{
+    const url=new URL(input);
+    if(url.searchParams.get('productType')==='book') return Response.json({items:[{...item('book'),id:first[0].id}]});
+    if(url.searchParams.get('page')==='1') return Response.json({items:first,total:60});
+    return new Response('',{status:502});
+  });
+  vi.stubGlobal('fetch',request);
+  const result=await getStoreProductBanners('student',null);
+  expect(result).toHaveLength(49);
+  expect(result.map(b=>b.id)).not.toContain('goods-0');
+});
+
+it('bounds a misbehaving repeated full catalog page', async () => {
+  const goods=Array.from({length:50},(_,i)=>({...item('physical'),id:`goods-${i}`,slug:`goods-${i}`}));
+  const request=vi.fn(async (input:string)=>Response.json({items:input.includes('productType=book')?[]:goods,total:10000}));
+  vi.stubGlobal('fetch',request);
+  expect(await getStoreProductBanners(null,null)).toHaveLength(50);
+  expect(request).toHaveBeenCalledTimes(3);
+});
+
+it('rejects malformed creative URLs and non-product link slugs',async()=>{
+  const good={...item('physical'),id:'good',slug:'good'};
+  const badImage={...good,id:'bad-image',media:[{mediaType:'image',isPrimary:true,url:'javascript:alert(1)'}]};
+  const badSlug={...good,id:'bad-slug',slug:'../admin'};
+  vi.stubGlobal('fetch',async()=>Response.json({items:[good,badImage,badSlug]}));
+  expect((await getStoreProductBanners(null,null)).map(x=>x.id)).toEqual(['good']);
+});
