@@ -7,7 +7,7 @@ set role authenticated;
 do $$ declare t uuid:='10000000-0000-4000-8000-000000000001'; s uuid:='20000000-0000-4000-8000-000000000001'; outsider uuid:='10000000-0000-4000-8000-000000000002'; c uuid; m uuid; a uuid; d uuid; begin
  perform set_config('request.jwt.claim.sub',t::text,false);
  c:=(public.get_or_create_direct_conversation('consumer',null,'consumer_peer',s)).id;
- insert into public.direct_messages(conversation_id,sender_id,content) values(c,t,'before') returning id into m;
+ insert into public.direct_messages(id,conversation_id,sender_id,content) values('60000000-0000-4000-8000-000000000042',c,t,'before') returning id into m;
  insert into public.direct_messages(conversation_id,sender_id,content,attachment_url) values(c,t,'attachment','private-fixture') returning id into a;
  insert into public.direct_messages(conversation_id,sender_id,content) values(c,t,'delete this') returning id into d;
  perform set_config('test.action_conversation',c::text,false); perform set_config('test.action_message',m::text,false);

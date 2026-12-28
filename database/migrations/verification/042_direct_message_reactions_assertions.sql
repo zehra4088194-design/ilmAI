@@ -1,3 +1,9 @@
+-- CI executes each migration in a separate psql session; reconstruct fixture IDs explicitly.
+do $$ declare m uuid:='60000000-0000-4000-8000-000000000042'; c uuid; begin
+ select conversation_id into strict c from public.direct_messages where id=m and content='after' and edited_at is not null;
+ perform set_config('test.action_conversation',c::text,false);
+ perform set_config('test.action_message',m::text,false);
+end $$;
 do $$ begin
  if has_table_privilege('authenticated','public.direct_message_reactions','insert') or has_table_privilege('authenticated','public.direct_message_reactions','update') or has_table_privilege('authenticated','public.direct_message_reactions','delete') or has_table_privilege('anon','public.direct_message_reactions','select') or has_function_privilege('anon','public.set_direct_message_reaction(uuid,uuid,text)','execute') then raise exception 'Broad reaction or anonymous grant'; end if;
 end $$;
