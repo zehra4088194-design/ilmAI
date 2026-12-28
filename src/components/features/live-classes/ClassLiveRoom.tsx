@@ -61,6 +61,10 @@ export function ClassLiveRoom({
   const [connection, setConnection] = useState<{ token: string; url: string; roomName: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [ended, setEnded] = useState(false);
+  const [connected, setConnected] = useState(false);
+  const [mediaWarning, setMediaWarning] = useState<string | null>(null);
+  const attendanceTail = useRef<Promise<unknown>>(Promise.resolve());
+  const attendanceJoined = useRef(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -87,22 +91,40 @@ export function ClassLiveRoom({
     };
   }, [sessionId]);
 
-  // Student-side best-effort join/leave log; never blocks the class itself.
-  useEffect(() => {
-    if (!connection || role !== 'student') return;
-    void fetch('/api/live-class/attendance', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ sessionId, event: 'join' }),
-    }).catch(() => {});
-    return () => {
-      void fetch('/api/live-class/attendance', {
+  // Attendance starts only after the SDK confirms a room connection, never
+  // merely because the token endpoint returned a credential. Serialize join
+  // and leave so a slow join cannot overwrite a later departure.
+  const recordAttendance = useCallback((event: 'join' | 'leave') => {
+    if (role !== 'student' || attendanceJoined.current === (event === 'join')) return;
+    attendanceJoined.current = event === 'join';
+    attendanceTail.current = attendanceTail.current.catch(() => {}).then(async () => {
+      const attempt = () => fetch('/api/live-class/attendance', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sessionId, event: 'leave' }),
-      }).catch(() => {});
-    };
-  }, [connection, role, sessionId]);
+        body: JSON.stringify({ sessionId, event }),
+        keepalive: event === 'leave',
+      });
+      let response = await attempt();
+      // The room service can briefly lag the SDK after connecting.
+      if (event === 'join' && response.status === 409 && attendanceJoined.current) {
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        if (attendanceJoined.current) response = await attempt();
+      }
+      if (event === 'join' && !response.ok && attendanceJoined.current)
+        setMediaWarning('Connected to the class, but attendance could not be recorded.');
+    }).catch(() => {});
+  }, [role, sessionId]);
+
+  useEffect(() => () => recordAttendance('leave'), [recordAttendance]);
+  const handleConnected = useCallback(() => {
+    setConnected(true);
+    recordAttendance('join');
+  }, [recordAttendance]);
+  const handleDisconnected = useCallback(() => {
+    setConnected(false);
+    recordAttendance('leave');
+    setError('Disconnected from the live class. Rejoin from My Classes to reconnect.');
+  }, [recordAttendance]);
 
   // Everyone watches for the session flipping to 'ended' (teacher ending the
   // class force-disconnects LiveKit, but this also surfaces a clean message
@@ -124,7 +146,10 @@ export function ClassLiveRoom({
     };
   }, [sessionId]);
 
-  const leave = useCallback(() => router.push(`/teacher/classes/${classId}`), [router, classId]);
+  const leave = useCallback(() => {
+    recordAttendance('leave');
+    router.push(role === 'student' ? '/join-class' : `/teacher/classes/${classId}`);
+  }, [router, classId, role, recordAttendance]);
 
   if (ended) {
     return (
@@ -163,11 +188,16 @@ export function ClassLiveRoom({
       connect
       audio={role === 'teacher'}
       video={role === 'teacher'}
-      onDisconnected={leave}
+      onConnected={handleConnected}
+      onDisconnected={handleDisconnected}
+      onError={() => setError('Could not establish the live media connection. Check your network and rejoin the class.')}
+      onMediaDeviceFailure={() => setMediaWarning('Camera or microphone access failed. Check your browser permissions.')}
       data-lk-theme="default"
       className="min-h-[70vh]"
     >
       <RoomAudioRenderer />
+      {!connected && <p role="status" className="p-2 text-sm">Connecting to the live classroom…</p>}
+      {mediaWarning && <p role="alert" className="p-2 text-sm text-muted-foreground">{mediaWarning}</p>}
       <ClassLiveInner
         sessionId={sessionId}
         classId={classId}

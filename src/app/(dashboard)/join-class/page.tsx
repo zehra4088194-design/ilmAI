@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { joinTeacherClass } from '../teacher/actions';
+import { LiveClassRefresh } from '@/components/features/live-classes/LiveClassRefresh';
 
 export const metadata: Metadata = { title: 'Join Class' };
 
@@ -38,7 +39,7 @@ export default async function JoinClassPage({ searchParams }: { searchParams: Pr
       <section className="space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="text-xl font-bold">My Classes</h2>
-          <Link className="text-sm text-primary underline" href="/join-class">Refresh</Link>
+          <LiveClassRefresh classIds={classIds}/>
         </div>
         {(enrollmentError||liveError) && <p role="alert" className="text-muted-foreground text-sm">Class details could not be loaded. Refresh and try again.</p>}
         {!enrollmentError && !classIds.length && <p className="text-muted-foreground text-sm">You have not joined any classes yet. Enter the code above.</p>}

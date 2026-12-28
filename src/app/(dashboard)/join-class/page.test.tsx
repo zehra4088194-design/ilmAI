@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 const m=vi.hoisted(()=>({role:'student',auth:vi.fn(),from:vi.fn(),eq:vi.fn(),membership:vi.fn(),live:vi.fn()}));
 vi.mock('@/lib/supabase/server',()=>({createClient:async()=>({auth:{getUser:m.auth},from:m.from})}));
-vi.mock('next/navigation',()=>({redirect:(url:string)=>{throw new Error(url)}}));
+vi.mock('next/navigation',()=>({redirect:(url:string)=>{throw new Error(url)},useRouter:()=>({refresh:vi.fn()})}));
 vi.mock('../teacher/actions',()=>({joinTeacherClass:vi.fn()}));
 import JoinClassPage from './page';
 describe('student My Classes live-session links',()=>{
