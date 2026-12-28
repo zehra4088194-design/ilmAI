@@ -21,23 +21,36 @@ export function CreditBalancePill({ className, showRemaining = false }: { classN
 
   useEffect(() => {
     let active = true;
+    let pending: AbortController | null = null;
     const load = async () => {
+      if (!active || pending || document.visibilityState !== 'visible') return;
+      const request = new AbortController();
+      pending = request;
+      const timeout = window.setTimeout(() => request.abort(), 10000);
       try {
-        const response = await fetch('/api/credits', { cache: 'no-store' });
+        const response = await fetch('/api/credits', { cache: 'no-store', signal: request.signal });
         if (!response.ok) return;
         const json = await response.json();
-        if (active) setStatus(json.data || null);
+        if (active && !request.signal.aborted) setStatus(json.data || null);
       } catch {
-        // The balance is supplementary; AI endpoints still enforce the quota.
+        // Keep the last known balance; all spend checks remain server-side.
+      } finally {
+        window.clearTimeout(timeout);
+        if (pending === request) pending = null;
       }
     };
-    void load();
-    const timer = window.setInterval(load, 30000);
     const refresh = () => void load();
+    refresh();
+    const timer = window.setInterval(refresh, 5000);
+    document.addEventListener('visibilitychange', refresh);
+    window.addEventListener('focus', refresh);
     window.addEventListener('ilm-ai-credits-changed', refresh);
     return () => {
       active = false;
+      pending?.abort();
       window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', refresh);
+      window.removeEventListener('focus', refresh);
       window.removeEventListener('ilm-ai-credits-changed', refresh);
     };
   }, []);
