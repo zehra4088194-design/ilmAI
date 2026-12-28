@@ -22,7 +22,7 @@ const context = { params: Promise.resolve({conversationId:thread}) };
 const request=(path:string,body?:unknown)=>new NextRequest('https://ilmai.study'+path,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
 const approved={id:student,name:'Enrolled student',avatar_url:null,role:'student',kind:'direct',request_id:null,email:'must-not-leak@example.invalid'};
 function chain(data: unknown, error: unknown = null) {
-  const q: any = { select: vi.fn(()=>q), eq: vi.fn(()=>q), neq: vi.fn(()=>q), is: vi.fn(()=>q), order: vi.fn(()=>q), insert: vi.fn(()=>q), update: vi.fn(()=>q), maybeSingle: vi.fn(async()=>({data,error})), single:vi.fn(async()=>({data,error})), limit:vi.fn(async()=>({data,error})), then:(yes:any)=>Promise.resolve({data,error}).then(yes) };
+  const q: any = { select: vi.fn(()=>q), eq: vi.fn(()=>q), neq: vi.fn(()=>q), in: vi.fn(()=>q), is: vi.fn(()=>q), order: vi.fn(()=>q), insert: vi.fn(()=>q), update: vi.fn(()=>q), maybeSingle: vi.fn(async()=>({data,error})), single:vi.fn(async()=>({data,error})), limit:vi.fn(async()=>({data,error})), then:(yes:any)=>Promise.resolve({data,error}).then(yes) };
   return q;
 }
 beforeEach(()=>{
@@ -122,6 +122,28 @@ describe('revoked direct access cannot read/send/upload/delete',()=>{
     expect(mocks.from).toHaveBeenNthCalledWith(1,'direct_conversations');
     const receipt=mocks.from.mock.results[2].value;expect(receipt.neq).toHaveBeenCalledWith('sender_id',teacher);expect(receipt.update).toHaveBeenCalledWith({read_at:expect.any(String)});
   });
+  it('returns the newest 200 of 201 messages in display order and marks only delivered inbound unread IDs',async()=>{
+    const rows=Array.from({length:201},(_,i)=>({id:'m'+(i+1),sender_id:i===200?teacher:student,content:'synthetic',read_at:i===199?'already-read':null,attachment_url:null}));
+    const query=chain(rows.slice(1).reverse());const receipts=chain(null);
+    mocks.from.mockReturnValueOnce(chain({id:thread})).mockReturnValueOnce(query).mockReturnValueOnce(receipts).mockReturnValueOnce(receipts);
+    const res=await messages(request('/api/messages/'+thread),context);
+    const body=await res.json();expect(res.status).toBe(200);
+    expect(query.order).toHaveBeenNthCalledWith(1,'created_at',{ascending:false});
+    expect(query.order).toHaveBeenNthCalledWith(2,'id',{ascending:false});expect(query.limit).toHaveBeenCalledWith(200);
+    expect(body.messages.map((m:any)=>m.id)).toEqual(rows.slice(1).map(m=>m.id));
+    expect(receipts.in).toHaveBeenNthCalledWith(1,'id',rows.slice(1,101).map(m=>m.id));
+    expect(receipts.in).toHaveBeenNthCalledWith(2,'id',rows.slice(101,199).map(m=>m.id));
+    expect(receipts.eq).toHaveBeenCalledWith('conversation_id',thread);
+  });
+  it('keeps authorized history readable during reaction relationship metadata reload, without retrying other errors',async()=>{
+    const row={id:'fixture',sender_id:teacher,content:'existing'};
+    const fallback=chain([row]);mocks.from.mockReturnValueOnce(chain({id:thread})).mockReturnValueOnce(chain(null,{code:'PGRST200'})).mockReturnValueOnce(fallback);
+    const res=await messages(request('/api/messages/'+thread),context);
+    expect(res.status).toBe(200);expect(await res.json()).toMatchObject({messages:[{...row,direct_message_reactions:[]}],reactionsAvailable:false});
+    mocks.from.mockClear();mocks.from.mockReturnValueOnce(chain({id:thread})).mockReturnValueOnce(chain(null,{code:'42501'}));
+    expect((await messages(request('/api/messages/'+thread),context)).status).toBe(500);expect(mocks.from).toHaveBeenCalledTimes(2);
+  });
+
 });
 
 describe('private direct-message notes and actions',()=>{

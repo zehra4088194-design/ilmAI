@@ -33,31 +33,43 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ con
     return NextResponse.json({ notes: data || [] }, { headers: { 'Cache-Control': 'private, no-store' } });
   }
 
-  const { data: messages, error } = await db
-    .from('direct_messages')
-    .select('id, conversation_id, sender_id, content, read_at, created_at, edited_at, attachment_url, attachment_name, attachment_type, attachment_size_kb, direct_message_reactions(user_id,emoji)')
+  const columns = 'id, conversation_id, sender_id, content, read_at, created_at, edited_at, attachment_url, attachment_name, attachment_type, attachment_size_kb';
+  const latest = (select: string) => db.from('direct_messages').select(select)
     .eq('conversation_id', conversationId)
-    .order('created_at', { ascending: true })
+    .order('created_at', { ascending: false })
+    .order('id', { ascending: false })
     .limit(200);
-  if (error) return NextResponse.json({ error: 'Messages could not be loaded.' }, { status: 500 });
+  let result = await latest(columns + ', direct_message_reactions(user_id,emoji)');
+  let reactionsAvailable = true;
+  // A schema-cache refresh can briefly lag the additive reaction migration.
+  // Keep already authorized message history available; never retry arbitrary
+  // authorization/database failures as if they were missing metadata.
+  if (result.error?.code === 'PGRST200') {
+    reactionsAvailable = false;
+    result = await latest(columns);
+  }
+  if (result.error) return NextResponse.json({ error: 'Messages could not be loaded.' }, { status: 500 });
 
-  await db
-    .from('direct_messages')
-    .update({ read_at: new Date().toISOString() })
-    .eq('conversation_id', conversationId)
-    .neq('sender_id', user.id)
-    .is('read_at', null);
-
+  // Fetch the latest page, then render oldest-to-newest within that page.
+  const messages = [...(result.data || [])].reverse();
   const withUrls = await Promise.all(
-    (messages || []).map(async (m: any) => ({
+    messages.map(async (m: any) => ({
       ...m,
+      direct_message_reactions: m.direct_message_reactions || [],
       attachment_signed_url: await resolveAttachmentSignedUrl(
         m.attachment_url,
         m.attachment_type?.startsWith('image/') ? null : m.attachment_name
       ),
     }))
   );
-  return NextResponse.json({ messages: withUrls }, { headers: { 'Cache-Control': 'private, no-store' } });
+  // Only mark incoming unread rows actually included in this response.
+  const deliveredUnread = messages.filter((m: any) => m.sender_id !== user.id && m.read_at == null).map((m: any) => m.id);
+  const readAt = new Date().toISOString();
+  for (let start=0; start<deliveredUnread.length; start+=100) {
+    await db.from('direct_messages').update({ read_at: readAt })
+      .eq('conversation_id', conversationId).neq('sender_id', user.id).is('read_at', null).in('id', deliveredUnread.slice(start,start+100));
+  }
+  return NextResponse.json({ messages: withUrls, reactionsAvailable }, { headers: { 'Cache-Control': 'private, no-store' } });
 }
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ conversationId: string }> }) {

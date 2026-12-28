@@ -56,6 +56,7 @@ function DirectMessageThreadContent({
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
   const [accessible, setAccessible] = useState<boolean | null>(null);
+  const [reactionsAvailable,setReactionsAvailable] = useState(true);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [menu, setMenu] = useState<string | null>(null);
   const [editing, setEditing] = useState<Message | null>(null);
@@ -95,6 +96,7 @@ function DirectMessageThreadContent({
         .then(({ ok, json }) => {
           if (!active || request !== seq) return;
           setAccessible(ok);
+          setReactionsAvailable(ok && json.reactionsAvailable !== false);
           setMessages(ok ? json.messages || [] : []);
         })
         .catch(() => { if (active && request === seq) { setAccessible(false); setMessages([]); } });
@@ -112,7 +114,7 @@ function DirectMessageThreadContent({
   }, [messages]);
 
   const mutate = async (message:Message, action:'edit'|'delete'|'react', extra:Record<string,unknown>={}) => {
-    if(!accessible||sending)return false;
+    if(!accessible||sending||(action==='react'&&!reactionsAvailable))return false;
     setSending(true);
     try {
       const res=await fetch(`/api/messages/${conversationId}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({messageId:message.id,action,...extra})});
@@ -227,10 +229,10 @@ function DirectMessageThreadContent({
                 {[...new Set(m.direct_message_reactions.map(r=>r.emoji))].map(emoji=><span key={emoji} className="rounded-full bg-background/40 px-1.5 text-xs">{emoji} {m.direct_message_reactions?.filter(r=>r.emoji===emoji).length}</span>)}
               </div>}
               {menu===m.id&&accessible&&<div className="mt-2 rounded-lg bg-background text-foreground shadow p-2 space-y-1" aria-label="Message actions">
-                <div className="flex flex-wrap gap-1">{['👍','❤️','😂','😮','😢','🙏'].map(emoji=>{
+                {reactionsAvailable ? <div className="flex flex-wrap gap-1">{['👍','❤️','😂','😮','😢','🙏'].map(emoji=>{
                   const selected=m.direct_message_reactions?.some(r=>r.user_id===currentUserId&&r.emoji===emoji);
                   return <button key={emoji} type="button" aria-pressed={!!selected} disabled={sending} className={cn('rounded p-1',selected?'bg-muted ring-1 ring-primary':'hover:bg-muted')} aria-label={'React '+emoji} onClick={()=>void mutate(m,'react',{emoji:selected?null:emoji})}>{emoji}</button>;
-                })}</div>
+                })}</div> : <p className="text-xs text-muted-foreground">Reactions are temporarily unavailable.</p>}
                 <div className="flex flex-wrap gap-1">
                   {!!m.content&&<Button type="button" variant="ghost" size="sm" onClick={()=>{ navigator.clipboard.writeText(m.content).then(()=>toast.success('Copied.')).catch(()=>toast.error('Copy unavailable.'));setMenu(null); }}>Copy</Button>}
                   {!!m.content&&<Button type="button" variant="ghost" size="sm" onClick={()=>{setEditing(null);setReply(m);setMenu(null);}}>Reply</Button>}
