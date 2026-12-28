@@ -67,9 +67,15 @@ export async function meteredTextChat(userId: string, feature: string, request: 
     throw error;
   }
   let settling = false;
+  let stage: 'gateway' | 'usage' | 'settlement' = 'gateway';
+  let actualProvider: string | undefined;
+  let actualModel: string | undefined;
   const started = Date.now();
   try {
     const response = await run(request);
+    stage = 'usage';
+    actualProvider = /^[a-z_]{1,30}$/.test(response.providerUsed) ? response.providerUsed : undefined;
+    actualModel = /^[a-zA-Z0-9@._:/-]{1,200}$/.test(response.modelUsed) ? response.modelUsed : undefined;
     const tariff: TextTariff | undefined = config.tariffs.find((r) => r.provider === response.providerUsed && r.model === response.modelUsed);
     const multiplier = request.tier === 'pro' ? policy.premium : policy.standard;
     const charge = chargeTextUsage(response.usage, { creditsPerUsd: policy.creditsPerUsd, minCreditsPerMsg: policy.minCreditsPerMsg, multiplier }, tariff);
@@ -85,6 +91,7 @@ export async function meteredTextChat(userId: string, feature: string, request: 
       provider_usage: usage.raw, usage_details: { pricingBasis: charge.basis, reportedCostUsd: usage.costUsd, totalTokens: usage.totalTokens },
       model_tier: request.tier, credit_multiplier: multiplier, latency_ms: Date.now() - started,
     } };
+    stage = 'settlement';
     settling = true;
     try { await settleGeneration(args); }
     catch { await settleGeneration(args); }
@@ -101,7 +108,21 @@ export async function meteredTextChat(userId: string, feature: string, request: 
       try { await releaseGeneration(id, userId); }
       catch { console.error('[study-text-metering] reservation release failed', id); }
     }
-    console.error('[study-text-metering] failed; reconcile provider usage if incurred', id, settling ? 'settlement' : 'generation');
+    const knownUsageErrors: Record<string,string> = {
+      'Provider usage is missing': 'missing_usage',
+      'Provider token counts are missing or invalid': 'missing_token_counts',
+      'No approved token tariff for the actual provider/model': 'missing_tariff',
+      'Invalid reported provider cost': 'invalid_reported_cost',
+      'Invalid credit policy': 'invalid_credit_policy',
+      'Credit amount exceeds safe integer range': 'invalid_credit_amount',
+      'Actual usage exceeded the configured credit reservation; no reply was delivered': 'reservation_exceeded',
+    };
+    const reason = stage === 'usage' && error instanceof Error
+      ? knownUsageErrors[error.message] || 'usage_invalid'
+      : stage === 'gateway' && error instanceof GatewayError && [400,401,403,404,429,500,502,503,504].includes(error.status)
+        ? `gateway_http_${error.status}` : stage === 'settlement' ? 'settlement_failed' : 'gateway_failed';
+    // No message, prompt, key, raw response or user ID is logged.
+    console.error('[study-text-metering] failed', { id, feature, stage, reason, provider: actualProvider, model: actualModel });
     if (error instanceof GatewayError) throw error;
     throw new GatewayError('AI usage could not be verified or settled. Please try again later.', 503);
   }

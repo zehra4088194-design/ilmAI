@@ -154,7 +154,7 @@ async function post(req: NextRequest) {
       },
     });
   } catch (error) {
-    console.error('AI chat error:', error);
+    console.error('AI chat error:', { name: error instanceof Error ? error.name : 'UnknownError', gatewayStatus: error instanceof GatewayError ? error.status : undefined });
     if (error instanceof GatewayError) {
       return new Response(JSON.stringify({ error: publicGatewayError(error) }), { status: error.status >= 500 ? 502 : error.status });
     }
