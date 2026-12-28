@@ -70,8 +70,10 @@ export function ClassLiveRoom({
       body: JSON.stringify({ sessionId }),
     })
       .then(async (res) => {
-        const json = await res.json();
-        if (!res.ok) throw new Error(json.error || 'Could not join the class.');
+        const json = await res.json().catch(()=>null);
+        if (!res.ok || !json || typeof json.token!=='string' || typeof json.url!=='string') {
+          throw new Error(typeof json?.error==='string' ? json.error : 'Could not join the class. Please retry shortly.');
+        }
         return json;
       })
       .then((json) => {

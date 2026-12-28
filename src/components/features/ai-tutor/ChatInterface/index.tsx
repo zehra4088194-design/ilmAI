@@ -1,4 +1,5 @@
 'use client';
+import { requireChatStream } from '@/lib/ai/chat-response';
 import { useState, useRef, useEffect } from 'react';
 import { useChatStore } from '@/store/chat.store';
 import { ChatMessage } from '@/components/features/ai-tutor/ChatMessage';
@@ -89,10 +90,7 @@ export function ChatInterface() {
         }),
       });
 
-      if (!response.ok) {
-        const err = await response.json();
-        throw new Error(err.error || 'Failed to get response');
-      }
+      await requireChatStream(response);
 
       const reader = response.body?.getReader();
       const decoder = new TextDecoder();
