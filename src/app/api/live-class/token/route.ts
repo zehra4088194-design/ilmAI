@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
-import { createLiveClassToken, getLiveClassClientUrl } from '@/lib/live-classes/livekit';
+import { createLiveClassToken, getLiveClassClientUrl, isLiveClassConfigured } from '@/lib/live-classes/livekit';
 import { getLiveSessionForViewer } from '@/lib/live-classes/access';
 
 export const runtime = 'nodejs';
@@ -22,13 +22,17 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'This class has ended.' }, { status: 410 });
   }
 
+  if (!isLiveClassConfigured()) return NextResponse.json({error:'Live class service is not configured. Please contact the administrator.'},{status:503});
   const { data: profile } = await supabase.from('profiles').select('full_name').eq('id', user.id).maybeSingle();
-  const token = await createLiveClassToken({
+  let token:string;
+  try { token = await createLiveClassToken({
     roomName: context.session.livekit_room_name,
     identity: user.id,
     name: profile?.full_name || 'Participant',
     role: context.role,
-  });
+  }); } catch {
+    return NextResponse.json({error:'Could not connect to the live class. Please retry shortly.'},{status:503});
+  }
 
   return NextResponse.json({
     token,

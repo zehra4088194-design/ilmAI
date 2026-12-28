@@ -1,4 +1,5 @@
 'use client';
+import { requireChatStream } from '@/lib/ai/chat-response';
 import { useState, useRef, useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
@@ -296,10 +297,7 @@ export function SideChatWidget() {
           pageLabel: derivePageLabel(pathname),
         }),
       });
-      if (!res.ok) {
-        const err = await res.json();
-        throw new Error(err.error);
-      }
+      await requireChatStream(res);
       const reader = res.body?.getReader();
       const decoder = new TextDecoder();
       let full = '';

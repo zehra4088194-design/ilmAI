@@ -82,6 +82,7 @@ ${subjectContext ? `\nSubject-specific source context:\n- Use the context below 
 }
 
 function publicGatewayError(error: GatewayError) {
+  if (error.message === 'Study text metering has not been configured' || error.message === 'Shared billing settings unavailable') return 'AI billing is not configured yet. Please contact support; this request was not completed.';
   if (error.status === 402) return 'Not enough available AI credits for this request.';
   if (error.status === 401 || error.status === 403) return 'The AI service is not configured correctly right now. Please try again later.';
   if (error.status === 429) return 'The selected AI service has reached its current usage limit. Please try again later.';
@@ -128,6 +129,12 @@ async function post(req: NextRequest) {
       ? await meteredTextChat(user.id, isSideChat ? 'side_chat' : 'ai_tutor', chatRequest)
       : await gatewayChat(chatRequest);
 
+    // Finish any wallet/legacy settlement before sending the first byte. An
+    // accounting error must not turn a partially streamed response into HTML.
+    if (!tokenChat) {
+      const charged = await consumeAiCredits(user.id, userTier, isSideChat ? 'side_chat' : 'ai_tutor');
+      if (!charged.success) return Response.json({error:'Your AI allowance could not be settled. Please retry.'},{status:402});
+    }
     const encoder = new TextEncoder();
     const text = result.text;
     const readableStream = new ReadableStream({
@@ -136,7 +143,6 @@ async function post(req: NextRequest) {
           controller.enqueue(encoder.encode(text.slice(i, i + 4)));
           await new Promise((r) => setTimeout(r, 8));
         }
-        if (!tokenChat) await consumeAiCredits(user.id, userTier, isSideChat ? 'side_chat' : 'ai_tutor');
         controller.close();
       },
     });
