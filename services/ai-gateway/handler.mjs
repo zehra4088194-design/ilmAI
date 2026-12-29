@@ -598,9 +598,8 @@ async function callGeminiDocumentWithModel(key, model, base64Image, mimeType, op
       .trim() || '';
   const data = parseGeminiDocumentPayload(rawText, includeSummary);
   if (!data.text) return { ok: false, status: 502, error: 'Gemini document scan returned no readable text' };
-  if (includeSummary && !data.summary) {
-    return { ok: false, status: 502, error: 'Gemini document scan returned no summary' };
-  }
+  // A successful transcription must remain available even when the optional
+  // summary is empty. The Study app labels the explanation as unavailable.
   return { ok: true, data };
 }
 
