@@ -65,3 +65,23 @@ it('accepts both genders and all classes, and uses the profile for old class lab
   expect(await getStoreProductBanners('student','Class 9',8,{grade:'GRADE_10',gender:'boy'})).toHaveLength(1);
   expect(await getStoreProductBanners('student',null,8,{grade:'GRADE_9',gender:'girl'})).toHaveLength(2);
 });
+
+it('fills ad slots with usable images and skips private print links and invalid slugs', async () => {
+  const physical = item('physical');
+  const items = [
+    { ...physical, slug: 'notes-private' },
+    { ...physical, slug: 'bad/path' },
+    { ...physical, media: [] },
+    { ...physical, slug: 'watch-1', media: [{ ...physical.media[0], url: '' }, ...physical.media] },
+    item('book'),
+  ];
+  vi.stubEnv('STORE_URL', 'https://ilmai.store/');
+  try {
+    vi.stubGlobal('fetch', async () => Response.json({items}));
+    const banners = await getStoreProductBanners('student', null, 1);
+    expect(banners).toHaveLength(1);
+    expect(banners[0]).toMatchObject({clickHref:'https://ilmai.store/store/watch-1?from=study-ad', imageUrl:'cover.jpg'});
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});
