@@ -48,7 +48,7 @@ export async function getStoreProductBanners(
   limit = 8,
   viewer: Viewer = {}
 ): Promise<StoreProductBanner[]> {
-  const storeUrl = process.env.STORE_URL || 'https://ilmai.store';
+  const storeUrl = (process.env.STORE_URL || 'https://ilmai.store').replace(/\/+$/, '');
   try {
     const load = async (type: 'physical' | 'book'): Promise<StoreProduct[]> => {
       try {
@@ -67,21 +67,21 @@ export async function getStoreProductBanners(
     return [...goods, ...books]
       .filter((product) => isShippable(product) && Array.isArray(product.media))
       .sort((a, b) => (b.createdAt ?? '').localeCompare(a.createdAt ?? ''))
-      .filter((product, index, all) => all.findIndex((p) => p.id === product.id) === index)
       .filter((product) => matchesViewer(product, audience, category, viewer))
-      .slice(0, Math.min(20, Math.max(1, limit)))
       .map((product) => {
-        const image = product.media.find((m) => m.mediaType === 'image' && m.isPrimary) ||
-          product.media.find((m) => m.mediaType === 'image');
+        const image = product.media.find((m) => m?.mediaType === 'image' && m.isPrimary && m.url) ||
+          product.media.find((m) => m?.mediaType === 'image' && m.url);
         if (!image?.url) return null;
         return {
           id: product.id,
           title: product.title,
           imageUrl: image.url,
-          clickHref: `${storeUrl}/store/${product.slug}`,
+          clickHref: `${storeUrl}/store/${product.slug}?from=study-ad`,
         };
       })
-      .filter((banner): banner is StoreProductBanner => Boolean(banner));
+      .filter((banner): banner is StoreProductBanner => Boolean(banner))
+      .filter((banner, index, all) => all.findIndex((b) => b.id === banner.id) === index)
+      .slice(0, Math.min(20, Math.max(1, limit)));
   } catch {
     // The store being briefly unreachable should never break a page that just wanted to show an
     // ad slot — <HouseAdBanner> already renders nothing when the banner list comes back empty.
@@ -91,7 +91,10 @@ export async function getStoreProductBanners(
 
 
 function isShippable(product: StoreProduct | null): boolean {
-  return product?.productType === 'physical' || product?.productType === 'book';
+  // Personalised print orders have direct links, but must never rotate as public ads.
+  return (product?.productType === 'physical' || product?.productType === 'book')
+    && typeof product.slug === 'string' && /^[a-z0-9-]{1,160}$/.test(product.slug)
+    && !product.slug.startsWith('notes-');
 }
 
 // Hand-authored banners also link to store items. Resolve only against our
