@@ -11,7 +11,7 @@ export const TEXT_METERING_KEY = 'study_text_metering';
 export const textMeteringSchema = z.object({
   // Zero means unconfigured. The admin must approve a conservative ceiling for one text call.
   holdCredits: z.number().int().min(0).max(1_000_000_000),
-  unitRates: z.object({ image: z.number().finite().min(0).max(100), ocrPage: z.number().finite().min(0).max(100) }).optional(),
+  unitRates: z.object({ image: z.number().finite().min(0).max(100).optional(), ocrPage: z.number().finite().min(0).max(100).optional() }).strict().optional(),
   tariffs: z.array(z.object({
     provider: z.enum(['local', 'groq', 'grok', 'claude', 'gpt', 'gemini', 'deepseek', 'advanced']),
     model: z.string().trim().min(1).max(200),
@@ -28,7 +28,7 @@ export async function readTextMetering(): Promise<TextMeteringSettings> {
   return data ? textMeteringSchema.parse(data.value) : EMPTY_TEXT_METERING;
 }
 
-async function readPolicy() {
+async function readPolicy(requireTextHold = true) {
   // Monetary operations fail closed rather than using cached defaults when DB is down.
   const { data, error } = await walletDb().from('settings').select('key,value')
     .in('key', [TEXT_METERING_KEY, 'credits_per_usd', 'min_credits_per_msg', 'standard_model_multiplier', 'premium_model_multiplier']);
@@ -38,7 +38,7 @@ async function readPolicy() {
   const policy = z.object({ creditsPerUsd: z.number().int().positive().max(1_000_000), minCreditsPerMsg: z.number().int().min(0).max(1_000_000), standard: z.number().positive().max(20), premium: z.number().positive().max(20) }).safeParse({
     creditsPerUsd: byKey.get('credits_per_usd'), minCreditsPerMsg: byKey.get('min_credits_per_msg'), standard: byKey.get('standard_model_multiplier'), premium: byKey.get('premium_model_multiplier'),
   });
-  if (!config.success || !policy.success || config.data.holdCredits < Math.max(1, policy.data.minCreditsPerMsg)) {
+  if (!config.success || !policy.success || (requireTextHold && config.data.holdCredits < Math.max(1, policy.data.minCreditsPerMsg))) {
     throw new GatewayError('Study text metering has not been configured', 503);
   }
   return { config: config.data, policy: policy.data };
@@ -129,17 +129,36 @@ export async function meteredTextChat(userId: string, feature: string, request: 
 }
 
 
+type MeteredUnitKind = 'image' | 'ocrPage';
+async function getUnitPlan(kind: MeteredUnitKind, maxUnits: number) {
+  const {config, policy} = await readPolicy(false);
+  const rate = config.unitRates?.[kind];
+  if (rate === undefined || !Number.isInteger(maxUnits) || maxUnits < 1 || maxUnits > 30)
+    throw new GatewayError('Usage tariff is not configured', 503);
+  const price = (units: number) => Math.max(policy.minCreditsPerMsg, Math.ceil(units * rate * policy.creditsPerUsd));
+  const hold = price(maxUnits);
+  if (!Number.isSafeInteger(hold) || hold < 1) throw new GatewayError('Invalid usage reservation', 503);
+  return { rate, price, hold };
+}
+
+/** Check an independently configured page/image tariff before persisting user
+ * content. The actual reservation still rechecks policy and wallet atomically. */
+export async function assertUnitMeteringReady(kind: MeteredUnitKind, maxUnits: number) {
+  const { currentWalletActor } = await import('./metering-context');
+  const actor = currentWalletActor();
+  if (!actor) return;
+  const { hold } = await getUnitPlan(kind, maxUnits);
+  const balance = await ensureWallet(actor.userId);
+  if (balance.frozen || balance.available < hold) throw new GatewayError('Not enough available AI credits for this request', 402);
+}
+
 /** Image/OCR providers do not always expose token counts. Bill an explicitly
  * configured USD tariff per generated image or processed page instead. */
-export async function meteredUnits<T>(kind: 'image' | 'ocrPage', maxUnits: number, run: () => Promise<T>, measure: (result: T) => {units: number; provider: string; model: string}): Promise<T> {
+export async function meteredUnits<T>(kind: MeteredUnitKind, maxUnits: number, run: () => Promise<T>, measure: (result: T) => {units: number; provider: string; model: string}): Promise<T> {
   const { currentWalletActor } = await import('./metering-context');
   const actor = currentWalletActor();
   if (!actor) return run();
-  const {config, policy} = await readPolicy();
-  const rate = config.unitRates?.[kind];
-  if (rate === undefined || !Number.isInteger(maxUnits) || maxUnits < 1 || maxUnits > 30) throw new GatewayError('Usage tariff is not configured', 503);
-  const price = (units: number) => Math.max(policy.minCreditsPerMsg, Math.ceil(units * rate * policy.creditsPerUsd));
-  const hold = price(maxUnits);
+  const { rate, price, hold } = await getUnitPlan(kind, maxUnits);
   const id = randomUUID();
   const reservation = await reserveGeneration({id, userId: actor.userId, key: `study-units:${id}`, kind: actor.feature, credits: hold});
   if (reservation.duplicate || reservation.id !== id || reservation.status !== 'reserved') throw new GatewayError('Invalid usage reservation', 503);

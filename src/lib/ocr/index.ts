@@ -160,7 +160,7 @@ async function performGeminiOcr(
   const text = String(data.text || '').trim();
   if (!text) throw new Error('Gemini OCR returned empty text');
   const summary = String(data.summary || '').trim();
-  if (options.includeSummary && !summary) throw new Error('Gemini OCR returned an empty summary');
+  // A readable transcription is useful even when the optional explanation is missing.
   return { text, summary: summary || undefined, provider: 'gemini-flash-lite', pages: 1 };
 }
 

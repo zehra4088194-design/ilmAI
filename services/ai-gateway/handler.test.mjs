@@ -279,6 +279,16 @@ test('handwritten vision returns transcription and summary in one Gemini call', 
   }
 });
 
+test('document scan preserves readable text when the optional summary is empty', async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => Response.json({candidates:[{content:{parts:[{text:JSON.stringify({text:'Visible text',summary:''})}]}}]});
+  try {
+    const response=await gateway.fetch(new Request('http://gateway/document-scan',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer test-secret'},body:JSON.stringify({imageBase64:'aW1hZ2U=',includeSummary:true})}),{GATEWAY_SECRET:'test-secret',GEMINI_API_KEY:'fixture'});
+    const body=await response.json();
+    assert.equal(response.status,200);assert.equal(body.text,'Visible text');assert.equal(body.summary,'');
+  } finally {globalThis.fetch=originalFetch;}
+});
+
 function imageRequest(body, secret = 'test-secret') {
   return new Request('http://gateway/image', {
     method: 'POST',

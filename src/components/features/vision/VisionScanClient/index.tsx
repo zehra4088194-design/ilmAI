@@ -56,6 +56,7 @@ export function VisionScanClient() {
   const [result, setResult] = useState<{
     ocr_text: string;
     ai_explanation: string;
+    explanation_status?: 'complete'|'unavailable'|'not_requested';
     remaining_credits?: number;
     credit_cost?: number;
   } | null>(null);
@@ -356,12 +357,12 @@ export function VisionScanClient() {
                   </p>
                   {typeof result.remaining_credits === 'number' && result.remaining_credits >= 0 && (
                     <p className="text-muted-foreground mt-2 text-xs">
-                      {result.credit_cost || 1} credits used. {result.remaining_credits} credits remaining.
+                      {result.credit_cost ?? 1} credits used. {result.remaining_credits} credits remaining.
                     </p>
                   )}
                 </CardContent>
               </Card>
-              <AiAnswerRenderer content={result.ai_explanation} label="AI Vision Explanation" />
+              {result.explanation_status === 'unavailable' ? <p role="status" className="rounded-lg border p-3 text-sm text-muted-foreground">Text extracted successfully. The AI explanation service is temporarily unavailable; you can still use the text to prepare a test.</p> : result.ai_explanation ? <AiAnswerRenderer content={result.ai_explanation} label="AI Vision Explanation" /> : null}
             </>
           )}
 

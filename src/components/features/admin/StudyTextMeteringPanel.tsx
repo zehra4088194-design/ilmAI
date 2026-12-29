@@ -26,7 +26,7 @@ export function StudyTextMeteringPanel() {
   async function save() {
     setSaving(true);
     try {
-      const r = await fetch('/api/admin/billing/text-metering', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ holdCredits: Number(hold), tariffs: JSON.parse(tariffs), ...(imageRate !== '' && ocrRate !== '' ? { unitRates:{image:Number(imageRate),ocrPage:Number(ocrRate)} } : {}) }) });
+      const r = await fetch('/api/admin/billing/text-metering', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ holdCredits: Number(hold), tariffs: JSON.parse(tariffs), ...(imageRate !== '' || ocrRate !== '' ? { unitRates:{...(imageRate !== '' ? {image:Number(imageRate)} : {}), ...(ocrRate !== '' ? {ocrPage:Number(ocrRate)} : {})} } : {}) }) });
       const result = await r.json();
       if (!r.ok) throw new Error(result.error || 'Save failed');
       toast.success('Study token tariffs saved');
@@ -40,7 +40,7 @@ export function StudyTextMeteringPanel() {
     <p className="text-xs text-muted-foreground">Each row needs provider, model, inputUsdPerMillion and outputUsdPerMillion. Do not invent model rates. An empty list only permits responses with a reported cost.</p>
     <label className="block space-y-1">USD per generated image<Input type="number" min={0} step="any" value={imageRate} onChange={e => setImageRate(e.target.value)} disabled={!ready}/></label>
     <label className="block space-y-1">USD per processed OCR page<Input type="number" min={0} step="any" value={ocrRate} onChange={e => setOcrRate(e.target.value)} disabled={!ready}/></label>
-    <p className="text-xs text-muted-foreground">Enter approved real usage tariffs. Leave both blank to keep image/OCR unavailable in usage metering mode.</p>
+    <p className="text-xs text-muted-foreground">Enter approved real usage tariffs. Each tariff is independent. Leave a field blank to keep only that feature unavailable in usage metering mode.</p>
     <Button disabled={!ready || saving} onClick={save}>Save token tariffs</Button>
   </CardContent></Card>;
 }
