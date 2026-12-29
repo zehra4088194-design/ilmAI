@@ -13,6 +13,9 @@ it('hides digital and unknown products for every viewer even if the store ignore
   vi.stubGlobal('fetch', async () => Response.json({ items: [...items, { ...item('missing'), productType: undefined }] }));
   for (const audience of [null, 'student', 'teacher', 'principal', 'parent', 'admin']) {
     const result = await getStoreProductBanners(audience, null);
+    expect(result.map(b => new URL(b.clickHref).pathname + new URL(b.clickHref).search)).toEqual([
+      '/store/physical?from=study-ad', '/store/book?from=study-ad',
+    ]);
     expect(result.map(b => b.id)).toEqual(['physical','book']);
   }
 });

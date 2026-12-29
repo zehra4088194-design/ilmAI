@@ -78,7 +78,7 @@ export async function getStoreProductBanners(
           id: product.id,
           title: product.title,
           imageUrl: image.url,
-          clickHref: `${storeUrl}/store/${product.slug}`,
+          clickHref: `${storeUrl}/store/${product.slug}?from=study-ad`,
         };
       })
       .filter((banner): banner is StoreProductBanner => Boolean(banner));
