@@ -52,7 +52,7 @@ export interface GatewayChatResponse {
 
 export function isUsableAiResponse(text: string): boolean {
   const value = text.trim();
-  if (value.length < 2 || !/[\p{L}\p{N}]/u.test(value)) return false;
+  if (!value || !/[\p{L}\p{N}]/u.test(value)) return false;
   if (/^\s*<!doctype html|^\s*<html[\s>]/i.test(value)) return false;
   if (/^\s*\{\s*"?(?:error|message)"?\s*:/i.test(value) && /(?:error|failed|unavailable|rate.?limit)/i.test(value)) return false;
   if (/^(?:error|service unavailable|bad gateway|gateway timeout|internal server error)\b/i.test(value)) return false;
@@ -135,6 +135,7 @@ async function unmeteredGatewayChat({
   const providerChain = [provider, ...(FALLBACK_PROVIDERS[provider] || [])];
   const seen = new Set<AiProviderId>();
   let lastError: unknown;
+  const outcomes: { provider:AiProviderId; stage:'budget'|'response'|'gateway'; status:number|null }[] = [];
 
   for (const attemptProvider of providerChain) {
     if (seen.has(attemptProvider)) continue;
@@ -145,6 +146,7 @@ async function unmeteredGatewayChat({
       if (budgetKey) {
         const budget = await checkProviderDailyLimit(budgetKey);
         if (!budget.success) {
+          outcomes.push({provider:attemptProvider,stage:"budget",status:429});
           lastError = new GatewayError(`${attemptProvider} has reached its free daily budget.`, 429, {
             provider: attemptProvider,
             reset: budget.reset,
@@ -163,6 +165,7 @@ async function unmeteredGatewayChat({
       })) as GatewayChatResponse;
 
       if (!isUsableAiResponse(data.text || '') || (validateResponse && !validateResponse(data.text))) {
+        outcomes.push({provider:attemptProvider,stage:"response",status:502});
         lastError = new GatewayError(`${attemptProvider} returned an unusable AI response.`, 502, data);
         continue;
       }
@@ -180,10 +183,14 @@ async function unmeteredGatewayChat({
         originalProvider: (originalProvider as AiProviderId | undefined) || (fallbackTriggered ? provider : undefined),
       };
     } catch (error) {
+      outcomes.push({provider:attemptProvider,stage:"gateway",status:error instanceof GatewayError && [400,401,403,404,429,500,502,503,504].includes(error.status)?error.status:null});
       lastError = error;
     }
   }
 
+  // Only enum provider, tier, stage and HTTP status are logged. Never log prompt,
+  // provider response, key, user identity or arbitrary error text.
+  console.warn('[study-ai-routing] exhausted', { provider, tier, outcomes });
   if (lastError instanceof GatewayError) throw lastError;
   throw new GatewayError('AI gateway failed on all configured providers.', 502, lastError);
 }
