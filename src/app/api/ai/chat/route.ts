@@ -83,6 +83,7 @@ ${subjectContext ? `\nSubject-specific source context:\n- Use the context below 
 
 function publicGatewayError(error: GatewayError) {
   if (error.message === 'Study text metering has not been configured' || error.message === 'Shared billing settings unavailable') return 'AI billing is not configured yet. Please contact support; this request was not completed.';
+  if (error.message === 'Actual usage exceeded the configured credit reservation; no reply was delivered') return 'This answer exceeded the configured credit limit for a single AI request. Try a shorter question; no reply was charged.';
   if (error.status === 402) return 'Not enough available AI credits for this request.';
   if (error.status === 401 || error.status === 403) return 'The AI service is not configured correctly right now. Please try again later.';
   if (error.status === 429) return 'The selected AI service has reached its current usage limit. Please try again later.';
