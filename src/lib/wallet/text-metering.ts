@@ -5,11 +5,15 @@ import { GatewayError, gatewayChat, type GatewayChatRequest, type GatewayChatRes
 import { chargeTextUsage, type TextTariff } from '@/lib/ai/provider-usage';
 import { walletDb } from './client';
 import { ensureWallet } from './balance';
+import { estimateTextReservation, selectTextReservation } from './text-reservation';
 import { releaseGeneration, reserveGeneration, settleGeneration, shouldUseWallet, walletChargingEnabled } from './charge';
 
 export const TEXT_METERING_KEY = 'study_text_metering';
+// A separate key keeps the original strict JSON readable by older web images.
+export const TEXT_RESERVATION_MAX_KEY = 'study_text_reservation_max_credits';
+export const textReservationMaxSchema = z.number().int().min(1).max(1_000_000_000);
 export const textMeteringSchema = z.object({
-  // Zero means unconfigured. The admin must approve a conservative ceiling for one text call.
+  // Zero means unconfigured. Without a separate maximum this remains a fixed hold.
   holdCredits: z.number().int().min(0).max(1_000_000_000),
   unitRates: z.object({ image: z.number().finite().min(0).max(100), ocrPage: z.number().finite().min(0).max(100) }).optional(),
   tariffs: z.array(z.object({
@@ -19,19 +23,28 @@ export const textMeteringSchema = z.object({
     outputUsdPerMillion: z.number().finite().min(0).max(1_000_000),
   }).strict()).max(500).refine((rates) => new Set(rates.map((r) => JSON.stringify([r.provider, r.model]))).size === rates.length, 'Each provider/model must be unique'),
 }).strict();
+export const textMeteringAdminSchema = textMeteringSchema.extend({maxHoldCredits: textReservationMaxSchema.nullable().optional()}).refine((settings) => settings.maxHoldCredits == null || settings.maxHoldCredits >= settings.holdCredits, {path: ['maxHoldCredits'], message: 'Maximum must be at least the minimum reservation'});
 export type TextMeteringSettings = z.infer<typeof textMeteringSchema>;
 export const EMPTY_TEXT_METERING: TextMeteringSettings = { holdCredits: 0, tariffs: [] };
 
-export async function readTextMetering(): Promise<TextMeteringSettings> {
-  const { data, error } = await walletDb().from('settings').select('value').eq('key', TEXT_METERING_KEY).maybeSingle();
+function readReservationMax(value: unknown, floor: number): number | undefined {
+  const parsed = textReservationMaxSchema.safeParse(value);
+  // Absent or obsolete optional ceiling preserves the existing policy.
+  return parsed.success && parsed.data >= floor ? parsed.data : undefined;
+}
+
+export async function readTextMetering(): Promise<TextMeteringSettings & {maxHoldCredits?: number}> {
+  const { data, error } = await walletDb().from('settings').select('key,value').in('key', [TEXT_METERING_KEY, TEXT_RESERVATION_MAX_KEY]);
   if (error) throw new Error('Cannot read text metering settings');
-  return data ? textMeteringSchema.parse(data.value) : EMPTY_TEXT_METERING;
+  const byKey = new Map<string, unknown>((data ?? []).map((r: { key: string; value: unknown }) => [r.key, r.value]));
+  const config = byKey.has(TEXT_METERING_KEY) ? textMeteringSchema.parse(byKey.get(TEXT_METERING_KEY)) : EMPTY_TEXT_METERING;
+  return { ...config, maxHoldCredits: readReservationMax(byKey.get(TEXT_RESERVATION_MAX_KEY), config.holdCredits) };
 }
 
 async function readPolicy() {
   // Monetary operations fail closed rather than using cached defaults when DB is down.
   const { data, error } = await walletDb().from('settings').select('key,value')
-    .in('key', [TEXT_METERING_KEY, 'credits_per_usd', 'min_credits_per_msg', 'standard_model_multiplier', 'premium_model_multiplier']);
+    .in('key', [TEXT_METERING_KEY, TEXT_RESERVATION_MAX_KEY, 'credits_per_usd', 'min_credits_per_msg', 'standard_model_multiplier', 'premium_model_multiplier']);
   if (error) throw new GatewayError('Shared billing settings unavailable', 503);
   const byKey = new Map<string, unknown>((data ?? []).map((r: { key: string; value: unknown }) => [r.key, r.value]));
   const config = textMeteringSchema.safeParse(byKey.get(TEXT_METERING_KEY));
@@ -41,7 +54,7 @@ async function readPolicy() {
   if (!config.success || !policy.success || config.data.holdCredits < Math.max(1, policy.data.minCreditsPerMsg)) {
     throw new GatewayError('Study text metering has not been configured', 503);
   }
-  return { config: config.data, policy: policy.data };
+  return { config: { ...config.data, maxHoldCredits: readReservationMax(byKey.get(TEXT_RESERVATION_MAX_KEY), config.data.holdCredits) }, policy: policy.data };
 }
 
 /** Opt-in only for the tutor/side-chat pilot; not a global switch for unmetered features. */
@@ -57,10 +70,12 @@ export async function meteredTextChat(userId: string, feature: string, request: 
     throw new GatewayError('This request exceeds the configured text metering limits', 400);
   }
   const balances = await ensureWallet(userId);
-  if (balances.frozen || balances.available < config.holdCredits) throw new GatewayError('Not enough available AI credits for this request', 402);
+  const estimate = estimateTextReservation(config.tariffs, Buffer.byteLength(JSON.stringify(request.messages), 'utf8'), request.maxTokens ?? 2048, policy.creditsPerUsd, request.tier === 'pro' ? policy.premium : policy.standard);
+  const selectedHold = selectTextReservation(config, balances.available, balances.frozen, estimate);
+  if (!selectedHold) throw new GatewayError('Not enough available AI credits for this request', 402);
   const id = randomUUID();
   try {
-    const reservation = await reserveGeneration({ id, userId, key: `study-text:${id}`, kind: feature, credits: config.holdCredits });
+    const reservation = await reserveGeneration({ id, userId, key: `study-text:${id}`, kind: feature, credits: selectedHold.credits });
     if (reservation.duplicate || reservation.id !== id || reservation.status !== 'reserved') throw new GatewayError('Invalid wallet reservation', 503);
   } catch (error) {
     if (error instanceof Error && error.message.includes('insufficient_credits')) throw new GatewayError('Not enough available AI credits', 402);
@@ -70,6 +85,7 @@ export async function meteredTextChat(userId: string, feature: string, request: 
   let stage: 'gateway' | 'usage' | 'settlement' = 'gateway';
   let actualProvider: string | undefined;
   let actualModel: string | undefined;
+  let calculatedCredits: number | undefined;
   const started = Date.now();
   try {
     const response = await run(request);
@@ -79,7 +95,9 @@ export async function meteredTextChat(userId: string, feature: string, request: 
     const tariff: TextTariff | undefined = config.tariffs.find((r) => r.provider === response.providerUsed && r.model === response.modelUsed);
     const multiplier = request.tier === 'pro' ? policy.premium : policy.standard;
     const charge = chargeTextUsage(response.usage, { creditsPerUsd: policy.creditsPerUsd, minCreditsPerMsg: policy.minCreditsPerMsg, multiplier }, tariff);
-    if (charge.credits > config.holdCredits) {
+    calculatedCredits = charge.credits;
+    if (charge.credits > selectedHold.credits) {
+      if (selectedHold.balanceLimited) throw new GatewayError('Actual usage exceeded the available credit reservation; no reply was delivered', 402);
       throw new GatewayError('Actual usage exceeded the configured credit reservation; no reply was delivered', 503);
     }
     // Only after durable settlement do we allow the response to reach the browser.
@@ -116,13 +134,14 @@ export async function meteredTextChat(userId: string, feature: string, request: 
       'Invalid credit policy': 'invalid_credit_policy',
       'Credit amount exceeds safe integer range': 'invalid_credit_amount',
       'Actual usage exceeded the configured credit reservation; no reply was delivered': 'reservation_exceeded',
+      'Actual usage exceeded the available credit reservation; no reply was delivered': 'insufficient_credits_for_actual_usage',
     };
     const reason = stage === 'usage' && error instanceof Error
       ? knownUsageErrors[error.message] || 'usage_invalid'
       : stage === 'gateway' && error instanceof GatewayError && [400,401,403,404,429,500,502,503,504].includes(error.status)
         ? `gateway_http_${error.status}` : stage === 'settlement' ? 'settlement_failed' : 'gateway_failed';
     // No message, prompt, key, raw response or user ID is logged.
-    console.error('[study-text-metering] failed', { id, feature, stage, reason, provider: actualProvider, model: actualModel });
+    console.error('[study-text-metering] failed', { id, feature, stage, reason, provider: actualProvider, model: actualModel, reservedCredits: selectedHold.credits, calculatedCredits });
     if (error instanceof GatewayError) throw error;
     throw new GatewayError('AI usage could not be verified or settled. Please try again later.', 503);
   }
