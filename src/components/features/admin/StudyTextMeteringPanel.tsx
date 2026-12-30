@@ -43,7 +43,7 @@ export function StudyTextMeteringPanel() {
     <label className="block space-y-1">Model tariffs (USD per million tokens)<textarea className="w-full rounded-md border bg-background p-2 font-mono text-xs" rows={10} disabled={!ready} value={tariffs} onChange={(e) => setTariffs(e.target.value)} /></label>
     <p className="text-xs text-muted-foreground">Each row needs provider, model, inputUsdPerMillion and outputUsdPerMillion. Do not invent model rates. An empty list only permits responses with a reported cost.</p>
     <label className="block space-y-1">Local printed OCR credits per readable page<Input type="number" min={1} max={1000} step={1} value={localPrintedCredits} onChange={e => setLocalPrintedCredits(e.target.value)} disabled={!ready}/></label>
-    <p className="text-xs text-muted-foreground">Independent local-only printed extraction. AI explanations use the tutor's token rates. Blank disables this opt-in; it does not enable other OCR providers.</p>
+    <p className="text-xs text-muted-foreground">Independent local-only printed extraction. AI explanations use the tutor&apos;s token rates. Blank disables this opt-in; it does not enable other OCR providers.</p>
     <label className="block space-y-1">USD per generated image<Input type="number" min={0} step="any" value={imageRate} onChange={e => setImageRate(e.target.value)} disabled={!ready}/></label>
     <label className="block space-y-1">USD per processed OCR page<Input type="number" min={0} step="any" value={ocrRate} onChange={e => setOcrRate(e.target.value)} disabled={!ready}/></label>
     <p className="text-xs text-muted-foreground">Enter approved real usage tariffs. Leave both blank to keep image/OCR unavailable in usage metering mode.</p>
