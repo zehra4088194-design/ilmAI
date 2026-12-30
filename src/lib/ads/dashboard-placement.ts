@@ -9,7 +9,7 @@ export function shouldShowDashboardStoreAd(pathname: string | null): boolean {
   const route = `/${parts.join('/')}`;
 
   // Preserve the dashboard's existing inline ad, and the contextual Library/Past Papers cards.
-  if (route === '/dashboard' || route === '/flashcards') return false;
+  if (route === '/dashboard' || route === '/flashcards' || route === '/ai-tutor') return false;
   if (parts[0] === 'library') return false;
   if (parts[0] === 'past-papers' && parts.length <= 3) return false;
   if (parts[0] === 'class-library' && parts.length === 5 && parts[3] === 'resources') return false;

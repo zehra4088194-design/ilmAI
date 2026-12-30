@@ -20,17 +20,36 @@ import { useChatStore } from '@/store/chat.store';
 import { cn } from '@/lib/utils/cn';
 import { formatRelativeTime } from '@/lib/utils/format';
 import { useAuth } from '@/hooks/auth/useAuth';
+import { toast } from 'sonner';
+import { saveTutorConversation, deleteTutorConversation } from '@/lib/ai/tutor-conversations';
 import { CreditBalancePill } from '@/components/features/ai-selector/CreditBalancePill';
 
 export function ConversationSidebar({ onNavigate }: { onNavigate?: () => void } = {}) {
   const {
-    conversations,
+    conversations: cachedConversations,
     activeConversationId,
     createConversation,
     setActiveConversation,
     deleteConversation,
+    claimLegacyConversations,
+    markSaved,
   } = useChatStore();
   const { user } = useAuth();
+  const conversations = cachedConversations.filter(c => c.userId && c.userId === user?.id);
+  const legacyCount = cachedConversations.filter(c => !c.userId && c.messages.length).length;
+  const [recovering, setRecovering] = useState(false);
+  const recoverLegacy = async () => {
+    if (!user?.id || recovering || !window.confirm('Recover old chats from this browser into your account only if these conversations belong to you. Continue?')) return;
+    setRecovering(true);
+    try {
+      const chats = claimLegacyConversations(user.id);
+      for (const chat of chats) {
+        await saveTutorConversation(chat);
+        markSaved(chat.id, chat.updatedAt);
+      }
+    } catch { toast.error('Recovered chats are available locally, but have not all synced yet.'); }
+    finally { setRecovering(false); }
+  };
   const pathname = usePathname();
   const [newMenuOpen, setNewMenuOpen] = useState(false);
   const [exploreOpen, setExploreOpen] = useState(false);
@@ -62,7 +81,8 @@ export function ConversationSidebar({ onNavigate }: { onNavigate?: () => void } 
   }, []);
 
   const startNewChat = () => {
-    createConversation();
+    if (!user?.id) return;
+    createConversation(undefined, undefined, user.id);
     setNewMenuOpen(false);
     onNavigate?.();
   };
@@ -150,6 +170,11 @@ export function ConversationSidebar({ onNavigate }: { onNavigate?: () => void } 
           <p className="text-sm font-semibold text-foreground">Chats</p>
           <span className="text-[10px] text-muted-foreground">{conversations.length}</span>
         </div>
+        {legacyCount > 0 && user?.id && (
+          <button type="button" disabled={recovering} onClick={recoverLegacy} className="mx-2 mb-2 text-left text-xs text-primary">
+            Recover {legacyCount} older chat{legacyCount === 1 ? '' : 's'} from this browser
+          </button>
+        )}
         <div className="min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain px-1 pb-3">
           {conversations.map((conv) => (
             <div
@@ -171,9 +196,13 @@ export function ConversationSidebar({ onNavigate }: { onNavigate?: () => void } 
               <button
                 type="button"
                 aria-label="Delete conversation"
-                onClick={(event) => {
+                onClick={async (event) => {
                   event.stopPropagation();
-                  deleteConversation(conv.id);
+                  if (!user?.id || useChatStore.getState().isStreaming) return;
+                  try {
+                    await deleteTutorConversation(user.id, conv.id);
+                    deleteConversation(conv.id);
+                  } catch { toast.error('Could not delete the conversation. Please retry.'); }
                 }}
                 className="text-muted-foreground opacity-0 transition-opacity hover:text-destructive group-hover:opacity-100 focus:opacity-100"
               >

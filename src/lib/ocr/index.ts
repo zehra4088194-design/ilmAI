@@ -33,6 +33,7 @@ export interface OcrRequest {
   documentType?: string;
   language?: string;
   timeoutMs?: number;
+  localPrintedOnly?: boolean;
 }
 
 async function optimizeImageForGemini(imageBuffer: Buffer, mimeType: string) {
@@ -317,6 +318,10 @@ async function performPdfOcrRaw({
 export async function performOcr(request: OcrRequest): Promise<OcrResult> {
   if (process.env.WALLET_TOKEN_METERING_ENABLED !== 'true') return performOcrRaw(request);
   const { meteredUnits } = await import('@/lib/wallet/text-metering');
+  if (request.localPrintedOnly) {
+    if (request.mode !== 'printed' || request.geminiOnly) throw new Error('Local printed OCR cannot process this scan mode');
+    return meteredUnits('ocrPage', 1, () => performSelfHostedOcr({fileBuffer:request.imageBuffer,mimeType:request.mimeType,mode:'printed',timeoutMs:request.timeoutMs}), result => ({units:result.pages ?? 1,provider:result.provider,model:result.provider}), true);
+  }
   return meteredUnits('ocrPage', 1, () => performOcrRaw(request), result => ({units: result.pages ?? 1, provider: result.provider, model: result.provider}));
 }
 export async function performPdfOcr(request: Parameters<typeof performPdfOcrRaw>[0]): Promise<OcrResult> {

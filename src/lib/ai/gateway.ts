@@ -33,6 +33,8 @@ export interface GatewayChatRequest {
   maxTokens?: number;
   temperature?: number;
   strictProvider?: boolean;
+  /** Explicit opt-out for approved single-provider workflows. */
+  allowProviderFallback?: boolean;
   routingPolicy?: 'text' | 'tutor' | 'presentation' | 'grading' | 'gemini' | 'local';
   validateResponse?: (text: string) => boolean;
 }
@@ -129,10 +131,11 @@ async function unmeteredGatewayChat({
   maxTokens = 2048,
   temperature = 0.7,
   strictProvider: _strictProvider = false,
+  allowProviderFallback = true,
   routingPolicy = 'text',
   validateResponse,
 }: GatewayChatRequest): Promise<GatewayChatResponse> {
-  const providerChain = [provider, ...(FALLBACK_PROVIDERS[provider] || [])];
+  const providerChain = [provider, ...(allowProviderFallback ? (FALLBACK_PROVIDERS[provider] || []) : [])];
   const seen = new Set<AiProviderId>();
   let lastError: unknown;
   const outcomes: { provider:AiProviderId; stage:'budget'|'response'|'gateway'; status:number|null }[] = [];

@@ -11,6 +11,8 @@ import { releaseGeneration, reserveGeneration, settleGeneration, shouldUseWallet
 export const TEXT_METERING_KEY = 'study_text_metering';
 // A separate key keeps the original strict JSON readable by older web images.
 export const TEXT_RESERVATION_MAX_KEY = 'study_text_reservation_max_credits';
+export const LOCAL_PRINTED_OCR_CREDITS_KEY = 'study_local_printed_ocr_page_credits';
+const localPrintedCreditsSchema = z.number().int().min(1).max(1000);
 export const textReservationMaxSchema = z.number().int().min(1).max(1_000_000_000);
 export const textMeteringSchema = z.object({
   // Zero means unconfigured. Without a separate maximum this remains a fixed hold.
@@ -23,9 +25,14 @@ export const textMeteringSchema = z.object({
     outputUsdPerMillion: z.number().finite().min(0).max(1_000_000),
   }).strict()).max(500).refine((rates) => new Set(rates.map((r) => JSON.stringify([r.provider, r.model]))).size === rates.length, 'Each provider/model must be unique'),
 }).strict();
-export const textMeteringAdminSchema = textMeteringSchema.extend({maxHoldCredits: textReservationMaxSchema.nullable().optional()}).refine((settings) => settings.maxHoldCredits == null || settings.maxHoldCredits >= settings.holdCredits, {path: ['maxHoldCredits'], message: 'Maximum must be at least the minimum reservation'});
+export const textMeteringAdminSchema = textMeteringSchema.extend({maxHoldCredits: textReservationMaxSchema.nullable().optional(), localPrintedPageCredits: localPrintedCreditsSchema.nullable().optional()}).refine((settings) => settings.maxHoldCredits == null || settings.maxHoldCredits >= settings.holdCredits, {path: ['maxHoldCredits'], message: 'Maximum must be at least the minimum reservation'});
 export type TextMeteringSettings = z.infer<typeof textMeteringSchema>;
 export const EMPTY_TEXT_METERING: TextMeteringSettings = { holdCredits: 0, tariffs: [] };
+
+function readLocalPrintedCredits(value: unknown): number | undefined {
+  const parsed = localPrintedCreditsSchema.safeParse(value);
+  return parsed.success ? parsed.data : undefined;
+}
 
 function readReservationMax(value: unknown, floor: number): number | undefined {
   const parsed = textReservationMaxSchema.safeParse(value);
@@ -33,18 +40,18 @@ function readReservationMax(value: unknown, floor: number): number | undefined {
   return parsed.success && parsed.data >= floor ? parsed.data : undefined;
 }
 
-export async function readTextMetering(): Promise<TextMeteringSettings & {maxHoldCredits?: number}> {
-  const { data, error } = await walletDb().from('settings').select('key,value').in('key', [TEXT_METERING_KEY, TEXT_RESERVATION_MAX_KEY]);
+export async function readTextMetering(): Promise<TextMeteringSettings & {maxHoldCredits?: number; localPrintedPageCredits?: number}> {
+  const { data, error } = await walletDb().from('settings').select('key,value').in('key', [TEXT_METERING_KEY, TEXT_RESERVATION_MAX_KEY, LOCAL_PRINTED_OCR_CREDITS_KEY]);
   if (error) throw new Error('Cannot read text metering settings');
   const byKey = new Map<string, unknown>((data ?? []).map((r: { key: string; value: unknown }) => [r.key, r.value]));
   const config = byKey.has(TEXT_METERING_KEY) ? textMeteringSchema.parse(byKey.get(TEXT_METERING_KEY)) : EMPTY_TEXT_METERING;
-  return { ...config, maxHoldCredits: readReservationMax(byKey.get(TEXT_RESERVATION_MAX_KEY), config.holdCredits) };
+  return { ...config, maxHoldCredits: readReservationMax(byKey.get(TEXT_RESERVATION_MAX_KEY), config.holdCredits), localPrintedPageCredits: readLocalPrintedCredits(byKey.get(LOCAL_PRINTED_OCR_CREDITS_KEY)) };
 }
 
 async function readPolicy() {
   // Monetary operations fail closed rather than using cached defaults when DB is down.
   const { data, error } = await walletDb().from('settings').select('key,value')
-    .in('key', [TEXT_METERING_KEY, TEXT_RESERVATION_MAX_KEY, 'credits_per_usd', 'min_credits_per_msg', 'standard_model_multiplier', 'premium_model_multiplier']);
+    .in('key', [TEXT_METERING_KEY, TEXT_RESERVATION_MAX_KEY, LOCAL_PRINTED_OCR_CREDITS_KEY, 'credits_per_usd', 'min_credits_per_msg', 'standard_model_multiplier', 'premium_model_multiplier']);
   if (error) throw new GatewayError('Shared billing settings unavailable', 503);
   const byKey = new Map<string, unknown>((data ?? []).map((r: { key: string; value: unknown }) => [r.key, r.value]));
   const config = textMeteringSchema.safeParse(byKey.get(TEXT_METERING_KEY));
@@ -54,7 +61,7 @@ async function readPolicy() {
   if (!config.success || !policy.success || config.data.holdCredits < Math.max(1, policy.data.minCreditsPerMsg)) {
     throw new GatewayError('Study text metering has not been configured', 503);
   }
-  return { config: { ...config.data, maxHoldCredits: readReservationMax(byKey.get(TEXT_RESERVATION_MAX_KEY), config.data.holdCredits) }, policy: policy.data };
+  return { config: { ...config.data, maxHoldCredits: readReservationMax(byKey.get(TEXT_RESERVATION_MAX_KEY), config.data.holdCredits), localPrintedPageCredits: readLocalPrintedCredits(byKey.get(LOCAL_PRINTED_OCR_CREDITS_KEY)) }, policy: policy.data };
 }
 
 /** Opt-in only for the tutor/side-chat pilot; not a global switch for unmetered features. */
@@ -148,16 +155,37 @@ export async function meteredTextChat(userId: string, feature: string, request: 
 }
 
 
+/**
+ * This opt-in applies only to locally extracted printed textbook images. No
+ * price or authorization for Gemini, OCR.space, EasyOCR, PDFs or image generation
+ * is implied by the separate setting.
+ */
+export async function assertUnitMeteringReady(kind: 'image' | 'ocrPage', maxUnits: number, localPrinted = false): Promise<boolean> {
+  const { currentWalletActor } = await import('./metering-context');
+  const actor = currentWalletActor();
+  if (!actor) return false;
+  const {config, policy} = await readPolicy();
+  if (!Number.isInteger(maxUnits) || maxUnits < 1 || maxUnits > 30) throw new GatewayError('Usage tariff is not configured', 503);
+  const fixedCredit = kind === 'ocrPage' && localPrinted ? config.localPrintedPageCredits : undefined;
+  const rate = config.unitRates?.[kind];
+  if (fixedCredit === undefined && rate === undefined) throw new GatewayError('Usage tariff is not configured', 503);
+  const hold = fixedCredit === undefined ? Math.max(policy.minCreditsPerMsg, Math.ceil(maxUnits * rate! * policy.creditsPerUsd)) : Math.max(policy.minCreditsPerMsg, fixedCredit * maxUnits);
+  const balances = await ensureWallet(actor.userId);
+  if (balances.frozen || balances.available < hold) throw new GatewayError('Not enough available AI credits for this scan', 402);
+  return fixedCredit !== undefined;
+}
+
 /** Image/OCR providers do not always expose token counts. Bill an explicitly
  * configured USD tariff per generated image or processed page instead. */
-export async function meteredUnits<T>(kind: 'image' | 'ocrPage', maxUnits: number, run: () => Promise<T>, measure: (result: T) => {units: number; provider: string; model: string}): Promise<T> {
+export async function meteredUnits<T>(kind: 'image' | 'ocrPage', maxUnits: number, run: () => Promise<T>, measure: (result: T) => {units: number; provider: string; model: string}, localPrinted = false): Promise<T> {
   const { currentWalletActor } = await import('./metering-context');
   const actor = currentWalletActor();
   if (!actor) return run();
   const {config, policy} = await readPolicy();
+  const fixedCredit = kind === 'ocrPage' && localPrinted ? config.localPrintedPageCredits : undefined;
   const rate = config.unitRates?.[kind];
-  if (rate === undefined || !Number.isInteger(maxUnits) || maxUnits < 1 || maxUnits > 30) throw new GatewayError('Usage tariff is not configured', 503);
-  const price = (units: number) => Math.max(policy.minCreditsPerMsg, Math.ceil(units * rate * policy.creditsPerUsd));
+  if ((localPrinted ? fixedCredit === undefined : rate === undefined) || !Number.isInteger(maxUnits) || maxUnits < 1 || maxUnits > 30) throw new GatewayError('Usage tariff is not configured', 503);
+  const price = (units: number) => Math.max(policy.minCreditsPerMsg, fixedCredit === undefined ? Math.ceil(units * rate! * policy.creditsPerUsd) : units * fixedCredit);
   const hold = price(maxUnits);
   const id = randomUUID();
   const reservation = await reserveGeneration({id, userId: actor.userId, key: `study-units:${id}`, kind: actor.feature, credits: hold});
@@ -166,9 +194,9 @@ export async function meteredUnits<T>(kind: 'image' | 'ocrPage', maxUnits: numbe
   try {
     const result = await run();
     const usage = measure(result);
-    if (!Number.isInteger(usage.units) || usage.units < 1 || usage.units > maxUnits) throw new GatewayError('Unverified usage units', 502);
+    if (!Number.isInteger(usage.units) || usage.units < 1 || usage.units > maxUnits || (localPrinted && usage.provider !== 'self-hosted-tesseract')) throw new GatewayError('Unverified usage units', 502);
     const charge = price(usage.units);
-    const args = {id,userId:actor.userId,charge,usage:{provider:usage.provider,model:usage.model,prompt_tokens:0,completion_tokens:0,cost_usd:usage.units * rate,usage_details:{pricingBasis:'admin_unit_tariff',unit:kind,units:usage.units},model_tier:'unit',credit_multiplier:1}};
+    const args = {id,userId:actor.userId,charge,usage:{provider:usage.provider,model:usage.model,prompt_tokens:0,completion_tokens:0,cost_usd:fixedCredit === undefined ? usage.units * rate! : charge / policy.creditsPerUsd,usage_details:{pricingBasis:fixedCredit === undefined ? 'admin_unit_tariff' : 'admin_local_ocr_credit_reference',unit:kind,units:usage.units},model_tier:'unit',credit_multiplier:1}};
     settling = true;
     try { await settleGeneration(args); } catch { await settleGeneration(args); }
     actor.chargedCredits += charge;

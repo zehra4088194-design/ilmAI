@@ -140,6 +140,18 @@ async function post(req: NextRequest) {
     const text = result.text;
     const readableStream = new ReadableStream({
       async start(controller) {
+        // Tutor answers are already generated and settled; replaying four characters
+        // every 8 ms made long explanations take many seconds for no benefit.
+        // Use code-point-safe larger chunks for Tutor only. Side chat behavior is unchanged.
+        if (source === 'ai_tutor') {
+          const characters = Array.from(text);
+          for (let i = 0; i < characters.length; i += 256) {
+            controller.enqueue(encoder.encode(characters.slice(i, i + 256).join('')));
+            if (i + 256 < characters.length) await new Promise((r) => setTimeout(r, 8));
+          }
+          controller.close();
+          return;
+        }
         for (let i = 0; i < text.length; i += 4) {
           controller.enqueue(encoder.encode(text.slice(i, i + 4)));
           await new Promise((r) => setTimeout(r, 8));
