@@ -419,7 +419,7 @@ export function SideChatWidget() {
                         'max-w-[85%] rounded-xl px-3 py-2 text-sm shadow-sm',
                         message.role === 'user'
                           ? 'bg-primary text-primary-foreground'
-                          : 'border-border/70 bg-card/90 text-card-foreground border'
+                          : 'border-border/70 bg-card/90 text-card-foreground min-w-0 border'
                       )}
                     >
                       {message.content ? (
@@ -427,6 +427,7 @@ export function SideChatWidget() {
                           <AiAnswerRenderer
                             content={message.content}
                             card={false}
+                            quickHelp
                             className="prose-headings:my-1 prose-headings:text-sm prose-p:my-1 prose-ul:my-1 prose-ol:my-1 prose-li:my-0.5 prose-strong:text-foreground prose-code:text-[11px]"
                           />
                         ) : (

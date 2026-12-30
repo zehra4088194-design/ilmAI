@@ -11,6 +11,10 @@ import { toast } from 'sonner';
 import { ChartBlock, parseSpec as parseChartSpec } from '@/components/features/ai/ChartBlock';
 import { normalizeLatexDelimiters } from '@/lib/utils/normalizeLatexDelimiters';
 import { HANDWRITTEN_PALETTE } from '@/lib/constants/handwriting';
+import { rehypeQuickHelpUrdu } from '@/components/features/ai/QuickHelpAnswer/urdu';
+import { QuickHelpCodeBlock } from '@/components/features/ai/QuickHelpAnswer/CodeBlock';
+import { companionCss } from '@/components/features/ai/QuickHelpAnswer/static-preview';
+import quickHelpStyles from '@/components/features/ai/QuickHelpAnswer/quick-help.module.css';
 
 // Flattens a react-markdown paragraph's children back to plain text, so the "Final Answer"
 // paragraph (see MARKDOWN_ANSWER_FORMAT_INSTRUCTION — every worked numerical ends with one,
@@ -71,6 +75,8 @@ interface AiAnswerRendererProps {
   label?: string;
   /** When provided, renders a "was this helpful" thumbs control that POSTs to /api/ai-feedback. */
   feedback?: { sourceType: AiFeedbackSource; sourceId: string };
+  /** Opt-in presentation only for the Quick Help widget. */
+  quickHelp?: boolean;
 }
 
 /**
@@ -79,9 +85,10 @@ interface AiAnswerRendererProps {
  * Use this everywhere a longer AI explanation is shown to a student. Pass
  * card={false} when a chat bubble already provides the visual container.
  */
-export function AiAnswerRenderer({ content, className, card = true, label, feedback }: AiAnswerRendererProps) {
+export function AiAnswerRenderer({ content, className, card = true, label, feedback, quickHelp = false }: AiAnswerRendererProps) {
   const [voted, setVoted] = useState<'up' | 'down' | null>(null);
   const normalizedContent = useMemo(() => normalizeLatexDelimiters(content), [content]);
+  const css = useMemo(() => quickHelp ? companionCss(content) : '', [content, quickHelp]);
 
   const submitFeedback = async (isHelpful: boolean) => {
     if (!feedback || voted) return;
@@ -103,13 +110,13 @@ export function AiAnswerRenderer({ content, className, card = true, label, feedb
   };
 
   const body = (
-    <div className={cn('ai-doc-body prose prose-sm dark:prose-invert max-w-none overflow-x-auto', className)}>
+    <div className={cn('ai-doc-body prose prose-sm dark:prose-invert max-w-none overflow-x-auto', quickHelp && quickHelpStyles.answer, className)}>
       <ReactMarkdown
         remarkPlugins={[remarkGfm, remarkMath]}
         // Unlabelled fences are left alone (detect defaults to false) — pseudocode should not be
         // guessed into some unrelated language, and an unregistered language tag degrades to plain
         // text inside rehype-highlight rather than throwing.
-        rehypePlugins={[[rehypeKatex, { strict: false }], rehypeHighlight]}
+        rehypePlugins={[[rehypeKatex, { strict: false }], rehypeHighlight, ...(quickHelp ? [rehypeQuickHelpUrdu] : [])]}
         components={{
           a: ({ href, children, ...props }) => (
             <a
@@ -125,12 +132,12 @@ export function AiAnswerRenderer({ content, className, card = true, label, feedb
               <table className="w-full text-left text-sm">{children}</table>
             </div>
           ),
-          h3: ({ children }) => <h3 className={pickHeadingStyle(flattenToText(children))}>{children}</h3>,
+          h3: ({ children, dir }) => <h3 dir={quickHelp ? dir : undefined} className={pickHeadingStyle(flattenToText(children))}>{children}</h3>,
           // A paragraph starting with "Final Answer" (the AI always ends a worked numerical this
           // way, boxed result and all — see MARKDOWN_ANSWER_FORMAT_INSTRUCTION) gets the
           // "well done!" whiteboard treatment instead of a plain line: a green highlighted card
           // with a checkmark, same idea for math, physics, chemistry, biology — any subject.
-          p: ({ children }) => {
+          p: ({ children, dir }) => {
             if (/^final answer\b/i.test(flattenToText(children).trim())) {
               return (
                 <div className="not-prose ai-final-answer my-3 flex items-start justify-between gap-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3.5">
@@ -146,7 +153,7 @@ export function AiAnswerRenderer({ content, className, card = true, label, feedb
                 </div>
               );
             }
-            return <p>{children}</p>;
+            return <p dir={quickHelp ? dir : undefined}>{children}</p>;
           },
           // A ```chart fenced block (JSON spec — see ChartBlock's doc comment) renders as an
           // actual graph instead of a code block. A ```json or unlabeled block whose content
@@ -156,7 +163,7 @@ export function AiAnswerRenderer({ content, className, card = true, label, feedb
           pre: ({ children }) => {
             const codeElement = Array.isArray(children) ? children[0] : children;
             const codeProps = (codeElement as { props?: { className?: string; children?: unknown } })?.props;
-            const language = /language-(\w+)/.exec(codeProps?.className || '')?.[1];
+            const language = (quickHelp ? /language-([\w+-]+)/ : /language-(\w+)/).exec(codeProps?.className || '')?.[1];
             if (language === 'chart' || language === 'json' || !language) {
               // Highlighting turns the code element's children into token <span>s, so the raw text
               // has to be flattened back out — String(children) would give "[object Object]" and
@@ -164,6 +171,10 @@ export function AiAnswerRenderer({ content, className, card = true, label, feedb
               const trimmed = flattenToText((codeProps?.children as ReactNode) ?? '').replace(/\n$/, '');
               if (language === 'chart') return <ChartBlock spec={trimmed} />;
               if (parseChartSpec(trimmed)) return <ChartBlock spec={trimmed} />;
+            }
+            if (quickHelp && codeProps) {
+              const source = flattenToText((codeProps.children as ReactNode) ?? '').replace(/\n$/, '');
+              return <QuickHelpCodeBlock source={source} language={language} css={css}>{children}</QuickHelpCodeBlock>;
             }
             return <pre>{children}</pre>;
           },
