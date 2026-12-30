@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
+import { usePathname } from 'next/navigation';
 import { DashboardNavbar } from '@/components/layout/DashboardNavbar';
 import { DashboardSidebar } from '@/components/layout/DashboardSidebar';
 import { DashboardFooter } from '@/components/layout/DashboardFooter';
@@ -11,6 +12,8 @@ import { PracticeStartNudge } from '@/components/features/onboarding/PracticeSta
 import type { InstitutionBranding } from '@/lib/branding/resolveInstitutionBranding';
 
 export function DashboardShell({ children, branding }: { children: ReactNode; branding?: InstitutionBranding | null }) {
+  const pathname = usePathname();
+  const fullScreenTutor = pathname === '/ai-tutor' || pathname === '/ai-tutor/';
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [desktopSidebarOpen, setDesktopSidebarOpen] = useState(true);
   const [desktopSidebarHovered, setDesktopSidebarHovered] = useState(false);
@@ -34,7 +37,7 @@ export function DashboardShell({ children, branding }: { children: ReactNode; br
   };
 
   return (
-    <div className="bg-background flex min-h-dvh min-w-0 overflow-x-clip">
+    <div className={`bg-background flex min-h-dvh min-w-0 overflow-x-clip ${fullScreenTutor ? 'h-dvh overflow-y-hidden' : ''}`}>
       <DashboardSidebar
         mobileOpen={mobileMenuOpen}
         onMobileOpenChange={setMobileMenuOpen}
@@ -50,11 +53,11 @@ export function DashboardShell({ children, branding }: { children: ReactNode; br
           desktopSidebarOpen={desktopSidebarOpen}
           onToggleDesktopSidebar={toggleDesktopSidebar}
         />
-        <main className="mt-16 min-w-0 flex-1 p-3 pb-24 sm:p-4 sm:pb-6 md:p-6 lg:p-8">
+        <main className={fullScreenTutor ? "mt-16 flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden" : "mt-16 min-w-0 flex-1 p-3 pb-24 sm:p-4 sm:pb-6 md:p-6 lg:p-8"}>
           {children}
-          <DashboardStoreAd />
+          {!fullScreenTutor && <DashboardStoreAd />}
         </main>
-        <DashboardFooter />
+        {!fullScreenTutor && <DashboardFooter />}
       </div>
       <SideChatWidget />
       <FeatureTour

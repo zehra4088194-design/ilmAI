@@ -8,13 +8,13 @@ describe('dashboard store placement', () => {
     '/study', '/study/physics/chapter-1', '/syllabus', '/full-test', '/guess-paper',
     '/library-other', '/past-papers/physics/chapter-1/paper-1', '/flashcards/deck/study',
     '/class-library/9/physics/mcqs', '/university-hub/bs/year1/course/practice/mcq',
-    '/ai-tutor', '/notes', '/settings', '/teacher', '/subscription',
+    '/notes', '/settings', '/teacher', '/subscription',
   ])('adds a shared store ad at %s', (route) => {
     expect(shouldShowDashboardStoreAd(route)).toBe(true);
   });
 
   it.each([
-    '/dashboard', '/dashboard/', '/flashcards', '/library', '/library/physics',
+    '/ai-tutor', '/ai-tutor/', '/dashboard', '/dashboard/', '/flashcards', '/library', '/library/physics',
     '/library/physics/chapter-1', '/library/physics/chapter-1/mcqs', '/library/physics/books/book',
     '/past-papers', '/past-papers/physics', '/past-papers/physics/chapter-1',
     '/class-library/9/physics/resources/notes', '/university-hub/bs/year1/course/resources/notes',

@@ -1,6 +1,6 @@
 'use client';
 import { requireChatStream } from '@/lib/ai/chat-response';
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import { useChatStore } from '@/store/chat.store';
 import { ChatMessage } from '@/components/features/ai-tutor/ChatMessage';
 import { ChatInput } from '@/components/features/ai-tutor/ChatInput';
@@ -17,6 +17,7 @@ import { useAuth } from '@/hooks/auth/useAuth';
 import type { AiProviderId, ModelTier } from '@/lib/ai/gateway';
 import { toast } from 'sonner';
 import { createClient } from '@/lib/supabase/client';
+import { loadTutorConversations, saveTutorConversation } from '@/lib/ai/tutor-conversations';
 
 export function ChatInterface() {
   const {
@@ -27,6 +28,8 @@ export function ChatInterface() {
     updateLastMessage,
     isStreaming,
     setStreaming,
+    mergeConversations,
+    markSaved,
   } = useChatStore();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [provider, setProvider] = useState<AiProviderId>('groq');
@@ -38,14 +41,66 @@ export function ChatInterface() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const { user } = useAuth();
-  const isFreeTier = !user || user.subscriptionTier === 'FREE';
-
-  const activeConversation = conversations.find((c) => c.id === activeConversationId);
-  const messages = activeConversation?.messages || [];
+  const userId = user?.id;
+  const [stream, setStream] = useState<{ conversationId: string; text: string } | null>(null);
+  const sendingRef = useRef(false);
+  const mountedRef = useRef(true);
+  const userIdRef = useRef(userId);
+  userIdRef.current = userId;
+  const scrollContainer = useRef<HTMLDivElement>(null);
+  const shouldFollow = useRef(true);
+  const [loadedOwner, setLoadedOwner] = useState<string | null>(null);
+  const historyLoading = loadedOwner !== userId;
 
   useEffect(() => {
-    scrollRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages.length, messages.at(-1)?.content]);
+    mountedRef.current = true;
+    return () => { mountedRef.current = false; };
+  }, []);
+
+  const saveCurrent = useCallback(async (id: string, ownerId: string) => {
+    const conversation = useChatStore.getState().conversations.find(c => c.id === id && c.userId === ownerId);
+    if (!conversation?.messages.length || ownerId !== userIdRef.current) return;
+    await saveTutorConversation(conversation);
+    markSaved(id, conversation.updatedAt);
+  }, [markSaved]);
+
+  useEffect(() => {
+    if (!userId) return;
+    let cancelled = false;
+    setLoadedOwner(null);
+    const sync = async () => {
+      try {
+        const remote = await loadTutorConversations(userId);
+        if (cancelled || userIdRef.current !== userId) return;
+        mergeConversations(remote, userId);
+        // Retry explicitly unsynced local turns without overwriting newer remote copies.
+        const pending = useChatStore.getState();
+        for (const conv of pending.conversations.filter(c => c.userId === userId && pending.pendingIds.includes(c.id))) {
+          if (cancelled || userIdRef.current !== userId) return;
+          await saveCurrent(conv.id, userId);
+        }
+      } catch {
+        if (!cancelled) toast.error('Chat history could not sync. Local chats are still available.');
+      } finally {
+        if (!cancelled) setLoadedOwner(userId);
+      }
+    };
+    void sync();
+    const syncOnReconnect = () => { if (!useChatStore.getState().isStreaming) void sync(); };
+    window.addEventListener('online', syncOnReconnect);
+    return () => { cancelled = true; window.removeEventListener('online', syncOnReconnect); };
+  }, [userId, mergeConversations, saveCurrent]);
+
+  const isFreeTier = !user || user.subscriptionTier === 'FREE';
+
+  const activeConversation = conversations.find((c) => c.id === activeConversationId && c.userId === userId);
+  const messages = activeConversation?.messages || [];
+  const streamText = stream && stream.conversationId === activeConversation?.id ? stream.text : undefined;
+
+  useEffect(() => { shouldFollow.current = true; }, [activeConversationId]);
+  useEffect(() => {
+    if (shouldFollow.current) scrollRef.current?.scrollIntoView({ behavior: 'instant', block: 'end' });
+  }, [messages.length, messages.at(-1)?.content, streamText]);
 
   useEffect(() => {
     if (!sidebarOpen) return;
@@ -67,13 +122,21 @@ export function ChatInterface() {
   }, [user?.board, user?.gradeLevel]);
 
   const handleSend = async (text: string) => {
-    let convId = activeConversationId;
-    if (!convId) convId = createConversation();
+    if (!userId || historyLoading || sendingRef.current || useChatStore.getState().isStreaming) return;
+    sendingRef.current = true;
+    let convId = activeConversation?.id;
+    if (!convId) convId = createConversation(undefined, subject?.id, userId);
 
     addMessage({ role: 'user', content: text }, convId);
     addMessage({ role: 'assistant', content: '' }, convId);
     setStreaming(true);
-
+    shouldFollow.current = true;
+    setStream({ conversationId: convId, text: '' });
+    let fullText = '';
+    // Save the user's prompt while the network answer is being generated, not before it.
+    const initialSave = saveCurrent(convId, userId).catch(() => {
+      toast.error('Chat could not sync yet. Retaining local copy.');
+    });
     try {
       const response = await fetch('/api/ai/chat', {
         method: 'POST',
@@ -94,22 +157,32 @@ export function ChatInterface() {
 
       const reader = response.body?.getReader();
       const decoder = new TextDecoder();
-      let fullText = '';
+      let lastPaint = 0;
 
       if (reader) {
         while (true) {
           const { done, value } = await reader.read();
           if (done) break;
-          const chunk = decoder.decode(value);
-          fullText += chunk;
-          updateLastMessage(fullText, convId);
+          fullText += decoder.decode(value, { stream: true });
+          const now = Date.now();
+          if (now - lastPaint >= 100 && mountedRef.current && userIdRef.current === userId) {
+            lastPaint = now;
+            setStream({ conversationId: convId, text: fullText });
+          }
         }
+        fullText += decoder.decode();
       }
+      if (!fullText.trim()) throw new Error('AI returned an empty response.');
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Something went wrong.');
-      updateLastMessage('Sorry, something went wrong. Please try again.', convId);
+      fullText ||= 'Sorry, something went wrong. Please try again.';
     } finally {
+      updateLastMessage(fullText, convId);
+      if (mountedRef.current) setStream(null);
+      await initialSave;
+      try { await saveCurrent(convId, userId); } catch { toast.error('Chat is saved locally but has not synced yet.'); }
       setStreaming(false);
+      sendingRef.current = false;
     }
   };
 
@@ -148,7 +221,7 @@ export function ChatInterface() {
         </div>
       )}
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         {/* Header */}
         <div className="border-border flex min-h-14 min-w-0 items-center gap-2 border-b px-2 py-2 sm:gap-3 sm:px-4">
           <Button
@@ -177,7 +250,14 @@ export function ChatInterface() {
         </div>
 
         {/* Messages */}
-        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain p-3 sm:p-4">
+        <div
+          ref={scrollContainer}
+          onScroll={() => {
+            const node = scrollContainer.current;
+            if (node) shouldFollow.current = node.scrollHeight - node.clientHeight - node.scrollTop < 100;
+          }}
+          className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain p-3 sm:p-4"
+        >
           {showSubjectPicker ? (
             <SubjectPicker
               subjects={subjects}
@@ -207,10 +287,10 @@ export function ChatInterface() {
             </div>
           ) : (
             <>
-              {messages.map((msg) => (
-                <ChatMessage key={msg.id} message={msg} subject={subject?.name} />
+              {messages.map((msg, index) => (
+                <ChatMessage key={msg.id} message={msg} subject={subject?.name} streamingText={index === messages.length - 1 ? streamText : undefined} />
               ))}
-              {isStreaming && messages[messages.length - 1]?.content === '' && <TypingIndicator />}
+              {streamText === '' && messages[messages.length - 1]?.content === '' && <TypingIndicator />}
             </>
           )}
           <div ref={scrollRef} />
@@ -222,7 +302,7 @@ export function ChatInterface() {
             <MotivationCarousel subjectName={subject?.name} />
             <ChatInput
               onSend={handleSend}
-              disabled={isStreaming}
+              disabled={isStreaming || historyLoading || !userId}
               value={inputValue}
               onChange={setInputValue}
               textareaRef={inputRef}

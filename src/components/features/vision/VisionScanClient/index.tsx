@@ -56,6 +56,7 @@ export function VisionScanClient() {
   const [result, setResult] = useState<{
     ocr_text: string;
     ai_explanation: string;
+    explanation_status?: 'complete'|'unavailable'|'not_requested';
     remaining_credits?: number;
     credit_cost?: number;
   } | null>(null);
@@ -249,7 +250,7 @@ export function VisionScanClient() {
             {!!items.length && (
               <ul className="divide-border max-h-56 space-y-1 overflow-y-auto border-y py-1">
                 {items.map((item, index) => (
-                  <li key={item.key} className="flex items-center gap-2 py-1 text-sm">
+                  <li key={item.key} className="flex flex-wrap items-center gap-2 py-1 text-sm">
                     <span className="text-muted-foreground w-5 shrink-0 text-right text-xs">{index + 1}</span>
                     <span className="truncate">{item.file.name}</span>
                     {item.status === 'queued' && (
@@ -277,6 +278,7 @@ export function VisionScanClient() {
                     >
                       <X className="h-4 w-4" />
                     </button>
+                    {item.status === 'failed' && item.error && <p role="status" className="w-full pl-7 text-xs text-red-500 break-words">{item.error}</p>}
                   </li>
                 ))}
               </ul>
@@ -338,8 +340,7 @@ export function VisionScanClient() {
                 <FileImage className="text-muted-foreground/50 mb-3 h-10 w-10" />
                 <p className="font-semibold">Your result will appear here</p>
                 <p className="text-muted-foreground mt-1 text-sm">
-                  Each page is scanned on its own. Printed scan uses 1 credit. Handwritten, Math, and formula scans use
-                  3 credits.
+                  Each page is scanned on its own. Printed extraction uses configured per-page credits; AI explanations use verified token credits. Other scan modes require a configured OCR service.
                 </p>
               </CardContent>
             </Card>
@@ -356,12 +357,12 @@ export function VisionScanClient() {
                   </p>
                   {typeof result.remaining_credits === 'number' && result.remaining_credits >= 0 && (
                     <p className="text-muted-foreground mt-2 text-xs">
-                      {result.credit_cost || 1} credits used. {result.remaining_credits} credits remaining.
+                      {result.credit_cost ?? 1} credits used. {result.remaining_credits} credits remaining.
                     </p>
                   )}
                 </CardContent>
               </Card>
-              <AiAnswerRenderer content={result.ai_explanation} label="AI Vision Explanation" />
+              {result.explanation_status === 'unavailable' ? <p role="status" className="rounded-lg border p-3 text-sm text-muted-foreground">Text extracted successfully. The AI explanation service is temporarily unavailable; you can still use the text to prepare a test.</p> : result.ai_explanation ? <AiAnswerRenderer content={result.ai_explanation} label="AI Vision Explanation" /> : null}
             </>
           )}
 

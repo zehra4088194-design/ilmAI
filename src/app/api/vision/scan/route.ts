@@ -1,4 +1,5 @@
 import { meteredRoute } from '@/lib/wallet/metering-context';
+import { assertUnitMeteringReady } from '@/lib/wallet/text-metering';
 import { NextRequest, NextResponse } from 'next/server';
 import { gatewayChat, MARKDOWN_ANSWER_FORMAT_INSTRUCTION } from '@/lib/ai/gateway';
 import { performOcr, validateOcrFile } from '@/lib/ocr';
@@ -68,6 +69,16 @@ async function post(req: NextRequest) {
       );
     }
 
+    stage = 'billing';
+    // Missing OCR tariff or balance must fail before saving a student's photo.
+    let localPrintedOnly = false;
+    try { localPrintedOnly = await assertUnitMeteringReady('ocrPage', 1, mode === 'printed'); } catch (error) {
+      const status = (error as {status?:number})?.status === 402 ? 402 : 503;
+      return NextResponse.json({status:'error',error:status===402?'Not enough available AI credits for this scan.':'Scan billing has not been configured. Please contact support.',code:'SCAN_BILLING',reference},{status});
+    }
+    if (localPrintedOnly && language === 'hi') {
+      return NextResponse.json({status:'error', error:'Local printed OCR currently supports English and Urdu. Hindi OCR is not configured.', code:'SCAN_LANGUAGE', reference},{status:400});
+    }
     const scanId = crypto.randomUUID();
     const ext = file.name.split('.').pop()?.toLowerCase() || 'jpg';
     const storagePath = `${user.id}/${scanId}.${ext}`;
@@ -101,6 +112,7 @@ async function post(req: NextRequest) {
       includeSummary: isGeminiDocumentScan,
       documentType: scanType,
       language,
+      localPrintedOnly,
     });
 
     if (!ocr.text?.trim()) return NextResponse.json({
@@ -108,29 +120,49 @@ async function post(req: NextRequest) {
       code:'NO_TEXT', reference,
     }, {status:422});
     stage = 'explanation';
-    const result = extractOnly ? {text: ''} : isGeminiDocumentScan
-      ? { text: ocr.summary || 'No summary could be generated.' }
-      : await gatewayChat({
-          provider: await resolveAiRoutingProvider('visionOcr'),
-          strictProvider: true,
-          routingPolicy: 'text',
-          tier: tier === 'ELITE' ? 'pro' : 'medium',
-          messages: [
-            {
-              role: 'system',
-              content: `You are ilm AI Vision Tutor. Explain scanned homework/textbook content step by step. Reply in ${language}. ${MARKDOWN_ANSWER_FORMAT_INSTRUCTION}`,
-            },
-            {
-              role: 'user',
-              content: `Document type: ${scanType}\nExtracted text:\n${ocr.text || '[No clear text extracted]'}\n\nGive a student-friendly explanation, identify formulas or diagrams when relevant, and clearly note any uncertain text.`,
-            },
-          ],
-          maxTokens: 2200,
-          temperature: 0.35,
-        });
+    let explanation = '';
+    let explanationStatus: 'complete' | 'unavailable' | 'not_requested' = extractOnly ? 'not_requested' : 'complete';
+    if (!extractOnly) {
+      if (isGeminiDocumentScan) {
+        explanation = ocr.summary || '';
+        if (!explanation.trim()) explanationStatus = 'unavailable';
+      } else if (localPrintedOnly && /\b(?:national identity card|computerized national identity card|cnic number|passport number)\b/i.test(ocr.text)) {
+        // The educational scanner can return local extraction to its owner, but
+        // must not forward a clearly identified identity document to a text model.
+        explanationStatus = 'unavailable';
+      } else {
+        try {
+          const result = await gatewayChat({
+            provider: localPrintedOnly ? 'groq' : await resolveAiRoutingProvider('visionOcr'),
+            allowProviderFallback: !localPrintedOnly,
+            strictProvider: true,
+            routingPolicy: 'text',
+            tier: tier === 'ELITE' ? 'pro' : 'medium',
+            messages: [
+              {
+                role: 'system',
+                content: `You are ilm AI Vision Tutor. Explain scanned homework/textbook content step by step. Reply in ${language}. ${MARKDOWN_ANSWER_FORMAT_INSTRUCTION}`,
+              },
+              {
+                role: 'user',
+                content: `Document type: ${scanType}\nExtracted text:\n${ocr.text}\n\nGive a student-friendly explanation, identify formulas or diagrams when relevant, and clearly note any uncertain text.`,
+              },
+            ],
+            maxTokens: 2200,
+            temperature: 0.35,
+          });
+          explanation = result.text;
+        } catch {
+          // OCR is already successfully completed. Preserve the extracted
+          // text rather than charging for extraction and showing no result.
+          explanationStatus = 'unavailable';
+          console.warn('Vision explanation unavailable after extraction', {reference});
+        }
+      }
+    }
 
     stage = 'database';
-    const updated = await db.from('vision_scans').update({ ocr_text: ocr.text, ai_explanation: result.text }).eq('id', scanId);
+    const updated = await db.from('vision_scans').update({ ocr_text: ocr.text, ai_explanation: explanation }).eq('id', scanId);
     if (updated.error) throw updated.error;
     stage = 'credits';
     const charged = await consumeOcrCredits(user.id, tier, mode);
@@ -144,7 +176,8 @@ async function post(req: NextRequest) {
         image_path: storagePath,
         ocr_text: ocr.text,
         summary: ocr.summary,
-        ai_explanation: result.text,
+        ai_explanation: explanation,
+        explanation_status: explanationStatus,
         ocr_provider: ocr.provider,
         remaining_credits: charged.remaining,
         credit_cost: charged.creditCost,
@@ -152,7 +185,7 @@ async function post(req: NextRequest) {
       },
     });
   } catch (error) {
-    console.error('Vision scan error', {reference, stage, error});
+    console.error('Vision scan error', {reference, stage, reason: error instanceof Error ? error.name : 'unknown'});
     const messages:Record<string,string> = {
       storage:'The scan image could not be saved. Please contact support with the reference below.',
       database:'Scan history is unavailable. Please contact support with the reference below.',

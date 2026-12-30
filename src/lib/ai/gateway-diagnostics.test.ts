@@ -25,6 +25,13 @@ describe('Study gateway response and routing diagnostics',()=>{
     expect(f.fetch).toHaveBeenCalledTimes(1);expect(JSON.parse(f.fetch.mock.calls[0][1].body).provider).toBe('groq');
     expect(f.budget.mock.calls.map(c=>c[0])).toEqual(['openRouter','groqFast']);
   });
+  it('does not call an alternate provider for a single-provider scan explanation',async()=>{
+    vi.spyOn(console,'warn').mockImplementation(()=>{});
+    f.fetch.mockResolvedValue(Response.json({error:'provider unavailable'},{status:503}));
+    await expect(gatewayChat({provider:'groq',tier:'medium',allowProviderFallback:false,messages:[{role:'user',content:'synthetic page text'}]})).rejects.toMatchObject({status:503});
+    expect(f.fetch).toHaveBeenCalledTimes(1);
+    expect(f.budget).toHaveBeenCalledExactlyOnceWith('groqLarge');
+  });
   it('distinguishes primary provider HTTP failure from fallback budget exhaustion without logging raw text',async()=>{
     const log=vi.spyOn(console,'warn').mockImplementation(()=>{});
     f.budget.mockImplementation(async(b:string)=>({success:b!=='openRouter'}));

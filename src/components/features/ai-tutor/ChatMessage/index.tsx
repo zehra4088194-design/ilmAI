@@ -1,4 +1,5 @@
 'use client';
+import { memo } from 'react';
 import { motion } from 'framer-motion';
 import { User } from 'lucide-react';
 import type { ChatMessage as ChatMessageType } from '@/types';
@@ -9,9 +10,10 @@ import { TeacherIdentityCard } from '@/components/features/teacher/TeacherIdenti
 interface ChatMessageProps {
   message: ChatMessageType & { id?: string };
   subject?: string | null;
+  streamingText?: string;
 }
 
-export function ChatMessage({ message, subject }: ChatMessageProps) {
+export const ChatMessage = memo(function ChatMessage({ message, subject, streamingText }: ChatMessageProps) {
   const isUser = message.role === 'user';
 
   return (
@@ -25,13 +27,15 @@ export function ChatMessage({ message, subject }: ChatMessageProps) {
       )}
 
       <div className={cn('max-w-[85%] sm:max-w-[80%]', isUser && 'flex flex-col items-end')}>
-        {!isUser && message.content && (
+        {!isUser && (message.content || streamingText) && (
           <p className="text-xs font-medium text-muted-foreground mb-1 ml-0.5">
             {subject ? `${subject} Tutor` : 'ilm AI Tutor'}
           </p>
         )}
         <div className={cn('rounded-2xl text-sm', isUser ? 'bg-primary text-primary-foreground px-4 py-3' : '')}>
-          {message.content ? (
+          {streamingText !== undefined ? (
+            <span className="whitespace-pre-wrap break-words">{streamingText || '...'}</span>
+          ) : message.content ? (
             isUser ? (
               <span className="whitespace-pre-wrap">{message.content}</span>
             ) : (
@@ -48,4 +52,4 @@ export function ChatMessage({ message, subject }: ChatMessageProps) {
       </div>
     </motion.div>
   );
-}
+});

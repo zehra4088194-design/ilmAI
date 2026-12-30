@@ -46,6 +46,18 @@ describe('authenticated dashboard store ad integration', () => {
     expect(screen.getAllByRole('link', { name: 'Promoted store product' })).toHaveLength(1);
   });
 
+  it('gives only AI Tutor a full-height chat without its footer or store ad', () => {
+    mocks.pathname = '/ai-tutor';
+    const view = render(shell(<h1>AI Tutor</h1>));
+    expect(screen.queryByRole('link', { name: 'Promoted store product' })).toBeNull();
+    expect(screen.queryByRole('contentinfo')).toBeNull();
+    expect(screen.getByRole('main')).toHaveClass('min-h-0', 'overflow-hidden');
+    mocks.pathname = '/diagnostic';
+    view.rerender(shell(<h1>Diagnostic Test</h1>));
+    expect(screen.getByRole('link', { name: 'Promoted store product' })).toBeVisible();
+    expect(screen.getByRole('contentinfo')).toBeVisible();
+  });
+
   it.each(['PRO', 'ELITE', null])('never renders a dashboard ad for the %s account', (tier) => {
     mocks.tier = tier;
     render(shell(<h1>Diagnostic Test</h1>));
