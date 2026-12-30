@@ -1,0 +1,23 @@
+/* Local Jameel when installed. The supplied TTF has no verified web redistribution
+   license, so it is not bundled. Built-in OFL Noto Nastaliq is the browser fallback. */
+@font-face {
+  font-family: 'Quick Help Nastaliq';
+  src: local('Jameel Noori Nastaleeq'), local('Jameel Noori Nastaleeq Regular'),
+    url('../../../../lib/fonts/notowght.woff2') format('woff2');
+  font-display: swap;
+  font-weight: 400;
+}
+.answer :global(.quick-help-urdu) {
+  font-family: 'Quick Help Nastaliq', serif;
+  font-size: 1.18em;
+  line-height: 2.25;
+}
+.answer :global([dir='auto']) {
+  text-align: start;
+}
+/* Code and KaTeX keep the existing LTR layout, even in a mixed Urdu answer. */
+.answer :global(pre),
+.answer :global(.katex) {
+  direction: ltr;
+  text-align: left;
+}
