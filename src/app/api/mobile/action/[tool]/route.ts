@@ -27,6 +27,7 @@ const handlers:Record<string,(r: NextRequest)=>Promise<Response>>={
   'POST university-career': async r => (await import('@/lib/mobile-university-tools')).mobileUniversityTool(r,'career'),
   'POST university-pdf-text': async r => (await import('@/lib/mobile-university-tools')).mobileUniversityTool(r,'pdf'),
   'POST university-pharma': async r => (await import('@/lib/mobile-university-tools')).mobileUniversityTool(r,'pharma'),
+  'GET institution-finance-read': async r => (await import('@/lib/mobile-institution-finance-read')).mobileInstitutionFinanceRead(r),
 
   'GET curriculum-reader': async r => {
     const { mobileCurriculumRead } = await import('@/lib/mobile-curriculum-route');
