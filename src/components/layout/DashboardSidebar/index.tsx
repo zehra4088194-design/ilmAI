@@ -56,7 +56,7 @@ import { Badge } from '@/components/ui/badge';
 import type { InstitutionBranding } from '@/lib/branding/resolveInstitutionBranding';
 import { SupportDonateWidget } from '@/components/features/support/SupportDonateWidget';
 import {dashboardDisplayUser,type DashboardAccountSummary} from '@/lib/entry-test/sidebar-summary';
-import {canShowEntryPortalSwitch,isEntryPortalPath} from '@/lib/entry-test/portal-navigation';
+import {canShowEntryPortalSwitch,isEntryPortalPath,entryExamNavigationPath} from '@/lib/entry-test/portal-navigation';
 
 const NAV_GROUPS = [
   {
@@ -219,6 +219,7 @@ const UNIVERSITY_NAV_GROUPS = [
 const ENTRY_PORTAL_NAV_GROUPS = [
   { label:'Entry Test', items:[
     {icon:GraduationCap,label:'Preparation',href:'/entry-test'},
+    {icon:BookOpenText,label:'Study MCQ Notes',href:'/entry-test/study?exam=ecat'},
     {icon:TrendingUp,label:'My Entry Progress',href:'/entry-test?tab=progress'},
   ] },
   { label:'Account', items:[
@@ -273,7 +274,7 @@ export function DashboardSidebar({
         [...expected.entries()].every(([key, value]) => searchParams.get(key) === value)
       );
     }
-    if((href==='/entry-test'||href==='/entry-test/mdcat')&&entryPortal&&searchParams.get('tab')==='progress')return false;
+    if((href==='/entry-test'||href==='/entry-test/mdcat')&&entryPortal&&(searchParams.get('tab')==='progress'||pathname==='/entry-test/study'))return false;
     if (href === '/library' && ['pairing_scheme', 'guess_paper'].includes(searchParams.get('type') || '')) {
       return false;
     }
@@ -315,7 +316,7 @@ showConsumerGroups && user?.role !== 'parent' &&
                 {group.items.map((item) => {
                   if (item.href === '/join-class' && user?.role !== 'student') return null;
                   if(item.href==='/entry-test'&&!canEnter)return null;
-                  const destination=entryPortal&&pathname.startsWith('/entry-test/mdcat')&&item.href.startsWith('/entry-test?')?item.href.replace('/entry-test?','/entry-test/mdcat?'):entryPortal&&pathname.startsWith('/entry-test/mdcat')&&item.href==='/entry-test'?'/entry-test/mdcat':item.href;
+                  const destination=entryPortal?entryExamNavigationPath(item.href,pathname,searchParams.get('exam')):item.href;
                   const active = isActive(destination);
                   return (
                     <Link

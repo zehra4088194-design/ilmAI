@@ -1,0 +1,14 @@
+import {describe,expect,it} from 'vitest';
+import {entryExamNavigationPath} from './portal-navigation';
+describe('study reader navigation preserves selected exam',()=>{
+ it.each(['/entry-test/mdcat','/entry-test/study'])('retains MDCAT in %s',(current)=>{
+  expect(entryExamNavigationPath('/entry-test',current,'mdcat')).toBe('/entry-test/mdcat');
+  expect(entryExamNavigationPath('/entry-test?tab=progress',current,'mdcat')).toBe('/entry-test/mdcat?tab=progress');
+  expect(entryExamNavigationPath('/entry-test/study?exam=ecat',current,'mdcat')).toBe('/entry-test/study?exam=mdcat');
+  expect(entryExamNavigationPath('/entry-test/student',current,'mdcat')).toBe('/entry-test/student');
+ });
+ it('retains ECAT and unrelated Student return',()=>{
+  expect(entryExamNavigationPath('/entry-test','/entry-test/study','ecat')).toBe('/entry-test');
+  expect(entryExamNavigationPath('/entry-test/study?exam=ecat','/entry-test',null)).toBe('/entry-test/study?exam=ecat');
+ });
+});

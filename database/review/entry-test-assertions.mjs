@@ -304,4 +304,28 @@ try{
  assert.equal((await q("select count(*)::int n from entry_test_attempts where mode='mock' and deadline_at is null")).rows[0].n,1);
  console.log('PASS: official/custom 45/180/untimed, persisted resume, deadline expiry and no late answer, score, isolation, legacy/practice compatibility, rollback protection');
 
+
+ // Read-only study metadata shares approved views, never changes attempt/progress data.
+ const beforeStudy=(await q('select id,answers,status from entry_test_attempts order by id')).rows;
+ await db.exec(read('entry-test-study-catalogue.sql'));await db.exec(read('entry-test-study-catalogue.sql'));
+ for(const role of ['anon','authenticated']){
+   await db.exec('set role '+role);
+   await reject(()=>q('select entry_test_study_catalogue($1,true)',[owner]),/permission denied/);
+   await db.exec('reset role');
+ }
+ const totalAllowed=(await q('select count(*)::int n from entry_test_standalone_bank_rows')).rows[0].n;
+ const totalOriginal=(await q("select count(*)::int n from entry_test_standalone_bank_rows where origin='original'")).rows[0].n;
+ const completePassageCount=(await q('select count(distinct passage_id)::int n from entry_test_passage_bank_rows')).rows[0].n;
+ await db.exec('set role service_role');
+ const allowedStudy=(await q('select entry_test_study_catalogue($1,true) result',[owner])).rows[0].result;
+ const originalStudy=(await q('select entry_test_study_catalogue($1,false) result',[owner])).rows[0].result;
+ assert.equal(allowedStudy.topics.reduce((n,t)=>n+t.count,0),totalAllowed);
+ assert.equal(originalStudy.topics.reduce((n,t)=>n+t.count,0),totalOriginal);
+ assert.equal(allowedStudy.englishPassageGroups,completePassageCount);
+ assert.ok(allowedStudy.topics.every(t=>Object.keys(t).sort().join(',')==='count,grade,id,label,subject'));
+ assert.equal((await q('select entry_test_study_catalogue($1,true) result',[teacher])).rows[0].result,null);
+ await db.exec('reset role');
+ assert.deepEqual((await q('select id,answers,status from entry_test_attempts order by id')).rows,beforeStudy);
+ console.log('PASS: study metadata service-only, owner gate, exact stock flag and coherent passages, no progress/attempt writes');
+
 }finally{await db.close()}
