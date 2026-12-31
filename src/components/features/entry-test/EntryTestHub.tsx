@@ -192,6 +192,7 @@ export function EntryTestHub(){
       <a href={ECAT_SOURCE} target="_blank" rel="noreferrer" className="text-xs inline-block mt-3 underline text-muted-foreground">Official UET 2026 format ↗</a>
     </header>
     <nav aria-label="Entry exam" className="flex gap-2"><span aria-current="page" className={button}>ECAT</span><Link className={secondary} href="/entry-test/mdcat">MDCAT</Link></nav>
+    <Link className={secondary+" inline-flex items-center gap-2"} href="/entry-test/study?exam=ecat"><BookOpen className="h-4 w-4"/> Study MCQ notes</Link>
     {alert}
     <div className="flex gap-2"><button className={tab==='prepare'?button:secondary} onClick={()=>selectTab('prepare')}><BookOpen className="h-4 w-4 inline mr-1"/>Prepare</button><button className={tab==='progress'?button:secondary} onClick={()=>selectTab('progress')}><BarChart3 className="h-4 w-4 inline mr-1"/>My entry progress</button></div>
     {data.attempt?.status==='in_progress'&&<div className="flex items-center justify-between gap-2 rounded-xl border bg-primary/5 p-4"><span><strong>Unfinished attempt</strong><br/><span className="text-sm text-muted-foreground">{labelAttempt(data.attempt)}</span></span><button className={button} onClick={()=>void viewResult(data.attempt!.id)}>Resume attempt</button></div>}

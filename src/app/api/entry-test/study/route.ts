@@ -1,0 +1,71 @@
+import {NextRequest,NextResponse} from 'next/server';
+import {z} from 'zod';
+import {createClient} from '@/lib/supabase/server';
+import {createServiceClient} from '@/lib/supabase/service';
+import {entryPortalAccess} from '@/lib/entry-test/access.server';
+import {legacyQuestionAccessAllowed} from '@/lib/syllabus/legacy-access';
+import {ECAT_SUBJECTS,type EntrySubject} from '@/lib/entry-test/official';
+import {MDCAT_SUBJECTS,type MDCATSubject,type Difficulty} from '@/lib/mdcat/official';
+import {normalizeBankQuestion as normalizeECAT,completePassageGroups,deduplicateBank as dedupECAT} from '@/lib/entry-test/selection';
+import {normalizeBankQuestion as normalizeMDCAT,deduplicateBank as dedupMDCAT} from '@/lib/mdcat/selection';
+import {entryCatalogue as mdcatCatalogue} from '@/lib/mdcat/bank.server';
+export const dynamic='force-dynamic';
+export const runtime='nodejs';
+const headers={'Cache-Control':'private, no-store'};
+const json=(value:unknown,status=200)=>NextResponse.json(value,{status,headers});
+const unavailable=()=>json({error:'Study material is temporarily unavailable. Please retry.'},503);
+const pageSize=20;
+const schema=z.object({exam:z.enum(['ecat','mdcat']),action:z.enum(['catalogue','part']),subject:z.string().max(40).optional(),topic:z.string().min(1).max(160).optional(),part:z.coerce.number().int().min(1).max(5000).optional(),kind:z.enum(['chapter','passage']).optional()}).strict();
+const fields='id,subject,chapter,topic_id,grade,stem,options,correct_index,explanation,source';
+type Row={id:string;subject:string;chapter:string;topic_id:string;grade:11|12;stem:unknown;options:unknown;correct_index:unknown;explanation:unknown;source:string;difficulty?:Difficulty;passage_id?:string;passage_text?:string;passage_source?:string;passage_position?:number};
+const publicQuestion=(q:{id:string;stem:string;options:string[];correctIndex:number;explanation:string;chapter:string;grade:number})=>({id:q.id,stem:q.stem,options:q.options,correctIndex:q.correctIndex,explanation:q.explanation,chapter:q.chapter,grade:q.grade});
+export async function GET(req:NextRequest){
+ try{
+  const auth=await createClient(),{data:{user},error}=await auth.auth.getUser();
+  if(error||!user)return json({error:'Login required.'},401);
+  const access=await entryPortalAccess(user.id);
+  if(access==='denied')return json({error:'Study material is available to completed student profiles only.'},403);
+  if(access!=='eligible')return unavailable();
+  const parsed=schema.safeParse(Object.fromEntries(req.nextUrl.searchParams));if(!parsed.success)return json({error:'Invalid study selection.'},400);
+  const p=parsed.data,db=createServiceClient();
+  if(p.action==='catalogue'){
+   if(p.subject||p.topic||p.part||p.kind)return json({error:'Invalid study selection.'},400);
+   if(p.exam==='mdcat'){
+    const catalogue=await mdcatCatalogue(user.id);
+    return json({topics:catalogue.topics,englishPassageGroups:0});
+   }
+   const allow=await legacyQuestionAccessAllowed();
+   const result=await db.rpc('entry_test_study_catalogue',{p_owner:user.id,p_allow_textbook:allow});
+   if(result.error||!result.data)return unavailable();
+   return json(result.data);
+  }
+  const subjects:readonly string[]=p.exam==='ecat'?ECAT_SUBJECTS:MDCAT_SUBJECTS;
+  if(!p.subject||!subjects.includes(p.subject)||!p.part||!p.kind)return json({error:'Invalid study selection.'},400);
+  const passage=p.kind==='passage';
+  if(passage&&(p.exam!=='ecat'||p.subject!=='english'||p.topic)||!passage&&!p.topic)return json({error:'Invalid study selection.'},400);
+  const size=passage?10:pageSize,offset=(p.part-1)*size;
+  const table=passage?'entry_test_passage_bank_rows':p.exam==='ecat'?'entry_test_standalone_bank_rows':'mdcat_bank_rows';
+  let query=db.from(table).select(fields+(passage?',passage_id,passage_text,passage_source,passage_position':p.exam==='mdcat'?',difficulty':''),{count:'exact'}).eq('subject',p.subject);
+  if(!passage){
+   query=query.eq('topic_id',p.topic!);
+   if(p.exam==='ecat'&&!await legacyQuestionAccessAllowed()) query=query.eq('origin','original');
+  }
+  query=passage?query.order('passage_id').order('passage_position'):query.order('id');
+  const {data,error:readError,count}=await query.range(offset,offset+size-1);
+  if(readError||!Array.isArray(data)||typeof count!=='number'||data.length>size)return unavailable();
+  const rows=data as unknown as Row[];
+  const parts=Math.ceil(count/size);
+  if(p.part>Math.max(1,parts))return json({error:'That part is no longer available. Choose another part.'},404);
+  if(passage){
+   if(!rows.length)return json({questions:[],part:p.part,parts,total:count,passage:null});
+   if(count%10!==0||rows.length!==10)return unavailable();
+   const normalized=rows.map(r=>normalizeECAT({...r,subject:'english',topicId:r.topic_id,correctAnswer:r.correct_index,passage:{id:r.passage_id||'',text:r.passage_text||'',source:r.passage_source||'',position:r.passage_position||0}}));
+   if(normalized.some(q=>!q))return unavailable();
+   const groups=completePassageGroups(normalized as NonNullable<typeof normalized[number]>[]);
+   if(groups.length!==1)return unavailable();
+   return json({part:p.part,parts,total:count,passage:groups[0]![0]!.passageText,questions:groups[0]!.map(publicQuestion)});
+  }
+  const questions=p.exam==='ecat'?dedupECAT(rows.flatMap(r=>{const q=normalizeECAT({...r,subject:r.subject as EntrySubject,topicId:r.topic_id,correctAnswer:r.correct_index});return q?[q]:[];})).map(publicQuestion):dedupMDCAT(rows.flatMap(r=>{const q=normalizeMDCAT({...r,subject:r.subject as MDCATSubject,topicId:r.topic_id,correctAnswer:r.correct_index,difficulty:r.difficulty!});return q?[q]:[];})).map(publicQuestion);
+  return json({part:p.part,parts,total:count,passage:null,questions});
+ }catch{return unavailable();}
+}
