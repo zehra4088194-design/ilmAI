@@ -1,7 +1,7 @@
 // @vitest-environment node
 import {NextRequest} from 'next/server';
 import {describe,it,expect,vi} from 'vitest';
-import {GET,POST} from './route';
+import {GET,POST,PATCH} from './route';
 import {currentMobileClient} from '@/lib/supabase/mobile-context';
 
 vi.mock('server-only',()=>({}));
@@ -20,6 +20,14 @@ vi.mock('@supabase/supabase-js',()=>({
       }})
     };
   }
+}));
+vi.mock('@/app/api/messages/contacts/route',()=>({
+  GET:async()=>Response.json({people:[{id:(await currentMobileClient()?.auth.getUser())?.data.user?.id}]})
+}));
+vi.mock('@/app/api/messages/[conversationId]/route',()=>({
+  GET:async(_request:Request,ctx:{params:Promise<{conversationId:string}>})=>Response.json({id:(await ctx.params).conversationId}),
+  POST:async()=>Response.json({success:true}),
+  PATCH:async()=>Response.json({success:true})
 }));
 vi.mock('@/app/api/admin/users/route',()=>({
   GET:async()=>Response.json({error:'Forbidden'},{status:403})
@@ -58,6 +66,28 @@ describe('Native account and class actions',()=>{
     expect(await setup.json()).toMatchObject({status:'required',needsClass:false,needsGender:true});
     expect((await read('profile-completion','expired')).status).toBe(401);
     expect((await read('linked-accounts','incomplete')).status).toBe(200);
+  });
+  it('reuses scoped direct-message routes under the verified mobile bearer',async()=>{
+    const res=await read('direct-contacts','first');
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({people:[{id:'first'}]});
+    expect((await read('direct-contacts','incomplete')).status).toBe(403);
+    expect((await read('live-state','expired')).status).toBe(401);
+    expect((await read('direct-inbox','guest')).status).toBe(401);
+    const uuid='10000000-0000-4000-8000-000000000001';
+    const req=new NextRequest('https://study.invalid/api/mobile/action/direct-messages?id='+uuid,{headers:{Authorization:'Bearer first'}});
+    const thread=await GET(req,{params:Promise.resolve({tool:'direct-messages'})});
+    expect(await thread.json()).toEqual({id:uuid});
+  });
+  it('fails closed on messaging mutations and notes pending the separate messaging update',async()=>{
+    const id='10000000-0000-4000-8000-000000000001';
+    const endpoint='https://study.invalid/api/mobile/action/direct-messages?id='+id;
+    const params={params:Promise.resolve({tool:'direct-messages'})};
+    const body=(value:unknown)=>{const json=JSON.stringify(value);return {headers:{Authorization:'Bearer first','Content-Type':'application/json','Content-Length':String(Buffer.byteLength(json))},body:json};};
+    expect((await GET(new NextRequest(endpoint+'&notes=1',{headers:{Authorization:'Bearer first'}}),params)).status).toBe(409);
+    expect((await POST(new NextRequest(endpoint,{method:'POST',...body({noteId:id,content:'Do not send'})}),params)).status).toBe(409);
+    expect((await PATCH(new NextRequest(endpoint,{method:'PATCH',...body({messageId:id,action:'delete'})}),params)).status).toBe(409);
+    expect((await POST(new NextRequest(endpoint,{method:'POST',...body({content:'Hello'})}),params)).status).toBe(200);
   });
   it('requires JSON for class tokens',async()=>{
     const req=new NextRequest('https://study.invalid/api/mobile/action/quran-token',{method:'POST',headers:{Authorization:'Bearer student'},body:'text'});

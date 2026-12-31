@@ -39,6 +39,7 @@ export async function POST(req: NextRequest) {
     url: getLiveClassClientUrl(),
     roomName: context.session.livekit_room_name,
     role: context.role,
+    teacherIdentity: context.teacherIdentity,
     title: context.session.title,
     className: context.className,
   });
