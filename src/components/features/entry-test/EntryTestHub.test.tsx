@@ -1,0 +1,49 @@
+import {afterEach,beforeEach,describe,expect,it,vi} from 'vitest';
+import {cleanup,fireEvent,render,screen,waitFor} from '@testing-library/react';
+import {EntryTestHub} from './EntryTestHub';
+import { ECAT_SUBJECTS } from '@/lib/entry-test/official';
+const counts=Object.fromEntries(ECAT_SUBJECTS.map(s=>[s,40]));
+const question={subject:'math',grade:11,chapter:'Algebra',stem:'What is 2 + 2?',options:['1','4','3','2']};
+const baseAttempt={id:'fixture',mode:'practice',subject:'math',combination:null,topic:null,version:'uet-ecat-2026',
+ status:'in_progress',revision:0,started_at:new Date().toISOString(),deadline_at:null,completed_at:null,serverNow:new Date().toISOString(),
+ questions:Array.from({length:5},(_,i)=>({...question,stem:i===0?question.stem:'Question '+i})),answers:{},maxMarks:5,score:null,correct_count:null,incorrect_count:null,skipped_count:null};
+let dashboard:any, attempt:any;
+function response(value:unknown){return Promise.resolve({ok:true,json:async()=>value} as Response)}
+beforeEach(()=>{
+ dashboard={catalogue:{counts,topics:[{subject:'math',grade:11,id:'algebra',label:'Algebra',count:40}],textbookBankEnabled:true},attempt:null,history:[],progress:{completed:0,mocks:0,correct:0,incorrect:0,skipped:0,elapsedSeconds:0,subjects:[],chapters:[],streams:[],recentMocks:[]}};
+ attempt=structuredClone(baseAttempt);
+ vi.stubGlobal('fetch',vi.fn((url:string,init?:RequestInit)=>{
+  if(!init?.body) return response(url.includes('action=attempt')?{attempt}:dashboard);
+  const body=JSON.parse(String(init.body));
+  if(body.action==='answer'){attempt={...attempt,revision:attempt.revision+1,answers:{...attempt.answers,[body.index]:body.option}};}
+  if(body.action==='submit'){attempt={...attempt,status:'completed',score:1,correct_count:1,incorrect_count:0,skipped_count:4,questions:attempt.questions.map((q:any)=>({...q,correctIndex:1,explanation:'2 + 2 equals 4.',source:'Fixture'}))};}
+  return response({attempt});
+ }));
+});
+afterEach(()=>{cleanup();vi.unstubAllGlobals()});
+describe('entry prep UI',()=>{
+ it('shows separate entry hub and progress with actual quantities',async()=>{
+  render(<EntryTestHub/>);
+  expect(await screen.findByText('Subject & chapter practice')).toBeTruthy();
+  expect(screen.getByRole('button',{name:'Start 100-minute mock'})).toBeEnabled();
+  fireEvent.click(screen.getByRole('button',{name:'My entry progress'}));
+  expect(screen.getByText('Readiness evidence by combination')).toBeTruthy();
+  expect(screen.getByText('No attempts yet.')).toBeTruthy();
+ });
+ it('starts, answers, and only reviews the key after submit',async()=>{
+  render(<EntryTestHub/>); await screen.findByText('Subject & chapter practice');
+  fireEvent.click(screen.getByRole('button',{name:'Start practice'}));
+  expect(await screen.findByText('What is 2 + 2?')).toBeTruthy();
+  expect(screen.queryByText('Answer review')).toBeNull();
+  fireEvent.click(screen.getByRole('button',{name:/B\. 4/}));
+  await waitFor(()=>expect(screen.getByRole('button',{name:/B\. 4/})).toHaveAttribute('aria-pressed','true'));
+  const buttons=screen.getAllByRole('button',{name:/submit/i});fireEvent.click(buttons[0]!);
+  const confirm=await screen.findByRole('button',{name:/submit/i});fireEvent.click(confirm);
+  expect(await screen.findByText('Answer review')).toBeTruthy();
+  expect(screen.getByText('2 + 2 equals 4.')).toBeTruthy();
+ });
+ it('disables an incomplete mock rather than making partial paper',async()=>{
+  dashboard.catalogue={...dashboard.catalogue,counts:{...counts,english:9}};
+  render(<EntryTestHub/>);expect(await screen.findByRole('button',{name:'Start 100-minute mock'})).toBeDisabled();
+ });
+});
