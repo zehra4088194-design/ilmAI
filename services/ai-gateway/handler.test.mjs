@@ -457,3 +457,46 @@ test('readiness accepts an OpenRouter-only gateway', async () => {
   assert.equal(body.primaryProvider, 'openrouter');
   assert.equal(body.providers.openrouter, true);
 });
+
+function meteredDocumentReq(secret='test-secret',changes={}){
+ return new Request('http://gateway/document-scan-metered',{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${secret}`},
+ body:JSON.stringify({imageBase64:'aW1hZ2U=',mimeType:'image/jpeg',includeSummary:true,documentType:'handwritten',language:'en',...changes})});
+}
+const meteredEnv={GATEWAY_SECRET:'test-secret',GEMINI_DOCUMENT_OCR_ENABLED:'true',GEMINI_DOCUMENT_OCR_STUDENT_PERMISSION_VERIFIED:'true',GEMINI_DOCUMENT_OCR_ALLOWED_SCANS:'handwritten:en',GEMINI_DOCUMENT_OCR_API_KEY:'dedicated-key',GEMINI_API_KEY:'unrelated-key'};
+const readableFixture={modelVersion:'gemini-3.5-flash-lite',candidates:[{finishReason:'STOP',content:{parts:[{text:JSON.stringify({readable:true,text:'Force = mass × acceleration',summary:'Newton’s second law'})}]}}],usageMetadata:{promptTokenCount:900,candidatesTokenCount:100,thoughtsTokenCount:20,totalTokenCount:1020}};
+test('metered document path requires dedicated key, approval, secret and valid type before any provider call',async()=>{
+ const original=globalThis.fetch;let calls=0;globalThis.fetch=async()=>{calls++;throw new Error('must not call')};
+ try{
+  assert.equal((await gateway.fetch(meteredDocumentReq(),{GATEWAY_SECRET:'test-secret',GEMINI_API_KEY:'old-key'})).status,503);
+  assert.equal((await gateway.fetch(meteredDocumentReq('bad'),meteredEnv)).status,401);
+  assert.equal((await gateway.fetch(meteredDocumentReq('test-secret',{documentType:'pdf'}),meteredEnv)).status,400);assert.equal((await gateway.fetch(meteredDocumentReq(),{...meteredEnv,GEMINI_DOCUMENT_OCR_STUDENT_PERMISSION_VERIFIED:'false'})).status,503);
+  assert.equal((await gateway.fetch(meteredDocumentReq(),{...meteredEnv,GEMINI_DOCUMENT_OCR_API_KEY:'unrelated-key'})).status,503);
+  assert.equal((await gateway.fetch(meteredDocumentReq('test-secret',{language:'ur'}),meteredEnv)).status,503);
+  assert.equal(calls,0);
+ }finally{globalThis.fetch=original}
+});
+test('metered document returns readable result with actual usage and never uses shared key',async()=>{
+ const original=globalThis.fetch;let calls=0;
+ globalThis.fetch=async(url,options)=>{
+  calls++;assert.match(url,/gemini-3\.5-flash-lite:generateContent$/);
+  assert.equal(options.headers['x-goog-api-key'],'dedicated-key');
+  const request=JSON.parse(options.body);assert.equal(request.generationConfig.maxOutputTokens,2048);assert.equal(request.generationConfig.responseMimeType,'application/json');assert.equal(request.contents[0].parts[1].mediaResolution.level,'MEDIA_RESOLUTION_HIGH');assert.equal(options.redirect,'error');
+  return Response.json(readableFixture);
+ };
+ try{const response=await gateway.fetch(meteredDocumentReq(),meteredEnv);const result=await response.json();assert.equal(response.status,200);assert.deepEqual(result.usage,readableFixture.usageMetadata);assert.equal(result.providerUsed,'gemini-flash-lite');assert.equal(calls,1)}
+ finally{globalThis.fetch=original}
+});
+test('metered document rejects incomplete, unreadable, missing or invalid usage; provider failure never retried',async()=>{
+ const original=globalThis.fetch;let calls=0;
+ const cases=[
+ [{...readableFixture,modelVersion:'unapproved-other-model'},502],
+ [{...readableFixture,usageMetadata:undefined},502],
+ [{...readableFixture,candidates:[{finishReason:'STOP',content:{parts:[{text:'{"readable":true,"text":"F=ma","summary":""}'}]}}]},422],
+ [{...readableFixture,usageMetadata:{...readableFixture.usageMetadata,totalTokenCount:1}},502],
+ [{...readableFixture,candidates:[{...readableFixture.candidates[0],finishReason:'MAX_TOKENS'}]},422],
+ [{...readableFixture,candidates:[{finishReason:'STOP',content:{parts:[{text:'{"readable":false,"text":"","summary":""}'}]}}]},422],
+ [null,502],
+ ];
+ try{for(const [fixture,status] of cases){globalThis.fetch=async()=>{calls++;return fixture?Response.json(fixture):new Response('provider error',{status:429})};assert.equal((await gateway.fetch(meteredDocumentReq(),meteredEnv)).status,status)}assert.equal(calls,cases.length)}
+ finally{globalThis.fetch=original}
+});
