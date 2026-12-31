@@ -458,28 +458,31 @@ test('readiness accepts an OpenRouter-only gateway', async () => {
   assert.equal(body.providers.openrouter, true);
 });
 
+const existingBinding={keyNumber:2,keySha256:await crypto.subtle.digest('SHA-256',new TextEncoder().encode('authorized-existing-key')).then(b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join(''))};
 function meteredDocumentReq(secret='test-secret',changes={}){
  return new Request('http://gateway/document-scan-metered',{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${secret}`},
- body:JSON.stringify({imageBase64:'aW1hZ2U=',mimeType:'image/jpeg',includeSummary:true,documentType:'handwritten',language:'en',...changes})});
+ body:JSON.stringify({imageBase64:'aW1hZ2U=',mimeType:'image/jpeg',includeSummary:true,documentType:'handwritten',language:'en',binding:existingBinding,...changes})});
 }
-const meteredEnv={GATEWAY_SECRET:'test-secret',GEMINI_DOCUMENT_OCR_ENABLED:'true',GEMINI_DOCUMENT_OCR_STUDENT_PERMISSION_VERIFIED:'true',GEMINI_DOCUMENT_OCR_ALLOWED_SCANS:'handwritten:en',GEMINI_DOCUMENT_OCR_API_KEY:'dedicated-key',GEMINI_API_KEY:'unrelated-key'};
+const meteredEnv={GATEWAY_SECRET:'test-secret',GEMINI_DOCUMENT_OCR_ENABLED:'true',GEMINI_DOCUMENT_OCR_STUDENT_PERMISSION_VERIFIED:'true',GEMINI_DOCUMENT_OCR_ALLOWED_SCANS:'handwritten:en',GEMINI_API_KEY_1:'unrelated-key',GEMINI_API_KEY_2:'authorized-existing-key',GEMINI_API_KEY_3:'another-key'};
 const readableFixture={modelVersion:'gemini-3.5-flash-lite',candidates:[{finishReason:'STOP',content:{parts:[{text:JSON.stringify({readable:true,text:'Force = mass × acceleration',summary:'Newton’s second law'})}]}}],usageMetadata:{promptTokenCount:900,candidatesTokenCount:100,thoughtsTokenCount:20,totalTokenCount:1020}};
-test('metered document path requires dedicated key, approval, secret and valid type before any provider call',async()=>{
+test('metered document path requires bound existing key, approval, secret and valid type before any provider call',async()=>{
  const original=globalThis.fetch;let calls=0;globalThis.fetch=async()=>{calls++;throw new Error('must not call')};
  try{
   assert.equal((await gateway.fetch(meteredDocumentReq(),{GATEWAY_SECRET:'test-secret',GEMINI_API_KEY:'old-key'})).status,503);
   assert.equal((await gateway.fetch(meteredDocumentReq('bad'),meteredEnv)).status,401);
   assert.equal((await gateway.fetch(meteredDocumentReq('test-secret',{documentType:'pdf'}),meteredEnv)).status,400);assert.equal((await gateway.fetch(meteredDocumentReq(),{...meteredEnv,GEMINI_DOCUMENT_OCR_STUDENT_PERMISSION_VERIFIED:'false'})).status,503);
-  assert.equal((await gateway.fetch(meteredDocumentReq(),{...meteredEnv,GEMINI_DOCUMENT_OCR_API_KEY:'unrelated-key'})).status,503);
+  assert.equal((await gateway.fetch(meteredDocumentReq(),{...meteredEnv,GEMINI_API_KEY_2:'replaced-key'})).status,503);
   assert.equal((await gateway.fetch(meteredDocumentReq('test-secret',{language:'ur'}),meteredEnv)).status,503);
+  assert.equal((await gateway.fetch(meteredDocumentReq('test-secret',{binding:null}),meteredEnv)).status,503);
+  assert.equal((await gateway.fetch(meteredDocumentReq('test-secret',{binding:{...existingBinding,keyNumber:1}}),meteredEnv)).status,503);
   assert.equal(calls,0);
  }finally{globalThis.fetch=original}
 });
-test('metered document returns readable result with actual usage and never uses shared key',async()=>{
+test('metered document returns readable result with actual usage using exactly the approved existing key',async()=>{
  const original=globalThis.fetch;let calls=0;
  globalThis.fetch=async(url,options)=>{
   calls++;assert.match(url,/gemini-3\.5-flash-lite:generateContent$/);
-  assert.equal(options.headers['x-goog-api-key'],'dedicated-key');
+  assert.equal(options.headers['x-goog-api-key'],'authorized-existing-key');
   const request=JSON.parse(options.body);assert.equal(request.generationConfig.maxOutputTokens,2048);assert.equal(request.generationConfig.responseMimeType,'application/json');assert.equal(request.contents[0].parts[1].mediaResolution.level,'MEDIA_RESOLUTION_HIGH');assert.equal(options.redirect,'error');
   return Response.json(readableFixture);
  };
@@ -495,8 +498,51 @@ test('metered document rejects incomplete, unreadable, missing or invalid usage;
  [{...readableFixture,usageMetadata:{...readableFixture.usageMetadata,totalTokenCount:1}},502],
  [{...readableFixture,candidates:[{...readableFixture.candidates[0],finishReason:'MAX_TOKENS'}]},422],
  [{...readableFixture,candidates:[{finishReason:'STOP',content:{parts:[{text:'{"readable":false,"text":"","summary":""}'}]}}]},422],
- [null,502],
+ [null,429],
  ];
  try{for(const [fixture,status] of cases){globalThis.fetch=async()=>{calls++;return fixture?Response.json(fixture):new Response('provider error',{status:429})};assert.equal((await gateway.fetch(meteredDocumentReq(),meteredEnv)).status,status)}assert.equal(calls,cases.length)}
  finally{globalThis.fetch=original}
+});
+
+test('existing key-info is private, non-provider and exposes only the high-entropy digest',async()=>{
+ const old=globalThis.fetch;let calls=0;globalThis.fetch=async()=>{calls++;throw new Error('no provider')};
+ const req=(keyNumber,secret='test-secret')=>new Request('http://gateway/document-scan-existing-key-info',{method:'POST',headers:{Authorization:`Bearer ${secret}`,'Content-Type':'application/json'},body:JSON.stringify({keyNumber})});
+ try{
+  const forbidden=await gateway.fetch(req(2,'wrong'),meteredEnv);assert.equal(forbidden.status,401);
+  const ok=await gateway.fetch(req(2),meteredEnv);assert.equal(ok.status,200);assert.deepEqual(await ok.json(),existingBinding);
+  assert.equal((await gateway.fetch(req(10),meteredEnv)).status,404);assert.equal(calls,0);
+ }finally{globalThis.fetch=old}
+});
+
+test('one fixed synthetic online smoke requires separate adult authorization, uses the approved existing key even with student flags disabled, and never retries',async()=>{
+ const auth={approvalId:'20261231-fixed-f-ma-one-shot',binding:existingBinding,adultOperatorVerified:true,projectAuthorized:true,quotaVerified:true,noPriorAttempt:true,billingMode:'free_only',maxAuthorizedUsd:0,expiresAt:new Date(Date.now()+60_000).toISOString(),claimedAt:new Date().toISOString()};
+ const signer=await crypto.subtle.importKey('raw',new TextEncoder().encode('test-secret'),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+ async function signed(b){const m=new TextEncoder().encode(JSON.stringify([b.approvalId,b.binding.keyNumber,b.binding.keySha256,b.billingMode,b.maxAuthorizedUsd,b.expiresAt,b.claimedAt]));const signature=await crypto.subtle.sign('HMAC',signer,m);return {...b,claimProof:Array.from(new Uint8Array(signature),x=>x.toString(16).padStart(2,'0')).join('')}}
+ const env={...meteredEnv,GEMINI_DOCUMENT_OCR_ENABLED:'false',GEMINI_DOCUMENT_OCR_STUDENT_PERMISSION_VERIFIED:'false'};
+ const request=(body,secret='test-secret')=>new Request('http://gateway/document-scan-synthetic-fixed',{method:'POST',headers:{Authorization:`Bearer ${secret}`,'Content-Type':'application/json'},body:JSON.stringify(body)});
+ const old=globalThis.fetch;let calls=0;
+ globalThis.fetch=async(url,options)=>{
+  calls++;assert.match(url,/gemini-3\.5-flash-lite:generateContent$/);
+  assert.equal(options.headers['x-goog-api-key'],'authorized-existing-key');
+  const b=JSON.parse(options.body),f=b.contents[0].parts[1].inline_data;
+  const hash=await crypto.subtle.digest('SHA-256',Uint8Array.from(Buffer.from(f.data,'base64')));
+  assert.equal(Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join(''),'a073af89c3d9912b7f69fe396aab273af43e6a5d052b816d765a33175f926b17');
+  assert.equal(b.generationConfig.maxOutputTokens,512);assert.equal(b.generationConfig.candidateCount,1);
+  assert.equal(b.generationConfig.thinkingConfig.thinkingLevel,'MINIMAL');assert.equal(options.redirect,'error');
+  return Response.json({...readableFixture,candidates:[{finishReason:'STOP',content:{parts:[{text:JSON.stringify({readable:true,text:'F=ma',summary:'Newton second law'})}]}}]});
+ };
+ try{
+  assert.equal((await gateway.fetch(request(auth,'wrong'),env)).status,401);
+  assert.equal((await gateway.fetch(request({...auth,projectAuthorized:false}),env)).status,503);
+  assert.equal((await gateway.fetch(request({...auth,expiresAt:new Date(Date.now()-60_000).toISOString()}),env)).status,503);
+  assert.equal((await gateway.fetch(request(await signed({...auth,binding:{...existingBinding,keyNumber:1}})),env)).status,503);
+  assert.equal((await gateway.fetch(request({...auth,billingMode:'paid_bounded',maxAuthorizedUsd:0.0001}),env)).status,503);
+  assert.equal(calls,0);
+  assert.equal((await gateway.fetch(request(auth),env)).status,503);
+  assert.equal((await gateway.fetch(request(await signed({...auth,imageBase64:'untrusted-image-rejected'})),env)).status,400);
+  assert.equal(calls,0);
+  const ok=await gateway.fetch(request(await signed(auth)),env);assert.equal(ok.status,200);const receipt=await ok.json();
+  assert.equal(receipt.outcome,'SYNTHETIC_COMPATIBILITY_PASS');assert.equal(receipt.transcription,'F=ma');assert.equal(receipt.actualStudyCreditsCharged,0);assert.equal(receipt.standardPaidReferenceUsd,.00057);assert.equal(receipt.expectedProviderUsd,0);
+  assert.equal((await gateway.fetch(request(await signed(auth)),env)).status,409);assert.equal(calls,1);
+ }finally{globalThis.fetch=old}
 });

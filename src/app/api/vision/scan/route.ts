@@ -85,8 +85,8 @@ async function post(req: NextRequest) {
       const imageBuffer = Buffer.from(await file.arrayBuffer());
       let completed;
       try {
-        completed = await meteredDocumentOcr(user.id,()=>performMeteredDocumentOcr({
-          imageBuffer,documentType:scanType,language,includeSummary:!extractOnly,
+        completed = await meteredDocumentOcr(user.id,(binding)=>performMeteredDocumentOcr({
+          imageBuffer,documentType:scanType,language,includeSummary:!extractOnly,binding,
         }));
       } catch (error) {
         const code = (error as {status?:number})?.status;

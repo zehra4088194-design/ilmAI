@@ -9,6 +9,7 @@ RUN groupadd --system --gid 1001 gateway \
 
 COPY --chown=gateway:gateway services/ai-gateway/handler.mjs ./services/ai-gateway/handler.mjs
 COPY --chown=gateway:gateway services/ai-gateway/server.mjs ./services/ai-gateway/server.mjs
+COPY --chown=gateway:gateway services/ai-gateway/document-smoke-fixture.mjs ./services/ai-gateway/document-smoke-fixture.mjs
 
 USER gateway
 EXPOSE 8787

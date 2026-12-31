@@ -3,6 +3,7 @@ import sharp from 'sharp';
 import { checkProviderDailyLimit } from '@/lib/rate-limit';
 import { GatewayError } from '@/lib/ai/gateway';
 import type { DocumentOcrResult } from '@/lib/wallet/document-ocr-metering';
+import type { DocumentOcrKeyBinding } from '@/lib/wallet/document-ocr-key';
 
 const GATEWAY_URL = process.env.AI_GATEWAY_URL || 'http://127.0.0.1:8787';
 const GATEWAY_SECRET = process.env.AI_GATEWAY_SECRET || '';
@@ -168,14 +169,14 @@ async function performGeminiOcr(
 }
 
 /** Strict metered Scan & Solve route only; no legacy fallback. */
-export async function performMeteredDocumentOcr({imageBuffer,documentType,language,includeSummary}:{imageBuffer:Buffer;documentType:'handwritten'|'diagram'|'math';language:'en'|'ur'|'hi';includeSummary:boolean}):Promise<DocumentOcrResult>{
+export async function performMeteredDocumentOcr({imageBuffer,documentType,language,includeSummary,binding}:{imageBuffer:Buffer;binding:DocumentOcrKeyBinding;documentType:'handwritten'|'diagram'|'math';language:'en'|'ur'|'hi';includeSummary:boolean}):Promise<DocumentOcrResult>{
  if(!GATEWAY_SECRET||process.env.GEMINI_DOCUMENT_OCR_ENABLED!=='true'||process.env.GEMINI_DOCUMENT_OCR_STUDENT_PERMISSION_VERIFIED!=='true')throw new GatewayError('Document OCR is not enabled',503);
  let image:Buffer;
  try{image=await sharp(imageBuffer,{animated:false,limitInputPixels:40_000_000}).rotate().resize({width:1536,height:1536,fit:'inside',withoutEnlargement:true}).flatten({background:'#fff'}).jpeg({quality:88}).toBuffer();if(image.length>GEMINI_SAFE_BYTES)throw new Error('oversize')}
  catch{throw new GatewayError('Invalid or oversized scan image',400)}
  const budget=await checkProviderDailyLimit('gemini');if(!budget.success)throw new GatewayError('Daily document OCR budget reached',429);
- const response=await fetch(`${GATEWAY_URL}/document-scan-metered`,{method:'POST',redirect:'error',headers:{'Content-Type':'application/json',Authorization:`Bearer ${GATEWAY_SECRET}`},body:JSON.stringify({imageBase64:image.toString('base64'),mimeType:'image/jpeg',includeSummary,documentType,language}),signal:AbortSignal.timeout(120_000)});
- if(!response.ok)throw new GatewayError('Document OCR could not read this image',response.status===422?422:503);
+ const response=await fetch(`${GATEWAY_URL}/document-scan-metered`,{method:'POST',redirect:'error',headers:{'Content-Type':'application/json',Authorization:`Bearer ${GATEWAY_SECRET}`},body:JSON.stringify({imageBase64:image.toString('base64'),mimeType:'image/jpeg',includeSummary,documentType,language,binding}),signal:AbortSignal.timeout(120_000)});
+ if(!response.ok)throw new GatewayError('Document OCR could not read this image',response.status===422?422:response.status===429?429:503);
  return await response.json();
 }
 
