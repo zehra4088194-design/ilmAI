@@ -41,6 +41,11 @@ describe('entry prep UI',()=>{
   expect(screen.getByRole('button',{name:'Resume attempt'})).toBeTruthy();
   expect(screen.queryByText('Answer review')).toBeNull();
  });
+ it('labels earlier attempts and keeps history separate from dedicated totals',async()=>{
+  nav.tab='progress';dashboard.history=[{...baseAttempt,status:'completed',inventory_scope:'legacy',completed_at:new Date().toISOString(),score:0,correct_count:0,incorrect_count:0,skipped_count:5}];
+  render(<EntryTestHub/>);expect(await screen.findByText(/· Earlier attempt$/)).toBeTruthy();
+  expect(screen.getByText('Dedicated attempts')).toBeTruthy();
+ });
  it('starts, answers, and only reviews the key after submit',async()=>{
   render(<EntryTestHub/>); await screen.findByText('Subject & chapter practice');
   fireEvent.click(screen.getByRole('button',{name:'Start practice'}));

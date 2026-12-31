@@ -124,12 +124,26 @@ export function catalogueFor(pool: EntryQuestion[], textbookBankEnabled: boolean
   }
   return { topics: [...topics.values()].sort((a,b) => a.grade - b.grade || a.label.localeCompare(b.label)), counts, textbookBankEnabled, englishPassageGroups:completePassageGroups(passageGroups.flat()).length };
 }
+export type BankCount={subject:EntrySubject;topic_id:string;chapter:string;grade:11|12;count:number};
+export function catalogueFromCounts(rows:BankCount[],englishPassageGroups:number):EntryCatalogue{
+ const counts=Object.fromEntries(ECAT_SUBJECTS.map(s=>[s,0])) as EntryCatalogue['counts'];
+ const topics=new Map<string,EntryCatalogue['topics'][number]>();
+ if(!Number.isSafeInteger(englishPassageGroups)||englishPassageGroups<0)throw Error('Invalid ECAT passage group count.');
+ for(const r of rows){
+  if(!ECAT_SUBJECTS.includes(r.subject)||![11,12].includes(r.grade)||!Number.isSafeInteger(r.count)||r.count<1||!r.topic_id||!r.chapter)throw Error('Invalid ECAT catalogue count.');
+  counts[r.subject]+=r.count;
+  const key=r.subject+':'+r.topic_id,topic=topics.get(key);
+  if(topic){if(topic.grade!==r.grade)throw Error('Conflicting ECAT topic metadata.');topic.count+=r.count;if(r.chapter.localeCompare(topic.label)<0)topic.label=r.chapter;}
+  else topics.set(key,{id:r.topic_id,subject:r.subject,label:r.chapter,grade:r.grade,count:r.count});
+ }
+ return {topics:[...topics.values()].sort((a,b)=>a.grade-b.grade||a.label.localeCompare(b.label)),counts,textbookBankEnabled:false,englishPassageGroups};
+}
 /** Explicit public projection: do not spread database rows or question objects. */
 export function publicAttempt(row: EntryAttempt, serverNow = new Date().toISOString()): EntryAttemptPublic {
   const completed = row.status === 'completed';
   return {
     id: row.id, mode: row.mode, combination: row.combination, subject: row.subject, topic: row.topic, version: row.version,
-    status: row.status, revision: row.revision, started_at: row.started_at, deadline_at: row.deadline_at, completed_at: row.completed_at,
+    inventory_scope:row.inventory_scope==='dedicated'?'dedicated':'legacy',status: row.status, revision: row.revision, started_at: row.started_at, deadline_at: row.deadline_at, completed_at: row.completed_at,
     questions: row.questions.map(q => ({ subject: q.subject, chapter: q.chapter, grade: q.grade, stem: q.stem, options: q.options,
       ...(q.passageText?{passageText:q.passageText,...(completed?{passageSource:q.passageSource}:{})}:{}),
       ...(completed ? { correctIndex: q.correctIndex, explanation: q.explanation, source: q.source } : {}) })),

@@ -14,7 +14,7 @@ beforeEach(()=>{calls=[];vi.stubGlobal('fetch',vi.fn(async(url:string,init?:Requ
 afterEach(()=>{cleanup();vi.unstubAllGlobals()});
 describe('admin bank staging UI',()=>{
  it('does not activate on validation or draft saving',async()=>{
-   render(<EntryBankAdministration/>);await screen.findByText('Current eligible catalogue');
+   render(<EntryBankAdministration/>);await screen.findByText('Dedicated ECAT catalogue');
    const save=screen.getByRole('button',{name:'Save as private draft'});expect(save).toBeDisabled();
    fireEvent.change(screen.getByLabelText('Question JSON'),{target:{value:JSON.stringify([fixture])}});
    fireEvent.change(screen.getByLabelText('Draft label'),{target:{value:'Synthetic draft'}});
@@ -28,7 +28,7 @@ describe('admin bank staging UI',()=>{
    expect(screen.getByRole('button',{name:'Approve & activate batch'})).toBeDisabled();
  });
  it('requires a review note and confirmation for activation',async()=>{
-   render(<EntryBankAdministration/>);await screen.findByText('Current eligible catalogue');
+   render(<EntryBankAdministration/>);await screen.findByText('Dedicated ECAT catalogue');
    fireEvent.click(screen.getByRole('button',{name:'Open batch'}));await screen.findByText('Synthetic test item');
    const approve=screen.getByRole('button',{name:'Approve & activate batch'});expect(approve).toBeDisabled();
    fireEvent.change(screen.getByLabelText('Review note'),{target:{value:'Fixture review complete'}});

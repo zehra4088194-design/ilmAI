@@ -2,10 +2,10 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 import { createServiceClient } from '@/lib/supabase/service';
-import { entryBank } from '@/lib/entry-test/bank.server';
+import { entryBank, entryCatalogue } from '@/lib/entry-test/bank.server';
 import { entryPortalAccess } from '@/lib/entry-test/access.server';
-import { catalogueFor, makeMock, makePractice, publicAttempt } from '@/lib/entry-test/selection';
-import { ECAT_SUBJECTS, eligibleEntryLearner, getCombination, type EntryAttempt } from '@/lib/entry-test/official';
+import { makeMock, makePractice, publicAttempt } from '@/lib/entry-test/selection';
+import { ECAT_SUBJECTS, getCombination, type EntryAttempt } from '@/lib/entry-test/official';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -25,8 +25,6 @@ async function identity(){
   const auth = await createClient();
   const { data:{user}, error } = await auth.auth.getUser();
   if(error || !user) return { response:errorResponse('Login required.',401) };
-  const { data:profile, error:profileError } = await auth.from('profiles').select('role,grade_level,education_level,is_profile_complete').eq('id',user.id).maybeSingle();
-  if(profileError || !eligibleEntryLearner(profile)) return { response:errorResponse('Entry Test Preparation is available to completed student profiles.',403) };
   const access=await entryPortalAccess(user.id);
   if(access==='unavailable')return {response:errorResponse('Entry Test Preparation is temporarily unavailable.',503)};
   if(access!=='eligible')return {response:errorResponse('Entry Test Preparation is available to student profiles only.',403)};
@@ -60,11 +58,11 @@ export async function GET(req: NextRequest){
       return json({attempt:publicAttempt(result.row!)});
     }
     if(action!=='dashboard')return errorResponse('Invalid request.',400);
-    const [{pool,textbookBankEnabled,passageGroups}, active, history, progress] = await Promise.all([
-      entryBank(),
+    const [catalogue, active, history, progress] = await Promise.all([
+      entryCatalogue(owner),
       db.from('entry_test_attempts').select('id').eq('owner_id',owner).eq('status','in_progress').maybeSingle(),
-      db.from('entry_test_attempts').select('id,mode,combination,subject,topic,started_at,completed_at,score,correct_count,incorrect_count,skipped_count').eq('owner_id',owner).eq('status','completed').order('completed_at',{ascending:false}).limit(100),
-      db.rpc('entry_test_progress',{p_owner:owner}),
+      db.from('entry_test_attempts').select('id,mode,combination,subject,topic,inventory_scope,started_at,completed_at,score,correct_count,incorrect_count,skipped_count').eq('owner_id',owner).eq('status','completed').order('completed_at',{ascending:false}).limit(100),
+      db.rpc('entry_test_dedicated_progress',{p_owner:owner}),
     ]);
     if(active.error || history.error || progress.error || !progress.data)return dbError(active.error || history.error || progress.error);
     let attempt=null;
@@ -73,13 +71,13 @@ export async function GET(req: NextRequest){
       const result=await mutate(db,owner,active.data.id,'resume',null,null,null); if(result.response)return result.response;
       attempt=publicAttempt(result.row!);
       if(attempt.status==='completed'&&!rows.some(r=>r.id===attempt!.id)) {
-        const {id,mode,combination,subject,topic,started_at,completed_at,score,correct_count,incorrect_count,skipped_count}=attempt;
-        rows.unshift({id,mode,combination,subject,topic,started_at,completed_at,score,correct_count,incorrect_count,skipped_count});
+        const {id,mode,combination,subject,topic,inventory_scope,started_at,completed_at,score,correct_count,incorrect_count,skipped_count}=attempt;
+        rows.unshift({id,mode,combination,subject,topic,inventory_scope,started_at,completed_at,score,correct_count,incorrect_count,skipped_count});
       }
     }
-    const refreshedProgress=attempt?.status==='completed'?await db.rpc('entry_test_progress',{p_owner:owner}):progress;
+    const refreshedProgress=attempt?.status==='completed'?await db.rpc('entry_test_dedicated_progress',{p_owner:owner}):progress;
     if(refreshedProgress.error||!refreshedProgress.data)return dbError(refreshedProgress.error);
-    return json({catalogue:catalogueFor(pool,textbookBankEnabled,passageGroups),attempt,history:rows.slice(0,100),progress:refreshedProgress.data});
+    return json({catalogue,attempt,history:rows.slice(0,100),progress:refreshedProgress.data});
   } catch(error) {console.error('[entry-test] load failure',error instanceof Error?error.name:'unknown');return dbError(null);}
 }
 export async function POST(req:NextRequest){
@@ -102,7 +100,7 @@ export async function POST(req:NextRequest){
       const result=await mutate(db,owner,active.data.id,'resume',null,null,null);if(result.response)return result.response;
       if(result.row!.status==='in_progress')return json({attempt:publicAttempt(result.row!),resumed:true});
     }
-    const {pool,passageGroups}=await entryBank();
+    const {pool,passageGroups}=await entryBank(owner,p.action==='mock'?'mock':'practice',p.action==='mock'?p.combination:null,p.action==='practice'?p.subject:null,p.action==='practice'?p.topic:null,p.action==='practice'?p.count:null);
     let questions;
     try { questions = p.action==='mock'?makeMock(pool,p.combination,passageGroups):makePractice(pool,p.subject,p.topic,p.count); }
     catch(error){return errorResponse(error instanceof Error?error.message:'Not enough verified questions.',409);}
