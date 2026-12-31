@@ -98,7 +98,7 @@ export function EntryTestHub(){
         <section className="rounded-xl border bg-card p-5 space-y-5">
           {finished&&onlyMistakes&&!reviewIndices.length&&<p className="text-sm font-medium text-emerald-600">All answers correct. No wrong or skipped items to review.</p>}
           <div className="flex flex-wrap items-center justify-between gap-3"><div className="text-sm text-muted-foreground">{SUBJECT_LABELS[q.subject]} · Grade {q.grade} · {q.chapter}</div><div className="font-semibold">{displayIndex+1} / {attempt.questions.length}</div></div>
-          <h2 className="text-lg font-semibold whitespace-pre-wrap break-words"><EntryText text={q.stem}/></h2>
+          {q.passageText&&<article className="rounded-xl border bg-muted/30 p-4 space-y-2"><h3 className="font-semibold">English comprehension passage</h3><p className="whitespace-pre-wrap leading-relaxed break-words">{q.passageText}</p>{finished&&q.passageSource&&<p className="text-xs text-muted-foreground">Passage source: {q.passageSource}</p>}</article>}<h2 className="text-lg font-semibold whitespace-pre-wrap break-words"><EntryText text={q.stem}/></h2>
           <div className="space-y-2" role="group" aria-label="Answer options">{q.options.map((option,index)=>{
             const selected=attempt.answers[String(displayIndex)]===index,correct=finished&&q.correctIndex===index,wrong=finished&&selected&&!correct;
             return <button key={index} type="button" disabled={finished||busy||expired} aria-pressed={selected} className={`w-full text-left flex gap-3 rounded-xl border p-3 whitespace-pre-wrap break-words transition ${correct?'border-emerald-500 bg-emerald-500/10':wrong?'border-destructive bg-destructive/10':selected?'border-primary bg-primary/10':'hover:bg-muted'}`}
@@ -126,7 +126,7 @@ export function EntryTestHub(){
   }
   if(!data)return <main className="mx-auto max-w-4xl space-y-4">{alert}<button className={button} onClick={()=>void refresh()}>Try again</button></main>;
   const selectedCombination=ECAT_COMBINATIONS.find(c=>c.id===combination)!;
-  const available=selectedCombination.subjects.every(s=>data.catalogue.counts[s]>=mockQuota(s));
+  const available=selectedCombination.subjects.every(s=>s==='english'?data.catalogue.englishPassageGroups>0:data.catalogue.counts[s]>=mockQuota(s));
   const matchingTopics=data.catalogue.topics.filter(t=>t.subject===subject);
   const availablePractice=topic?matchingTopics.find(t=>t.id===topic)?.count||0:data.catalogue.counts[subject];
   const p=data.progress, accuracy=percentage(p.correct,p.correct+p.incorrect);
@@ -147,10 +147,10 @@ export function EntryTestHub(){
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <section className="rounded-xl border bg-card p-5 space-y-4"><div className="flex gap-3"><div className="rounded-xl bg-primary/10 p-3"><Clock3 className="h-5 w-5 text-primary"/></div><div><h2 className="font-bold text-lg">Full ECAT Mock</h2><p className="text-sm text-muted-foreground">Exact official 2026 subject quotas and scoring.</p></div></div>
           <label className="block text-sm font-medium">Subject combination<select className={field+' mt-1'} value={combination} onChange={e=>setCombination(e.target.value)}>{ECAT_COMBINATIONS.map(c=><option key={c.id} value={c.id}>{c.label}</option>)}</select></label>
-          <div className="space-y-2">{selectedCombination.subjects.map(s=><div key={s} className="flex justify-between gap-2 text-sm"><span>{SUBJECT_LABELS[s]}</span><span className={data.catalogue.counts[s]<mockQuota(s)?'text-destructive':'text-muted-foreground'}>{mockQuota(s)} required · {data.catalogue.counts[s]} ready</span></div>)}</div>
+          <div className="space-y-2">{selectedCombination.subjects.map(s=><div key={s} className="flex justify-between gap-2 text-sm"><span>{SUBJECT_LABELS[s]}</span><span className={(s==='english'?data.catalogue.englishPassageGroups===0:data.catalogue.counts[s]<mockQuota(s))?'text-destructive':'text-muted-foreground'}>{s==='english'?(`10 linked to one passage · ${data.catalogue.englishPassageGroups} group(s) ready`):(`${mockQuota(s)} required · ${data.catalogue.counts[s]} ready`)}</span></div>)}</div>
           <p className="text-xs text-muted-foreground">Choose a combination matching your Intermediate subjects. This is a preparation mock, not an official admission test.</p>
           <button className={button+' w-full'} disabled={busy||!available} onClick={()=>void begin({action:'mock',combination})}>Start 100-minute mock</button>
-          {!available&&<p className="text-xs text-destructive">This combination needs more verified questions before a full mock can be offered.</p>}
+          {!available&&<p className="text-xs text-destructive">A full mock requires all subject quotas and one reviewed English passage with ten linked comprehension questions. Standalone English drills are separate.</p>}
         </section>
         <section className="rounded-xl border bg-card p-5 space-y-4"><div className="flex gap-3"><div className="rounded-xl bg-emerald-500/10 p-3"><Target className="h-5 w-5 text-emerald-600"/></div><div><h2 className="font-bold text-lg">Subject & chapter practice</h2><p className="text-sm text-muted-foreground">Untimed practice with answer review.</p></div></div>
           <label className="block text-sm font-medium">Subject<select className={field+' mt-1'} value={subject} onChange={e=>{setSubject(e.target.value as EntrySubject);setTopic('');}}>{ECAT_SUBJECTS.map(s=><option key={s} value={s}>{SUBJECT_LABELS[s]} ({data.catalogue.counts[s]})</option>)}</select></label>
@@ -160,9 +160,9 @@ export function EntryTestHub(){
           {availablePractice<practiceCount&&<p className="text-xs text-destructive">Only {availablePractice} verified questions are available for this selection.</p>}
         </section>
       </div>
-      <section className="rounded-xl border bg-card p-5"><h2 className="font-bold text-lg">Verified question stock</h2><p className="text-sm text-muted-foreground mb-4">Punjab Intermediate textbook MCQs (where enabled) and original English & Statistics practice. Questions are not advertised as past ECAT papers.</p>
+      <section className="rounded-xl border bg-card p-5"><h2 className="font-bold text-lg">Verified question stock</h2><p className="text-sm text-muted-foreground mb-4">Punjab Intermediate textbook MCQs (where enabled) and reviewed Entry-only practice. Standalone English drills are separate from the linked comprehension section of full mocks. Questions are not advertised as past ECAT papers.</p>
         <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-7 gap-2">{ECAT_SUBJECTS.map(s=><div className="rounded-lg border p-3" key={s}><p className="text-xs text-muted-foreground">{SUBJECT_LABELS[s]}</p><p className="text-xl font-bold">{data.catalogue.counts[s]}</p></div>)}</div>
-        {!data.catalogue.textbookBankEnabled&&<p className="mt-3 text-sm text-muted-foreground">Full textbook practice is disabled by the administrator. Original practice remains available.</p>}</section>
+        {!data.catalogue.textbookBankEnabled&&<p className="mt-3 text-sm text-muted-foreground">Full textbook practice is disabled by the administrator. Reviewed Entry-only practice remains available.</p>}</section>
     </>:<>
       <section className="grid grid-cols-2 sm:grid-cols-4 gap-3">{[[p.completed,'Completed entry attempts'],[p.mocks,'Full mocks'],[accuracy+'%','Accuracy on answered'],[Math.round(p.elapsedSeconds/60),'Elapsed minutes']].map(([v,l])=><div key={l} className="rounded-xl border bg-card p-4"><p className="text-xs text-muted-foreground">{l}</p><p className="text-2xl font-bold">{v}</p></div>)}</section>
       <section className="rounded-xl border bg-card p-5 space-y-3"><h2 className="font-bold flex items-center gap-2"><Sparkles className="h-4 w-4"/>Readiness evidence by combination</h2><p className="text-sm text-muted-foreground">Recent mock results, not an admission prediction or guaranteed score.</p>
