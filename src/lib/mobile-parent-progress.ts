@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/server';
 import { createServiceClient } from '@/lib/supabase/service';
 import { mobileJson } from '@/lib/supabase/mobile-context';
 import { SUBSCRIPTION_SETTINGS_KEY } from '@/lib/platform-settings/shared';
+import { buildParentAnalytics, studyWindow, QUIZ_LIMIT, STUDY_LIMIT, ROUTINE_LIMIT } from './mobile-parent-analytics';
 
 /** Native read-only detail. Match web analytics/reports' linked student's plan,
  * not a caller-supplied plan, parent profile or arbitrary child ID. The deliberately
@@ -33,8 +34,8 @@ export async function mobileParentProgress(req: NextRequest) {
   const expires=student.data.subscription_expires_at;
   const active=!expires||Date.parse(expires)>Date.now();
   const tier = active&&(student.data.subscription_tier === 'PRO' || student.data.subscription_tier === 'ELITE') ? student.data.subscription_tier : 'FREE';
-  // Only the exact admin settings row and narrow completed-quiz projection use
-  // service role. Missing/malformed settings cannot unlock any child data.
+  // Only the exact admin settings row and narrow quiz/study numeric projections
+  // use service role. Missing/malformed settings cannot unlock any child data.
   const service = createServiceClient();
   const settings = await service.from('platform_settings').select('value').eq('key',SUBSCRIPTION_SETTINGS_KEY).maybeSingle();
   if (settings.error || !settings.data?.value) return mobileJson({error:'Plan settings unavailable.'},503);
@@ -51,18 +52,37 @@ export async function mobileParentProgress(req: NextRequest) {
   };
   // Current quiz SELECT RLS allows only the learner. The explicit parent
   // permission is enforced here, immediately before a server-only, exact-child
-  // completed-quiz counter projection. No IDs, content, answer keys or raw rows
-  // are selected or included in the response.
+  // completed-quiz counter projection. No quiz or study-session IDs, content, answer keys or raw rows
+  // are returned. Subject catalog IDs are used internally for aggregation.
   const before=await stillApproved();
   if(before===null)return mobileJson({error:'Family progress unavailable.'},503);
   if(!before)return mobileJson({error:'Approved family connection required.'},403);
-  const [quizzes,snapshots] = await Promise.all([
-    service.from('quiz_sessions').select('correct_count,incorrect_count,skipped_count',{count:'exact'})
-      .eq('user_id',relation.student_id).eq('status','COMPLETED').order('completed_at',{ascending:false}).limit(100),
+  const now = new Date();
+  const window = studyWindow(now);
+  const [quizzes,snapshots,studies,routines] = await Promise.all([
+    service.from('quiz_sessions').select('subject_id,score,correct_count,incorrect_count,skipped_count',{count:'exact'})
+      .eq('user_id',relation.student_id).eq('status','COMPLETED').order('completed_at',{ascending:false}).order('id',{ascending:false}).limit(QUIZ_LIMIT),
     db.from('student_weekly_snapshots').select('week_start,study_minutes,quizzes_completed,average_score,xp_earned')
       .eq('student_id',relation.student_id).order('week_start',{ascending:false}).limit(12),
+    // The current study-session RLS is learner-only. Exact approved-child
+    // bounded numeric projection uses the same service role boundary as quiz counts.
+    service.from('study_sessions').select('subject_id,date,duration')
+      .eq('user_id',relation.student_id).gte('date',window.start).lte('date',window.end)
+      .order('date',{ascending:false}).order('id',{ascending:false}).limit(STUDY_LIMIT+1),
+    // Existing approved-parent RLS applies to routine test summaries.
+    db.from('routine_tests').select('status,score').eq('student_id',relation.student_id)
+      .order('scheduled_at',{ascending:false}).order('id',{ascending:false}).limit(ROUTINE_LIMIT+1),
   ]);
-  if (quizzes.error || quizzes.count===null || snapshots.error) return mobileJson({error:'Family progress unavailable.'},503);
+  if (quizzes.error || quizzes.count===null || snapshots.error || studies.error || routines.error) return mobileJson({error:'Family progress unavailable.'},503);
+  // Public subject labels only, obtained from IDs found in authorized records.
+  // Chunk bounded IN filters so the REST URL cannot grow without limit.
+  const ids = [...new Set([...(quizzes.data||[]),...(studies.data||[]).slice(0,STUDY_LIMIT)]
+    .map(row=>row.subject_id).filter((id):id is string=>typeof id==='string'&&z.string().uuid().safeParse(id).success))];
+  const subjectBatches = Array.from({length:Math.ceil(ids.length/50)},(_,i)=>ids.slice(i*50,(i+1)*50));
+  const subjectResults = await Promise.all(subjectBatches.map(batch=>db.from('subjects').select('id,name').in('id',batch)));
+  if(subjectResults.some(result=>result.error))return mobileJson({error:'Family progress unavailable.'},503);
+  const subjects = subjectResults.flatMap(result=>result.data||[]);
+  const analytics = buildParentAnalytics(quizzes.data||[],studies.data||[],routines.data||[],subjects,now);
   const nonnegative=(n:unknown)=>typeof n==='number'&&Number.isSafeInteger(n)&&n>=0?n:0;
   const summary=(quizzes.data||[]).reduce((out,q)=>({
     recentCount:out.recentCount+1,
@@ -82,11 +102,13 @@ export async function mobileParentProgress(req: NextRequest) {
   return mobileJson({
     locked:false,reportsAvailable:access.parentReports,
     student:{name:student.data.full_name,grade:student.data.grade_level,board:student.data.board},
-    quizSummary:{...summary,totalCompleted:quizzes.count,limit:100},
-    snapshots:snapshots.data||[], reports:(reports.data||[]).map(r=>{
+    quizSummary:{...summary,totalCompleted:quizzes.count,limit:QUIZ_LIMIT},
+    analytics,
+    snapshots:(snapshots.data||[]).map(s=>({week_start:s.week_start,study_minutes:nonnegative(s.study_minutes),quizzes_completed:nonnegative(s.quizzes_completed),average_score:typeof s.average_score==='number'&&Number.isFinite(s.average_score)&&s.average_score>=0&&s.average_score<=100?s.average_score:null,xp_earned:nonnegative(s.xp_earned)})), reports:(reports.data||[]).map(r=>{
       const stats=r.summary&&typeof r.summary==='object'&&!Array.isArray(r.summary)?r.summary:{};
       return {week_start_date:r.week_start_date,study_minutes:nonnegative(stats.study_minutes),
         quizzes_completed:nonnegative(stats.quizzes_completed),xp_earned:nonnegative(stats.xp_earned)};
     }),
   });
 }
+

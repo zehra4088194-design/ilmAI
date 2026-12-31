@@ -30,7 +30,7 @@ export async function POST(request: NextRequest) {
     let input: unknown;
     try { input = JSON.parse(raw); } catch { return mobileJson({ error: 'Invalid JSON' }, 400); }
     if (!input || typeof input !== 'object') return mobileJson({ error: 'Invalid request' }, 400);
-    const payload = input as {message?: unknown; history?: unknown};
+    const payload = input as {message?: unknown; history?: unknown;subjectId?:unknown};
     if (typeof payload.message !== 'string' || !payload.message.trim() || payload.message.length > 4000 ||
         !Array.isArray(payload.history) || payload.history.length > 12 ||
         !payload.history.every((x: unknown) => x && typeof x === 'object' &&
@@ -38,10 +38,19 @@ export async function POST(request: NextRequest) {
           typeof (x as {content?: unknown}).content === 'string' && String((x as {content?: unknown}).content).length <= 12000)) {
       return mobileJson({ error: 'Invalid conversation' }, 400);
     }
+    // The optional Tutor subject must be independently resolved in the student's
+    // current active class/board. Never accept an arbitrary subject prompt or name.
+    let subject:{id:string;name:string}|undefined;
+    if(payload.subjectId!==undefined){
+      if(typeof payload.subjectId!=='string'||! /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(payload.subjectId))return mobileJson({error:'Invalid Tutor subject.'},400);
+      const {data:item,error:subjectError}=await ctx.client.from('subjects').select('id,name').eq('id',payload.subjectId).eq('is_active',true).contains('grade_levels',[profile.grade_level]).contains('boards',[profile.board]).maybeSingle();
+      if(subjectError||!item||item.id!==payload.subjectId)return mobileJson({error:'Tutor subject unavailable for this class and board.'},403);
+      subject=item;
+    }
     // No caller-selected provider, plan, identity, or metering source.
     const sanitized = new NextRequest(request.url, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message: payload.message, history: payload.history, source: 'ai_tutor' }),
+      body: JSON.stringify({ message: payload.message, history: payload.history, source: 'ai_tutor', ...(subject?{subjectId:subject.id,subject:subject.name}:{}) }),
     });
     const response = await inMobileContext(ctx, () => studyChat(sanitized));
     const headers = new Headers(response.headers);
