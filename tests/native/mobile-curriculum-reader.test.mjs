@@ -19,11 +19,11 @@ function fixture(){
   curriculum_concepts:[{id:'objective',chapter_id:chapter,subject_id:'subject',grade_level:'GRADE_9',board:'BISE_LHR',title:'Objective'}],
   chapter_mastery:[{chapter_id:chapter,student_id:student,mastery:0.7},{chapter_id:chapter,student_id:other,mastery:0.99}],
  };
- const calls=[];
+ const calls=[]; rows.curriculum_content_blocks[0].curriculum_nodes=rows.curriculum_nodes[0];
  const value=(row,key)=>key.split('.').reduce((p,k)=>p?.[k],row);
  const db={from(table){assert.ok(table in rows,table);const record={table,fields:null,filters:[]};calls.push(record);
-  const q={select(fields){record.fields=fields;return q},eq(k,v){record.filters.push([k,'eq',v]);return q},is(k,v){record.filters.push([k,'eq',v]);return q},in(k,v){record.filters.push([k,'in',v]);return q},contains(k,v){record.filters.push([k,'contains',v]);return q},order(){return q},limit(n){record.limit=n;return q},maybeSingle(){return Promise.resolve(result(true))},then(resolve,reject){return Promise.resolve(result(false)).then(resolve,reject)}};
-  function result(single){let items=rows[table].filter(row=>record.filters.every(([k,op,v])=>op==='eq'?value(row,k)===v:op==='in'?v.includes(value(row,k)):v.every(x=>value(row,k)?.includes(x))));
+  const q={select(fields){record.fields=fields;return q},eq(k,v){record.filters.push([k,'eq',v]);return q},is(k,v){record.filters.push([k,'eq',v]);return q},in(k,v){record.filters.push([k,'in',v]);return q},contains(k,v){record.filters.push([k,'contains',v]);return q},ilike(k,v){record.filters.push([k,'ilike',v]);return q},order(){return q},limit(n){record.limit=n;return q},maybeSingle(){return Promise.resolve(result(true))},then(resolve,reject){return Promise.resolve(result(false)).then(resolve,reject)}};
+  function result(single){let items=rows[table].filter(row=>record.filters.every(([k,op,v])=>op==='eq'?value(row,k)===v:op==='in'?v.includes(value(row,k)):op==='ilike'?String(value(row,k)||'').toLowerCase().includes(v.slice(1,-1).toLowerCase()):v.every(x=>value(row,k)?.includes(x))));
    items=items.slice(0,record.limit||100);
    // Assert columns selected and hide fields that this endpoint must never fetch.
    assert.ok(record.fields); if(table==='curriculum_questions')assert.ok(!record.fields.includes('exact_answer'));
@@ -70,3 +70,18 @@ test('chapter objectives and private mastery only for authorized active class/ch
  assert.ok(calls.find(c=>c.table==='chapter_mastery').filters.some(([k,o,v])=>k==='student_id'&&v===student));
  const wrong=fixture();wrong.rows.chapters[0].grade_levels=['GRADE_10'];assert.equal((await readNativeObjectives(wrong.db,student,scope,params({chapterId:chapter}))).status,404);assert.equal(wrong.calls.length,1);
 });
+
+test('search only public current scoped published nodes; no answer text returned',async()=>{
+ const {db,rows,calls}=fixture();
+ const hidden='00000000-0000-4000-8000-000000000013';
+ rows.curriculum_nodes.push({id:hidden,book_id:book,parent_id:null,is_published:false,title:'Public topic'});
+ const result=await readNativeCurriculum(db,student,scope,params({mode:'search',q:'Public'}));
+ assert.equal(result.status,200);assert.equal(result.body.results.length,1);assert.equal(result.body.results[0].id,node);
+ assert.equal(calls[0].table,'curriculum_books');
+ assert.ok(calls[0].filters.some(([k,op,v])=>k==='scope_type'&&v==='global'));
+ assert.ok(calls[0].filters.some(([k,op,v])=>k==='organization_id'&&v===null));
+ const found=await readNativeCurriculum(db,student,scope,params({mode:'search',q:'Provided text'}));
+ assert.equal(found.body.results.length,1);
+ assert.equal((await readNativeCurriculum(db,student,scope,params({mode:'search',q:'a'}))).status,400);
+});
+
