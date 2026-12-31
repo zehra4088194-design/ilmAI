@@ -17,11 +17,11 @@ vi.mock('@/lib/supabase/server',()=>({createClient:async()=>({
 })}));
 import {POST} from './route';
 beforeEach(()=>{
- vi.clearAllMocks();vi.stubEnv('GEMINI_DOCUMENT_OCR_ENABLED','true');vi.stubEnv('GEMINI_DOCUMENT_OCR_STUDENT_PERMISSION_VERIFIED','true');vi.stubEnv('GEMINI_DOCUMENT_OCR_ALLOWED_SCANS','handwritten:en,diagram:en,math:en');
+ vi.clearAllMocks();vi.stubEnv('GEMINI_DOCUMENT_OCR_ENABLED','true');vi.stubEnv('GEMINI_DOCUMENT_OCR_FREE_POOL_OPERATOR_CONFIRMED','true');vi.stubEnv('GEMINI_DOCUMENT_OCR_ALLOWED_SCANS','handwritten:en,diagram:en,math:en');
  m.upload.mockResolvedValue({error:null});m.insert.mockResolvedValue({error:null});
  m.update.mockResolvedValue({error:null});m.ocr.mockResolvedValue({text:'Photosynthesis converts light energy.',provider:'local'});
  m.credits.mockResolvedValue({remaining:9});m.preflight.mockResolvedValue(false);
- m.documentPreflight.mockResolvedValue({});m.documentOcr.mockResolvedValue({text:'Verified visual text',summary:'Explained'});m.meterDocument.mockImplementation(async (_user:string,run:(binding:any)=>Promise<any>)=>({result:await run({keyNumber:2,keySha256:'a'.repeat(64)}),creditCost:6}));
+ m.documentPreflight.mockResolvedValue({});m.documentOcr.mockResolvedValue({text:'Verified visual text',summary:'Explained'});m.meterDocument.mockImplementation(async (_user:string,run:()=>Promise<any>)=>({result:await run(),creditCost:6}));
 });
 function request(extractOnly=true,scanType='textbook_page',consent=true){
  const body=new FormData();body.set('file',new File(['image'],'page.png',{type:'image/png'}));
@@ -118,6 +118,6 @@ it.each(['chemistry','biology'])('keeps %s in existing printed mode',async(type)
 
 it('disabled local OCR does not even check document billing or upload a photo',async()=>{vi.stubEnv('GEMINI_DOCUMENT_OCR_ENABLED','false');const r=await POST(request(false,'handwritten'));expect(r.status).toBe(503);expect(m.documentPreflight).not.toHaveBeenCalled();expect(m.upload).not.toHaveBeenCalled()});
 
-it('operator permission verification gate blocks billing and storage',async()=>{vi.stubEnv('GEMINI_DOCUMENT_OCR_STUDENT_PERMISSION_VERIFIED','false');const r=await POST(request(false,'handwritten'));expect(r.status).toBe(503);expect(m.documentPreflight).not.toHaveBeenCalled();expect(m.upload).not.toHaveBeenCalled()});
+it('operator free-pool confirmation gate blocks billing and storage',async()=>{vi.stubEnv('GEMINI_DOCUMENT_OCR_FREE_POOL_OPERATOR_CONFIRMED','false');vi.stubEnv('GEMINI_DOCUMENT_OCR_STUDENT_PERMISSION_VERIFIED','true');const r=await POST(request(false,'handwritten'));expect(r.status).toBe(503);expect(m.documentPreflight).not.toHaveBeenCalled();expect(m.upload).not.toHaveBeenCalled()});
 it('requires explicit image disclosure consent before billing, storage or provider',async()=>{const r=await POST(request(false,'handwritten',false));expect(r.status).toBe(400);expect((await r.json()).code).toBe('SCAN_CONSENT');expect(m.documentPreflight).not.toHaveBeenCalled();expect(m.documentOcr).not.toHaveBeenCalled();expect(m.upload).not.toHaveBeenCalled()});
 it('rejects unverified scan type/language before billing, storage or image call',async()=>{vi.stubEnv('GEMINI_DOCUMENT_OCR_ALLOWED_SCANS','diagram:en');const r=await POST(request(false,'handwritten'));expect(r.status).toBe(503);expect((await r.json()).code).toBe('SCAN_DOCUMENT_UNSUPPORTED');expect(m.documentPreflight).not.toHaveBeenCalled()});
