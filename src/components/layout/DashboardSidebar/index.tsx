@@ -65,6 +65,7 @@ const NAV_GROUPS = [
       { icon: Users, label: 'Join Class', href: '/join-class' },
       { icon: Target, label: 'Diagnostic Test', href: '/diagnostic', badge: 'Start' },
       { icon: Zap, label: 'Adaptive Practice', href: '/practice' },
+      { icon: GraduationCap, label: 'Entry Test Preparation', href: '/entry-test', badge: 'New' },
       { icon: Brain, label: 'AI Tutor', href: '/ai-tutor', badge: 'AI' },
       { icon: Camera, label: 'Scan & Solve', href: '/scan', badge: 'AI' },
       { icon: Target, label: 'AI Insights', href: '/insights', badge: 'AI' },
@@ -841,6 +842,7 @@ export function DashboardSidebar({
               <div className="space-y-0.5">
                 {group.items.map((item) => {
                   if (item.href === '/join-class' && user?.role !== 'student') return null;
+                  if (item.href === '/entry-test' && (user?.role !== 'student' || !['GRADE_11','GRADE_12'].includes(user.gradeLevel || '') || !user.isProfileComplete)) return null;
                   const active = isActive(item.href);
                   return (
                     <Link
