@@ -50,7 +50,7 @@ export async function mobileInstitutionAssignmentReview(req:NextRequest){
   if((roster.data||[]).length>200)return mobileJson({error:'This class exceeds the native review limit. No partial roster was returned.'},409);
   const people=new Map<string,string>((roster.data||[]).map((s:any)=>[s.student_id,String(s.roll_number||'')]));
   const responses=people.size?await db.from(submissionTable)
-    .select('student_id,submission_text,submission_url,submitted_at,marks_awarded,feedback,graded_at')
+    .select('id,student_id,submission_text,submission_url,submitted_at,marks_awarded,feedback,graded_at')
     .eq('organization_id',org).eq(fk,assignment).in('student_id',[...people.keys()])
     .order('submitted_at',{ascending:false}).limit(201):{data:[],error:null};
   if(responses.error)return mobileJson({error:'Assignment review unavailable.'},503);
@@ -59,7 +59,7 @@ export async function mobileInstitutionAssignmentReview(req:NextRequest){
   return mobileJson({
     assignment:found.data,activeStudentCount:people.size,
     submissions:(responses.data||[]).filter((r:any)=>people.has(r.student_id)).map((r:any)=>({
-      rollNumber:people.get(r.student_id)||'—', text:r.submission_text, hasAttachment:Boolean(r.submission_url),
+      rollNumber:people.get(r.student_id)||'—', text:r.submission_text, hasAttachment:Boolean(r.submission_url), submissionId:r.id,
       submittedAt:r.submitted_at,marks:r.marks_awarded,feedback:r.feedback,gradedAt:r.graded_at,
     })),
   });

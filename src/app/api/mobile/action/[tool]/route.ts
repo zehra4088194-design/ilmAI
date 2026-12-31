@@ -21,6 +21,12 @@ const handlers:Record<string,(r: NextRequest)=>Promise<Response>>={
   'GET entry-past-papers': async r => (await import('@/app/api/entry-test/past-papers/route')).GET(r),
   'GET institution-ptm': async r => (await import('@/lib/mobile-institution-ptm')).mobilePtm(r),
   'POST institution-ptm': async r => (await import('@/lib/mobile-institution-ptm')).mobilePtm(r),
+  'GET institution-submission-file': async r => (await import('@/lib/mobile-institution-submission-file')).mobileInstitutionSubmissionFile(r),
+  'GET competition-final-certificate': async r => (await import('@/lib/mobile-competition-final-certificate')).mobileCompetitionFinalCertificate(r),
+  'POST university-citation': async r => (await import('@/lib/mobile-university-tools')).mobileUniversityTool(r,'citation'),
+  'POST university-career': async r => (await import('@/lib/mobile-university-tools')).mobileUniversityTool(r,'career'),
+  'POST university-pdf-text': async r => (await import('@/lib/mobile-university-tools')).mobileUniversityTool(r,'pdf'),
+  'POST university-pharma': async r => (await import('@/lib/mobile-university-tools')).mobileUniversityTool(r,'pharma'),
 
   'GET curriculum-reader': async r => {
     const { mobileCurriculumRead } = await import('@/lib/mobile-curriculum-route');
@@ -353,6 +359,7 @@ async function dispatch(req:NextRequest, context:Context) {
     if(response.status>=300&&response.status<400)return mobileJson({error:'Complete account setup on Study first.'},403);
     return new Response(response.body,{status:response.status,headers:{
       'Cache-Control':'private, no-store','Content-Type':response.headers.get('Content-Type')||'application/json',
+      'X-Content-Type-Options':'nosniff',
     }});
   }catch{return mobileJson({error:'Study service unavailable. Check your profile and try again.'},503);}
 }
