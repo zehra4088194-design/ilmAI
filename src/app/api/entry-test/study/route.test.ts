@@ -1,12 +1,13 @@
 // @vitest-environment node
 import {beforeEach,describe,expect,it,vi} from 'vitest';
 import {NextRequest} from 'next/server';
-const m=vi.hoisted(()=>({user:'student' as string|null,access:vi.fn(),legacy:vi.fn(),catalogue:vi.fn(),from:vi.fn(),rpc:vi.fn(),eq:vi.fn(),select:vi.fn(),order:vi.fn(),range:vi.fn()}));
+const m=vi.hoisted(()=>({user:'student' as string|null,access:vi.fn(),legacy:vi.fn(),catalogue:vi.fn(),natCatalogue:vi.fn(),from:vi.fn(),rpc:vi.fn(),eq:vi.fn(),select:vi.fn(),order:vi.fn(),range:vi.fn()}));
 vi.mock('@/lib/supabase/server',()=>({createClient:async()=>({auth:{getUser:async()=>({data:{user:m.user?{id:m.user}:null},error:null})}})}));
 vi.mock('@/lib/supabase/service',()=>({createServiceClient:()=>({from:m.from,rpc:m.rpc})}));
 vi.mock('@/lib/entry-test/access.server',()=>({entryPortalAccess:m.access}));
 vi.mock('@/lib/syllabus/legacy-access',()=>({legacyQuestionAccessAllowed:m.legacy}));
 vi.mock('@/lib/mdcat/bank.server',()=>({entryCatalogue:m.catalogue}));
+vi.mock('@/lib/nat/bank.server',()=>({entryCatalogue:m.natCatalogue}));
 import {GET} from './route';
 const request=(query:string)=>new NextRequest('https://study.invalid/api/entry-test/study?'+query);
 const item=(i:number)=>({id:'q'+i,subject:'math',chapter:'Algebra',topic_id:'11:algebra',grade:11,stem:'Unique synthetic question '+i,options:['one','two','three','four'],correct_index:1,explanation:'Verified synthetic explanation',source:'Fixture'});
@@ -60,4 +61,13 @@ describe('Entry study reader authorization and bounded parts',()=>{
   expect((await GET(request(chapter))).status).toBe(404);
   const r=await GET(request(chapter.replace('part=2','part=1')));expect(r.status).toBe(200);expect(await r.json()).toMatchObject({questions:[],total:0,parts:0});
  });
+});
+
+it('reads NAT-I five-question passage as one part from independent view',async()=>{
+ const text='A synthetic NAT-I comprehension paragraph for this fixture. '.repeat(2);
+ const rows=Array.from({length:5},(_,i)=>({...item(i),subject:'english',chapter:'Comprehension',difficulty:'easy',passage_id:'nat-group',passage_text:text,passage_position:i+1}));
+ m.range.mockResolvedValue({data:rows,error:null,count:10});
+ const r=await GET(request('exam=nat&action=part&subject=english&kind=passage&part=2'));expect(r.status).toBe(200);
+ expect(await r.json()).toMatchObject({passage:text,parts:2,total:10,questions:expect.arrayContaining([expect.objectContaining({correctIndex:1})])});
+ expect(m.from).toHaveBeenCalledWith('nat_passage_bank_rows');expect(m.range).toHaveBeenCalledWith(5,9);
 });

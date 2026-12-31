@@ -5,6 +5,10 @@ export const entryPortalTab=(tab:string|null|undefined):'prepare'|'progress'=>ta
 
 /** Keep examination context when moving between preparation, reading and progress. */
 export function entryExamNavigationPath(href:string,pathname:string,examParam:string|null){
+ const nat=pathname.startsWith('/entry-test/nat')||(pathname==='/entry-test/study'&&examParam==='nat');
+ if(nat&&href==='/entry-test/study?exam=ecat')return '/entry-test/study?exam=nat';
+ if(nat&&href==='/entry-test')return '/entry-test/nat';
+ if(nat&&href.startsWith('/entry-test?'))return href.replace('/entry-test?','/entry-test/nat?');
  const mdcat=pathname.startsWith('/entry-test/mdcat')||(pathname==='/entry-test/study'&&examParam==='mdcat');
  if(href==='/entry-test/study?exam=ecat')return '/entry-test/study?exam='+(mdcat?'mdcat':'ecat');
  if(mdcat&&href==='/entry-test')return '/entry-test/mdcat';
