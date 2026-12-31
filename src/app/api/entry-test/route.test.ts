@@ -16,7 +16,7 @@ const post=(body:unknown,headers={})=>new NextRequest('https://study.invalid/api
 beforeEach(()=>{
  vi.clearAllMocks();m.userId='00000000-0000-4000-8000-000000000001';m.profile={role:'student',grade_level:'GRADE_11',education_level:'college',is_profile_complete:true};
  m.rpc.mockResolvedValue({data:attempt,error:null});
- m.bank.mockResolvedValue({pool:Array.from({length:5},(_,i)=>({...question,id:'q'+i,stem:'Question '+i})),textbookBankEnabled:true});
+ m.bank.mockResolvedValue({pool:Array.from({length:5},(_,i)=>({...question,id:'q'+i,stem:'Question '+i})),textbookBankEnabled:true,passageGroups:[]});
  m.from.mockImplementation(()=>{const chain:any={select:()=>chain,eq:(k:string,v:string)=>{m.eq(k,v);return chain;},maybeSingle:async()=>({data:null,error:null}),order:()=>chain,limit:async()=>({data:[],error:null})};return chain;});
 });
 describe('dedicated entry-test API ownership and disclosure',()=>{
@@ -58,6 +58,10 @@ describe('dedicated entry-test API ownership and disclosure',()=>{
    const r=await POST(post({action:'practice',subject:'math',topic:null,count:5}));expect(r.status).toBe(200);
    expect(m.rpc).toHaveBeenCalledWith('entry_test_start',expect.objectContaining({p_owner:m.userId,p_questions:expect.arrayContaining([expect.objectContaining({correctIndex:1})])}));
    expect(JSON.stringify(await r.json())).not.toContain('correctIndex');
+ });
+ it('does not start a mock from standalone English drills',async()=>{
+   const r=await POST(post({action:'mock',combination:'math-physics-chemistry'}));expect(r.status).toBe(409);
+   expect((await r.json()).error).toContain('comprehension passage');expect(m.rpc).not.toHaveBeenCalled();
  });
  it('reveals answers after completed result only',async()=>{
    m.rpc.mockResolvedValue({data:{...attempt,status:'completed',score:1,correct_count:1,incorrect_count:0,skipped_count:0},error:null});

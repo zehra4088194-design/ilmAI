@@ -10,7 +10,7 @@ const baseAttempt={id:'fixture',mode:'practice',subject:'math',combination:null,
 let dashboard:any, attempt:any;
 function response(value:unknown){return Promise.resolve({ok:true,json:async()=>value} as Response)}
 beforeEach(()=>{
- dashboard={catalogue:{counts,topics:[{subject:'math',grade:11,id:'algebra',label:'Algebra',count:40}],textbookBankEnabled:true},attempt:null,history:[],progress:{completed:0,mocks:0,correct:0,incorrect:0,skipped:0,elapsedSeconds:0,subjects:[],chapters:[],streams:[],recentMocks:[]}};
+ dashboard={catalogue:{counts,topics:[{subject:'math',grade:11,id:'algebra',label:'Algebra',count:40}],textbookBankEnabled:true,englishPassageGroups:1},attempt:null,history:[],progress:{completed:0,mocks:0,correct:0,incorrect:0,skipped:0,elapsedSeconds:0,subjects:[],chapters:[],streams:[],recentMocks:[]}};
  attempt=structuredClone(baseAttempt);
  vi.stubGlobal('fetch',vi.fn((url:string,init?:RequestInit)=>{
   if(!init?.body) return response(url.includes('action=attempt')?{attempt}:dashboard);
@@ -42,8 +42,16 @@ describe('entry prep UI',()=>{
   expect(await screen.findByText('Answer review')).toBeTruthy();
   expect(screen.getByText('2 + 2 equals 4.')).toBeTruthy();
  });
+ it('renders a shared paragraph without displaying solution fields during the test',async()=>{
+  const passage='Synthetic fixture paragraph for rendering only. '.repeat(3);
+  dashboard.attempt={...baseAttempt,mode:'mock',combination:'math-physics-chemistry',subject:null,questions:[{...question,subject:'english',chapter:'Fixture comprehension',passageText:passage}],maxMarks:400};
+  render(<EntryTestHub/>);
+  expect(await screen.findByText('English comprehension passage')).toBeTruthy();
+  expect(screen.getByText(passage.trim())).toBeTruthy();
+  expect(screen.queryByText('Answer review')).toBeNull();
+ });
  it('disables an incomplete mock rather than making partial paper',async()=>{
-  dashboard.catalogue={...dashboard.catalogue,counts:{...counts,english:9}};
+  dashboard.catalogue={...dashboard.catalogue,englishPassageGroups:0};
   render(<EntryTestHub/>);expect(await screen.findByRole('button',{name:'Start 100-minute mock'})).toBeDisabled();
  });
 });

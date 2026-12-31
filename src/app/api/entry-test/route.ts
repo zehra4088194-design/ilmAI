@@ -56,7 +56,7 @@ export async function GET(req: NextRequest){
       return json({attempt:publicAttempt(result.row!)});
     }
     if(action!=='dashboard')return errorResponse('Invalid request.',400);
-    const [{pool,textbookBankEnabled}, active, history, progress] = await Promise.all([
+    const [{pool,textbookBankEnabled,passageGroups}, active, history, progress] = await Promise.all([
       entryBank(),
       db.from('entry_test_attempts').select('id').eq('owner_id',owner).eq('status','in_progress').maybeSingle(),
       db.from('entry_test_attempts').select('id,mode,combination,subject,topic,started_at,completed_at,score,correct_count,incorrect_count,skipped_count').eq('owner_id',owner).eq('status','completed').order('completed_at',{ascending:false}).limit(100),
@@ -75,7 +75,7 @@ export async function GET(req: NextRequest){
     }
     const refreshedProgress=attempt?.status==='completed'?await db.rpc('entry_test_progress',{p_owner:owner}):progress;
     if(refreshedProgress.error||!refreshedProgress.data)return dbError(refreshedProgress.error);
-    return json({catalogue:catalogueFor(pool,textbookBankEnabled),attempt,history:rows.slice(0,100),progress:refreshedProgress.data});
+    return json({catalogue:catalogueFor(pool,textbookBankEnabled,passageGroups),attempt,history:rows.slice(0,100),progress:refreshedProgress.data});
   } catch(error) {console.error('[entry-test] load failure',error instanceof Error?error.name:'unknown');return dbError(null);}
 }
 export async function POST(req:NextRequest){
@@ -98,9 +98,9 @@ export async function POST(req:NextRequest){
       const result=await mutate(db,owner,active.data.id,'resume',null,null,null);if(result.response)return result.response;
       if(result.row!.status==='in_progress')return json({attempt:publicAttempt(result.row!),resumed:true});
     }
-    const {pool}=await entryBank();
+    const {pool,passageGroups}=await entryBank();
     let questions;
-    try { questions = p.action==='mock'?makeMock(pool,p.combination):makePractice(pool,p.subject,p.topic,p.count); }
+    try { questions = p.action==='mock'?makeMock(pool,p.combination,passageGroups):makePractice(pool,p.subject,p.topic,p.count); }
     catch(error){return errorResponse(error instanceof Error?error.message:'Not enough verified questions.',409);}
     const {data,error}=await db.rpc('entry_test_start',{
       p_owner:owner,p_mode:p.action==='mock'?'mock':'practice',p_combination:p.action==='mock'?p.combination:null,
