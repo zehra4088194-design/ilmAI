@@ -1,0 +1,67 @@
+// @vitest-environment node
+import { beforeEach,describe,expect,it,vi } from 'vitest';
+import { NextRequest } from 'next/server';
+const m=vi.hoisted(()=>({userId:'00000000-0000-4000-8000-000000000001' as string|null,profile:{role:'student',grade_level:'GRADE_11',education_level:'college',is_profile_complete:true},
+ rpc:vi.fn(), from:vi.fn(),eq:vi.fn(),profileEq:vi.fn(),bank:vi.fn()}));
+vi.mock('@/lib/supabase/server',()=>({createClient:async()=>({auth:{getUser:async()=>({data:{user:m.userId?{id:m.userId}:null},error:null})},
+ from:()=>({select:()=>({eq:(key:string,id:string)=>{m.profileEq(key,id);return {maybeSingle:async()=>({data:m.profile,error:null})}}})})})}));
+vi.mock('@/lib/supabase/service',()=>({createServiceClient:()=>({rpc:m.rpc,from:m.from})}));
+vi.mock('@/lib/entry-test/bank.server',()=>({entryBank:m.bank}));
+import {GET,POST} from './route';
+const attemptId='00000000-0000-4000-8000-000000000002';
+const question={id:'private-id',subject:'math',grade:11,chapter:'Chapter',topicId:'topic-id',stem:'2 + 2?',options:['1','4','3','2'],correctIndex:1,explanation:'Private solution',source:'Private source'};
+const attempt={id:attemptId,mode:'practice',subject:'math',combination:null,topic:null,version:'uet-ecat-2026',status:'in_progress',revision:1,started_at:'2026-01-01',deadline_at:null,completed_at:null,questions:[question],answers:{'0':1},score:null,correct_count:null,incorrect_count:null,skipped_count:null};
+const get=(query='')=>new NextRequest('https://study.invalid/api/entry-test'+query);
+const post=(body:unknown,headers={})=>new NextRequest('https://study.invalid/api/entry-test',{method:'POST',body:JSON.stringify(body),headers:{'Content-Type':'application/json',...headers}});
+beforeEach(()=>{
+ vi.clearAllMocks();m.userId='00000000-0000-4000-8000-000000000001';m.profile={role:'student',grade_level:'GRADE_11',education_level:'college',is_profile_complete:true};
+ m.rpc.mockResolvedValue({data:attempt,error:null});
+ m.bank.mockResolvedValue({pool:Array.from({length:5},(_,i)=>({...question,id:'q'+i,stem:'Question '+i})),textbookBankEnabled:true});
+ m.from.mockImplementation(()=>{const chain:any={select:()=>chain,eq:(k:string,v:string)=>{m.eq(k,v);return chain;},maybeSingle:async()=>({data:null,error:null}),order:()=>chain,limit:async()=>({data:[],error:null})};return chain;});
+});
+describe('dedicated entry-test API ownership and disclosure',()=>{
+ it('denies anonymous and non-college student',async()=>{
+   m.userId=null;expect((await GET(get())).status).toBe(401);
+   m.userId='student';m.profile.role='teacher';expect((await GET(get())).status).toBe(403);
+   m.profile.role='student';m.profile.grade_level='GRADE_10';expect((await GET(get())).status).toBe(403);
+   expect(m.rpc).not.toHaveBeenCalled();
+ });
+ it('never takes owner identity from client',async()=>{
+   const r=await POST(post({action:'answer',id:attemptId,revision:0,index:0,option:1,ownerId:'victim'}));
+   expect(r.status).toBe(400);expect(m.rpc).not.toHaveBeenCalled();
+ });
+ it('rejects cross-site state changes',async()=>{
+   expect((await POST(post({action:'submit',id:attemptId,revision:0},{'sec-fetch-site':'cross-site'}))).status).toBe(403);
+   expect(m.rpc).not.toHaveBeenCalled();
+ });
+ it('projects only public fields for resumed attempt and uses signed-in owner',async()=>{
+   const r=await GET(get('?action=attempt&id='+attemptId));expect(r.status).toBe(200);
+   expect(m.rpc).toHaveBeenCalledWith('entry_test_mutate',expect.objectContaining({p_owner:m.userId,p_attempt:attemptId,p_action:'resume'}));
+   const data=await r.json();expect(data.attempt.questions[0]).toEqual({subject:'math',grade:11,chapter:'Chapter',stem:'2 + 2?',options:['1','4','3','2']});
+   expect(JSON.stringify(data)).not.toContain('Private solution');expect(JSON.stringify(data)).not.toContain('private-id');
+   expect(r.headers.get('Cache-Control')).toContain('no-store');
+ });
+ it('scopes every history and active query by owner, and calls only entry-specific progress',async()=>{
+   m.rpc.mockResolvedValue({data:{completed:0},error:null});
+   const r=await GET(get());expect(r.status).toBe(200);
+   expect(m.from.mock.calls.every(([table])=>table==='entry_test_attempts')).toBe(true);
+   expect(m.eq.mock.calls.filter(([k,v])=>k==='owner_id'&&v===m.userId)).toHaveLength(2);
+   expect(m.rpc).toHaveBeenCalledWith('entry_test_progress',{p_owner:m.userId});
+   expect(JSON.stringify(await r.json())).not.toContain('correctIndex');
+ });
+ it('submits answers using only service owner, exact revision; conflict explicit',async()=>{
+   m.rpc.mockResolvedValue({data:null,error:{message:'entry_test_conflict'}});
+   const r=await POST(post({action:'answer',id:attemptId,revision:7,index:3,option:0}));
+   expect(r.status).toBe(409);expect(m.rpc).toHaveBeenCalledWith('entry_test_mutate',{p_owner:m.userId,p_attempt:attemptId,p_action:'answer',p_revision:7,p_index:3,p_option:0});
+ });
+ it('starts only server-selected pool and does not transmit correct keys',async()=>{
+   const r=await POST(post({action:'practice',subject:'math',topic:null,count:5}));expect(r.status).toBe(200);
+   expect(m.rpc).toHaveBeenCalledWith('entry_test_start',expect.objectContaining({p_owner:m.userId,p_questions:expect.arrayContaining([expect.objectContaining({correctIndex:1})])}));
+   expect(JSON.stringify(await r.json())).not.toContain('correctIndex');
+ });
+ it('reveals answers after completed result only',async()=>{
+   m.rpc.mockResolvedValue({data:{...attempt,status:'completed',score:1,correct_count:1,incorrect_count:0,skipped_count:0},error:null});
+   const r=await POST(post({action:'submit',id:attemptId,revision:1}));expect(r.status).toBe(200);
+   expect((await r.json()).attempt.questions[0]).toMatchObject({correctIndex:1,explanation:'Private solution'});
+ });
+});

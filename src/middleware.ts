@@ -36,6 +36,7 @@ const PROTECTED_PREFIXES = [
   '/routine',
   '/guess-paper',
   '/full-test',
+  '/entry-test',
   '/parent',
   '/essay-writer',
   '/age-counter',
