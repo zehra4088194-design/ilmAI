@@ -899,21 +899,37 @@ async function existingGeminiKeyInfo(req,env){
   return json({keyNumber,keySha256:Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('')});
 }
 
-// Separate, opt-in path: one bounded request on the approved existing key.
+// Separate opt-in OCR path: all existing pool projects must be operator-authorized, free-only, and lawfully allocated. No per-error key fallback.
+let meteredDocumentQuotaPauseUntil=0;
+function documentQuotaPauseMs(retryAfter){
+  // A valid provider Retry-After is a positive duration/date, otherwise quota
+  // scope (minute/day) is unknown: wait a conservative full daily reset.
+  if(typeof retryAfter!=='string')return 24*60*60*1000;
+  const ms=/^[0-9]+$/.test(retryAfter)?Number(retryAfter)*1000:Date.parse(retryAfter)-Date.now();
+  return Number.isSafeInteger(ms)&&ms>0?ms:24*60*60*1000;
+}
 async function handleMeteredDocumentScan(req, env) {
-  if (env.GEMINI_DOCUMENT_OCR_ENABLED !== 'true' || env.GEMINI_DOCUMENT_OCR_STUDENT_PERMISSION_VERIFIED !== 'true') {
+  if (env.GEMINI_DOCUMENT_OCR_ENABLED !== 'true' || env.GEMINI_DOCUMENT_OCR_FREE_POOL_OPERATOR_CONFIRMED !== 'true') {
     return json({error:'Document OCR not configured'},503);
   }
   const body = await req.json();
-  const {imageBase64,mimeType,includeSummary,documentType,language,binding} = body;
+  const {imageBase64,mimeType,includeSummary,documentType,language} = body;
+  if(Object.keys(body).some(k=>!['imageBase64','mimeType','includeSummary','documentType','language'].includes(k)))return json({error:'Invalid document scan fields'},400);
   if (typeof imageBase64 !== 'string' || imageBase64.length > 4 * 1024 * 1024 * 4 / 3 + 4 ||
       !/^[A-Za-z0-9+/]+={0,2}$/.test(imageBase64) || mimeType !== 'image/jpeg' ||
       typeof includeSummary !== 'boolean' || !['handwritten','diagram','math'].includes(documentType) ||
       !['en','ur','hi'].includes(language)) return json({error:'Invalid document scan'},400);
-  if (!String(env.GEMINI_DOCUMENT_OCR_ALLOWED_SCANS||'').split(',').map(v=>v.trim()).includes(documentType+':'+language)) return json({error:'Document type/language not verified'},503);
-  const key=await existingGeminiDocumentKey(env,binding);
-  if(!key)return json({error:'Existing document OCR key authorization not configured or changed'},503);
-  return await callPinnedDocumentOcr(key,{imageBase64,mimeType,includeSummary,documentType,language});
+  if (!String(env.GEMINI_DOCUMENT_OCR_ALLOWED_SCANS||'').split(',').map(v=>v.trim()).includes(documentType+':'+language)) return json({error:'Document type/language not configured'},503);
+  // Existing shared Gemini workload cursor; select once, never advance because a request failed.
+  // Quota error pauses all new visual OCR here until provider Retry-After or daily reset, not another key.
+  if(Date.now()<meteredDocumentQuotaPauseUntil)return json({error:'Document OCR provider quota paused'},429);
+  const keys=getKeys(env,'GEMINI_API_KEY');
+  if(!keys.length)return json({error:'Existing document OCR credentials unavailable'},503);
+  const index=(keyCursors.get('gemini')||0)%keys.length;
+  keyCursors.set('gemini',(index+1)%keys.length);
+  const result=await callPinnedDocumentOcr(keys[index],{imageBase64,mimeType,includeSummary,documentType,language});
+  if(result.status===429)meteredDocumentQuotaPauseUntil=Math.max(meteredDocumentQuotaPauseUntil,Date.now()+documentQuotaPauseMs(result.headers.get('Retry-After')));
+  return result;
 }
 
 async function callPinnedDocumentOcr(key,{imageBase64,mimeType,includeSummary,documentType,language},maxOutputTokens=2048){
@@ -930,7 +946,11 @@ async function callPinnedDocumentOcr(key,{imageBase64,mimeType,includeSummary,do
       }),
       redirect:'error',signal:AbortSignal.timeout(100_000),
     });
-    if (!response.ok) return json({error:'Document OCR provider unavailable'},response.status===429?429:502);
+    if (!response.ok) {
+      const failed=json({error:'Document OCR provider unavailable'},response.status===429?429:502);
+      if(response.status===429)failed.headers.set('Retry-After',String(Math.ceil(documentQuotaPauseMs(response.headers.get('Retry-After'))/1000)));
+      return failed;
+    }
     const value = await response.json();
     const candidate = value.candidates?.[0];
     if (value.modelVersion !== GEMINI_DOCUMENT_MODEL || (maxOutputTokens===512&&value.candidates?.length!==1)) return json({error:'Document OCR model not verified'},502);

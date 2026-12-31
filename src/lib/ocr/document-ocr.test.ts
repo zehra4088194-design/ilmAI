@@ -8,17 +8,16 @@ const readFixture={text:'F = ma',summary:'Newton second law',providerUsed:'gemin
 let testImage:Buffer;
 beforeEach(async()=>{
  vi.resetModules();vi.clearAllMocks();
- vi.stubEnv('AI_GATEWAY_URL','http://private-gateway:8787');vi.stubEnv('AI_GATEWAY_SECRET','fixture-secret');vi.stubEnv('GEMINI_DOCUMENT_OCR_ENABLED','true');vi.stubEnv('GEMINI_DOCUMENT_OCR_STUDENT_PERMISSION_VERIFIED','true');
+ vi.stubEnv('AI_GATEWAY_URL','http://private-gateway:8787');vi.stubEnv('AI_GATEWAY_SECRET','fixture-secret');vi.stubEnv('GEMINI_DOCUMENT_OCR_ENABLED','true');vi.stubEnv('GEMINI_DOCUMENT_OCR_FREE_POOL_OPERATOR_CONFIRMED','true');
  m.budget.mockResolvedValue({success:true});testImage=await sharp({create:{width:1700,height:1600,channels:3,background:'white'}}).png().toBuffer();
 });
 afterEach(()=>{vi.unstubAllGlobals();vi.unstubAllEnvs()});
-const binding={keyNumber:2,keySha256:'a'.repeat(64)};
-const options=()=>({imageBuffer:testImage,binding,documentType:'handwritten' as const,language:'en' as const,includeSummary:true});
+const options=()=>({imageBuffer:testImage,documentType:'handwritten' as const,language:'en' as const,includeSummary:true});
 it('actual adapter re-encodes a synthetic image as bounded JPEG and calls only dedicated gateway route',async()=>{
  const fetchMock=vi.fn().mockImplementation(async(_url:string,init:RequestInit)=>{
   const b=JSON.parse(String(init.body)),metadata=await sharp(Buffer.from(b.imageBase64,'base64')).metadata();
   expect(metadata.format).toBe('jpeg');expect(metadata.width).toBeLessThanOrEqual(1536);expect(metadata.height).toBeLessThanOrEqual(1536);expect(metadata.exif).toBeUndefined();
-  expect(init.headers).toMatchObject({Authorization:'Bearer fixture-secret'});expect(init.redirect).toBe('error');expect(b).toMatchObject({documentType:'handwritten',language:'en',includeSummary:true,mimeType:'image/jpeg',binding});
+  expect(init.headers).toMatchObject({Authorization:'Bearer fixture-secret'});expect(init.redirect).toBe('error');expect(b).toMatchObject({documentType:'handwritten',language:'en',includeSummary:true,mimeType:'image/jpeg'});
   return Response.json(readFixture);
  });
  vi.stubGlobal('fetch',fetchMock);
@@ -26,8 +25,8 @@ it('actual adapter re-encodes a synthetic image as bounded JPEG and calls only d
  expect(await performMeteredDocumentOcr(options())).toEqual(readFixture);
  expect(m.budget).toHaveBeenCalledExactlyOnceWith('gemini');expect(fetchMock).toHaveBeenCalledExactlyOnceWith('http://private-gateway:8787/document-scan-metered',expect.anything());
 });
-it('fails closed before quota or gateway when permission verification is off',async()=>{
- vi.stubEnv('GEMINI_DOCUMENT_OCR_STUDENT_PERMISSION_VERIFIED','false');const fetchMock=vi.fn();vi.stubGlobal('fetch',fetchMock);
+it('fails closed before quota or gateway when operator free-pool confirmation is off',async()=>{
+ vi.stubEnv('GEMINI_DOCUMENT_OCR_FREE_POOL_OPERATOR_CONFIRMED','false');const fetchMock=vi.fn();vi.stubGlobal('fetch',fetchMock);
  const {performMeteredDocumentOcr}=await import('./index');await expect(performMeteredDocumentOcr(options())).rejects.toMatchObject({status:503});
  expect(fetchMock).not.toHaveBeenCalled();expect(m.budget).not.toHaveBeenCalled();
 });

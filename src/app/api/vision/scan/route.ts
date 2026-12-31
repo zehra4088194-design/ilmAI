@@ -72,8 +72,8 @@ async function post(req: NextRequest) {
 
     if (isVisualDocumentScan) {
       if (file.size>4*1024*1024) return NextResponse.json({status:'error',error:'Visual scan images must be 4 MB or smaller.'},{status:400});
-      if (process.env.GEMINI_DOCUMENT_OCR_ENABLED!=='true'||process.env.GEMINI_DOCUMENT_OCR_STUDENT_PERMISSION_VERIFIED!=='true') return NextResponse.json({status:'error',error:'Handwritten, diagram and math OCR is not enabled.',code:'SCAN_DOCUMENT_BILLING',reference},{status:503});
-      if (!String(process.env.GEMINI_DOCUMENT_OCR_ALLOWED_SCANS||'').split(',').map(v=>v.trim()).includes(scanType+':'+language)) return NextResponse.json({status:'error',error:'Gemini OCR is not yet verified for this scan type and language.',code:'SCAN_DOCUMENT_UNSUPPORTED',reference},{status:503});
+      if (process.env.GEMINI_DOCUMENT_OCR_ENABLED!=='true'||process.env.GEMINI_DOCUMENT_OCR_FREE_POOL_OPERATOR_CONFIRMED!=='true') return NextResponse.json({status:'error',error:'Handwritten, diagram and math OCR is not enabled.',code:'SCAN_DOCUMENT_BILLING',reference},{status:503});
+      if (!String(process.env.GEMINI_DOCUMENT_OCR_ALLOWED_SCANS||'').split(',').map(v=>v.trim()).includes(scanType+':'+language)) return NextResponse.json({status:'error',error:'Gemini OCR is not configured for this scan type and language.',code:'SCAN_DOCUMENT_UNSUPPORTED',reference},{status:503});
       if(formData.get('cloud_ocr_consent')!=='true')return NextResponse.json({status:'error',error:'Confirm that you want to send the educational image to Gemini. Do not send personal information.',code:'SCAN_CONSENT',reference},{status:400});
       // Separate tariff; never use shared unitRates, legacy handwritten allowances,
       // or printed OCR for visual math/handwriting. No failed image is saved.
@@ -85,8 +85,8 @@ async function post(req: NextRequest) {
       const imageBuffer = Buffer.from(await file.arrayBuffer());
       let completed;
       try {
-        completed = await meteredDocumentOcr(user.id,(binding)=>performMeteredDocumentOcr({
-          imageBuffer,documentType:scanType,language,includeSummary:!extractOnly,binding,
+        completed = await meteredDocumentOcr(user.id,()=>performMeteredDocumentOcr({
+          imageBuffer,documentType:scanType,language,includeSummary:!extractOnly,
         }));
       } catch (error) {
         const code = (error as {status?:number})?.status;

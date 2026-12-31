@@ -328,7 +328,7 @@ export function VisionScanClient() {
               </div>
             </div>
 
-            {visual&&<label className="flex items-start gap-2 text-xs text-muted-foreground"><input type="checkbox" checked={cloudConsent} onChange={e=>setCloudConsent(e.target.checked)} disabled={scanning}/>I agree to send the selected educational image to Gemini for OCR and explanation. Do not upload identity documents, names, numbers, contact details or sensitive information. Credits are temporarily reserved; only verified actual usage is charged.</label>}
+            {visual&&<label className="flex items-start gap-2 text-xs text-muted-foreground"><input type="checkbox" checked={cloudConsent} onChange={e=>setCloudConsent(e.target.checked)} disabled={scanning}/>I agree to send the selected educational image to Gemini for OCR and explanation. Google may use free-tier requests and responses to improve its products. Do not upload identity documents, names, personal numbers, contact details or sensitive information. Credits are temporarily reserved; only verified actual usage is charged.</label>}
             <Button
               variant="gradient"
               className="w-full"
