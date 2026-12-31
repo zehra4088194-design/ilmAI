@@ -7,7 +7,7 @@ export async function GET() {
     {
       status: 'ok',
       service: 'ilm-ai-web',
-      mobileApi: 5,
+      mobileApi: 6,
       version: process.env.NEXT_PUBLIC_APP_VERSION || 'development',
       timestamp: new Date().toISOString(),
     },

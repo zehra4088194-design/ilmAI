@@ -10,6 +10,18 @@ export const maxDuration=120;
 
 // Fixed handler map. No URLs, account IDs or service credentials are delegated by this dispatcher.
 const handlers:Record<string,(r: NextRequest)=>Promise<Response>>={
+  // Native Entry portal uses the same validated, owner-scoped handlers as Study web.
+  'GET entry-ecat': async r => (await import('@/app/api/entry-test/route')).GET(r),
+  'POST entry-ecat': async r => (await import('@/app/api/entry-test/route')).POST(r),
+  'GET entry-mdcat': async r => (await import('@/app/api/mdcat/route')).GET(r),
+  'POST entry-mdcat': async r => (await import('@/app/api/mdcat/route')).POST(r),
+  'GET entry-nat': async r => (await import('@/app/api/nat/route')).GET(r),
+  'POST entry-nat': async r => (await import('@/app/api/nat/route')).POST(r),
+  'GET entry-study': async r => (await import('@/app/api/entry-test/study/route')).GET(r),
+  'GET entry-past-papers': async r => (await import('@/app/api/entry-test/past-papers/route')).GET(r),
+  'GET institution-ptm': async r => (await import('@/lib/mobile-institution-ptm')).mobilePtm(r),
+  'POST institution-ptm': async r => (await import('@/lib/mobile-institution-ptm')).mobilePtm(r),
+
   'GET curriculum-reader': async r => {
     const { mobileCurriculumRead } = await import('@/lib/mobile-curriculum-route');
     return mobileCurriculumRead(r, false);

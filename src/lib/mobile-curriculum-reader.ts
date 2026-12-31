@@ -41,6 +41,27 @@ export async function readNativeCurriculum(db:any, userId:string, scope:Curricul
     const {data,error}=await scopedBooks(db,scope).order('title').order('id').limit(100);
     return error?failed():response(200,{books:data||[]});
   }
+  if(mode==='search'){
+    // Only public, published books within the authenticated class/board scope.
+    const raw=params.get('q')?.trim()||'';
+    if(raw.length<2||raw.length>80||/[\u0000-\u001f]/.test(raw))return response(400,{error:'Enter 2–80 search characters.'});
+    const literal=raw.replace(/[\\%_]/g,m=>'\\'+m);
+    const {data:books,error:bookError}=await scopedBooks(db,scope).order('id').limit(100);
+    if(bookError)return failed();
+    const ids=(books||[]).map((b:any)=>b.id).filter((id:string)=>UUID.test(id));
+    if(ids.length===0)return response(200,{results:[]});
+    const [titles,numbers,content]=await Promise.all([
+      db.from('curriculum_nodes').select(nodeFields).in('book_id',ids).eq('is_published',true).ilike('title','%'+literal+'%').order('id').limit(40),
+      db.from('curriculum_nodes').select(nodeFields).in('book_id',ids).eq('is_published',true).ilike('number','%'+literal+'%').order('id').limit(20),
+      db.from('curriculum_content_blocks').select('node_id,curriculum_nodes!inner('+nodeFields+')').in('curriculum_nodes.book_id',ids).eq('curriculum_nodes.is_published',true).ilike('exact_text','%'+literal+'%').order('id').limit(40),
+    ]);
+    if(titles.error||numbers.error||content.error)return failed();
+    const unique=new Map<string,any>();
+    const add=(node:any)=>{if(node&&UUID.test(node.id)&&ids.includes(node.book_id)&&!unique.has(node.id))unique.set(node.id,node);};
+    for(const node of [...(titles.data||[]),...(numbers.data||[])])add(node);
+    for(const block of content.data||[])add(Array.isArray(block.curriculum_nodes)?block.curriculum_nodes[0]:block.curriculum_nodes);
+    return response(200,{results:[...unique.values()].slice(0,50)});
+  }
   if(mode!=='nodes'&&mode!=='node')return response(400,{error:'Unsupported curriculum view.'});
   const bookId=params.get('bookId');
   if(!check(bookId))return response(400,{error:'Invalid book.'});

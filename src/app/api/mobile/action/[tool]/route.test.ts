@@ -94,3 +94,12 @@ describe('Native account and class actions',()=>{
     expect((await POST(req,{params:Promise.resolve({tool:'quran-token'})})).status).toBe(415);
   });
 });
+
+for(const tool of ['entry-ecat','entry-mdcat','entry-nat','entry-study','entry-past-papers']){
+  it('gates native '+tool+' before reading exam data',async()=>{
+    expect((await read(tool,'expired')).status).toBe(401);
+    expect((await read(tool,'guest')).status).toBe(401);
+    expect((await read(tool,'incomplete')).status).toBe(403);
+    expect((await read(tool,'first',true)).status).toBe(400);
+  });
+}
