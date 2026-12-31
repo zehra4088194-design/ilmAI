@@ -431,7 +431,7 @@ function rangeStartsAtZero(range?: string | null) {
   return Boolean(match);
 }
 
-export async function fetchProtectedFile(resource: ProtectedResource, range?: string | null) {
+export async function fetchProtectedFile(resource: Pick<ProtectedResource, 'sourceUrl' | 'fileType'>, range?: string | null) {
   if (resource.sourceUrl.startsWith('r2://')) {
     const parsed = parseR2Uri(resource.sourceUrl);
     if (!parsed) throw new Error('Invalid stored PDF path.');

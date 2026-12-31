@@ -10,6 +10,14 @@ export const maxDuration=120;
 
 // Fixed handler map. No URLs, account IDs or service credentials are delegated by this dispatcher.
 const handlers:Record<string,(r: NextRequest)=>Promise<Response>>={
+  'GET curriculum-reader': async r => {
+    const { mobileCurriculumRead } = await import('@/lib/mobile-curriculum-route');
+    return mobileCurriculumRead(r, false);
+  },
+  'GET curriculum-objectives': async r => {
+    const { mobileCurriculumRead } = await import('@/lib/mobile-curriculum-route');
+    return mobileCurriculumRead(r, true);
+  },
   'GET admin-integrations': async () => {
     const {requireAdminUser} = await import('@/lib/admin/auth');
     if (!await requireAdminUser()) return mobileJson({error:'Forbidden'},403);
@@ -97,6 +105,23 @@ const handlers:Record<string,(r: NextRequest)=>Promise<Response>>={
   'POST game-events': async r => (await import('@/app/api/games/events/route')).POST(r),
   'GET game-question': async r => (await import('@/app/api/games/quiz-question/route')).GET(r),
   'GET diagnostic': async () => (await import('@/app/api/diagnostic/route')).GET(),
+  'GET institution-requests': async r => (await import('@/lib/mobile/institution-requests')).mobileInstitutionRequests(r),
+  'POST institution-requests': async r => (await import('@/lib/mobile/institution-requests')).mobileInstitutionRequests(r),
+  'GET institution-academics': async r => (await import('@/lib/mobile/institution-academics')).mobileInstitutionAcademics(r),
+  'POST institution-academics': async r => (await import('@/lib/mobile/institution-academics')).mobileInstitutionAcademics(r),
+  'GET full-test-catalog': async () => (await import('@/lib/tests/mobile-full-test-catalog')).mobileFullTestCatalog(),
+  'POST full-test': async r => {
+    const {createClient}=await import('@/lib/supabase/server');
+    const client=await createClient();
+    const {data:{user}}=await client.auth.getUser();
+    if(!user)return mobileJson({error:'Login required'},401);
+    const {data:profile}=await client.from('profiles').select('role,grade_level').eq('id',user.id).maybeSingle();
+    if(profile?.role!=='student'||!/^GRADE_(9|10|11|12)$/.test(profile.grade_level||''))return mobileJson({error:'Verified school question bank required.'},403);
+    return (await import('@/app/api/ai/full-test/route')).POST(r);
+  },
+  'GET full-test-history': async () => (await import('@/app/api/ai/full-test/history/route')).GET(),
+  'GET full-test-saved': async r => (await import('@/app/api/ai/full-test/history/[id]/route')).GET(r,{params:Promise.resolve({id:z.string().uuid().parse(r.nextUrl.searchParams.get('id'))})}),
+  'POST full-test-grade': async r => (await import('@/app/api/ai/grade-test/route')).POST(r),
   'POST diagnostic': async r => (await import('@/app/api/diagnostic/route')).POST(r),
   'POST career': async r => (await import('@/app/api/career/generate/route')).POST(r),
   'POST insights': async r => (await import('@/app/api/insights/roadmap/route')).POST(r),
@@ -129,6 +154,56 @@ const handlers:Record<string,(r: NextRequest)=>Promise<Response>>={
     return generateMobilePaper(r);
   },
   'POST classroom': async r => (await import('@/lib/supabase/mobile-class')).classroom(r),
+  'GET live-session': async r => (await import('@/lib/live-classes/mobile')).mobileLiveSession(r),
+  'POST live-session': async r => (await import('@/lib/live-classes/mobile')).mobileLiveSession(r),
+  'GET live-state': async r => (await import('@/lib/live-classes/mobile')).mobileLiveState(r),
+  'POST live-token': async r => (await import('@/app/api/live-class/token/route')).POST(r),
+  'POST live-attendance': async r => (await import('@/app/api/live-class/attendance/route')).POST(r),
+  'POST live-hand': async r => (await import('@/app/api/live-class/hand/route')).POST(r),
+  'POST live-hand-grant': async r => (await import('@/app/api/live-class/hand-grant/route')).POST(r),
+  'POST live-chat': async r => (await import('@/app/api/live-class/chat/route')).POST(r),
+  'GET call-directory': async () => {
+    const {createClient}=await import('@/lib/supabase/server');
+    const {requireSchoolContext}=await import('@/lib/school-erp/access');
+    const {requireCollegeContext}=await import('@/lib/college-erp/access');
+    const {getCallDirectory}=await import('@/lib/calling/queries');
+    const client=await createClient();
+    const {data:{user}}=await client.auth.getUser();
+    if(!user)return mobileJson({error:'Login required'},401);
+    const school=(await requireSchoolContext('dashboard.read')).context;
+    const college=school?null:(await requireCollegeContext('dashboard.read')).context;
+    const type=school?'school':college?'college':'consumer';
+    const org=school?.organization.id||college?.organization.id||'consumer';
+    const people=await getCallDirectory(client,type,org,user.id);
+    return mobileJson({people:people.map(entry=>({name:entry.full_name,role:entry.member_role,phone:entry.phone||null}))});
+  },
+  'GET store-catalog': async () => (await import('@/lib/ads/mobile-store-catalog')).mobileStoreCatalog(),
+  'GET store-banners': async r => (await import('@/app/api/ads/banners/route')).GET(r),
+  'GET direct-inbox': async r => (await import('@/app/api/messages/route')).GET(r),
+  'GET direct-contacts': async r => (await import('@/app/api/messages/contacts/route')).GET(r),
+  'POST direct-conversation': async r => (await import('@/app/api/messages/conversation/route')).POST(r),
+  // The reviewed web message mutations/notes are a separate unmerged change. Do not
+  // emulate them with a privileged client or silently send text in place of a note.
+  'GET direct-messages': async r => {
+    if(r.nextUrl.searchParams.has('notes'))return mobileJson({error:'Sharing saved notes requires the compatible messaging update.'},409);
+    return (await import('@/app/api/messages/[conversationId]/route')).GET(r, {
+      params:Promise.resolve({conversationId:z.string().uuid().parse(r.nextUrl.searchParams.get('id'))}),
+    });
+  },
+  'POST direct-messages': async r => {
+    const body=await r.clone().json().catch(()=>null);
+    if(body && Object.prototype.hasOwnProperty.call(body,'noteId'))return mobileJson({error:'Sharing saved notes requires the compatible messaging update.'},409);
+    return (await import('@/app/api/messages/[conversationId]/route')).POST(r, {
+      params:Promise.resolve({conversationId:z.string().uuid().parse(r.nextUrl.searchParams.get('id'))}),
+    });
+  },
+  'PATCH direct-messages': async () => mobileJson({error:'Message edits, deletion and reactions require the compatible messaging update.'},409),
+  'POST direct-file': async r => (await import('@/app/api/messages/[conversationId]/route')).POST(r, {
+    params:Promise.resolve({conversationId:z.string().uuid().parse(r.nextUrl.searchParams.get('id'))}),
+  }),
+  'GET institution-library': async r => (await import('@/lib/mobile-institution-library-route')).mobileInstitutionLibrary(r,false),
+  'POST institution-library-document': async r => (await import('@/lib/mobile-institution-library-route')).mobileInstitutionLibrary(r,true),
+  'POST institution-written-assignment': async r => (await import('@/lib/mobile-institution-written-route')).mobileWrittenAssignment(r),
   'POST assignment': async r => {
     const data=await r.json();
     const form=new FormData();
@@ -249,10 +324,10 @@ async function dispatch(req:NextRequest, context:Context) {
     if((tool==='share'||tool==='papers'||tool==='paper')&&!smartSyllabusEnabled()&&!await legacyQuestionAccessAllowed())return mobileJson({error:'Smart Syllabus unavailable'},409);
     if(req.method!=='GET'){
       const type=req.headers.get('content-type')||'';
-      const multipart=tool==='scan'||tool==='profile-avatar';
+      const multipart=tool==='scan'||tool==='profile-avatar'||tool==='direct-file';
       if(!(multipart?type.startsWith('multipart/form-data'):type.startsWith('application/json')))
         return mobileJson({error:'Unsupported format'},415);
-      const limit=multipart?8*1024*1024:512*1024;
+      const limit=tool==='direct-file'?8*1024*1024+4096:multipart?8*1024*1024:512*1024;
       const length=Number(req.headers.get('content-length'));
       if(!Number.isSafeInteger(length)||length<1||length>limit)return mobileJson({error:'Payload size invalid'},413);
     }
