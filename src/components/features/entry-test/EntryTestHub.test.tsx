@@ -47,6 +47,8 @@ describe('entry prep UI',()=>{
   expect(await screen.findByText('What is 2 + 2?')).toBeTruthy();
   expect(screen.queryByText('Answer review')).toBeNull();
   fireEvent.click(screen.getByRole('button',{name:/B\. 4/}));
+  expect(await screen.findByRole('heading',{name:/Question 2 of 5: Question 1/})).toBeTruthy();
+  fireEvent.click(screen.getByRole('button',{name:'Previous'}));
   await waitFor(()=>expect(screen.getByRole('button',{name:/B\. 4/})).toHaveAttribute('aria-pressed','true'));
   const buttons=screen.getAllByRole('button',{name:/submit/i});fireEvent.click(buttons[0]!);
   const confirm=await screen.findByRole('button',{name:/submit/i});fireEvent.click(confirm);
@@ -64,5 +66,30 @@ describe('entry prep UI',()=>{
  it('disables an incomplete mock rather than making partial paper',async()=>{
   dashboard.catalogue={...dashboard.catalogue,englishPassageGroups:0};
   render(<EntryTestHub/>);expect(await screen.findByRole('button',{name:'Start 100-minute mock'})).toBeDisabled();
+ });
+});
+describe('mock timing choices',()=>{
+ it.each([45,180])('submits custom %s minutes',async(minutes)=>{
+  render(<EntryTestHub/>);await screen.findByText('Subject & chapter practice');
+  fireEvent.change(screen.getByLabelText('Mock timing'),{target:{value:'custom'}});
+  fireEvent.change(screen.getByLabelText(/Custom minutes/),{target:{value:String(minutes)}});
+  fireEvent.click(screen.getByRole('button',{name:'Start '+minutes+'-minute mock'}));
+  await waitFor(()=>expect(vi.mocked(fetch).mock.calls.some(([,init])=>init?.body&&JSON.parse(String(init.body)).durationMinutes===minutes)).toBe(true));
+ });
+ it('keeps official default and submits untimed explicitly, rejecting invalid custom',async()=>{
+  render(<EntryTestHub/>);await screen.findByText('Subject & chapter practice');
+  expect(screen.getByRole('button',{name:'Start 100-minute mock'})).toBeEnabled();
+  fireEvent.change(screen.getByLabelText('Mock timing'),{target:{value:'custom'}});
+  fireEvent.change(screen.getByLabelText(/Custom minutes/),{target:{value:'0'}});
+  expect(screen.getByRole('button',{name:'Enter valid custom minutes'})).toBeDisabled();
+  fireEvent.change(screen.getByLabelText('Mock timing'),{target:{value:'untimed'}});
+  fireEvent.click(screen.getByRole('button',{name:'Start untimed mock'}));
+  await waitFor(()=>expect(vi.mocked(fetch).mock.calls.some(([,init])=>init?.body&&JSON.parse(String(init.body)).durationMinutes===null)).toBe(true));
+ });
+ it.each([45,180,100,null])('shows persisted duration %s for resumed attempts',async(minutes)=>{
+  const now=Date.now();
+  dashboard.attempt={...baseAttempt,mode:'mock',subject:null,combination:'math-physics-chemistry',started_at:new Date(now-1000).toISOString(),deadline_at:minutes===null?null:new Date(now-1000+minutes*60000).toISOString(),serverNow:new Date(now).toISOString()};
+  render(<EntryTestHub/>);
+  expect(await screen.findByText(minutes===null?'Untimed':minutes===100?'Official timing · 100 minutes':'Custom timing · '+minutes+' minutes')).toBeTruthy();
  });
 });

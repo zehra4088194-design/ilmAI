@@ -1,10 +1,11 @@
 'use client';
-import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {useRouter,useSearchParams} from 'next/navigation';
 import {entryPortalTab} from '@/lib/entry-test/portal-navigation';
 import { EntryText } from './EntryText';
 import { BookOpen, Clock3, GraduationCap, Target, CheckCircle2, BarChart3, RotateCcw, Sparkles, AlertCircle } from 'lucide-react';
-import { ECAT_COMBINATIONS, ECAT_SOURCE, ECAT_SUBJECTS, SUBJECT_LABELS, mockQuota, type EntryAttemptPublic, type EntryCatalogue, type EntrySubject } from '@/lib/entry-test/official';
+import { ECAT_COMBINATIONS, ECAT_DURATION_SECONDS, ENTRY_MAX_CUSTOM_MINUTES, ECAT_SOURCE, ECAT_SUBJECTS, SUBJECT_LABELS, mockQuota, type EntryAttemptPublic, type EntryCatalogue, type EntrySubject } from '@/lib/entry-test/official';
 type History = Pick<EntryAttemptPublic,'id'|'mode'|'combination'|'subject'|'topic'|'started_at'|'completed_at'|'score'|'correct_count'|'incorrect_count'|'skipped_count'>;
 type Metric = { subject:EntrySubject; total:number; attempted:number; correct:number };
 type ChapterMetric = Metric&{chapter:string;grade:11|12};
@@ -29,6 +30,10 @@ export function EntryTestHub(){
   const [data,setData]=useState<Data|null>(null);
   const [attempt,setAttempt]=useState<EntryAttemptPublic|null>(null);
   const [combination,setCombination]=useState<string>(ECAT_COMBINATIONS[0].id);
+  const [mockTiming,setMockTiming]=useState<'official'|'custom'|'untimed'>('official');
+  const [customMinutes,setCustomMinutes]=useState(String(ECAT_DURATION_SECONDS/60));
+  const durationMinutes=mockTiming==='untimed'?null:mockTiming==='official'?ECAT_DURATION_SECONDS/60:Number(customMinutes);
+  const validDuration=mockTiming!=='custom'||(customMinutes.trim()!==''&&durationMinutes!==null&&Number.isInteger(durationMinutes)&&durationMinutes>=1&&durationMinutes<=ENTRY_MAX_CUSTOM_MINUTES);
   const [subject,setSubject]=useState<EntrySubject>('math');
   const [topic,setTopic]=useState('');
   const [practiceCount,setPracticeCount]=useState(10);
@@ -36,6 +41,16 @@ export function EntryTestHub(){
   const [error,setError]=useState('');
   const [initial,setInitial]=useState(true);
   const [questionIndex,setQuestionIndex]=useState(0);
+  const currentAttempt=useRef<EntryAttemptPublic|null>(null);
+  const actionInFlight=useRef(false);
+  const questionHeading=useRef<HTMLHeadingElement>(null);
+  const focusAfterAdvance=useRef(false);
+  useEffect(()=>{
+    if(focusAfterAdvance.current){
+      focusAfterAdvance.current=false;
+      questionHeading.current?.focus({preventScroll:true});
+    }
+  },[questionIndex]);
   const [onlyMistakes,setOnlyMistakes]=useState(false);
   const [confirmSubmit,setConfirmSubmit]=useState(false);
   const [now,setNow]=useState(Date.now());
@@ -48,6 +63,7 @@ export function EntryTestHub(){
     setTab(next);router.replace(next==='progress'?'/entry-test?tab=progress':'/entry-test',{scroll:false});
   }
   const accept=useCallback((a:EntryAttemptPublic|null,reset=false)=>{
+    currentAttempt.current=a;
     setAttempt(a);
     if(a){setNow(Date.now());setOffset(Date.parse(a.serverNow)-Date.now());}
     if(reset){setQuestionIndex(0);setOnlyMistakes(false);}
@@ -79,12 +95,33 @@ export function EntryTestHub(){
     catch(e){setError(e instanceof Error?e.message:'Unable to start.');}
     finally{setBusy(false);}
   }
-  async function action(body:unknown){
-    if(!attempt)return;
+  async function action(body:unknown,advance?:{index:number;option:number}){
+    // A ref closes the gap before React commits the disabled buttons.
+    if(!attempt||busy||actionInFlight.current)return;
+    const id=attempt.id;
+    actionInFlight.current=true;
     setBusy(true);setError('');
-    try{const d=await request<{attempt:EntryAttemptPublic}>('',body);accept(d.attempt);if(d.attempt.status==='completed')void refresh(false);}
-    catch(e){setError(e instanceof Error?e.message:'Could not save answer.');await reloadAttempt(attempt.id);}
-    finally{setBusy(false);}
+    try{
+      const d=await request<{attempt:EntryAttemptPublic}>('',body);
+      if(currentAttempt.current?.id!==id)return;
+      accept(d.attempt);
+      if(d.attempt.status==='completed')void refresh(false);
+      // Only a confirmed, persisted nonblank answer advances. Do not submit
+      // automatically, advance after a failed/stale save, or advance on Clear.
+      if(advance&&d.attempt.id===id&&d.attempt.status==='in_progress'&&
+        d.attempt.answers[String(advance.index)]===advance.option&&
+        advance.index+1<d.attempt.questions.length){
+        focusAfterAdvance.current=true;
+        setQuestionIndex(advance.index+1);
+      }
+    }
+    catch(e){
+      if(currentAttempt.current?.id===id){
+        setError(e instanceof Error?e.message:'Could not save answer.');
+        await reloadAttempt(id);
+      }
+    }
+    finally{actionInFlight.current=false;setBusy(false);}
   }
   async function viewResult(id:string){setBusy(true);setError('');try{const d=await request<{attempt:EntryAttemptPublic}>('?action=attempt&id='+encodeURIComponent(id));accept(d.attempt,true);}
     catch(e){setError(e instanceof Error?e.message:'Could not open result.');}finally{setBusy(false);}}
@@ -92,6 +129,8 @@ export function EntryTestHub(){
   const alert=error?<div role="alert" className="flex items-start gap-2 rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive"><AlertCircle className="h-4 w-4 mt-0.5 shrink-0"/>{error}</div>:null;
   if(attempt){
     const finished=attempt.status==='completed';
+    const actualMinutes=attempt.deadline_at?(Date.parse(attempt.deadline_at)-Date.parse(attempt.started_at))/60000:null;
+    const timingLabel=actualMinutes===null?'Untimed':actualMinutes===ECAT_DURATION_SECONDS/60?`Official timing · ${actualMinutes} minutes`:`Custom timing · ${actualMinutes} minutes`;
     const answered=countAnswered(attempt);
     const reviewIndices=attempt.questions.map((_,i)=>i).filter(i=>!onlyMistakes||attempt.answers[String(i)]!==attempt.questions[i]?.correctIndex);
     const displayIndex=reviewIndices.includes(questionIndex)?questionIndex:(reviewIndices[0]??0);
@@ -99,7 +138,7 @@ export function EntryTestHub(){
     const q=attempt.questions[displayIndex] || attempt.questions[0]!;
     return <main className="mx-auto max-w-6xl space-y-5">
       <header className="rounded-2xl border bg-card p-5 flex flex-wrap items-center justify-between gap-3">
-        <div><p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Entry preparation · ECAT 2026 practice</p><h1 className="text-xl md:text-2xl font-bold">{labelAttempt(attempt)} {finished?'result':attempt.mode==='mock'?'mock exam':'practice'}</h1></div>
+        <div><p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Entry preparation · ECAT 2026 practice</p><h1 className="text-xl md:text-2xl font-bold">{labelAttempt(attempt)} {finished?'result':attempt.mode==='mock'?'mock exam':'practice'}</h1><p className="text-xs text-muted-foreground mt-1">{timingLabel}</p></div>
         <div className="flex gap-3 items-center">{!finished&&remaining!==null&&<div className="flex items-center gap-2 rounded-lg border px-3 py-2"><Clock3 className="h-4 w-4"/><span className="font-mono text-lg font-bold" aria-label="Time remaining">{fmtClock(remaining)}</span></div>}
           <button className={secondary} disabled={busy} onClick={()=>{accept(null,true);void refresh(false);}}> {finished?'Back to entry preparation':'Save & exit'}</button></div>
       </header>{alert}
@@ -110,11 +149,11 @@ export function EntryTestHub(){
         <section className="rounded-xl border bg-card p-5 space-y-5">
           {finished&&onlyMistakes&&!reviewIndices.length&&<p className="text-sm font-medium text-emerald-600">All answers correct. No wrong or skipped items to review.</p>}
           <div className="flex flex-wrap items-center justify-between gap-3"><div className="text-sm text-muted-foreground">{SUBJECT_LABELS[q.subject]} · Grade {q.grade} · {q.chapter}</div><div className="font-semibold">{displayIndex+1} / {attempt.questions.length}</div></div>
-          {q.passageText&&<article className="rounded-xl border bg-muted/30 p-4 space-y-2"><h3 className="font-semibold">English comprehension passage</h3><p className="whitespace-pre-wrap leading-relaxed break-words">{q.passageText}</p>{finished&&q.passageSource&&<p className="text-xs text-muted-foreground">Passage source: {q.passageSource}</p>}</article>}<h2 className="text-lg font-semibold whitespace-pre-wrap break-words"><EntryText text={q.stem}/></h2>
+          {q.passageText&&<article className="rounded-xl border bg-muted/30 p-4 space-y-2"><h3 className="font-semibold">English comprehension passage</h3><p className="whitespace-pre-wrap leading-relaxed break-words">{q.passageText}</p>{finished&&q.passageSource&&<p className="text-xs text-muted-foreground">Passage source: {q.passageSource}</p>}</article>}<h2 ref={questionHeading} tabIndex={-1} className="text-lg font-semibold whitespace-pre-wrap break-words focus:outline-none"><span className="sr-only">Question {displayIndex+1} of {attempt.questions.length}: </span><EntryText text={q.stem}/></h2>
           <div className="space-y-2" role="group" aria-label="Answer options">{q.options.map((option,index)=>{
             const selected=attempt.answers[String(displayIndex)]===index,correct=finished&&q.correctIndex===index,wrong=finished&&selected&&!correct;
-            return <button key={index} type="button" disabled={finished||busy||expired} aria-pressed={selected} className={`w-full text-left flex gap-3 rounded-xl border p-3 whitespace-pre-wrap break-words transition ${correct?'border-emerald-500 bg-emerald-500/10':wrong?'border-destructive bg-destructive/10':selected?'border-primary bg-primary/10':'hover:bg-muted'}`}
-              onClick={()=>void action({action:'answer',id:attempt.id,revision:attempt.revision,index:displayIndex,option:index})}><span className="font-bold shrink-0">{String.fromCharCode(65+index)}.</span><span><EntryText text={option}/></span>{correct&&<CheckCircle2 className="h-4 w-4 ml-auto text-emerald-600 shrink-0"/>}</button>;
+            return <button key={displayIndex+':'+index} type="button" disabled={finished||busy||expired} aria-pressed={selected} className={`w-full text-left flex gap-3 rounded-xl border p-3 whitespace-pre-wrap break-words transition ${correct?'border-emerald-500 bg-emerald-500/10':wrong?'border-destructive bg-destructive/10':selected?'border-primary bg-primary/10':'hover:bg-muted'}`}
+              onClick={event=>{if(event.detail>1)return;void action({action:'answer',id:attempt.id,revision:attempt.revision,index:displayIndex,option:index},{index:displayIndex,option:index});}}><span className="font-bold shrink-0">{String.fromCharCode(65+index)}.</span><span><EntryText text={option}/></span>{correct&&<CheckCircle2 className="h-4 w-4 ml-auto text-emerald-600 shrink-0"/>}</button>;
           })}</div>
           {finished?<div className="rounded-lg border bg-muted/30 p-4 text-sm"><strong>Answer review</strong><p className="mt-1">Correct answer: {q.correctIndex===undefined?'Unavailable':<EntryText text={q.options[q.correctIndex]||''}/>}</p><p className="mt-2 whitespace-pre-wrap break-words">{q.explanation?<EntryText text={q.explanation}/>: 'No detailed explanation is supplied in the verified source for this item.'}</p><p className="mt-2 text-xs text-muted-foreground">Source: {q.source}</p></div>:null}
           <div className="flex flex-wrap gap-2 justify-between">
@@ -131,7 +170,7 @@ export function EntryTestHub(){
             return <button className={`h-9 rounded border text-xs font-semibold ${selected?'ring-2 ring-primary': ''} ${wasCorrect?'bg-emerald-500/15':finished&&answer!==undefined?'bg-destructive/10':answer!==undefined?'bg-primary/15':'bg-background'}`} disabled={busy} key={i} aria-label={'Question '+(i+1)} onClick={()=>setQuestionIndex(i)}>{i+1}</button>})}</div>
           {!finished&&!confirmSubmit&&<button className={button+' w-full'} disabled={busy} onClick={()=>setConfirmSubmit(true)}>{expired?'Finish expired test':'Submit test'}</button>}
           {!finished&&confirmSubmit&&<div className="rounded-lg border bg-muted/30 p-3 text-sm space-y-2"><p>Submit your saved answers? Unanswered questions earn 0 marks. Your answers cannot be changed afterward.</p><button disabled={busy} className={button+' w-full'} onClick={()=>void action({action:'submit',id:attempt.id,revision:attempt.revision})}>Confirm submit</button><button className={secondary+' w-full'} disabled={busy} onClick={()=>setConfirmSubmit(false)}>Continue test</button></div>}
-          {!finished&&<p className="text-xs text-muted-foreground">Each answer is saved on selection. The server enforces the timed mock deadline.</p>}
+          {!finished&&<p className="text-xs text-muted-foreground">Each answer is saved on selection. {attempt.deadline_at?'The server enforces the saved mock deadline.':'This attempt has no time limit.'}</p>}
         </aside>
       </div>
     </main>;
@@ -149,9 +188,10 @@ export function EntryTestHub(){
       <div className="flex items-center gap-2 text-primary text-sm font-semibold"><GraduationCap className="h-5 w-5"/> Entry Test Portal · Preparation</div>
       <h1 className="mt-2 text-3xl md:text-4xl font-bold tracking-tight">Prepare for your next step.</h1>
       <p className="mt-2 max-w-2xl text-muted-foreground">Practice subject by subject, then attempt a realistic timed ECAT mock. Your entry-test results stay entirely separate from your regular student, college, and board progress.</p>
-      <div className="flex flex-wrap gap-2 mt-4 text-xs"><span className="rounded-full border bg-card px-3 py-1.5">ECAT 2026 practice format</span><span className="rounded-full border bg-card px-3 py-1.5">100 questions · 100 minutes</span><span className="rounded-full border bg-card px-3 py-1.5">400 marks · No negative marking</span></div>
+      <div className="flex flex-wrap gap-2 mt-4 text-xs"><span className="rounded-full border bg-card px-3 py-1.5">ECAT 2026 practice format</span><span className="rounded-full border bg-card px-3 py-1.5">100 questions · Official timing: 100 minutes</span><span className="rounded-full border bg-card px-3 py-1.5">400 marks · No negative marking</span></div>
       <a href={ECAT_SOURCE} target="_blank" rel="noreferrer" className="text-xs inline-block mt-3 underline text-muted-foreground">Official UET 2026 format ↗</a>
     </header>
+    <nav aria-label="Entry exam" className="flex gap-2"><span aria-current="page" className={button}>ECAT</span><Link className={secondary} href="/entry-test/mdcat">MDCAT</Link></nav>
     {alert}
     <div className="flex gap-2"><button className={tab==='prepare'?button:secondary} onClick={()=>selectTab('prepare')}><BookOpen className="h-4 w-4 inline mr-1"/>Prepare</button><button className={tab==='progress'?button:secondary} onClick={()=>selectTab('progress')}><BarChart3 className="h-4 w-4 inline mr-1"/>My entry progress</button></div>
     {data.attempt?.status==='in_progress'&&<div className="flex items-center justify-between gap-2 rounded-xl border bg-primary/5 p-4"><span><strong>Unfinished attempt</strong><br/><span className="text-sm text-muted-foreground">{labelAttempt(data.attempt)}</span></span><button className={button} onClick={()=>void viewResult(data.attempt!.id)}>Resume attempt</button></div>}
@@ -161,7 +201,9 @@ export function EntryTestHub(){
           <label className="block text-sm font-medium">Subject combination<select className={field+' mt-1'} value={combination} onChange={e=>setCombination(e.target.value)}>{ECAT_COMBINATIONS.map(c=><option key={c.id} value={c.id}>{c.label}</option>)}</select></label>
           <div className="space-y-2">{selectedCombination.subjects.map(s=><div key={s} className="flex justify-between gap-2 text-sm"><span>{SUBJECT_LABELS[s]}</span><span className={(s==='english'?data.catalogue.englishPassageGroups===0:data.catalogue.counts[s]<mockQuota(s))?'text-destructive':'text-muted-foreground'}>{s==='english'?(`10 linked to one passage · ${data.catalogue.englishPassageGroups} group(s) ready`):(`${mockQuota(s)} required · ${data.catalogue.counts[s]} ready`)}</span></div>)}</div>
           <p className="text-xs text-muted-foreground">Choose a combination matching your Intermediate subjects. This is a preparation mock, not an official admission test.</p>
-          <button className={button+' w-full'} disabled={busy||!available} onClick={()=>void begin({action:'mock',combination})}>Start 100-minute mock</button>
+          <label className="block text-sm font-medium">Mock timing<select className={field+' mt-1'} value={mockTiming} onChange={e=>setMockTiming(e.target.value as typeof mockTiming)}><option value="official">Official timing (100 minutes)</option><option value="custom">Custom practice timing</option><option value="untimed">Untimed (no time limit)</option></select></label>
+          {mockTiming==='custom'&&<label className="block text-sm font-medium">Custom minutes<input className={field+' mt-1'} type="number" inputMode="numeric" min={1} max={ENTRY_MAX_CUSTOM_MINUTES} step={1} value={customMinutes} onChange={e=>setCustomMinutes(e.target.value)} aria-invalid={!validDuration}/><span className="text-xs text-muted-foreground">Enter 1–{ENTRY_MAX_CUSTOM_MINUTES} minutes, or choose Untimed for no deadline.</span></label>}
+          <button className={button+' w-full'} disabled={busy||!available||!validDuration} onClick={()=>void begin({action:'mock',combination,durationMinutes})}>{mockTiming==='untimed'?'Start untimed mock':mockTiming==='custom'?(validDuration?`Start ${durationMinutes}-minute mock`:'Enter valid custom minutes'):'Start 100-minute mock'}</button>
           {!available&&<p className="text-xs text-destructive">A full mock requires all subject quotas and one reviewed English passage with ten linked comprehension questions. Standalone English drills are separate.</p>}
         </section>
         <section className="rounded-xl border bg-card p-5 space-y-4"><div className="flex gap-3"><div className="rounded-xl bg-emerald-500/10 p-3"><Target className="h-5 w-5 text-emerald-600"/></div><div><h2 className="font-bold text-lg">Subject & chapter practice</h2><p className="text-sm text-muted-foreground">Untimed practice with answer review.</p></div></div>

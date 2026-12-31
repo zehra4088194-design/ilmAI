@@ -253,4 +253,55 @@ try{
  assert.equal((await q('select count(*)::int n from board_progress')).rows[0].n,0);
  console.log('PASS: all completed student grades/university/Kids, active staff/teacher/parent/principal/admin/incomplete denial, existing owner/passage/scoring/metrics isolation preserved');
  console.log('PASS: isolated RLS/grants, 135 synthetic originals + 175 fixture references, idempotence, all five quota + score + owner + revision guards, expiration, progress, source revocation, no board changes');
+
+ // Narrow mock timing migration: idempotent, private RPC, unchanged fixtures.
+ const timingBefore=(await q("select id,started_at,deadline_at,status,answers from entry_test_attempts order by id")).rows;
+ await db.exec(read('entry-test-mock-timing.sql'));await db.exec(read('entry-test-mock-timing.sql'));
+ assert.deepEqual((await q("select id,started_at,deadline_at,status,answers from entry_test_attempts order by id")).rows,timingBefore);
+ for(const role of ['anon','authenticated']){
+   await db.exec('set role '+role);
+   await reject(()=>q("select entry_test_start_with_timing($1,'mock',$2,null,null,$3,$4)",[owner,comboIds[0],'[]',45]),/permission denied/);
+   await db.exec('reset role');
+ }
+ await db.exec('set role service_role');
+ const timedQuestions=standaloneMock.slice(0,90).concat(english2);
+ const startTimed=async(duration)=>(await q("select * from entry_test_start_with_timing($1,'mock',$2,null,null,$3,$4)",[owner,comboIds[0],JSON.stringify(timedQuestions),duration])).rows[0];
+ for(const d of [0,1441])await reject(()=>startTimed(d),/entry_test_invalid_timing/);
+ for(const d of [100,45,180,null]){
+   let a=await startTimed(d);
+   assert.equal(a.deadline_at===null?null:(new Date(a.deadline_at)-new Date(a.started_at))/60000,d);
+   const same=await startTimed(d===45?180:45);
+   assert.equal(same.id,a.id);assert.deepEqual(same.deadline_at,a.deadline_at);
+   assert.equal((await start(owner,'mock',comboIds[0],null,null,timedQuestions)).id,a.id);
+   assert.equal((await mutate(owner,a.id,'resume',null)).id,a.id);
+   await reject(()=>mutate(other,a.id,'resume',null),/entry_test_not_found/);
+   a=await mutate(owner,a.id,'answer',0,0,a.questions[0].correctIndex);
+   if(d===45||d===null){
+      await db.exec('reset role');
+      if(d===45)await q("update entry_test_attempts set started_at=now()-interval '46 minutes',deadline_at=now()-interval '1 minute' where id=$1",[a.id]);
+      else await q("update entry_test_attempts set started_at=now()-interval '2 days' where id=$1",[a.id]);
+      await db.exec('set role service_role');
+   }
+   if(d===45){
+     const late=await mutate(owner,a.id,'answer',1,1,a.questions[1].correctIndex);
+     assert.equal(late.status,'completed');assert.equal(late.score,4);assert.equal(late.answers['1'],undefined);
+   }else{
+     const resumed=await mutate(owner,a.id,'resume',null);
+     assert.equal(resumed.status,'in_progress');
+     assert.equal(resumed.deadline_at===null?null:(new Date(resumed.deadline_at)-new Date(resumed.started_at))/60000,d);
+     a=await mutate(owner,a.id,'submit',1);assert.equal(a.score,4);assert.equal(a.status,'completed');
+   }
+ }
+ let legacy=await start(owner,'mock',comboIds[0],null,null,timedQuestions);
+ assert.equal((new Date(legacy.deadline_at)-new Date(legacy.started_at))/60000,100);
+ await mutate(owner,legacy.id,'submit',0);
+ let timingPractice=await start(owner,'practice',null,'math',null,standaloneMock.slice(0,5));
+ assert.equal(timingPractice.deadline_at,null);await mutate(owner,timingPractice.id,'submit',0);
+ assert.ok((await q('select entry_test_progress($1) result',[owner])).rows[0].result.completed>0);
+ await db.exec('reset role');
+ await reject(()=>db.exec(read('entry-test-mock-timing-rollback.sql')),/entry_test_custom_attempts_exist/);
+ await db.exec('rollback');
+ assert.equal((await q("select count(*)::int n from entry_test_attempts where mode='mock' and deadline_at is null")).rows[0].n,1);
+ console.log('PASS: official/custom 45/180/untimed, persisted resume, deadline expiry and no late answer, score, isolation, legacy/practice compatibility, rollback protection');
+
 }finally{await db.close()}
