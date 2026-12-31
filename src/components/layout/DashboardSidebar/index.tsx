@@ -273,7 +273,7 @@ export function DashboardSidebar({
         [...expected.entries()].every(([key, value]) => searchParams.get(key) === value)
       );
     }
-    if(href==='/entry-test'&&entryPortal&&searchParams.get('tab')==='progress')return false;
+    if((href==='/entry-test'||href==='/entry-test/mdcat')&&entryPortal&&searchParams.get('tab')==='progress')return false;
     if (href === '/library' && ['pairing_scheme', 'guess_paper'].includes(searchParams.get('type') || '')) {
       return false;
     }
@@ -315,11 +315,12 @@ showConsumerGroups && user?.role !== 'parent' &&
                 {group.items.map((item) => {
                   if (item.href === '/join-class' && user?.role !== 'student') return null;
                   if(item.href==='/entry-test'&&!canEnter)return null;
-                  const active = isActive(item.href);
+                  const destination=entryPortal&&pathname.startsWith('/entry-test/mdcat')&&item.href.startsWith('/entry-test?')?item.href.replace('/entry-test?','/entry-test/mdcat?'):entryPortal&&pathname.startsWith('/entry-test/mdcat')&&item.href==='/entry-test'?'/entry-test/mdcat':item.href;
+                  const active = isActive(destination);
                   return (
                     <Link
                       key={item.href}
-                      href={item.href}
+                      href={destination}
                       aria-current={active?'page':undefined}
                       data-tour-target={
                         item.href === '/progress' ? 'progress' : item.href === '/ai-tutor' ? 'tutor' : undefined

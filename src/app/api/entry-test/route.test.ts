@@ -86,3 +86,33 @@ describe('dedicated entry-test API ownership and disclosure',()=>{
    expect((await r.json()).attempt.questions[0]).toMatchObject({correctIndex:1,explanation:'Private solution'});
  });
 });
+
+describe('server-authoritative mock duration',()=>{
+ const combination='math-physics-chemistry';
+ beforeEach(()=>{
+ const pool=['math','physics','chemistry'].flatMap(subject=>Array.from({length:30},(_,i)=>({...question,subject,id:subject+i,stem:subject+' unique stem '+i,topicId:subject+'-topic'})));
+ const passage=Array.from({length:10},(_,i)=>({...question,subject:'english',id:'english'+i,stem:'English unique '+i,passageId:'p',passagePosition:i+1,passageText:'A synthetic passage used only for disposable API verification. '.repeat(2),passageSource:'Fixture'}));
+ m.bank.mockResolvedValue({pool,textbookBankEnabled:true,passageGroups:[passage]});
+ });
+ it.each([undefined,100])('retains original RPC for official timing %s',async(durationMinutes)=>{
+ expect((await POST(post({action:'mock',combination,durationMinutes}))).status).toBe(200);
+ expect(m.rpc).toHaveBeenCalledWith('entry_test_start',expect.objectContaining({p_owner:m.userId,p_mode:'mock',p_questions:expect.any(Array)}));
+ expect(m.rpc.mock.calls[0][1].p_questions).toHaveLength(100);
+ });
+ it.each([45,180,null])('delegates explicit duration %s to persisted timing RPC',async(durationMinutes)=>{
+ expect((await POST(post({action:'mock',combination,durationMinutes}))).status).toBe(200);
+ expect(m.rpc).toHaveBeenCalledWith('entry_test_start_with_timing',expect.objectContaining({p_owner:m.userId,p_mode:'mock',p_duration_minutes:durationMinutes}));
+ });
+ it.each([0,1441,-1,1.5,'45'])('rejects invalid duration %s',async(durationMinutes)=>{
+ expect((await POST(post({action:'mock',combination,durationMinutes}))).status).toBe(400);
+ expect(m.rpc).not.toHaveBeenCalled();
+ });
+ it('resumes an existing official attempt without changing timing',async()=>{
+ const deadline='2026-01-01T01:40:00Z';
+ m.rpc.mockResolvedValue({data:{...attempt,mode:'mock',deadline_at:deadline},error:null});
+ m.from.mockImplementation(()=>{const chain:any={select:()=>chain,eq:()=>chain,maybeSingle:async()=>({data:{id:attemptId},error:null})};return chain;});
+ const result=await POST(post({action:'mock',combination,durationMinutes:null}));
+ expect(result.status).toBe(200);expect((await result.json()).attempt.deadline_at).toBe(deadline);
+ expect(m.rpc).toHaveBeenCalledTimes(1);expect(m.rpc.mock.calls[0][0]).toBe('entry_test_mutate');
+ });
+});

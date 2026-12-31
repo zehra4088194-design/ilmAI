@@ -3,6 +3,7 @@ export const ECAT_SOURCE = 'https://ecat.uet.edu.pk/General/Ecat';
 export const ECAT_ENGLISH_PATTERN_SOURCE = 'https://admission.uet.edu.pk/faqs';
 export const ECAT_VERSION = 'uet-ecat-2026';
 export const ECAT_DURATION_SECONDS = 100 * 60;
+export const ENTRY_MAX_CUSTOM_MINUTES = 24 * 60;
 export const ECAT_SUBJECTS = ['math', 'physics', 'chemistry', 'computer-science', 'biology', 'statistics', 'english'] as const;
 export type EntrySubject = typeof ECAT_SUBJECTS[number];
 export const SUBJECT_LABELS: Record<EntrySubject, string> = {

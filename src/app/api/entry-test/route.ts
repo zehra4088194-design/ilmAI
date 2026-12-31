@@ -5,7 +5,7 @@ import { createServiceClient } from '@/lib/supabase/service';
 import { entryBank } from '@/lib/entry-test/bank.server';
 import { entryPortalAccess } from '@/lib/entry-test/access.server';
 import { catalogueFor, makeMock, makePractice, publicAttempt } from '@/lib/entry-test/selection';
-import { ECAT_SUBJECTS, eligibleEntryLearner, getCombination, type EntryAttempt } from '@/lib/entry-test/official';
+import { ECAT_SUBJECTS, ECAT_DURATION_SECONDS, ENTRY_MAX_CUSTOM_MINUTES, eligibleEntryLearner, getCombination, type EntryAttempt } from '@/lib/entry-test/official';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -15,7 +15,7 @@ const json = (data:unknown) => NextResponse.json(data,{headers});
 const Subject = z.enum(ECAT_SUBJECTS);
 const topic = z.string().min(1).max(160).nullable();
 const payload = z.discriminatedUnion('action',[
-  z.object({ action:z.literal('mock'), combination:z.string().min(1).max(80) }).strict(),
+  z.object({ action:z.literal('mock'), combination:z.string().min(1).max(80),durationMinutes:z.number().int().min(1).max(ENTRY_MAX_CUSTOM_MINUTES).nullable().optional() }).strict(),
   z.object({ action:z.literal('practice'), subject:Subject, topic, count:z.union([z.literal(5),z.literal(10),z.literal(20),z.literal(30)]) }).strict(),
   z.object({ action:z.literal('answer'), id:z.string().uuid(), revision:z.number().int().nonnegative(), index:z.number().int().min(0).max(99), option:z.number().int().min(0).max(3).nullable() }).strict(),
   z.object({ action:z.literal('submit'), id:z.string().uuid(), revision:z.number().int().nonnegative() }).strict(),
@@ -106,10 +106,15 @@ export async function POST(req:NextRequest){
     let questions;
     try { questions = p.action==='mock'?makeMock(pool,p.combination,passageGroups):makePractice(pool,p.subject,p.topic,p.count); }
     catch(error){return errorResponse(error instanceof Error?error.message:'Not enough verified questions.',409);}
-    const {data,error}=await db.rpc('entry_test_start',{
+    const startArgs={
       p_owner:owner,p_mode:p.action==='mock'?'mock':'practice',p_combination:p.action==='mock'?p.combination:null,
       p_subject:p.action==='practice'?p.subject:null,p_topic:p.action==='practice'?p.topic:null,p_questions:questions
-    });
+    };
+    // Keep legacy official timing and practice compatible. Only explicit custom
+    // or untimed mock starts use the new atomic, server-authoritative RPC.
+    const {data,error}=p.action==='mock'&&p.durationMinutes!==undefined&&p.durationMinutes!==ECAT_DURATION_SECONDS/60
+      ?await db.rpc('entry_test_start_with_timing',{...startArgs,p_duration_minutes:p.durationMinutes})
+      :await db.rpc('entry_test_start',startArgs);
     if(error||!data)return dbError(error);
     return json({attempt:publicAttempt(data as EntryAttempt)});
   }catch(error){console.error('[entry-test] request failure',error instanceof Error?error.name:'unknown');return dbError(null);}
