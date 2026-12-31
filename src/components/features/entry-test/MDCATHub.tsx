@@ -191,7 +191,7 @@ export function MDCATHub(){
       <div className="flex flex-wrap gap-2 mt-4 text-xs"><span className="rounded-full border bg-card px-3 py-1.5">MDCAT 2026 practice format</span><span className="rounded-full border bg-card px-3 py-1.5">180 questions · 180 minutes</span><span className="rounded-full border bg-card px-3 py-1.5">180 marks · No negative marking</span></div>
       <a href={MDCAT_SOURCE} target="_blank" rel="noreferrer" className="text-xs inline-block mt-3 underline text-muted-foreground">Official PMDC curriculum (2025, applicable to 2026) ↗</a>
     </header>
-    <nav aria-label="Entry exam" className="flex gap-2"><Link className={secondary} href="/entry-test">ECAT</Link><span aria-current="page" className={button}>MDCAT</span></nav>
+    <nav aria-label="Entry exam" className="flex gap-2"><Link className={secondary} href="/entry-test">ECAT</Link><span aria-current="page" className={button}>MDCAT</span><Link className={secondary} href="/entry-test/nat">NAT-I</Link></nav>
     <Link className={secondary+" inline-flex items-center gap-2"} href="/entry-test/study?exam=mdcat"><BookOpen className="h-4 w-4"/> Study MCQ notes</Link>
     {alert}
     <div className="flex gap-2"><button className={tab==='prepare'?button:secondary} onClick={()=>selectTab('prepare')}><BookOpen className="h-4 w-4 inline mr-1"/>Prepare</button><button className={tab==='progress'?button:secondary} onClick={()=>selectTab('progress')}><BarChart3 className="h-4 w-4 inline mr-1"/>My entry progress</button></div>

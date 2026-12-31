@@ -54,7 +54,7 @@ export function EntryBankAdministration(){
  }
  return <div className="mx-auto max-w-6xl space-y-6">
   <header className="rounded-2xl border bg-card p-6"><p className="text-xs uppercase tracking-widest text-muted-foreground">Standalone Entry Preparation</p><h1 className="flex items-center gap-3 text-2xl font-bold mt-2"><GraduationCap className="h-7 w-7 text-primary"/>Entry Test Bank Administration</h1><p className="text-sm text-muted-foreground mt-2">Manage a separate question inventory and review workflow. Nothing in the College, Smart Syllabus, board progress or wallet is changed here.</p></header>
-  <nav aria-label="Exam bank" className="flex gap-2"><span aria-current="page" className={primary}>ECAT bank</span><Link className={secondary} href="/admin/entry-test/mdcat">MDCAT bank</Link></nav>
+  <nav aria-label="Exam bank" className="flex gap-2"><span aria-current="page" className={primary}>ECAT bank</span><Link className={secondary} href="/admin/entry-test/mdcat">MDCAT bank</Link><Link className={secondary} href="/admin/entry-test/nat">NAT-I bank</Link></nav>
   {error&&<p role="alert" className="rounded-lg border border-destructive bg-destructive/10 p-3 text-sm text-destructive"><AlertCircle className="h-4 w-4 inline mr-2"/>{error}</p>}
   {message&&<p role="status" className="rounded-lg border border-emerald-500/50 bg-emerald-500/10 p-3 text-sm"><CheckCircle2 className="h-4 w-4 inline mr-2"/>{message}</p>}
   {issues.length>0&&<div role="alert" className="rounded-lg border border-destructive/50 p-4"><h2 className="font-semibold">Validation issues</h2><ul className="mt-2 space-y-1 text-sm">{issues.map((i,index)=><li key={index}>{i.row?('Row '+i.row+': '):''}{issueLabel[i.code]||i.code}</li>)}</ul></div>}

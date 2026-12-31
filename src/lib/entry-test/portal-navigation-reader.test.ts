@@ -12,3 +12,8 @@ describe('study reader navigation preserves selected exam',()=>{
   expect(entryExamNavigationPath('/entry-test/study?exam=ecat','/entry-test',null)).toBe('/entry-test/study?exam=ecat');
  });
 });
+it('preserves NAT-I between preparation, progress and notes',()=>{
+ expect(entryExamNavigationPath('/entry-test','/entry-test/nat',null)).toBe('/entry-test/nat');
+ expect(entryExamNavigationPath('/entry-test?tab=progress','/entry-test/study','nat')).toBe('/entry-test/nat?tab=progress');
+ expect(entryExamNavigationPath('/entry-test/study?exam=ecat','/entry-test/nat',null)).toBe('/entry-test/study?exam=nat');
+});
