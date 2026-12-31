@@ -55,6 +55,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import type { InstitutionBranding } from '@/lib/branding/resolveInstitutionBranding';
 import { SupportDonateWidget } from '@/components/features/support/SupportDonateWidget';
+import {dashboardDisplayUser,type DashboardAccountSummary} from '@/lib/entry-test/sidebar-summary';
 import {canShowEntryPortalSwitch,isEntryPortalPath} from '@/lib/entry-test/portal-navigation';
 
 const NAV_GROUPS = [
@@ -233,6 +234,8 @@ type DashboardSidebarProps = {
   onDesktopHoverChange?: (hovered: boolean) => void;
   branding?: InstitutionBranding | null;
   entryPortalEnabled?:boolean;
+  accountSummary?:DashboardAccountSummary;
+  authenticatedOwner?:string;
 };
 
 export function DashboardSidebar({
@@ -242,15 +245,17 @@ export function DashboardSidebar({
   onDesktopOpenChange,
   onDesktopHoverChange,
   branding,
-  entryPortalEnabled=false,
+  entryPortalEnabled=false,accountSummary,authenticatedOwner,
 }: DashboardSidebarProps = {}) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const { user, signOut } = useAuth();
+  const { user:clientUser, signOut } = useAuth();
+  const [signingOut,setSigningOut]=useState(false);
+  const user=signingOut?null:dashboardDisplayUser(accountSummary,authenticatedOwner&&clientUser?.id!==authenticatedOwner?null:clientUser);
   const [uncontrolledMobileOpen, setUncontrolledMobileOpen] = useState(false);
   const [supportOpen, setSupportOpen] = useState(false);
   const navRef = useRef<HTMLElement | null>(null);
-  const canEnter=entryPortalEnabled&&canShowEntryPortalSwitch(user);
+  const canEnter=entryPortalEnabled&&!signingOut&&(accountSummary?true:canShowEntryPortalSwitch(user));
   const entryPortal=isEntryPortalPath(pathname)&&canEnter;
   const sidebarScrollKey = entryPortal?'ilm-ai-entry-sidebar-scroll':'ilm-ai-dashboard-sidebar-scroll';
   const mobileOpen = controlledMobileOpen ?? uncontrolledMobileOpen;
@@ -295,6 +300,63 @@ export function DashboardSidebar({
     nav.addEventListener('scroll', handleScroll, { passive: true });
     return () => nav.removeEventListener('scroll', handleScroll);
   }, [pathname, mobileOpen, sidebarScrollKey]);
+
+  const showConsumerGroups=(!authenticatedOwner||Boolean(user?.role))&&user?.role!=='parent'&&user?.role!=='teacher'&&user?.role!=='principal';
+  const renderConsumerGroups=(accountOnly:boolean)=>(
+showConsumerGroups && user?.role !== 'parent' &&
+          user?.role !== 'teacher' &&
+          user?.role !== 'principal' &&
+          (entryPortal?ENTRY_PORTAL_NAV_GROUPS:user?.educationLevel === 'university' ? UNIVERSITY_NAV_GROUPS : NAV_GROUPS).filter(group=>(group.label==='Account')===accountOnly).map((group) => (
+            <div key={group.label}>
+              <p className="text-sidebar-foreground/30 mb-1.5 px-2 text-[10px] font-bold tracking-widest uppercase">
+                {group.label}
+              </p>
+              <div className="space-y-0.5">
+                {group.items.map((item) => {
+                  if (item.href === '/join-class' && user?.role !== 'student') return null;
+                  if(item.href==='/entry-test'&&!canEnter)return null;
+                  const active = isActive(item.href);
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      aria-current={active?'page':undefined}
+                      data-tour-target={
+                        item.href === '/progress' ? 'progress' : item.href === '/ai-tutor' ? 'tutor' : undefined
+                      }
+                      onClick={() => {
+                        rememberSidebarScroll();
+                        setMobileOpen(false);
+                      }}
+                      className={cn(
+                        'group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-200',
+                        active
+                          ? 'bg-sidebar-accent text-sidebar-accent-foreground'
+                          : 'text-sidebar-foreground/60 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground'
+                      )}
+                    >
+                      <item.icon
+                        className={cn(
+                          'h-4 w-4 shrink-0',
+                          active
+                            ? 'text-violet-400'
+                            : 'text-sidebar-foreground/40 group-hover:text-sidebar-foreground/70'
+                        )}
+                      />
+                      <span className="flex-1">{item.label}</span>
+                      {'badge' in item && typeof item.badge==='string' && item.badge && (
+                        <Badge className="shrink-0 bg-violet-600 px-1.5 py-0 text-[10px] text-white">
+                          {item.badge}
+                        </Badge>
+                      )}
+                      {active && <ChevronRight className="h-3 w-3 shrink-0 text-violet-400" />}
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          ))
+  );
 
   const SidebarContent = () => (
     <div className="flex h-full flex-col">
@@ -355,7 +417,7 @@ export function DashboardSidebar({
       </div>
 
       {/* Nav groups */}
-      <nav ref={navRef} className="flex-1 space-y-4 overflow-y-auto p-3">
+      <nav ref={navRef} className="min-h-0 flex-1 space-y-4 overflow-y-auto p-3">
         {user?.role === 'parent' && (
           <div>
             <p className="text-sidebar-foreground/30 mb-1.5 px-2 text-[10px] font-bold tracking-widest uppercase">
@@ -850,60 +912,11 @@ export function DashboardSidebar({
             leak into any portal (parent, teacher, principal). This ensures strict separation of
             concerns and prevents users from accessing inappropriate features.
             See CLAUDE_CODE_MASTER_PROMPT.md Part 4.4 / point 12. */}
-        {user?.role !== 'parent' &&
-          user?.role !== 'teacher' &&
-          user?.role !== 'principal' &&
-          (entryPortal?ENTRY_PORTAL_NAV_GROUPS:user?.educationLevel === 'university' ? UNIVERSITY_NAV_GROUPS : NAV_GROUPS).map((group) => (
-            <div key={group.label}>
-              <p className="text-sidebar-foreground/30 mb-1.5 px-2 text-[10px] font-bold tracking-widest uppercase">
-                {group.label}
-              </p>
-              <div className="space-y-0.5">
-                {group.items.map((item) => {
-                  if (item.href === '/join-class' && user?.role !== 'student') return null;
-                  if(item.href==='/entry-test'&&!canEnter)return null;
-                  const active = isActive(item.href);
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      aria-current={active?'page':undefined}
-                      data-tour-target={
-                        item.href === '/progress' ? 'progress' : item.href === '/ai-tutor' ? 'tutor' : undefined
-                      }
-                      onClick={() => {
-                        rememberSidebarScroll();
-                        setMobileOpen(false);
-                      }}
-                      className={cn(
-                        'group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-200',
-                        active
-                          ? 'bg-sidebar-accent text-sidebar-accent-foreground'
-                          : 'text-sidebar-foreground/60 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground'
-                      )}
-                    >
-                      <item.icon
-                        className={cn(
-                          'h-4 w-4 shrink-0',
-                          active
-                            ? 'text-violet-400'
-                            : 'text-sidebar-foreground/40 group-hover:text-sidebar-foreground/70'
-                        )}
-                      />
-                      <span className="flex-1">{item.label}</span>
-                      {'badge' in item && typeof item.badge==='string' && item.badge && (
-                        <Badge className="shrink-0 bg-violet-600 px-1.5 py-0 text-[10px] text-white">
-                          {item.badge}
-                        </Badge>
-                      )}
-                      {active && <ChevronRight className="h-3 w-3 shrink-0 text-violet-400" />}
-                    </Link>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
+        {renderConsumerGroups(false)}
       </nav>
+
+      {/* Account navigation stays visible independently of the long learning rail. */}
+      {showConsumerGroups&&<div aria-label="Account navigation" className="border-sidebar-border max-h-[38dvh] shrink-0 overflow-y-auto border-t px-3 py-2">{renderConsumerGroups(true)}</div>}
 
       {/* Support us */}
       <div className="shrink-0 px-3 pt-2">
@@ -924,19 +937,19 @@ export function DashboardSidebar({
       </div>
 
       {/* User footer */}
-      {user && (
+      {(user||authenticatedOwner)&&!signingOut && (
         <div className="border-sidebar-border shrink-0 border-t p-3">
           <div className="bg-sidebar-accent/20 hover:bg-sidebar-accent/40 flex items-center gap-3 rounded-lg p-2.5 transition-colors">
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-indigo-600 text-xs font-bold text-white">
-              {user.fullName?.[0]?.toUpperCase() || user.email?.[0]?.toUpperCase() || 'S'}
+              {user?.fullName?.[0]?.toUpperCase() || user?.email?.[0]?.toUpperCase() || 'S'}
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-sidebar-foreground truncate text-xs font-semibold">{user.fullName || 'Student'}</p>
+              <p className="text-sidebar-foreground truncate text-xs font-semibold">{user?.fullName || 'Account'}</p>
               <p className="text-sidebar-foreground/40 truncate text-[10px]">
-                {entryPortal?'Entry Test Portal':(<>{user.subscriptionTier} · ⚡{user.xp} XP</>)}
+                {entryPortal?'Entry Test Portal':(<>{user?.subscriptionTier||'Account'}{typeof user?.xp==='number'&&<> · ⚡{user.xp} XP</>}</>)}
               </p>
             </div>
-            {user.role !== 'principal' && (
+            {user?.role !== 'principal' && (
               <Link
                 href="/settings?tab=switch-profile"
                 className="text-sidebar-foreground/30 hover:text-sidebar-foreground transition-colors"
@@ -946,9 +959,9 @@ export function DashboardSidebar({
               </Link>
             )}
             <button
-              onClick={signOut}
+              onClick={()=>{setSigningOut(true);void signOut().catch(()=>setSigningOut(false));}}
               className="text-sidebar-foreground/30 hover:text-destructive transition-colors"
-              title="Logout"
+              title="Logout" aria-label="Logout"
             >
               <LogOut className="h-4 w-4" />
             </button>
