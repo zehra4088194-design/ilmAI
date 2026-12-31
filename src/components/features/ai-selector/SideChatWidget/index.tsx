@@ -1,6 +1,6 @@
 'use client';
 import { requireChatStream } from '@/lib/ai/chat-response';
-import { useState, useRef, useEffect } from 'react';
+import { memo, useCallback, useState, useRef, useEffect, useLayoutEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -8,6 +8,8 @@ import { ArrowUpRight, Camera, MessageCircle, X, Send, Brain, Maximize2, Minimiz
 import { Button } from '@/components/ui/button';
 import { AIProviderSelector } from '@/components/features/ai-selector/AIProviderSelector';
 import { AiAnswerRenderer } from '@/components/features/ai/AiAnswerRenderer';
+import { QuickHelpStreamingText } from '@/components/features/ai/QuickHelpAnswer/StreamingText';
+import { readQuickHelpReply } from '@/components/features/ai/QuickHelpAnswer/stream-reply';
 import { ScanUpload } from '@/components/features/ocr/ScanUpload';
 import { useAuth } from '@/hooks/auth/useAuth';
 import { createClient } from '@/lib/supabase/client';
@@ -126,6 +128,58 @@ function getTeacherLinks(pathname: string | null) {
   return [{ label: 'Open Teacher Tools', href: '/teacher' }];
 }
 
+const SideChatBubble = memo(function SideChatBubble({
+  message, streaming, onNavigate,
+}: { message: SideChatMessage; streaming: boolean; onNavigate: () => void }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 10, scale: 0.98 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ duration: 0.18, ease: 'easeOut' }}
+      className={cn('flex', message.role === 'user' && 'justify-end')}
+    >
+      <div
+        className={cn(
+          'max-w-[85%] rounded-xl px-3 py-2 text-sm shadow-sm',
+          message.role === 'user'
+            ? 'bg-primary text-primary-foreground'
+            : 'border-border/70 bg-card/90 text-card-foreground min-w-0 border'
+        )}
+      >
+        {message.content ? (
+          message.role === 'assistant' ? (
+            streaming ? <QuickHelpStreamingText content={message.content} /> : <AiAnswerRenderer
+              content={message.content}
+              card={false}
+              quickHelp
+              className="prose-headings:my-1 prose-headings:text-sm prose-p:my-1 prose-ul:my-1 prose-ol:my-1 prose-li:my-0.5 prose-strong:text-foreground prose-code:text-[11px]"
+            />
+          ) : (
+            <span className="whitespace-pre-wrap">{message.content}</span>
+          )
+        ) : (
+          <span className="text-muted-foreground">...</span>
+        )}
+        {message.role === 'assistant' && message.links && message.links.length > 0 && (
+          <div className="border-border/60 mt-2 flex flex-wrap gap-1.5 border-t pt-2">
+            {message.links.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                onClick={onNavigate}
+                className="bg-primary/10 text-primary hover:bg-primary/20 inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition-colors"
+              >
+                {link.label}
+                <ArrowUpRight className="h-3 w-3" />
+              </Link>
+            ))}
+          </div>
+        )}
+      </div>
+    </motion.div>
+  );
+});
+
 export function SideChatWidget() {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
@@ -138,15 +192,21 @@ export function SideChatWidget() {
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [chatLoaded, setChatLoaded] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const followLatest = useRef(true);
+  const [streamingId, setStreamingId] = useState<string | null>(null);
+  const closeChat = useCallback(() => { setIsOpen(false); setIsExpanded(false); }, []);
   const conversationIdRef = useRef<string | null>(null);
   const { user } = useAuth();
   const isFreeTier = !user || user.subscriptionTier === 'FREE';
   const isTeacher = user?.role === 'teacher';
   const shouldHide = HIDE_ON_ROUTES.some((route) => pathname?.startsWith(route));
 
-  useEffect(() => {
-    scrollRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages]);
+  // Scroll only the chat panel, never the underlying page. Avoid restarting
+  // smooth scrolling for every chunk, and allow reading earlier messages.
+  useLayoutEffect(() => {
+    const panel = scrollRef.current;
+    if (isOpen && followLatest.current && panel) panel.scrollTop = panel.scrollHeight;
+  }, [messages, isOpen, streamingId, isExpanded]);
   useEffect(() => {
     if (shouldHide) {
       setIsOpen(false);
@@ -261,7 +321,9 @@ export function SideChatWidget() {
       ),
     };
     const baseMessages = [...messages, userMsg, assistantMsg];
+    followLatest.current = true;
     setMessages(baseMessages);
+    setStreamingId(assistantMsg.id);
     setIsLoading(true);
     await persistMessages(baseMessages, id);
 
@@ -299,25 +361,22 @@ export function SideChatWidget() {
       });
       await requireChatStream(res);
       const reader = res.body?.getReader();
-      const decoder = new TextDecoder();
-      let full = '';
-      if (reader) {
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          full += decoder.decode(value);
-          setMessages((prev) =>
-            prev.map((message) => (message.id === assistantMsg.id ? { ...message, content: full } : message))
-          );
-        }
-      }
+      const full = reader ? await readQuickHelpReply(reader, (content) => {
+        setMessages((prev) => prev.map((message) =>
+          message.id === assistantMsg.id ? { ...message, content } : message));
+      }) : '';
+      setMessages((prev) => prev.map((message) =>
+        message.id === assistantMsg.id ? { ...message, content: full } : message));
+      setStreamingId(null);
       await persistMessages([...baseMessages.slice(0, -1), { ...assistantMsg, content: full }], id);
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Something went wrong.';
       const finalMessages = [...baseMessages.slice(0, -1), { ...assistantMsg, content: errorMessage }];
       setMessages(finalMessages);
+      setStreamingId(null);
       await persistMessages(finalMessages, id);
     } finally {
+      setStreamingId(null);
       setIsLoading(false);
     }
   };
@@ -331,7 +390,7 @@ export function SideChatWidget() {
       <motion.button
         initial={{ scale: 0 }}
         animate={{ scale: 1 }}
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={() => { followLatest.current = true; setIsOpen(!isOpen); }}
         className={cn(
           'fixed right-5 bottom-5 z-[70] flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-violet-600 to-indigo-600 shadow-2xl shadow-violet-500/30',
           isOpen && 'hidden'
@@ -398,7 +457,14 @@ export function SideChatWidget() {
                   <X className="h-4 w-4" />
                 </button>
               </div>
-              <div className="bg-background/55 flex-1 space-y-3 overflow-y-auto p-3 backdrop-blur-sm">
+              <div
+                ref={scrollRef}
+                onScroll={(event) => {
+                  const panel = event.currentTarget;
+                  followLatest.current = panel.scrollHeight - panel.scrollTop - panel.clientHeight < 48;
+                }}
+                className="bg-background/55 flex-1 space-y-3 overflow-y-auto p-3 backdrop-blur-sm"
+              >
                 {messages.length === 0 && (
                   <div className="px-4 py-8 text-center">
                     <p className="text-muted-foreground text-sm">
@@ -407,57 +473,8 @@ export function SideChatWidget() {
                   </div>
                 )}
                 {messages.map((message) => (
-                  <motion.div
-                    key={message.id}
-                    initial={{ opacity: 0, y: 10, scale: 0.98 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    transition={{ duration: 0.18, ease: 'easeOut' }}
-                    className={cn('flex', message.role === 'user' && 'justify-end')}
-                  >
-                    <div
-                      className={cn(
-                        'max-w-[85%] rounded-xl px-3 py-2 text-sm shadow-sm',
-                        message.role === 'user'
-                          ? 'bg-primary text-primary-foreground'
-                          : 'border-border/70 bg-card/90 text-card-foreground min-w-0 border'
-                      )}
-                    >
-                      {message.content ? (
-                        message.role === 'assistant' ? (
-                          <AiAnswerRenderer
-                            content={message.content}
-                            card={false}
-                            quickHelp
-                            className="prose-headings:my-1 prose-headings:text-sm prose-p:my-1 prose-ul:my-1 prose-ol:my-1 prose-li:my-0.5 prose-strong:text-foreground prose-code:text-[11px]"
-                          />
-                        ) : (
-                          <span className="whitespace-pre-wrap">{message.content}</span>
-                        )
-                      ) : (
-                        <span className="text-muted-foreground">...</span>
-                      )}
-                      {message.role === 'assistant' && message.links && message.links.length > 0 && (
-                        <div className="border-border/60 mt-2 flex flex-wrap gap-1.5 border-t pt-2">
-                          {message.links.map((link) => (
-                            <Link
-                              key={link.href}
-                              href={link.href}
-                              onClick={() => {
-                                setIsOpen(false);
-                                setIsExpanded(false);
-                              }}
-                              className="bg-primary/10 text-primary hover:bg-primary/20 inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition-colors"
-                            >
-                              {link.label}
-                              <ArrowUpRight className="h-3 w-3" />
-                            </Link>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  </motion.div>
+                  <SideChatBubble key={message.id} message={message} streaming={message.id === streamingId} onNavigate={closeChat} />
                 ))}
-                <div ref={scrollRef} />
               </div>
               <div className="border-border/80 bg-background/90 flex shrink-0 items-center gap-2 border-t p-3 backdrop-blur-xl">
                 <ScanUpload
