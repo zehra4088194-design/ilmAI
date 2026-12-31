@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation';
+import {getMyProfile} from '@/lib/supabase/my-profile';
 import { createClient } from '@/lib/supabase/server';
 import { DashboardShell } from '@/components/layout/DashboardShell';
 import { PersonalizationModal } from '@/components/features/onboarding/PersonalizationModal';
@@ -8,7 +9,7 @@ import { resolveMembershipRedirect } from '@/lib/auth/resolveMembershipRedirect'
 import { getCallIdentity } from '@/lib/calling/identity';
 import { CallProvider } from '@/components/features/calling/CallProvider';
 import { headers } from 'next/headers';
-import {eligibleEntryLearner} from '@/lib/entry-test/official';
+import type {DashboardAccountSummary} from '@/lib/entry-test/sidebar-summary';
 import {entryPortalAccess} from '@/lib/entry-test/access.server';
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -34,15 +35,17 @@ export default async function DashboardLayout({ children }: { children: React.Re
     redirect(membershipRedirect.destination);
   }
 
-  const { data: profile } = await supabase
+  const { data: directProfile } = await supabase
     .from('profiles')
-    .select('role, board, grade_level, is_profile_complete, ai_onboarding_complete, science_group, optional_subject_ids')
+    .select('role, board, grade_level, is_profile_complete, ai_onboarding_complete, science_group, optional_subject_ids, full_name, education_level, subscription_tier, xp')
     .eq('id', user.id)
     .single();
+  const profile=directProfile??await getMyProfile(supabase,user.id);
 
   // The switch uses the same private server eligibility as the entry page and API,
   // so an institution staff member with a stale global student role never sees it.
-  const entryPortalEnabled=eligibleEntryLearner(profile)&&await entryPortalAccess(user.id)==='eligible';
+  const entryPortalEnabled=await entryPortalAccess(user.id)==='eligible';
+  const accountSummary:DashboardAccountSummary|undefined=profile||entryPortalEnabled?{id:user.id,fullName:profile?.full_name||(entryPortalEnabled?'Student':'Account'),role:entryPortalEnabled?'student':profile!.role,educationLevel:profile?.education_level==='university'?'university':profile?.education_level==='college'?'college':'school',isProfileComplete:entryPortalEnabled||profile?.is_profile_complete===true,subscriptionTier:profile?.subscription_tier??undefined,xp:profile?.xp??undefined,gradeLevel:profile?.grade_level??undefined}:undefined;
 
   let personalizationSubjects: { id: string; name: string; isOptional: boolean }[] = [];
   const shouldShowPersonalization =
@@ -87,7 +90,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   return (
     <CallProvider identity={callIdentity}>
-      <DashboardShell branding={branding} entryPortalEnabled={entryPortalEnabled}>{children}</DashboardShell>
+      <DashboardShell branding={branding} entryPortalEnabled={entryPortalEnabled} accountSummary={accountSummary} authenticatedOwner={user.id}>{children}</DashboardShell>
       {shouldShowPersonalization && personalizationGradeLevel && (
         <PersonalizationModal
           gradeLevel={personalizationGradeLevel}

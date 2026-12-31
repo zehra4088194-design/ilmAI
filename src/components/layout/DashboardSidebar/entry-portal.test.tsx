@@ -1,8 +1,8 @@
 import {afterEach,beforeEach,describe,expect,it,vi} from 'vitest';
 import {cleanup,render,screen,within,fireEvent} from '@testing-library/react';
-const m=vi.hoisted(()=>({pathname:'/dashboard',query:'',profile:{role:'student',isProfileComplete:true,educationLevel:'school',gradeLevel:'GRADE_9',fullName:'Fixture Student',subscriptionTier:'FREE',xp:200} as Record<string,unknown>|null}));
+const m=vi.hoisted(()=>({logout:vi.fn(),pathname:'/dashboard',query:'',profile:{role:'student',isProfileComplete:true,educationLevel:'school',gradeLevel:'GRADE_9',fullName:'Fixture Student',subscriptionTier:'FREE',xp:200} as Record<string,unknown>|null}));
 vi.mock('next/navigation',()=>({usePathname:()=>m.pathname,useSearchParams:()=>new URLSearchParams(m.query)}));
-vi.mock('@/hooks/auth/useAuth',()=>({useAuth:()=>({user:m.profile,signOut:vi.fn()})}));
+vi.mock('@/hooks/auth/useAuth',()=>({useAuth:()=>({user:m.profile,signOut:m.logout})}));
 vi.mock('@/components/features/support/SupportDonateWidget',()=>({SupportDonateWidget:()=>null}));
 import {DashboardSidebar} from './index';
 beforeEach(()=>{m.pathname='/dashboard';m.query='';m.profile={role:'student',isProfileComplete:true,educationLevel:'school',gradeLevel:'GRADE_9',fullName:'Fixture Student',subscriptionTier:'FREE',xp:200};});
@@ -37,6 +37,21 @@ describe('student Entry Test portal switch',()=>{
  it.each(['teacher','parent','principal','admin'])('does not display switch for %s',role=>{
    m.profile={...m.profile,role};render(<DashboardSidebar entryPortalEnabled/>);
    expect(screen.queryByRole('link',{name:'Entry Test'})).toBeNull();
+ });
+ it('server-authenticated Grade9 keeps pinned Account, Entry Test and Logout when client user is null',()=>{
+   m.profile=null; const summary={id:'owner',role:'student' as const,isProfileComplete:true,educationLevel:'school' as const,fullName:'Verified Student',subscriptionTier:'FREE' as const,xp:0,gradeLevel:'GRADE_9' as const};
+   m.logout.mockResolvedValue(undefined);
+   render(<DashboardSidebar entryPortalEnabled accountSummary={summary} authenticatedOwner="owner"/>);
+   const account=screen.getByLabelText('Account navigation');
+   const entry=within(account).getByRole('link',{name:'Entry Test'});
+   expect(entry.closest('nav')).toBeNull();
+   expect(screen.getByText('Verified Student')).toBeTruthy();
+   fireEvent.click(screen.getByRole('button',{name:'Logout'}));expect(m.logout).toHaveBeenCalled();
+ });
+ it('server-authenticated staff cannot acquire Entry Test using a stale student client',()=>{
+   const summary={id:'staff-owner',role:'teacher' as const,isProfileComplete:true,educationLevel:'school' as const,fullName:'Verified Teacher',subscriptionTier:'FREE' as const,xp:0};
+   render(<DashboardSidebar accountSummary={summary} authenticatedOwner="staff-owner" entryPortalEnabled={false}/>);
+   expect(screen.queryByRole('link',{name:'Entry Test'})).toBeNull();expect(screen.getByRole('button',{name:'Logout'})).toBeTruthy();
  });
  it('hides the switch when server membership eligibility denies a stale student profile',()=>{
    render(<DashboardSidebar entryPortalEnabled={false}/>);expect(screen.queryByRole('link',{name:'Entry Test'})).toBeNull();

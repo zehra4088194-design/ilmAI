@@ -10,9 +10,12 @@ import { ThemeToggle } from '@/components/common/ThemeToggle';
 import { NotificationBell } from '@/components/ui/NotificationBell';
 import { CreditBalancePill } from '@/components/features/ai-selector/CreditBalancePill';
 import { usePathname } from 'next/navigation';
+import {dashboardDisplayUser,type DashboardAccountSummary} from '@/lib/entry-test/sidebar-summary';
 import { toast } from 'sonner';
 
 type DashboardNavbarProps = {
+  accountSummary?:DashboardAccountSummary;
+  authenticatedOwner?:string;
   mobileMenuOpen?: boolean;
   onToggleMobileMenu?: () => void;
   desktopSidebarOpen?: boolean;
@@ -28,12 +31,14 @@ type SearchResult = {
 };
 
 export function DashboardNavbar({
+  accountSummary,authenticatedOwner,
   mobileMenuOpen: controlledMobileMenuOpen,
   onToggleMobileMenu,
   desktopSidebarOpen = true,
   onToggleDesktopSidebar,
 }: DashboardNavbarProps = {}) {
-  const { user } = useAuth();
+  const { user:clientUser } = useAuth();
+  const user=dashboardDisplayUser(accountSummary,authenticatedOwner&&clientUser?.id!==authenticatedOwner?null:clientUser);
   const pathname = usePathname();
   const isParentPortal = pathname === '/parent' || pathname?.startsWith('/parent/');
   const [uncontrolledMobileMenuOpen, setUncontrolledMobileMenuOpen] = useState(false);
@@ -288,7 +293,7 @@ export function DashboardNavbar({
             </Link>
           </Button>
         )}
-        {user && (
+        {typeof user?.xp==='number' && (
           <Badge
             data-xp-target
             variant="outline"
