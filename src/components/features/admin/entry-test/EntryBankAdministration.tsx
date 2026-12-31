@@ -5,7 +5,7 @@ import type {EntryImportQuestion,EntryPassageImport,ImportIssue} from '@/lib/ent
 type Blueprint={version:string;exam_code:string;label:string;status:string;revision:number;source_url:string;configuration:{durationSeconds?:number;questions?:number;marksCorrect?:number;combinations?:Array<{id:string;sections:Record<string,number>}>}};
 type Batch={id:string;label:string;exam_version:string;status:'draft'|'approved'|'rejected'|'retired';item_count:number;created_at:string;review_note:string|null;retirement_note?:string|null};
 type Details={batch:Batch;passage?:EntryPassageImport|null;items:{position:number;question:EntryImportQuestion}[]};
-type Dashboard={blueprints:Blueprint[];batches:Batch[];catalogueCount:number;englishPassageGroups:number};
+type Dashboard={blueprints:Blueprint[];batches:Batch[];catalogueCount:number;textbookReferenceCount?:number;englishPassageGroups:number};
 const primary='rounded-lg bg-primary px-4 py-2 font-semibold text-sm text-primary-foreground disabled:opacity-40';
 const secondary='rounded-lg border px-4 py-2 font-semibold text-sm hover:bg-muted disabled:opacity-40';
 const field='w-full rounded-lg border bg-background p-3 text-sm';
@@ -58,12 +58,12 @@ export function EntryBankAdministration(){
   {issues.length>0&&<div role="alert" className="rounded-lg border border-destructive/50 p-4"><h2 className="font-semibold">Validation issues</h2><ul className="mt-2 space-y-1 text-sm">{issues.map((i,index)=><li key={index}>{i.row?('Row '+i.row+': '):''}{issueLabel[i.code]||i.code}</li>)}</ul></div>}
   {!data?<button className={secondary} disabled={busy} onClick={()=>void reload()}>Reload admin catalogue</button>:<>
    <div className="grid sm:grid-cols-4 gap-3">
-    <section className="rounded-xl border bg-card p-4"><p className="text-sm text-muted-foreground">Current eligible catalogue</p><strong className="text-2xl">{data.catalogueCount}</strong></section>
+    <section className="rounded-xl border bg-card p-4"><p className="text-sm text-muted-foreground">Dedicated ECAT catalogue</p><strong className="text-2xl">{data.catalogueCount}</strong><p className="text-xs text-muted-foreground mt-1">{data.textbookReferenceCount??0} retained textbook references (excluded from dedicated preparation)</p></section>
     <section className="rounded-xl border bg-card p-4"><p className="text-sm text-muted-foreground">Ready English passage groups</p><strong className="text-2xl">{data.englishPassageGroups}</strong></section>
     <section className="rounded-xl border bg-card p-4"><p className="text-sm text-muted-foreground">Recent pending drafts</p><strong className="text-2xl">{data.batches.filter(b=>b.status==='draft').length}</strong></section>
     <section className="rounded-xl border bg-card p-4"><p className="text-sm text-muted-foreground">Blueprint versions</p><strong className="text-2xl">{data.blueprints.length}</strong></section>
    </div>
-   <section className="rounded-xl border bg-card p-5 space-y-3"><h2 className="font-bold"><ShieldCheck className="inline h-5 w-5 mr-2"/>Versioned exam blueprints</h2><p className="text-sm text-muted-foreground">Only the existing ECAT practice version is implemented. Future exams require a verified official pattern and tested scoring adapter before activation.</p>
+   <section className="rounded-xl border bg-card p-5 space-y-3"><h2 className="font-bold"><ShieldCheck className="inline h-5 w-5 mr-2"/>Versioned exam blueprints</h2><p className="text-sm text-muted-foreground">This is the independent ECAT inventory, separate from regular textbook practice.</p>
     {data.blueprints.map(b=><div className="rounded-lg border p-4" key={b.version}><strong>{b.label}</strong> <span className="rounded border px-2 py-0.5 text-xs">{b.status}</span><p className="text-sm text-muted-foreground">{b.version} · revision {b.revision} · {b.configuration.questions??'Unconfigured'} questions · {b.configuration.durationSeconds?b.configuration.durationSeconds/60+' minutes':'Not configured'}</p><p className="text-xs break-all text-muted-foreground mt-1">{b.source_url}</p></div>)}
    </section>
    <section className="rounded-xl border bg-card p-5 space-y-4"><h2 className="font-bold text-lg"><FileJson className="inline h-5 w-5 mr-2"/>Validate & stage a batch</h2>

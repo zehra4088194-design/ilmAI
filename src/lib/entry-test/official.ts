@@ -40,7 +40,7 @@ export type EntryQuestion = {
 export type EntryMode = 'mock' | 'practice';
 export type EntryAttempt = {
   id: string; mode: EntryMode; combination: string | null; subject: EntrySubject | null; topic: string | null;
-  version: string; status: 'in_progress' | 'completed'; revision: number; started_at: string; deadline_at: string | null;
+  version: string; inventory_scope?:'legacy'|'dedicated'; status: 'in_progress' | 'completed'; revision: number; started_at: string; deadline_at: string | null;
   completed_at: string | null; questions: EntryQuestion[]; answers: Record<string, number>;
   score: number | null; correct_count: number | null; incorrect_count: number | null; skipped_count: number | null;
 };

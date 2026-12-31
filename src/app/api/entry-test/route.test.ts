@@ -2,11 +2,11 @@
 import { beforeEach,describe,expect,it,vi } from 'vitest';
 import { NextRequest } from 'next/server';
 const m=vi.hoisted(()=>({userId:'00000000-0000-4000-8000-000000000001' as string|null,profile:{role:'student',grade_level:'GRADE_11',education_level:'college',is_profile_complete:true},
- access:vi.fn(),rpc:vi.fn(), from:vi.fn(),eq:vi.fn(),profileEq:vi.fn(),bank:vi.fn()}));
+ access:vi.fn(),rpc:vi.fn(), from:vi.fn(),eq:vi.fn(),profileEq:vi.fn(),bank:vi.fn(),catalogue:vi.fn()}));
 vi.mock('@/lib/supabase/server',()=>({createClient:async()=>({auth:{getUser:async()=>({data:{user:m.userId?{id:m.userId}:null},error:null})},
  from:()=>({select:()=>({eq:(key:string,id:string)=>{m.profileEq(key,id);return {maybeSingle:async()=>({data:m.profile,error:null})}}})})})}));
 vi.mock('@/lib/supabase/service',()=>({createServiceClient:()=>({rpc:m.rpc,from:m.from})}));
-vi.mock('@/lib/entry-test/bank.server',()=>({entryBank:m.bank}));
+vi.mock('@/lib/entry-test/bank.server',()=>({entryBank:m.bank,entryCatalogue:m.catalogue}));
 vi.mock('@/lib/entry-test/access.server',()=>({entryPortalAccess:m.access}));
 import {GET,POST} from './route';
 const attemptId='00000000-0000-4000-8000-000000000002';
@@ -16,7 +16,8 @@ const get=(query='')=>new NextRequest('https://study.invalid/api/entry-test'+que
 const post=(body:unknown,headers={})=>new NextRequest('https://study.invalid/api/entry-test',{method:'POST',body:JSON.stringify(body),headers:{'Content-Type':'application/json',...headers}});
 beforeEach(()=>{
  vi.clearAllMocks();m.userId='00000000-0000-4000-8000-000000000001';m.profile={role:'student',grade_level:'GRADE_11',education_level:'college',is_profile_complete:true};
- m.access.mockResolvedValue('eligible');
+ m.access.mockImplementation(async()=>m.profile.role==='student'&&m.profile.is_profile_complete?'eligible':'denied');
+ m.catalogue.mockResolvedValue({topics:[],counts:{math:5},englishPassageGroups:0});
  m.rpc.mockResolvedValue({data:attempt,error:null});
  m.bank.mockResolvedValue({pool:Array.from({length:5},(_,i)=>({...question,id:'q'+i,stem:'Question '+i})),textbookBankEnabled:true,passageGroups:[]});
  m.from.mockImplementation(()=>{const chain:any={select:()=>chain,eq:(k:string,v:string)=>{m.eq(k,v);return chain;},maybeSingle:async()=>({data:null,error:null}),order:()=>chain,limit:async()=>({data:[],error:null})};return chain;});
@@ -27,7 +28,7 @@ describe('dedicated entry-test API ownership and disclosure',()=>{
    m.userId='student';
    for(const role of ['teacher','parent','principal','admin']){m.profile.role=role;expect((await GET(get())).status).toBe(403);}
    m.profile.role='student';m.profile.is_profile_complete=false;expect((await GET(get())).status).toBe(403);
-   expect(m.access).not.toHaveBeenCalled();expect(m.rpc).not.toHaveBeenCalled();
+   expect(m.profileEq).not.toHaveBeenCalled();expect(m.rpc).not.toHaveBeenCalled();
  });
  it('allows every complete student grade and university without changing profile',async()=>{
    m.rpc.mockResolvedValue({data:{completed:0},error:null});
@@ -63,7 +64,8 @@ describe('dedicated entry-test API ownership and disclosure',()=>{
    const r=await GET(get());expect(r.status).toBe(200);
    expect(m.from.mock.calls.every(([table])=>table==='entry_test_attempts')).toBe(true);
    expect(m.eq.mock.calls.filter(([k,v])=>k==='owner_id'&&v===m.userId)).toHaveLength(2);
-   expect(m.rpc).toHaveBeenCalledWith('entry_test_progress',{p_owner:m.userId});
+   expect(m.rpc).toHaveBeenCalledWith('entry_test_dedicated_progress',{p_owner:m.userId});
+   expect(m.catalogue).toHaveBeenCalledWith(m.userId);expect(m.bank).not.toHaveBeenCalled();
    expect(JSON.stringify(await r.json())).not.toContain('correctIndex');
  });
  it('submits answers using only service owner, exact revision; conflict explicit',async()=>{
@@ -73,6 +75,7 @@ describe('dedicated entry-test API ownership and disclosure',()=>{
  });
  it('starts only server-selected pool and does not transmit correct keys',async()=>{
    const r=await POST(post({action:'practice',subject:'math',topic:null,count:5}));expect(r.status).toBe(200);
+   expect(m.bank).toHaveBeenCalledWith(m.userId,'practice',null,'math',null,5);
    expect(m.rpc).toHaveBeenCalledWith('entry_test_start',expect.objectContaining({p_owner:m.userId,p_questions:expect.arrayContaining([expect.objectContaining({correctIndex:1})])}));
    expect(JSON.stringify(await r.json())).not.toContain('correctIndex');
  });

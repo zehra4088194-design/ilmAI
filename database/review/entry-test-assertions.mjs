@@ -252,5 +252,69 @@ try{
  assert.equal((await q('select count(*)::int n from quiz_sessions')).rows[0].n,0);
  assert.equal((await q('select count(*)::int n from board_progress')).rows[0].n,0);
  console.log('PASS: all completed student grades/university/Kids, active staff/teacher/parent/principal/admin/incomplete denial, existing owner/passage/scoring/metrics isolation preserved');
+ // Dedicated ECAT scope, no board-backed stock counted or selected.
+ // Preserve a previously in-progress textbook attempt with its immutable snapshot.
+ await db.exec('set role service_role');
+ const oldActive=await start(other,'practice',null,'math',null,standaloneMock.slice(0,5));
+ await db.exec('reset role');
+ const oldTotal=(await q('select count(*)::int n from entry_test_attempts')).rows[0].n;
+ const oldDedicatedCheckBank=(await q('select count(*)::int n from entry_test_bank_rows')).rows[0].n;
+ await db.exec(read('entry-test-dedicated-foundation.sql'));await db.exec(read('entry-test-dedicated-foundation.sql'));
+ assert.equal((await q('select count(*)::int n from entry_test_attempts')).rows[0].n,oldTotal);
+ assert.equal((await q('select count(*)::int n from entry_test_bank_rows')).rows[0].n,oldDedicatedCheckBank);
+ for(const role of ['anon','authenticated']){
+  await db.exec('set role '+role);
+  await reject(()=>q('select entry_test_dedicated_catalogue($1)',[owner]),/permission denied/);
+  await reject(()=>q("select entry_test_dedicated_sample($1,'mock','math-physics-chemistry',null,null,null)",[owner]),/permission denied/);
+  await reject(()=>q('select entry_test_dedicated_progress($1)',[owner]),/permission denied/);
+  await db.exec('reset role');
+ }
+ await db.exec('set role service_role');
+ assert.equal((await mutate(other,oldActive.id,'resume',null)).inventory_scope,'legacy');
+ await mutate(other,oldActive.id,'submit',0);
+ assert.equal((await q('select entry_test_dedicated_progress($1) result',[other])).rows[0].result.completed,0);
+ await reject(()=>start(owner,'practice',null,'math',null,standaloneMock.slice(0,5)),/entry_test_invalid_bank_snapshot/);
+ const cat=(await q('select entry_test_dedicated_catalogue($1) result',[owner])).rows[0].result;
+ assert.equal(cat.englishPassageGroups,1);
+ assert.equal(cat.topics.reduce((n,t)=>n+t.count,0),(await q("select count(*)::int n from entry_test_standalone_bank_rows where origin='original'")).rows[0].n);
+ assert.ok(!JSON.stringify(cat).includes('correct_index'));
+ await reject(()=>q('select entry_test_dedicated_catalogue($1)',[teacher]),/entry_test_ineligible/);
+ await db.exec('reset role');
+ const dedicated= ['math','physics','chemistry','computer-science','biology'].flatMap(subject=>Array.from({length:35},(_,i)=>({id:randomUUID(),subject,chapter:'Dedicated fixture',grade:11,stem:subject+' dedicated fixture '+i,options:['A','B','C','D'],correctIndex:0,explanation:'Disposable fixture',source:'Disposable fixture only'})));
+ await db.exec('set role service_role');
+ const newItems=dedicated.map(({id,...item})=>({...item,rights:'original',rightsEvidence:'Disposable fixture only'}));
+ for(const items of [newItems.slice(0,90),newItems.slice(90)]){
+  const batch=(await q("select entry_test_admin_stage($1,'Dedicated synthetic fixture',$2) result",[actor,JSON.stringify(items)])).rows[0].result;
+  assert.equal(batch.valid,true);assert.equal((await review(batch.batchId,'approved',items.length)).valid,true);
+ }
+ for(const [i,c] of comboIds.entries()){
+  const output=(await q("select entry_test_dedicated_sample($1,'mock',$2,null,null,null) result",[owner,c])).rows[0].result;
+  assert.ok(output.pool.length<=180);
+  assert.equal(output.passageRows.length,10);assert.ok(output.pool.every(r=>r.origin==='original'));
+  const paper=comboSubjects[i].flatMap(s=>output.pool.filter(r=>r.subject===s).slice(0,30).map(toSnapshot)).concat(output.passageRows.map(mapPassage));
+  assert.equal(paper.length,100);
+  let attempt=await start(owner,'mock',c,null,null,paper);
+  assert.equal(attempt.inventory_scope,'dedicated');
+  attempt=await mutate(owner,attempt.id,'answer',0,0,paper[0].correctIndex);
+  attempt=await mutate(owner,attempt.id,'submit',1);assert.equal(attempt.score,4);
+ }
+ const onlyDedicated=(await q('select entry_test_dedicated_progress($1) result',[owner])).rows[0].result;
+ assert.equal(onlyDedicated.completed,5);assert.equal(onlyDedicated.mocks,5);
+ assert.ok((await q('select entry_test_progress($1) result',[owner])).rows[0].result.completed>5);
+ const practiceSample=(await q("select entry_test_dedicated_sample($1,'practice',null,'math','11:dedicated fixture',5) result",[owner])).rows[0].result;
+ assert.equal(practiceSample.pool.length,5);assert.ok(practiceSample.pool.every(r=>r.origin==='original'));
+ await db.exec('reset role');
+ // Prove exact metadata counts beyond the old 30k per-subject transfer cap.
+ await db.exec(`insert into entry_test_question_bank(id,subject,original_question)
+ select gen_random_uuid(),'statistics',jsonb_build_object('subject','statistics','chapter','Large synthetic fixture','grade',12,'stem','Bulk disposable statistics fixture '||i,'options',jsonb_build_array('A','B','C','D'),'correctIndex',0,'explanation','Synthetic fixture','source','Synthetic only')
+ from generate_series(1,30100) i`);
+ await db.exec('set role service_role');
+ const largeCatalogue=(await q('select entry_test_dedicated_catalogue($1) result',[owner])).rows[0].result;
+ assert.equal(largeCatalogue.topics.filter(x=>x.subject==='statistics'&&x.chapter==='Large synthetic fixture').reduce((n,x)=>n+x.count,0),30100);
+ const largePractice=(await q("select entry_test_dedicated_sample($1,'practice',null,'statistics',null,30) result",[owner])).rows[0].result;
+ assert.equal(largePractice.pool.length,30);assert.ok(largePractice.pool.every(x=>x.origin==='original'));
+ await db.exec('reset role');
+ console.log('PASS: exact 30,100+ dedicated subject stock with bounded 30-question sample');
+ console.log('PASS: dedicated-only stock, all five mocks, historical scope isolation, exact catalogue, bounded sampling, existing references preserved');
  console.log('PASS: isolated RLS/grants, 135 synthetic originals + 175 fixture references, idempotence, all five quota + score + owner + revision guards, expiration, progress, source revocation, no board changes');
 }finally{await db.close()}
