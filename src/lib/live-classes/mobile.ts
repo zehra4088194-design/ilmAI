@@ -29,7 +29,8 @@ export async function mobileLiveSession(req:NextRequest) {
     }
     const {data:session,error:lookupError}=await lookupActive(db,klass.id);
     if(lookupError)return mobileJson({error:'Live class status unavailable'},503);
-    return mobileJson({session:session?{id:session.id,title:session.title,status:session.status}:null});
+    return mobileJson({session:session?{id:session.id,title:session.title,status:session.status}:null,
+      canStart:klass.teacher_id===user.id&&isLiveClassConfigured()&&process.env.STUDY_NATIVE_LIVE_STARTS_ENABLED==='true'});
   }
   const parsed=z.discriminatedUnion('action',[
     z.object({action:z.literal('start'),classId:uuid,title:z.string().trim().min(1).max(200)}),
