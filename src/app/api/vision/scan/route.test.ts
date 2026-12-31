@@ -1,11 +1,12 @@
 // @vitest-environment node
 import {beforeEach,it,expect,vi} from 'vitest';
 import {NextRequest} from 'next/server';
-const m=vi.hoisted(()=>({upload:vi.fn(),insert:vi.fn(),update:vi.fn(),ocr:vi.fn(),chat:vi.fn(),credits:vi.fn(),preflight:vi.fn()}));
+const m=vi.hoisted(()=>({upload:vi.fn(),insert:vi.fn(),update:vi.fn(),ocr:vi.fn(),chat:vi.fn(),credits:vi.fn(),preflight:vi.fn(),documentPreflight:vi.fn(),meterDocument:vi.fn(),documentOcr:vi.fn()}));
 vi.mock('@/lib/wallet/metering-context',()=>({meteredRoute:(_name:string,handler:unknown)=>handler}));
 vi.mock('@/lib/wallet/text-metering',()=>({assertUnitMeteringReady:m.preflight}));
 vi.mock('@/lib/ai/gateway',()=>({gatewayChat:m.chat,MARKDOWN_ANSWER_FORMAT_INSTRUCTION:''}));
-vi.mock('@/lib/ocr',()=>({performOcr:m.ocr,validateOcrFile:()=>({valid:true})}));
+vi.mock('@/lib/wallet/document-ocr-metering',()=>({prepareDocumentOcr:m.documentPreflight,meteredDocumentOcr:m.meterDocument}));
+vi.mock('@/lib/ocr',()=>({performOcr:m.ocr,performMeteredDocumentOcr:m.documentOcr,validateOcrFile:()=>({valid:true})}));
 vi.mock('@/lib/platform-settings/server',()=>({resolveAiRoutingProvider:async()=> 'gemini'}));
 vi.mock('@/lib/rate-limit',()=>({checkOcrCredits:async()=>({success:true}),consumeOcrCredits:m.credits,getConfiguredLimitExceededMessage:async()=>''}));
 vi.mock('@/lib/supabase/server',()=>({createClient:async()=>({
@@ -16,13 +17,15 @@ vi.mock('@/lib/supabase/server',()=>({createClient:async()=>({
 })}));
 import {POST} from './route';
 beforeEach(()=>{
- vi.clearAllMocks();
+ vi.clearAllMocks();vi.stubEnv('GEMINI_DOCUMENT_OCR_ENABLED','true');vi.stubEnv('GEMINI_DOCUMENT_OCR_STUDENT_PERMISSION_VERIFIED','true');vi.stubEnv('GEMINI_DOCUMENT_OCR_ALLOWED_SCANS','handwritten:en,diagram:en,math:en');
  m.upload.mockResolvedValue({error:null});m.insert.mockResolvedValue({error:null});
  m.update.mockResolvedValue({error:null});m.ocr.mockResolvedValue({text:'Photosynthesis converts light energy.',provider:'local'});
  m.credits.mockResolvedValue({remaining:9});m.preflight.mockResolvedValue(false);
+ m.documentPreflight.mockResolvedValue({});m.documentOcr.mockResolvedValue({text:'Verified visual text',summary:'Explained'});m.meterDocument.mockImplementation(async (_user:string,run:()=>Promise<any>)=>({result:await run(),creditCost:6}));
 });
-function request(extractOnly=true){
+function request(extractOnly=true,scanType='textbook_page',consent=true){
  const body=new FormData();body.set('file',new File(['image'],'page.png',{type:'image/png'}));
+ body.set('scan_type',scanType);if(consent)body.set('cloud_ocr_consent','true');
  if(extractOnly) body.set('purpose','test_source');
  return new NextRequest('https://example.test/api/vision/scan',{method:'POST',body});
 }
@@ -87,3 +90,34 @@ it('does not forward identified identity document text to Groq', async()=>{
  expect((await result.json()).data.explanation_status).toBe('unavailable');
  expect(m.chat).not.toHaveBeenCalled();
 });
+
+it.each(['handwritten','diagram','math'])('routes %s only through independently metered visual OCR',async(type)=>{
+ const response=await POST(request(false,type));expect(response.status).toBe(200);
+ expect((await response.json()).data).toMatchObject({ocr_text:'Verified visual text',ai_explanation:'Explained',credit_cost:6,scan_type:type,history_available:true});
+ expect(m.documentOcr).toHaveBeenCalledWith(expect.objectContaining({documentType:type,language:'en',includeSummary:true}));
+ expect(m.preflight).not.toHaveBeenCalled();expect(m.ocr).not.toHaveBeenCalled();expect(m.chat).not.toHaveBeenCalled();
+});
+it('fails visual scans before storing or invoking providers without approved billing',async()=>{
+ m.documentPreflight.mockRejectedValueOnce({status:503});
+ const response=await POST(request(false,'handwritten'));expect(response.status).toBe(503);expect((await response.json()).code).toBe('SCAN_DOCUMENT_BILLING');
+ expect(m.upload).not.toHaveBeenCalled();expect(m.meterDocument).not.toHaveBeenCalled();expect(m.ocr).not.toHaveBeenCalled();
+});
+it('unclear visual scan does not persist image or charge legacy allowance',async()=>{
+ m.meterDocument.mockRejectedValueOnce({status:422});
+ const response=await POST(request(false,'handwritten'));expect(response.status).toBe(422);expect(m.upload).not.toHaveBeenCalled();expect(m.credits).not.toHaveBeenCalled();
+});
+it('delivers a settled result even if scan history storage and balance read fail',async()=>{
+ m.upload.mockResolvedValueOnce({error:{message:'storage failure'}});m.credits.mockRejectedValueOnce(new Error('balance unavailable'));
+ const response=await POST(request(false,'handwritten'));expect(response.status).toBe(200);
+ expect((await response.json()).data).toMatchObject({id:null,history_available:false,ocr_text:'Verified visual text',credit_cost:6});
+});
+it.each(['chemistry','biology'])('keeps %s in existing printed mode',async(type)=>{
+ m.preflight.mockResolvedValueOnce(true);const response=await POST(request(true,type));expect(response.status).toBe(200);
+ expect(m.ocr).toHaveBeenCalledWith(expect.objectContaining({localPrintedOnly:true,mode:'printed'}));expect(m.documentOcr).not.toHaveBeenCalled();
+});
+
+it('disabled local OCR does not even check document billing or upload a photo',async()=>{vi.stubEnv('GEMINI_DOCUMENT_OCR_ENABLED','false');const r=await POST(request(false,'handwritten'));expect(r.status).toBe(503);expect(m.documentPreflight).not.toHaveBeenCalled();expect(m.upload).not.toHaveBeenCalled()});
+
+it('operator permission verification gate blocks billing and storage',async()=>{vi.stubEnv('GEMINI_DOCUMENT_OCR_STUDENT_PERMISSION_VERIFIED','false');const r=await POST(request(false,'handwritten'));expect(r.status).toBe(503);expect(m.documentPreflight).not.toHaveBeenCalled();expect(m.upload).not.toHaveBeenCalled()});
+it('requires explicit image disclosure consent before billing, storage or provider',async()=>{const r=await POST(request(false,'handwritten',false));expect(r.status).toBe(400);expect((await r.json()).code).toBe('SCAN_CONSENT');expect(m.documentPreflight).not.toHaveBeenCalled();expect(m.documentOcr).not.toHaveBeenCalled();expect(m.upload).not.toHaveBeenCalled()});
+it('rejects unverified scan type/language before billing, storage or image call',async()=>{vi.stubEnv('GEMINI_DOCUMENT_OCR_ALLOWED_SCANS','diagram:en');const r=await POST(request(false,'handwritten'));expect(r.status).toBe(503);expect((await r.json()).code).toBe('SCAN_DOCUMENT_UNSUPPORTED');expect(m.documentPreflight).not.toHaveBeenCalled()});

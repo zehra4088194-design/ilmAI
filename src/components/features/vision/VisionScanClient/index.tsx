@@ -14,8 +14,8 @@ const SCAN_TYPES = [
   { value: 'handwritten', label: 'Handwritten' },
   { value: 'diagram', label: 'Diagram' },
   { value: 'math', label: 'Math' },
-  { value: 'chemistry', label: 'Chemistry' },
-  { value: 'biology', label: 'Biology' },
+  { value: 'chemistry', label: 'Chemistry (printed)' },
+  { value: 'biology', label: 'Biology (printed)' },
 ];
 
 const MAX_FILES = 30;
@@ -53,12 +53,18 @@ export function VisionScanClient() {
   const [scanType, setScanType] = useState('textbook_page');
   const [language, setLanguage] = useState('en');
   const [scanning, setScanning] = useState(false);
+  const [cloudConsent,setCloudConsent]=useState(false);
+  const visual=['handwritten','diagram','math'].includes(scanType);
   const [result, setResult] = useState<{
     ocr_text: string;
     ai_explanation: string;
     explanation_status?: 'complete'|'unavailable'|'not_requested';
     remaining_credits?: number;
     credit_cost?: number;
+    history_available?: boolean;
+    pageKey:string;
+    pageName:string;
+    scanType:string;
   } | null>(null);
   const [buildingTest, setBuildingTest] = useState(false);
   // How many of each question type to ask for — matches /api/vision/test-generate's own
@@ -96,6 +102,7 @@ export function VisionScanClient() {
       });
     }
     if (!accepted.length) return;
+    setCloudConsent(false);
     setItems((prev) => {
       const merged = [...prev, ...accepted];
       if (merged.length > MAX_FILES) toast.error(`Only the first ${MAX_FILES} pages can be scanned at once.`);
@@ -105,16 +112,19 @@ export function VisionScanClient() {
     });
   };
 
-  const removeItem = (key: string) =>
+  const removeItem = (key: string) => {
+    setResult(prev=>prev?.pageKey===key?null:prev);
     setItems((prev) => {
       const target = prev.find((item) => item.key === key);
       if (target) URL.revokeObjectURL(target.preview);
       return prev.filter((item) => item.key !== key);
     });
+  };
 
   const clearAll = () => {
     items.forEach((item) => URL.revokeObjectURL(item.preview));
     setItems([]);
+    setCloudConsent(false);
     setResult(null);
   };
 
@@ -122,8 +132,9 @@ export function VisionScanClient() {
   const scanned = items.filter((item) => item.status === 'done' && item.scanId && !item.noText);
 
   const scanAll = async () => {
-    if (!pending.length) return;
+    if (!pending.length || (visual&&!cloudConsent)) return;
     setScanning(true);
+    setResult(null);
     let failed = 0;
     await scanEach(pending, async (item) => {
       patch(item.key, { status: 'scanning', error: undefined });
@@ -132,17 +143,18 @@ export function VisionScanClient() {
         form.append('file', item.file);
         form.append('scan_type', scanType);
         form.append('language', language);
+        if(visual&&cloudConsent)form.append('cloud_ocr_consent','true');
         const res = await fetch('/api/vision/scan', { method: 'POST', body: form });
         const json = await res.json();
-        if (json.status === 'error') {
+        if (!res.ok||json.status!=='success'||!String(json.data?.ocr_text||'').trim()) {
           failed += 1;
-          patch(item.key, { status: 'failed', error: json.error });
+          patch(item.key, { status: 'failed', error: json.error||'No readable text was found.' });
           return;
         }
         // A scan can succeed and still yield nothing readable; the row exists, it just contributes
         // no text to the test.
         patch(item.key, { status: 'done', scanId: json.data?.id, noText: !String(json.data?.ocr_text || '').trim() });
-        setResult(json.data);
+        setResult({...json.data,pageKey:item.key,pageName:item.file.name,scanType});
       } catch {
         failed += 1;
         patch(item.key, { status: 'failed', error: 'The scan could not be processed.' });
@@ -272,6 +284,7 @@ export function VisionScanClient() {
                     )}
                     <button
                       type="button"
+                      disabled={scanning}
                       onClick={() => removeItem(item.key)}
                       aria-label={`Remove ${item.file.name}`}
                       className="text-muted-foreground hover:text-foreground shrink-0"
@@ -289,7 +302,8 @@ export function VisionScanClient() {
                 <label className="text-muted-foreground mb-1 block text-xs font-bold uppercase">Scan type</label>
                 <select
                   value={scanType}
-                  onChange={(event) => setScanType(event.target.value)}
+                  disabled={scanning}
+                  onChange={(event) => {setScanType(event.target.value);setCloudConsent(false);setResult(null);}}
                   className="bg-background h-10 w-full rounded-lg border px-3 text-sm"
                 >
                   {SCAN_TYPES.map((item) => (
@@ -303,7 +317,8 @@ export function VisionScanClient() {
                 <label className="text-muted-foreground mb-1 block text-xs font-bold uppercase">Language</label>
                 <select
                   value={language}
-                  onChange={(event) => setLanguage(event.target.value)}
+                  disabled={scanning}
+                  onChange={(event) => {setLanguage(event.target.value);setCloudConsent(false);setResult(null);}}
                   className="bg-background h-10 w-full rounded-lg border px-3 text-sm"
                 >
                   <option value="en">English</option>
@@ -313,11 +328,12 @@ export function VisionScanClient() {
               </div>
             </div>
 
+            {visual&&<label className="flex items-start gap-2 text-xs text-muted-foreground"><input type="checkbox" checked={cloudConsent} onChange={e=>setCloudConsent(e.target.checked)} disabled={scanning}/>I agree to send the selected educational image to Gemini for OCR and explanation. Do not upload identity documents, names, numbers, contact details or sensitive information. Credits are temporarily reserved; only verified actual usage is charged.</label>}
             <Button
               variant="gradient"
               className="w-full"
               onClick={scanAll}
-              disabled={!pending.length || scanning || buildingTest}
+              disabled={!pending.length || scanning || buildingTest || (visual&&!cloudConsent)}
             >
               {scanning ? <Loader2 className="h-4 w-4 animate-spin" /> : <ScanLine className="h-4 w-4" />}
               {scanning
@@ -340,7 +356,7 @@ export function VisionScanClient() {
                 <FileImage className="text-muted-foreground/50 mb-3 h-10 w-10" />
                 <p className="font-semibold">Your result will appear here</p>
                 <p className="text-muted-foreground mt-1 text-sm">
-                  Each page is scanned on its own. Printed extraction uses configured per-page credits; AI explanations use verified token credits. Other scan modes require a configured OCR service.
+                  Each page is scanned on its own. Printed extraction uses configured per-page credits; AI explanations use verified token credits. Visual scans require verified Gemini access and a separately configured token tariff.
                 </p>
               </CardContent>
             </Card>
@@ -352,12 +368,15 @@ export function VisionScanClient() {
                   <div className="mb-2 flex items-center gap-2 text-sm font-semibold">
                     <Sparkles className="h-4 w-4 text-violet-400" /> Extracted Text
                   </div>
+                  <p className="text-muted-foreground text-xs mb-2 break-all">Result for {result.pageName} · {SCAN_TYPES.find(t=>t.value===result.scanType)?.label}</p>
+                  {['handwritten','diagram','math'].includes(result.scanType)&&<p className="text-muted-foreground text-xs mb-2">Check extracted equations, words and labels against your photo before using the explanation or test.</p>}
+                  {result.history_available===false&&<p role="status" className="text-xs mb-2">Result is ready but could not be saved to scan history. Copy the text now.</p>}
                   <p className="text-muted-foreground text-sm leading-6 whitespace-pre-wrap">
                     {result.ocr_text || 'Text could not be extracted clearly.'}
                   </p>
-                  {typeof result.remaining_credits === 'number' && result.remaining_credits >= 0 && (
+                  {typeof result.credit_cost==='number'&&(
                     <p className="text-muted-foreground mt-2 text-xs">
-                      {result.credit_cost ?? 1} credits used. {result.remaining_credits} credits remaining.
+                      {result.credit_cost} credits used. {typeof result.remaining_credits==='number'&&result.remaining_credits>=0?`${result.remaining_credits} credits remaining.`:''}
                     </p>
                   )}
                 </CardContent>

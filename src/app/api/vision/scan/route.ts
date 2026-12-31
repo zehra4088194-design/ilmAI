@@ -2,10 +2,11 @@ import { meteredRoute } from '@/lib/wallet/metering-context';
 import { assertUnitMeteringReady } from '@/lib/wallet/text-metering';
 import { NextRequest, NextResponse } from 'next/server';
 import { gatewayChat, MARKDOWN_ANSWER_FORMAT_INSTRUCTION } from '@/lib/ai/gateway';
-import { performOcr, validateOcrFile } from '@/lib/ocr';
+import { performOcr, performMeteredDocumentOcr, validateOcrFile } from '@/lib/ocr';
 import { createClient } from '@/lib/supabase/server';
 import { resolveAiRoutingProvider } from '@/lib/platform-settings/server';
 import { checkOcrCredits, consumeOcrCredits, getConfiguredLimitExceededMessage } from '@/lib/rate-limit';
+import { prepareDocumentOcr, meteredDocumentOcr } from '@/lib/wallet/document-ocr-metering';
 import type { SubscriptionTier } from '@/types';
 
 export const runtime = 'nodejs';
@@ -53,8 +54,8 @@ async function post(req: NextRequest) {
     const validation = validateOcrFile(file.type, file.size);
     if (!validation.valid) return NextResponse.json({ status: 'error', error: validation.error }, { status: 400 });
 
-    const isGeminiDocumentScan = scanType === 'handwritten' || scanType === 'diagram';
-    const mode = isGeminiDocumentScan || scanType === 'math' ? 'handwritten' : 'printed';
+    const isVisualDocumentScan = scanType === 'handwritten' || scanType === 'diagram' || scanType === 'math';
+    const mode = isVisualDocumentScan ? 'handwritten' : 'printed';
     const scanLimit = await checkOcrCredits(user.id, tier, mode);
     if (!scanLimit.success) {
       return NextResponse.json(
@@ -67,6 +68,51 @@ async function post(req: NextRequest) {
         },
         { status: 429 }
       );
+    }
+
+    if (isVisualDocumentScan) {
+      if (file.size>4*1024*1024) return NextResponse.json({status:'error',error:'Visual scan images must be 4 MB or smaller.'},{status:400});
+      if (process.env.GEMINI_DOCUMENT_OCR_ENABLED!=='true'||process.env.GEMINI_DOCUMENT_OCR_STUDENT_PERMISSION_VERIFIED!=='true') return NextResponse.json({status:'error',error:'Handwritten, diagram and math OCR is not enabled.',code:'SCAN_DOCUMENT_BILLING',reference},{status:503});
+      if (!String(process.env.GEMINI_DOCUMENT_OCR_ALLOWED_SCANS||'').split(',').map(v=>v.trim()).includes(scanType+':'+language)) return NextResponse.json({status:'error',error:'Gemini OCR is not yet verified for this scan type and language.',code:'SCAN_DOCUMENT_UNSUPPORTED',reference},{status:503});
+      if(formData.get('cloud_ocr_consent')!=='true')return NextResponse.json({status:'error',error:'Confirm that you want to send the educational image to Gemini. Do not send personal information.',code:'SCAN_CONSENT',reference},{status:400});
+      // Separate tariff; never use shared unitRates, legacy handwritten allowances,
+      // or printed OCR for visual math/handwriting. No failed image is saved.
+      stage = 'billing';
+      try { await prepareDocumentOcr(user.id); } catch (error) {
+        const status = (error as {status?:number})?.status === 402 ? 402 : 503;
+        return NextResponse.json({status:'error',error:status===402?'Not enough available AI credits for the document scan reservation. Only verified actual usage is charged.':'Handwritten, diagram and math OCR is not enabled.',code:'SCAN_DOCUMENT_BILLING',reference},{status});
+      }
+      const imageBuffer = Buffer.from(await file.arrayBuffer());
+      let completed;
+      try {
+        completed = await meteredDocumentOcr(user.id,()=>performMeteredDocumentOcr({
+          imageBuffer,documentType:scanType,language,includeSummary:!extractOnly,
+        }));
+      } catch (error) {
+        const code = (error as {status?:number})?.status;
+        const status = code===422?422:code===429?429:code===402?402:code===400?400:503;
+        return NextResponse.json({status:'error',code:'SCAN_DOCUMENT_OCR',reference,error: status===422?'Unable to read this page clearly. Retake the photo or type the text.':status===429?'The daily document scan budget is exhausted.':status===402?'Not enough available AI credits.':'Document OCR could not be completed. Please try again later.'},{status});
+      }
+      const {result,creditCost} = completed;
+      const explanation = extractOnly?'':result.summary||'';
+      // The wallet has settled and the readable output exists. History failure
+      // must not turn a charged successful scan into an error that invites retries.
+      const scanId = crypto.randomUUID();
+      const storagePath = `${user.id}/${scanId}.${file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg'}`;
+      let historyAvailable = false;
+      try {
+        const upload = await supabase.storage.from('vision-scans').upload(storagePath,imageBuffer,{contentType:file.type,upsert:false});
+        if (!upload.error) {
+          const inserted = await db.from('vision_scans').insert({id:scanId,student_id:user.id,scan_type:scanType,image_url:storagePath,language,chapter_id:chapterId,ocr_text:result.text,ai_explanation:explanation});
+          historyAvailable = !inserted.error;
+        }
+      } catch { /* Return the paid result, even if history is inaccessible. */ }
+      const balance = await consumeOcrCredits(user.id,tier,'handwritten').catch(()=>undefined);
+      return NextResponse.json({status:'success',data:{
+        id:historyAvailable?scanId:null,history_available:historyAvailable,scan_type:scanType,language,
+        ocr_text:result.text,summary:result.summary,ai_explanation:explanation,explanation_status:extractOnly?'not_requested':explanation.trim()?'complete':'unavailable',
+        ocr_provider:'gemini-flash-lite',remaining_credits:balance?.remaining,credit_cost:creditCost,credits_reset_at:balance?.reset,
+      }});
     }
 
     stage = 'billing';
@@ -108,8 +154,8 @@ async function post(req: NextRequest) {
       mimeType: file.type,
       userTier: tier,
       mode,
-      geminiOnly: isGeminiDocumentScan,
-      includeSummary: isGeminiDocumentScan,
+      geminiOnly: false,
+      includeSummary: false,
       documentType: scanType,
       language,
       localPrintedOnly,
@@ -123,10 +169,7 @@ async function post(req: NextRequest) {
     let explanation = '';
     let explanationStatus: 'complete' | 'unavailable' | 'not_requested' = extractOnly ? 'not_requested' : 'complete';
     if (!extractOnly) {
-      if (isGeminiDocumentScan) {
-        explanation = ocr.summary || '';
-        if (!explanation.trim()) explanationStatus = 'unavailable';
-      } else if (localPrintedOnly && /\b(?:national identity card|computerized national identity card|cnic number|passport number)\b/i.test(ocr.text)) {
+      if (localPrintedOnly && /\b(?:national identity card|computerized national identity card|cnic number|passport number)\b/i.test(ocr.text)) {
         // The educational scanner can return local extraction to its owner, but
         // must not forward a clearly identified identity document to a text model.
         explanationStatus = 'unavailable';
