@@ -60,6 +60,17 @@ describe('native live sessions',()=>{
     expect(conflict.insert).toHaveBeenCalledOnce();
     expect(m.notify).not.toHaveBeenCalled();
   });
+  it('advertises native creation only for the class teacher after the explicit gate',async()=>{
+    const klass=chain({id:classId,teacher_id:'teacher'}),active=chain(null),enrolled=chain({id:'member'});
+    m.db.from.mockImplementation((t:string)=>t==='teacher_classes'?klass:t==='class_enrollments'?enrolled:active);
+    expect(await(await mobileLiveSession(req('GET','live-session?classId='+classId))).json()).toEqual({session:null,canStart:false});
+    vi.stubEnv('STUDY_NATIVE_LIVE_STARTS_ENABLED','true');
+    expect(await(await mobileLiveSession(req('GET','live-session?classId='+classId))).json()).toEqual({session:null,canStart:true});
+    m.uid='student';
+    expect(await(await mobileLiveSession(req('GET','live-session?classId='+classId))).json()).toEqual({session:null,canStart:false});
+    m.uid='teacher';m.configured=false;
+    expect(await(await mobileLiveSession(req('GET','live-session?classId='+classId))).json()).toEqual({session:null,canStart:false});
+  });
   it('does not misreport an unavailable query as no active class',async()=>{
     const klass=chain({id:classId,teacher_id:'teacher'}),active=chain(null,{message:'offline'});
     m.db.from.mockImplementation((t:string)=>t==='teacher_classes'?klass:active);

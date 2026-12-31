@@ -201,6 +201,7 @@ const handlers:Record<string,(r: NextRequest)=>Promise<Response>>={
   'POST direct-file': async r => (await import('@/app/api/messages/[conversationId]/route')).POST(r, {
     params:Promise.resolve({conversationId:z.string().uuid().parse(r.nextUrl.searchParams.get('id'))}),
   }),
+  'GET institution-assignment-review': async r => (await import('@/lib/mobile-institution-assignment-review')).mobileInstitutionAssignmentReview(r),
   'GET institution-library': async r => (await import('@/lib/mobile-institution-library-route')).mobileInstitutionLibrary(r,false),
   'POST institution-library-document': async r => (await import('@/lib/mobile-institution-library-route')).mobileInstitutionLibrary(r,true),
   'POST institution-written-assignment': async r => (await import('@/lib/mobile-institution-written-route')).mobileWrittenAssignment(r),
@@ -216,6 +217,7 @@ const handlers:Record<string,(r: NextRequest)=>Promise<Response>>={
   'GET papers': async r => (await import('@/app/api/teacher/tests/history/route')).GET(r),
   'GET chats': async r => (await import('@/app/api/student-chat/requests/route')).GET(),
   'GET messages': async r => (await import('@/app/api/student-chat/messages/route')).GET(r),
+  'GET family-progress': async r => (await import('@/lib/mobile-parent-progress')).mobileParentProgress(r),
   'GET family': async r => (await import('@/app/api/parent/messages/route')).GET(r),
   'GET homework': async r => (await import('@/app/api/student/todays-homework/route')).GET(r),
   'GET doubts': async r => (await import('@/app/api/doubts/route')).GET(r),
