@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 import { createServiceClient } from '@/lib/supabase/service';
 import { entryBank } from '@/lib/entry-test/bank.server';
+import { entryPortalAccess } from '@/lib/entry-test/access.server';
 import { catalogueFor, makeMock, makePractice, publicAttempt } from '@/lib/entry-test/selection';
 import { ECAT_SUBJECTS, eligibleEntryLearner, getCombination, type EntryAttempt } from '@/lib/entry-test/official';
 
@@ -25,7 +26,10 @@ async function identity(){
   const { data:{user}, error } = await auth.auth.getUser();
   if(error || !user) return { response:errorResponse('Login required.',401) };
   const { data:profile, error:profileError } = await auth.from('profiles').select('role,grade_level,education_level,is_profile_complete').eq('id',user.id).maybeSingle();
-  if(profileError || !eligibleEntryLearner(profile)) return { response:errorResponse('Entry Test Preparation is available to Grade 11 and 12 student profiles.',403) };
+  if(profileError || !eligibleEntryLearner(profile)) return { response:errorResponse('Entry Test Preparation is available to completed student profiles.',403) };
+  const access=await entryPortalAccess(user.id);
+  if(access==='unavailable')return {response:errorResponse('Entry Test Preparation is temporarily unavailable.',503)};
+  if(access!=='eligible')return {response:errorResponse('Entry Test Preparation is available to student profiles only.',403)};
   return { owner:user.id };
 }
 function dbError(error: { message?:string; code?:string } | null | undefined) {

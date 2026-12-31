@@ -30,8 +30,7 @@ export const ECAT_BLUEPRINT = {
 export const ENTRY_RUNTIME_BLUEPRINTS = [ECAT_BLUEPRINT] as const;
 export function mockQuota(subject: EntrySubject) { return ECAT_BLUEPRINT.quotas[subject]; }
 export function eligibleEntryLearner(profile: { role?: unknown; grade_level?: unknown; education_level?: unknown; is_profile_complete?: unknown } | null | undefined) {
-  return profile?.role === 'student' && (profile.grade_level === 'GRADE_11' || profile.grade_level === 'GRADE_12') &&
-    profile.education_level !== 'university' && profile.is_profile_complete === true;
+  return profile?.role === 'student' && profile.is_profile_complete === true;
 }
 export type EntryQuestion = {
   id: string; subject: EntrySubject; chapter: string; topicId: string; grade: 11 | 12;

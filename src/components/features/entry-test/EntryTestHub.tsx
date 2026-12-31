@@ -1,5 +1,7 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
+import {useRouter,useSearchParams} from 'next/navigation';
+import {entryPortalTab} from '@/lib/entry-test/portal-navigation';
 import { EntryText } from './EntryText';
 import { BookOpen, Clock3, GraduationCap, Target, CheckCircle2, BarChart3, RotateCcw, Sparkles, AlertCircle } from 'lucide-react';
 import { ECAT_COMBINATIONS, ECAT_SOURCE, ECAT_SUBJECTS, SUBJECT_LABELS, mockQuota, type EntryAttemptPublic, type EntryCatalogue, type EntrySubject } from '@/lib/entry-test/official';
@@ -38,7 +40,13 @@ export function EntryTestHub(){
   const [confirmSubmit,setConfirmSubmit]=useState(false);
   const [now,setNow]=useState(Date.now());
   const [offset,setOffset]=useState(0);
-  const [tab,setTab]=useState<'prepare'|'progress'>('prepare');
+  const router=useRouter();
+  const searchParams=useSearchParams();
+  const requestedTab=entryPortalTab(searchParams.get('tab'));
+  const [tab,setTab]=useState<'prepare'|'progress'>(requestedTab);
+  function selectTab(next:'prepare'|'progress'){
+    setTab(next);router.replace(next==='progress'?'/entry-test?tab=progress':'/entry-test',{scroll:false});
+  }
   const accept=useCallback((a:EntryAttemptPublic|null,reset=false)=>{
     setAttempt(a);
     if(a){setNow(Date.now());setOffset(Date.parse(a.serverNow)-Date.now());}
@@ -50,7 +58,11 @@ export function EntryTestHub(){
     catch(e){setError(e instanceof Error?e.message:'Unable to load entry tests.');}
     finally{setInitial(false);}
   },[accept]);
-  useEffect(()=>{void refresh();},[refresh]);
+  useEffect(()=>{
+    setTab(requestedTab);
+    if(requestedTab==='progress')accept(null,true);
+    void refresh(requestedTab==='prepare');
+  },[requestedTab,accept,refresh]);
   useEffect(()=>{if(attempt?.status!=='in_progress'||!attempt.deadline_at)return;
     const timer=window.setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(timer);
   },[attempt?.id,attempt?.status,attempt?.deadline_at]);
@@ -134,14 +146,14 @@ export function EntryTestHub(){
   const activeMock=p.recentMocks.filter(m=>m.combination===combination).at(-1);
   return <main className="max-w-6xl mx-auto space-y-6">
     <header className="rounded-2xl border bg-gradient-to-br from-violet-600/10 via-card to-emerald-500/10 p-6 md:p-8">
-      <div className="flex items-center gap-2 text-primary text-sm font-semibold"><GraduationCap className="h-5 w-5"/> College · Entry Preparation</div>
+      <div className="flex items-center gap-2 text-primary text-sm font-semibold"><GraduationCap className="h-5 w-5"/> Entry Test Portal · Preparation</div>
       <h1 className="mt-2 text-3xl md:text-4xl font-bold tracking-tight">Prepare for your next step.</h1>
-      <p className="mt-2 max-w-2xl text-muted-foreground">Practice subject by subject, then attempt a realistic timed ECAT mock. Your entry-test results are kept entirely separate from your college and board progress.</p>
+      <p className="mt-2 max-w-2xl text-muted-foreground">Practice subject by subject, then attempt a realistic timed ECAT mock. Your entry-test results stay entirely separate from your regular student, college, and board progress.</p>
       <div className="flex flex-wrap gap-2 mt-4 text-xs"><span className="rounded-full border bg-card px-3 py-1.5">ECAT 2026 practice format</span><span className="rounded-full border bg-card px-3 py-1.5">100 questions · 100 minutes</span><span className="rounded-full border bg-card px-3 py-1.5">400 marks · No negative marking</span></div>
       <a href={ECAT_SOURCE} target="_blank" rel="noreferrer" className="text-xs inline-block mt-3 underline text-muted-foreground">Official UET 2026 format ↗</a>
     </header>
     {alert}
-    <div className="flex gap-2"><button className={tab==='prepare'?button:secondary} onClick={()=>setTab('prepare')}><BookOpen className="h-4 w-4 inline mr-1"/>Prepare</button><button className={tab==='progress'?button:secondary} onClick={()=>setTab('progress')}><BarChart3 className="h-4 w-4 inline mr-1"/>My entry progress</button></div>
+    <div className="flex gap-2"><button className={tab==='prepare'?button:secondary} onClick={()=>selectTab('prepare')}><BookOpen className="h-4 w-4 inline mr-1"/>Prepare</button><button className={tab==='progress'?button:secondary} onClick={()=>selectTab('progress')}><BarChart3 className="h-4 w-4 inline mr-1"/>My entry progress</button></div>
     {data.attempt?.status==='in_progress'&&<div className="flex items-center justify-between gap-2 rounded-xl border bg-primary/5 p-4"><span><strong>Unfinished attempt</strong><br/><span className="text-sm text-muted-foreground">{labelAttempt(data.attempt)}</span></span><button className={button} onClick={()=>void viewResult(data.attempt!.id)}>Resume attempt</button></div>}
     {tab==='prepare'?<>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
