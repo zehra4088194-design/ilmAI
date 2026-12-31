@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { createContext, useContext, useState, type ReactNode } from 'react';
 import { motion } from 'framer-motion';
-import { Flame, Rocket, Search, Star } from 'lucide-react';
+import { ArrowLeftRight, Flame, Rocket, Search, Star } from 'lucide-react';
 import { KIDS_NAV, KIDS_NAV_GROUPS } from './kidsNav';
 
 const KidsSearchContext = createContext<string>('');
@@ -32,11 +32,13 @@ export function KidsShell({
   studentName,
   xp,
   streak,
+  entryPortalEnabled=false,
   children,
 }: {
   studentName: string;
   xp: number;
   streak: number;
+  entryPortalEnabled?:boolean;
   children: ReactNode;
 }) {
   const pathname = usePathname();
@@ -126,6 +128,7 @@ export function KidsShell({
                 );
               })}
 
+              {entryPortalEnabled&&<div><p className="kids-label px-3 pb-1">Account</p><Link href="/entry-test" className="kids-navlink"><ArrowLeftRight aria-hidden="true" className="h-4 w-4"/> Entry Test</Link></div>}
               <Link href="/dashboard" className="kids-navlink">
                 <Rocket aria-hidden="true" className="h-4 w-4" /> I&apos;m not a kid — full app
               </Link>
@@ -154,6 +157,7 @@ export function KidsShell({
               {item.label}
             </Link>
           ))}
+          {entryPortalEnabled&&<Link href="/entry-test" className="kids-navlink kids-navlink--tile shrink-0"><ArrowLeftRight aria-hidden="true" className="h-5 w-5"/>Entry Test</Link>}
         </nav>
       </KidsSearchContext.Provider>
     </div>

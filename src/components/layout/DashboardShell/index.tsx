@@ -9,10 +9,12 @@ import { DashboardStoreAd } from '@/components/features/ads/DashboardStoreAd';
 import { SideChatWidget } from '@/components/features/ai-selector/SideChatWidget';
 import { FeatureTour } from '@/components/features/onboarding/FeatureTour';
 import { PracticeStartNudge } from '@/components/features/onboarding/PracticeStartNudge';
+import {isEntryPortalPath} from '@/lib/entry-test/portal-navigation';
 import type { InstitutionBranding } from '@/lib/branding/resolveInstitutionBranding';
 
-export function DashboardShell({ children, branding }: { children: ReactNode; branding?: InstitutionBranding | null }) {
+export function DashboardShell({ children, branding,entryPortalEnabled=false }: { children: ReactNode; branding?: InstitutionBranding | null;entryPortalEnabled?:boolean }) {
   const pathname = usePathname();
+  const entryPortal=isEntryPortalPath(pathname);
   const fullScreenTutor = pathname === '/ai-tutor' || pathname === '/ai-tutor/';
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [desktopSidebarOpen, setDesktopSidebarOpen] = useState(true);
@@ -45,6 +47,7 @@ export function DashboardShell({ children, branding }: { children: ReactNode; br
         onDesktopOpenChange={setDesktopSidebar}
         onDesktopHoverChange={setDesktopSidebarHovered}
         branding={branding}
+        entryPortalEnabled={entryPortalEnabled}
       />
       <div className={`flex min-h-dvh min-w-0 flex-1 flex-col transition-[margin] duration-300 ${desktopSidebarOpen ? 'lg:ml-64' : 'lg:ml-0'}`}>
         <DashboardNavbar
@@ -60,12 +63,12 @@ export function DashboardShell({ children, branding }: { children: ReactNode; br
         {!fullScreenTutor && <DashboardFooter />}
       </div>
       <SideChatWidget />
-      <FeatureTour
+      {!entryPortal&&<FeatureTour
         mobileMenuOpen={mobileMenuOpen}
         onMobileMenuChange={setMobileMenuOpen}
         onTourOpenChange={setFeatureTourOpen}
-      />
-      <PracticeStartNudge featureTourOpen={featureTourOpen} />
+      />}
+      {!entryPortal&&<PracticeStartNudge featureTourOpen={featureTourOpen} />}
     </div>
   );
 }

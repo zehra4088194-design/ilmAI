@@ -8,6 +8,8 @@ import { resolveMembershipRedirect } from '@/lib/auth/resolveMembershipRedirect'
 import { getCallIdentity } from '@/lib/calling/identity';
 import { CallProvider } from '@/components/features/calling/CallProvider';
 import { headers } from 'next/headers';
+import {eligibleEntryLearner} from '@/lib/entry-test/official';
+import {entryPortalAccess} from '@/lib/entry-test/access.server';
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient();
@@ -37,6 +39,10 @@ export default async function DashboardLayout({ children }: { children: React.Re
     .select('role, board, grade_level, is_profile_complete, ai_onboarding_complete, science_group, optional_subject_ids')
     .eq('id', user.id)
     .single();
+
+  // The switch uses the same private server eligibility as the entry page and API,
+  // so an institution staff member with a stale global student role never sees it.
+  const entryPortalEnabled=eligibleEntryLearner(profile)&&await entryPortalAccess(user.id)==='eligible';
 
   let personalizationSubjects: { id: string; name: string; isOptional: boolean }[] = [];
   const shouldShowPersonalization =
@@ -81,7 +87,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   return (
     <CallProvider identity={callIdentity}>
-      <DashboardShell branding={branding}>{children}</DashboardShell>
+      <DashboardShell branding={branding} entryPortalEnabled={entryPortalEnabled}>{children}</DashboardShell>
       {shouldShowPersonalization && personalizationGradeLevel && (
         <PersonalizationModal
           gradeLevel={personalizationGradeLevel}

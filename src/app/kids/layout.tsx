@@ -4,6 +4,8 @@ import '@/styles/kids.css';
 import { createClient } from '@/lib/supabase/server';
 import { resolveKidsDashboardEligibility } from '@/lib/kids/resolveEligibility';
 import { KidsShell } from '@/components/features/kids/KidsShell';
+import {eligibleEntryLearner} from '@/lib/entry-test/official';
+import {entryPortalAccess} from '@/lib/entry-test/access.server';
 
 // Deliberately outside the (dashboard) route group — that layout always wraps children
 // in the regular DashboardShell (sidebar, top bar, adult-app chrome). The whole point of
@@ -20,10 +22,11 @@ export default async function KidsLayout({ children }: { children: ReactNode }) 
   const { eligible, firstName } = await resolveKidsDashboardEligibility(supabase, user.id);
   if (!eligible) redirect('/dashboard');
 
-  const { data: profile } = await supabase.from('profiles').select('xp, streak').eq('id', user.id).maybeSingle();
+  const { data: profile } = await supabase.from('profiles').select('xp, streak, role, is_profile_complete').eq('id', user.id).maybeSingle();
 
+  const entryPortalEnabled=eligibleEntryLearner(profile)&&await entryPortalAccess(user.id)==='eligible';
   return (
-    <KidsShell studentName={firstName} xp={profile?.xp || 0} streak={profile?.streak || 0}>
+    <KidsShell studentName={firstName} xp={profile?.xp || 0} streak={profile?.streak || 0} entryPortalEnabled={entryPortalEnabled}>
       {children}
     </KidsShell>
   );

@@ -14,13 +14,15 @@ try{
  await db.exec(`create role anon; create role authenticated; create role service_role bypassrls;
  create schema auth; create table auth.users(id uuid primary key);
  create table public.profiles(id uuid primary key,role text,grade_level text,education_level text,is_profile_complete bool);
+ create table public.school_memberships(profile_id uuid,member_role text,status text);
+ create table public.college_memberships(profile_id uuid,member_role text,status text);
  create table public.subjects(id uuid primary key,code text,is_active bool,boards text[],grade_levels text[]);
  create table public.chapters(id uuid primary key,subject_id uuid,name text,slug text,is_active bool,boards text[],grade_levels text[]);
  create table public.library_resources(id uuid primary key,subject_id uuid,chapter_id uuid,grade_level text,board text);
  create table public.questions(id uuid primary key,subject_id uuid,chapter_id uuid,text text,options jsonb,correct_answer jsonb,explanation text,board text,metadata jsonb,source_kind text,source_id uuid,type text,is_verified bool);
  create table public.quiz_sessions(id uuid); create table public.board_progress(id uuid);
  grant usage on schema public to anon,authenticated,service_role;
- grant select on public.profiles,public.subjects,public.chapters,public.library_resources,public.questions to service_role;`);
+ grant select on public.profiles,public.school_memberships,public.college_memberships,public.subjects,public.chapters,public.library_resources,public.questions to service_role;`);
  for(const [id,role] of [[owner,'student'],[other,'student'],[teacher,'teacher']]) {
   await q('insert into auth.users values($1)',[id]); await q("insert into public.profiles values($1,$2,'GRADE_11','college',true)",[id,role]);
  }
@@ -193,5 +195,62 @@ try{
  assert.equal((await q('select count(*)::int n from quiz_sessions')).rows[0].n,0);
  assert.equal((await q('select count(*)::int n from board_progress')).rows[0].n,0);
  console.log('PASS: exact 10 English items from one approved passage, no standalone substitute, no mixed/tampered/retired group, keys stay private, historical snapshots and progress intact');
+ // All-student portal migration: preserve question inventory and old attempt snapshots.
+ const beforePortal=(await q('select count(*)::int n from entry_test_bank_rows')).rows[0].n;
+ const beforeAttempts=(await q('select count(*)::int n from entry_test_attempts')).rows[0].n;
+ await db.exec(read('entry-test-student-portal.sql'));await db.exec(read('entry-test-student-portal.sql'));
+ assert.equal((await q('select count(*)::int n from entry_test_bank_rows')).rows[0].n,beforePortal);
+ assert.equal((await q('select count(*)::int n from entry_test_attempts')).rows[0].n,beforeAttempts);
+ for(const role of ['anon','authenticated']){
+   await db.exec('set role '+role);
+   await reject(()=>q('select entry_test_eligible_student($1)',[owner]),/permission denied/);
+   await db.exec('reset role');
+ }
+ const profiles=[
+  {id:randomUUID(),role:'student',grade:'GRADE_9',education:'school',complete:true,allow:true},
+  {id:randomUUID(),role:'student',grade:'GRADE_10',education:'school',complete:true,allow:true},
+  {id:randomUUID(),role:'student',grade:null,education:'university',complete:true,allow:true},
+  {id:randomUUID(),role:'student',grade:'GRADE_1',education:'school',complete:true,allow:true},
+  {id:randomUUID(),role:'student',grade:'GRADE_11',education:'college',complete:false,allow:false},
+  {id:randomUUID(),role:'teacher',grade:'GRADE_11',education:'college',complete:true,allow:false},
+  {id:randomUUID(),role:'parent',grade:'GRADE_11',education:'college',complete:true,allow:false},
+  {id:randomUUID(),role:'admin',grade:'GRADE_11',education:'college',complete:true,allow:false},
+  {id:randomUUID(),role:'principal',grade:'GRADE_11',education:'college',complete:true,allow:false},
+  {id:randomUUID(),role:'student',grade:'GRADE_10',education:'school',complete:true,allow:false,schoolRole:'teacher'},
+  {id:randomUUID(),role:'student',grade:'GRADE_11',education:'college',complete:true,allow:false,collegeRole:'staff'},
+ ];
+ for(const p of profiles){
+   await q('insert into auth.users values($1)',[p.id]);await q('insert into public.profiles values($1,$2,$3,$4,$5)',[p.id,p.role,p.grade,p.education,p.complete]);
+   if(p.schoolRole)await q("insert into school_memberships values($1,$2,'active')",[p.id,p.schoolRole]);
+   if(p.collegeRole)await q("insert into college_memberships values($1,$2,'active')",[p.id,p.collegeRole]);
+ }
+ // A legitimate affiliated student is not excluded by institution membership.
+ await q("insert into school_memberships values($1,'student','active')",[profiles[0].id]);
+ await q("insert into college_memberships values($1,'staff','inactive')",[profiles[1].id]);
+ await db.exec('set role service_role');
+ for(const p of profiles){
+   assert.equal((await q('select entry_test_eligible_student($1) allowed',[p.id])).rows[0].allowed,p.allow);
+   if(!p.allow)await reject(()=>start(p.id,'practice',null,'math',null,standaloneMock.slice(0,5)),/entry_test_ineligible/);
+   else {
+     let a=await start(p.id,'practice',null,'math',null,standaloneMock.slice(0,5));
+     await reject(()=>mutate(other,a.id,'resume',null),/entry_test_not_found/);
+     a=await mutate(p.id,a.id,'answer',0,0,a.questions[0].correctIndex);
+     a=await mutate(p.id,a.id,'submit',1);assert.equal(a.score,1);
+     assert.equal((await q('select entry_test_progress($1) result',[p.id])).rows[0].result.completed,1);
+   }
+ }
+ assert.equal((await q('select entry_test_progress($1) result',[profiles[10].id])).rows[0].result,null);
+ // Existing coherent English passage guard and immutable old snapshot remain unchanged.
+ await reject(()=>start(profiles[0].id,'mock',comboIds[0],null,null,standaloneMock),/entry_test_invalid_passage/);
+ assert.equal((await mutate(owner,pAttempt.id,'resume',null)).questions[90].passageText,english1[0].passageText);
+ await db.exec('reset role');
+ // Role change during a saved attempt immediately revokes entry access, without deleting it.
+ await q("insert into school_memberships values($1,'staff','active')",[profiles[0].id]);
+ await db.exec('set role service_role');assert.equal((await q('select entry_test_eligible_student($1) allowed',[profiles[0].id])).rows[0].allowed,false);
+ assert.equal((await q('select entry_test_progress($1) result',[profiles[0].id])).rows[0].result,null);
+ await db.exec('reset role');
+ assert.equal((await q('select count(*)::int n from quiz_sessions')).rows[0].n,0);
+ assert.equal((await q('select count(*)::int n from board_progress')).rows[0].n,0);
+ console.log('PASS: all completed student grades/university/Kids, active staff/teacher/parent/principal/admin/incomplete denial, existing owner/passage/scoring/metrics isolation preserved');
  console.log('PASS: isolated RLS/grants, 135 synthetic originals + 175 fixture references, idempotence, all five quota + score + owner + revision guards, expiration, progress, source revocation, no board changes');
 }finally{await db.close()}

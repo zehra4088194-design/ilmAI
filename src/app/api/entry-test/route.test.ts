@@ -2,11 +2,12 @@
 import { beforeEach,describe,expect,it,vi } from 'vitest';
 import { NextRequest } from 'next/server';
 const m=vi.hoisted(()=>({userId:'00000000-0000-4000-8000-000000000001' as string|null,profile:{role:'student',grade_level:'GRADE_11',education_level:'college',is_profile_complete:true},
- rpc:vi.fn(), from:vi.fn(),eq:vi.fn(),profileEq:vi.fn(),bank:vi.fn()}));
+ access:vi.fn(),rpc:vi.fn(), from:vi.fn(),eq:vi.fn(),profileEq:vi.fn(),bank:vi.fn()}));
 vi.mock('@/lib/supabase/server',()=>({createClient:async()=>({auth:{getUser:async()=>({data:{user:m.userId?{id:m.userId}:null},error:null})},
  from:()=>({select:()=>({eq:(key:string,id:string)=>{m.profileEq(key,id);return {maybeSingle:async()=>({data:m.profile,error:null})}}})})})}));
 vi.mock('@/lib/supabase/service',()=>({createServiceClient:()=>({rpc:m.rpc,from:m.from})}));
 vi.mock('@/lib/entry-test/bank.server',()=>({entryBank:m.bank}));
+vi.mock('@/lib/entry-test/access.server',()=>({entryPortalAccess:m.access}));
 import {GET,POST} from './route';
 const attemptId='00000000-0000-4000-8000-000000000002';
 const question={id:'private-id',subject:'math',grade:11,chapter:'Chapter',topicId:'topic-id',stem:'2 + 2?',options:['1','4','3','2'],correctIndex:1,explanation:'Private solution',source:'Private source'};
@@ -15,16 +16,32 @@ const get=(query='')=>new NextRequest('https://study.invalid/api/entry-test'+que
 const post=(body:unknown,headers={})=>new NextRequest('https://study.invalid/api/entry-test',{method:'POST',body:JSON.stringify(body),headers:{'Content-Type':'application/json',...headers}});
 beforeEach(()=>{
  vi.clearAllMocks();m.userId='00000000-0000-4000-8000-000000000001';m.profile={role:'student',grade_level:'GRADE_11',education_level:'college',is_profile_complete:true};
+ m.access.mockResolvedValue('eligible');
  m.rpc.mockResolvedValue({data:attempt,error:null});
  m.bank.mockResolvedValue({pool:Array.from({length:5},(_,i)=>({...question,id:'q'+i,stem:'Question '+i})),textbookBankEnabled:true,passageGroups:[]});
  m.from.mockImplementation(()=>{const chain:any={select:()=>chain,eq:(k:string,v:string)=>{m.eq(k,v);return chain;},maybeSingle:async()=>({data:null,error:null}),order:()=>chain,limit:async()=>({data:[],error:null})};return chain;});
 });
 describe('dedicated entry-test API ownership and disclosure',()=>{
- it('denies anonymous and non-college student',async()=>{
+ it('denies anonymous, nonstudent and incomplete profiles before entry data access',async()=>{
    m.userId=null;expect((await GET(get())).status).toBe(401);
-   m.userId='student';m.profile.role='teacher';expect((await GET(get())).status).toBe(403);
-   m.profile.role='student';m.profile.grade_level='GRADE_10';expect((await GET(get())).status).toBe(403);
-   expect(m.rpc).not.toHaveBeenCalled();
+   m.userId='student';
+   for(const role of ['teacher','parent','principal','admin']){m.profile.role=role;expect((await GET(get())).status).toBe(403);}
+   m.profile.role='student';m.profile.is_profile_complete=false;expect((await GET(get())).status).toBe(403);
+   expect(m.access).not.toHaveBeenCalled();expect(m.rpc).not.toHaveBeenCalled();
+ });
+ it('allows every complete student grade and university without changing profile',async()=>{
+   m.rpc.mockResolvedValue({data:{completed:0},error:null});
+   for(const profile of [{grade_level:'GRADE_9',education_level:'school'},{grade_level:'GRADE_10',education_level:'school'},{grade_level:'',education_level:'university'},{grade_level:'GRADE_1',education_level:'school'}]){
+    m.profile={...m.profile,...profile};expect((await GET(get())).status).toBe(200);
+   }
+   expect(m.access).toHaveBeenCalledWith(m.userId);
+ });
+ it('fails closed for staff membership or unavailable authoritative check',async()=>{
+   m.access.mockResolvedValue('denied');
+   expect((await GET(get())).status).toBe(403);
+   expect((await POST(post({action:'practice',subject:'math',topic:null,count:5}))).status).toBe(403);
+   m.access.mockResolvedValue('unavailable');expect((await GET(get())).status).toBe(503);
+   expect(m.rpc).not.toHaveBeenCalled();expect(m.from).not.toHaveBeenCalled();
  });
  it('never takes owner identity from client',async()=>{
    const r=await POST(post({action:'answer',id:attemptId,revision:0,index:0,option:1,ownerId:'victim'}));

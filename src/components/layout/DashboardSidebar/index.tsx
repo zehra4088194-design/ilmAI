@@ -55,6 +55,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import type { InstitutionBranding } from '@/lib/branding/resolveInstitutionBranding';
 import { SupportDonateWidget } from '@/components/features/support/SupportDonateWidget';
+import {canShowEntryPortalSwitch,isEntryPortalPath} from '@/lib/entry-test/portal-navigation';
 
 const NAV_GROUPS = [
   {
@@ -65,7 +66,6 @@ const NAV_GROUPS = [
       { icon: Users, label: 'Join Class', href: '/join-class' },
       { icon: Target, label: 'Diagnostic Test', href: '/diagnostic', badge: 'Start' },
       { icon: Zap, label: 'Adaptive Practice', href: '/practice' },
-      { icon: GraduationCap, label: 'Entry Test Preparation', href: '/entry-test', badge: 'New' },
       { icon: Brain, label: 'AI Tutor', href: '/ai-tutor', badge: 'AI' },
       { icon: Camera, label: 'Scan & Solve', href: '/scan', badge: 'AI' },
       { icon: Target, label: 'AI Insights', href: '/insights', badge: 'AI' },
@@ -124,6 +124,7 @@ const NAV_GROUPS = [
   {
     label: 'Account',
     items: [
+      { icon: ArrowLeftRight, label: 'Entry Test', href: '/entry-test' },
       { icon: School, label: 'School Portal', href: '/school' },
       { icon: CreditCard, label: 'Subscription', href: '/subscription' },
       { icon: ShoppingBag, label: 'Store', href: '/api/store-handoff' },
@@ -204,11 +205,24 @@ const UNIVERSITY_NAV_GROUPS = [
   {
     label: 'Account',
     items: [
+      { icon: ArrowLeftRight, label: 'Entry Test', href: '/entry-test' },
       { icon: CreditCard, label: 'Subscription', href: '/subscription' },
       { icon: ShoppingBag, label: 'Store', href: '/api/store-handoff' },
       { icon: Settings, label: 'Settings', href: '/settings' },
     ],
   },
+];
+
+// A separate entry preparation sidebar. It never includes board progress, diagnostics,
+// class resources, or institution routes. Returning to Student is a simple route switch.
+const ENTRY_PORTAL_NAV_GROUPS = [
+  { label:'Entry Test', items:[
+    {icon:GraduationCap,label:'Preparation',href:'/entry-test'},
+    {icon:TrendingUp,label:'My Entry Progress',href:'/entry-test?tab=progress'},
+  ] },
+  { label:'Account', items:[
+    {icon:ArrowLeftRight,label:'Student',href:'/entry-test/student'},
+  ] },
 ];
 
 type DashboardSidebarProps = {
@@ -218,6 +232,7 @@ type DashboardSidebarProps = {
   onDesktopOpenChange?: (open: boolean) => void;
   onDesktopHoverChange?: (hovered: boolean) => void;
   branding?: InstitutionBranding | null;
+  entryPortalEnabled?:boolean;
 };
 
 export function DashboardSidebar({
@@ -227,6 +242,7 @@ export function DashboardSidebar({
   onDesktopOpenChange,
   onDesktopHoverChange,
   branding,
+  entryPortalEnabled=false,
 }: DashboardSidebarProps = {}) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -234,7 +250,9 @@ export function DashboardSidebar({
   const [uncontrolledMobileOpen, setUncontrolledMobileOpen] = useState(false);
   const [supportOpen, setSupportOpen] = useState(false);
   const navRef = useRef<HTMLElement | null>(null);
-  const sidebarScrollKey = 'ilm-ai-dashboard-sidebar-scroll';
+  const canEnter=entryPortalEnabled&&canShowEntryPortalSwitch(user);
+  const entryPortal=isEntryPortalPath(pathname)&&canEnter;
+  const sidebarScrollKey = entryPortal?'ilm-ai-entry-sidebar-scroll':'ilm-ai-dashboard-sidebar-scroll';
   const mobileOpen = controlledMobileOpen ?? uncontrolledMobileOpen;
   const setMobileOpen = (next: boolean) => {
     if (onMobileOpenChange) onMobileOpenChange(next);
@@ -250,6 +268,7 @@ export function DashboardSidebar({
         [...expected.entries()].every(([key, value]) => searchParams.get(key) === value)
       );
     }
+    if(href==='/entry-test'&&entryPortal&&searchParams.get('tab')==='progress')return false;
     if (href === '/library' && ['pairing_scheme', 'guess_paper'].includes(searchParams.get('type') || '')) {
       return false;
     }
@@ -275,7 +294,7 @@ export function DashboardSidebar({
     };
     nav.addEventListener('scroll', handleScroll, { passive: true });
     return () => nav.removeEventListener('scroll', handleScroll);
-  }, [pathname, mobileOpen]);
+  }, [pathname, mobileOpen, sidebarScrollKey]);
 
   const SidebarContent = () => (
     <div className="flex h-full flex-col">
@@ -834,7 +853,7 @@ export function DashboardSidebar({
         {user?.role !== 'parent' &&
           user?.role !== 'teacher' &&
           user?.role !== 'principal' &&
-          (user?.educationLevel === 'university' ? UNIVERSITY_NAV_GROUPS : NAV_GROUPS).map((group) => (
+          (entryPortal?ENTRY_PORTAL_NAV_GROUPS:user?.educationLevel === 'university' ? UNIVERSITY_NAV_GROUPS : NAV_GROUPS).map((group) => (
             <div key={group.label}>
               <p className="text-sidebar-foreground/30 mb-1.5 px-2 text-[10px] font-bold tracking-widest uppercase">
                 {group.label}
@@ -842,12 +861,13 @@ export function DashboardSidebar({
               <div className="space-y-0.5">
                 {group.items.map((item) => {
                   if (item.href === '/join-class' && user?.role !== 'student') return null;
-                  if (item.href === '/entry-test' && (user?.role !== 'student' || !['GRADE_11','GRADE_12'].includes(user.gradeLevel || '') || !user.isProfileComplete)) return null;
+                  if(item.href==='/entry-test'&&!canEnter)return null;
                   const active = isActive(item.href);
                   return (
                     <Link
                       key={item.href}
                       href={item.href}
+                      aria-current={active?'page':undefined}
                       data-tour-target={
                         item.href === '/progress' ? 'progress' : item.href === '/ai-tutor' ? 'tutor' : undefined
                       }
@@ -871,7 +891,7 @@ export function DashboardSidebar({
                         )}
                       />
                       <span className="flex-1">{item.label}</span>
-                      {'badge' in item && item.badge && (
+                      {'badge' in item && typeof item.badge==='string' && item.badge && (
                         <Badge className="shrink-0 bg-violet-600 px-1.5 py-0 text-[10px] text-white">
                           {item.badge}
                         </Badge>
@@ -913,7 +933,7 @@ export function DashboardSidebar({
             <div className="min-w-0 flex-1">
               <p className="text-sidebar-foreground truncate text-xs font-semibold">{user.fullName || 'Student'}</p>
               <p className="text-sidebar-foreground/40 truncate text-[10px]">
-                {user.subscriptionTier} · ⚡{user.xp} XP
+                {entryPortal?'Entry Test Portal':(<>{user.subscriptionTier} · ⚡{user.xp} XP</>)}
               </p>
             </div>
             {user.role !== 'principal' && (

@@ -1,5 +1,7 @@
 import {afterEach,beforeEach,describe,expect,it,vi} from 'vitest';
 import {cleanup,fireEvent,render,screen,waitFor} from '@testing-library/react';
+const nav=vi.hoisted(()=>({tab:null as string|null,replace:vi.fn()}));
+vi.mock('next/navigation',()=>({useSearchParams:()=>new URLSearchParams(nav.tab?'tab='+nav.tab:''),useRouter:()=>({replace:nav.replace})}));
 import {EntryTestHub} from './EntryTestHub';
 import { ECAT_SUBJECTS } from '@/lib/entry-test/official';
 const counts=Object.fromEntries(ECAT_SUBJECTS.map(s=>[s,40]));
@@ -10,6 +12,7 @@ const baseAttempt={id:'fixture',mode:'practice',subject:'math',combination:null,
 let dashboard:any, attempt:any;
 function response(value:unknown){return Promise.resolve({ok:true,json:async()=>value} as Response)}
 beforeEach(()=>{
+ nav.tab=null;nav.replace.mockClear();
  dashboard={catalogue:{counts,topics:[{subject:'math',grade:11,id:'algebra',label:'Algebra',count:40}],textbookBankEnabled:true,englishPassageGroups:1},attempt:null,history:[],progress:{completed:0,mocks:0,correct:0,incorrect:0,skipped:0,elapsedSeconds:0,subjects:[],chapters:[],streams:[],recentMocks:[]}};
  attempt=structuredClone(baseAttempt);
  vi.stubGlobal('fetch',vi.fn((url:string,init?:RequestInit)=>{
@@ -28,7 +31,15 @@ describe('entry prep UI',()=>{
   expect(screen.getByRole('button',{name:'Start 100-minute mock'})).toBeEnabled();
   fireEvent.click(screen.getByRole('button',{name:'My entry progress'}));
   expect(screen.getByText('Readiness evidence by combination')).toBeTruthy();
+  expect(nav.replace).toHaveBeenCalledWith('/entry-test?tab=progress',{scroll:false});
   expect(screen.getByText('No attempts yet.')).toBeTruthy();
+ });
+ it('direct progress navigation keeps an unfinished attempt saved instead of exposing question keys',async()=>{
+  nav.tab='progress';dashboard.attempt=baseAttempt;
+  render(<EntryTestHub/>);
+  expect(await screen.findByText('Readiness evidence by combination')).toBeTruthy();
+  expect(screen.getByRole('button',{name:'Resume attempt'})).toBeTruthy();
+  expect(screen.queryByText('Answer review')).toBeNull();
  });
  it('starts, answers, and only reviews the key after submit',async()=>{
   render(<EntryTestHub/>); await screen.findByText('Subject & chapter practice');

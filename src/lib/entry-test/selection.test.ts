@@ -54,7 +54,8 @@ describe('Entry test selection, privacy and eligibility',()=>{
  });
  it('strictly limits eligible learners',()=>{
    const profile={role:'student',grade_level:'GRADE_11',education_level:'college',is_profile_complete:true};expect(eligibleEntryLearner(profile)).toBe(true);
-   expect(eligibleEntryLearner({...profile,role:'teacher'})).toBe(false);expect(eligibleEntryLearner({...profile,grade_level:'GRADE_10'})).toBe(false);
-   expect(eligibleEntryLearner({...profile,education_level:'university'})).toBe(false);expect(eligibleEntryLearner({...profile,is_profile_complete:false})).toBe(false);
+   expect(eligibleEntryLearner({...profile,role:'teacher'})).toBe(false);expect(eligibleEntryLearner({...profile,grade_level:'GRADE_10'})).toBe(true);
+   expect(eligibleEntryLearner({...profile,education_level:'university',grade_level:null})).toBe(true);
+   expect(eligibleEntryLearner({...profile,grade_level:'GRADE_1'})).toBe(true);expect(eligibleEntryLearner({...profile,role:'admin'})).toBe(false);expect(eligibleEntryLearner({...profile,role:'parent'})).toBe(false);expect(eligibleEntryLearner({...profile,is_profile_complete:false})).toBe(false);
  });
 });
