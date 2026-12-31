@@ -12,12 +12,13 @@ beforeEach(async()=>{
  m.budget.mockResolvedValue({success:true});testImage=await sharp({create:{width:1700,height:1600,channels:3,background:'white'}}).png().toBuffer();
 });
 afterEach(()=>{vi.unstubAllGlobals();vi.unstubAllEnvs()});
-const options=()=>({imageBuffer:testImage,documentType:'handwritten' as const,language:'en' as const,includeSummary:true});
+const binding={keyNumber:2,keySha256:'a'.repeat(64)};
+const options=()=>({imageBuffer:testImage,binding,documentType:'handwritten' as const,language:'en' as const,includeSummary:true});
 it('actual adapter re-encodes a synthetic image as bounded JPEG and calls only dedicated gateway route',async()=>{
  const fetchMock=vi.fn().mockImplementation(async(_url:string,init:RequestInit)=>{
   const b=JSON.parse(String(init.body)),metadata=await sharp(Buffer.from(b.imageBase64,'base64')).metadata();
   expect(metadata.format).toBe('jpeg');expect(metadata.width).toBeLessThanOrEqual(1536);expect(metadata.height).toBeLessThanOrEqual(1536);expect(metadata.exif).toBeUndefined();
-  expect(init.headers).toMatchObject({Authorization:'Bearer fixture-secret'});expect(init.redirect).toBe('error');expect(b).toMatchObject({documentType:'handwritten',language:'en',includeSummary:true,mimeType:'image/jpeg'});
+  expect(init.headers).toMatchObject({Authorization:'Bearer fixture-secret'});expect(init.redirect).toBe('error');expect(b).toMatchObject({documentType:'handwritten',language:'en',includeSummary:true,mimeType:'image/jpeg',binding});
   return Response.json(readFixture);
  });
  vi.stubGlobal('fetch',fetchMock);
@@ -39,3 +40,5 @@ it('never retries provider errors or falls through to old document scan',async()
  const fetchMock=vi.fn().mockResolvedValue(new Response('error',{status:502}));vi.stubGlobal('fetch',fetchMock);
  const {performMeteredDocumentOcr}=await import('./index');await expect(performMeteredDocumentOcr(options())).rejects.toMatchObject({status:503});expect(fetchMock).toHaveBeenCalledTimes(1);
 });
+
+it('keeps provider 429 without trying another configured key',async()=>{const f=vi.fn().mockResolvedValue(new Response('quota',{status:429}));vi.stubGlobal('fetch',f);const {performMeteredDocumentOcr}=await import('./index');await expect(performMeteredDocumentOcr(options())).rejects.toMatchObject({status:429});expect(f).toHaveBeenCalledTimes(1)});

@@ -21,7 +21,7 @@ beforeEach(()=>{
  m.upload.mockResolvedValue({error:null});m.insert.mockResolvedValue({error:null});
  m.update.mockResolvedValue({error:null});m.ocr.mockResolvedValue({text:'Photosynthesis converts light energy.',provider:'local'});
  m.credits.mockResolvedValue({remaining:9});m.preflight.mockResolvedValue(false);
- m.documentPreflight.mockResolvedValue({});m.documentOcr.mockResolvedValue({text:'Verified visual text',summary:'Explained'});m.meterDocument.mockImplementation(async (_user:string,run:()=>Promise<any>)=>({result:await run(),creditCost:6}));
+ m.documentPreflight.mockResolvedValue({});m.documentOcr.mockResolvedValue({text:'Verified visual text',summary:'Explained'});m.meterDocument.mockImplementation(async (_user:string,run:(binding:any)=>Promise<any>)=>({result:await run({keyNumber:2,keySha256:'a'.repeat(64)}),creditCost:6}));
 });
 function request(extractOnly=true,scanType='textbook_page',consent=true){
  const body=new FormData();body.set('file',new File(['image'],'page.png',{type:'image/png'}));

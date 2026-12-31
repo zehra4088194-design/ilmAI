@@ -24,6 +24,7 @@ export default async function AdminSettingsPage() {
         <h1 className="text-2xl font-bold">Platform Settings</h1>
         <div className="flex flex-wrap gap-2">
           <Button asChild variant="outline"><Link href="/admin/settings/curriculum">Curriculum / Smart Book</Link></Button>
+          <Button asChild variant="outline"><Link href="/admin/settings/document-ocr-smoke">Private OCR smoke</Link></Button>
           <Button asChild variant="outline"><Link href="/admin/teacher-plans">Teacher Plans & Student Limits</Link></Button>
           <Button asChild variant="outline"><Link href="/admin/institution-plans">Institution Student Plans</Link></Button>
         </div>
