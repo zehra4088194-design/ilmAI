@@ -163,7 +163,7 @@ export function AiAnswerRenderer({ content, className, card = true, label, feedb
           pre: ({ children }) => {
             const codeElement = Array.isArray(children) ? children[0] : children;
             const codeProps = (codeElement as { props?: { className?: string; children?: unknown } })?.props;
-            const language = (quickHelp ? /language-([\w+-]+)/ : /language-(\w+)/).exec(codeProps?.className || '')?.[1];
+            const language = (quickHelp ? /language-([\w+./-]+)/ : /language-(\w+)/).exec(codeProps?.className || '')?.[1];
             if (language === 'chart' || language === 'json' || !language) {
               // Highlighting turns the code element's children into token <span>s, so the raw text
               // has to be flattened back out — String(children) would give "[object Object]" and
