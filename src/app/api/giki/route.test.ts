@@ -26,3 +26,5 @@ describe('GIKI API isolated owner-scoped attempts',()=>{
 });
 
 it('Management uses exact 60 items and defaults untimed',async()=>{expect((await POST(post({action:'mock',combination:'giki-management'}))).status).toBe(200);expect(m.bank).toHaveBeenCalledWith(m.user,'mock','giki-management',null,null,60);expect(m.rpc).toHaveBeenLastCalledWith('giki_start',expect.objectContaining({p_duration_minutes:null,p_combination:'giki-management'}));expect(m.rpc.mock.calls.at(-1)![1].p_questions).toHaveLength(60);});
+
+it('permits the final question index and rejects one beyond the largest mock',async()=>{expect((await POST(post({action:'answer',id,revision:0,index:79,option:2}))).status).toBe(200);expect(m.rpc).toHaveBeenCalledWith('giki_mutate',expect.objectContaining({p_index:79,p_option:2}));m.rpc.mockClear();expect((await POST(post({action:'answer',id,revision:0,index:80,option:2}))).status).toBe(400);expect(m.rpc).not.toHaveBeenCalled();});

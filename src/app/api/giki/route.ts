@@ -17,7 +17,7 @@ const topic = z.string().min(1).max(160).nullable();
 const payload = z.discriminatedUnion('action',[
   z.object({ action:z.literal('mock'), combination:z.string().min(1).max(80), mockCount:z.number().int().min(1).max(80).optional(), durationMinutes:z.number().int().min(1).max(ENTRY_MAX_CUSTOM_MINUTES).nullable().optional() }).strict(),
   z.object({ action:z.literal('practice'), subject:Subject, topic, count:z.union([z.literal(5),z.literal(10),z.literal(20),z.literal(30)]) }).strict(),
-  z.object({ action:z.literal('answer'), id:z.string().uuid(), revision:z.number().int().nonnegative(), index:z.number().int().min(0).max(74), option:z.number().int().min(0).max(3).nullable() }).strict(),
+  z.object({ action:z.literal('answer'), id:z.string().uuid(), revision:z.number().int().nonnegative(), index:z.number().int().min(0).max(79), option:z.number().int().min(0).max(3).nullable() }).strict(),
   z.object({ action:z.literal('submit'), id:z.string().uuid(), revision:z.number().int().nonnegative() }).strict(),
 ]);
 

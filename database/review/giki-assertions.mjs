@@ -44,7 +44,9 @@ try{
   const cases=rows.filter(r=>r.case_group_id).map(r=>r.case_group_id);assert.equal(new Set(cases).size,cases.length);total++;
   if(i===0){let a=(await q("select * from giki_start($1,'mock',$2,null,null,$3,$4)",[owner,v,JSON.stringify(rows.map(map)),v==='giki-engineering-computing'?120:null])).rows[0];if(v==='giki-engineering-computing')assert.equal((new Date(a.deadline_at)-new Date(a.started_at))/60000,120);else assert.equal(a.deadline_at,null);
    a=(await q("select * from giki_mutate($1,$2,'answer',0,0,0)",[owner,a.id])).rows[0];a=(await q("select * from giki_mutate($1,$2,'answer',1,1,1)",[owner,a.id])).rows[0];
-   a=(await q("select * from giki_mutate($1,$2,'submit',2,null,null)",[owner,a.id])).rows[0];assert.equal(Number(a.score),1);assert.equal(a.correct_count,1);assert.equal(a.incorrect_count,1);
+   a=(await q("select * from giki_mutate($1,$2,'answer',2,$3,0)",[owner,a.id,n-1])).rows[0];assert.equal(a.answers[String(n-1)],0);
+   await reject(()=>q("select * from giki_mutate($1,$2,'answer',3,$3,0)",[owner,a.id,n]),/giki_invalid_answer/);
+   a=(await q("select * from giki_mutate($1,$2,'submit',3,null,null)",[owner,a.id])).rows[0];assert.equal(Number(a.score),2);assert.equal(a.correct_count,2);assert.equal(a.incorrect_count,1);
   }
  }}
  await reject(()=>q("select giki_sample($1,'mock','giki-engineering-computing',null,null,100)",[owner]),/giki_invalid_sample/);
