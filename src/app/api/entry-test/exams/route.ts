@@ -12,6 +12,7 @@ export async function GET(req?:NextRequest){
   const access=await entryPortalAccess(user.id);
   if(access!=='eligible')return NextResponse.json({error:'Entry preparation unavailable.'},{status:access==='denied'?403:503,headers});
   const schema=req?.nextUrl.searchParams.get('schema');
-  return NextResponse.json({exams:examDefinitions().filter(e=>schema==='6'||(e.examCode!=='pieas'&&(schema==='5'||(e.examCode!=='giki'&&(schema==='4'||(e.examCode!=='lat'&&(schema==='3'||(schema==='2'?e.examCode!=='usat':e.examCode!=='fast'&&e.examCode!=='usat'))))))))},{headers});
+  const supportedCount=schema==='7'?10:schema==='6'?9:schema==='5'?8:schema==='4'?7:schema==='3'?6:schema==='2'?5:4;
+  return NextResponse.json({exams:examDefinitions().slice(0,supportedCount)},{headers});
  }catch{return NextResponse.json({error:'Entry preparation unavailable.'},{status:503,headers});}
 }

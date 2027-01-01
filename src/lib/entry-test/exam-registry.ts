@@ -7,7 +7,8 @@ import {USAT_BLUEPRINT,USAT_SUBJECTS,SUBJECT_LABELS as USAT_LABELS} from '@/lib/
 import {LAT_BLUEPRINT,LAT_SUBJECTS,SUBJECT_LABELS as LAT_LABELS} from '@/lib/lat/official';
 import {GIKI_BLUEPRINT,GIKI_SUBJECTS,SUBJECT_LABELS as GIKI_LABELS} from '@/lib/giki/official';
 import {PIEAS_BLUEPRINT,PIEAS_SUBJECTS,SUBJECT_LABELS as PIEAS_LABELS} from '@/lib/pieas/official';
-export const ENTRY_EXAMS=['ecat','mdcat','nat','net','fast','usat','lat','giki','pieas'] as const;
+import {IBA_BLUEPRINT,IBA_SUBJECTS,SUBJECT_LABELS as IBA_LABELS} from '@/lib/iba/official';
+export const ENTRY_EXAMS=['ecat','mdcat','nat','net','fast','usat','lat','giki','pieas','iba'] as const;
 export type EntryExam=typeof ENTRY_EXAMS[number];
 export const ENTRY_EXAM_NAV={
  ecat:{label:'ECAT',path:'/entry-test',subjects:ECAT_SUBJECTS,labels:ECAT_LABELS,action:'entry-ecat',pastPapers:true,passageSize:10},
@@ -18,6 +19,7 @@ export const ENTRY_EXAM_NAV={
  usat:{label:'HEC USAT',path:'/entry-test/usat',subjects:USAT_SUBJECTS,labels:USAT_LABELS,action:'entry-usat',pastPapers:false,passageSize:0},
  lat:{label:'HEC LAT',path:'/entry-test/lat',subjects:LAT_SUBJECTS,labels:LAT_LABELS,action:'entry-lat',pastPapers:false,passageSize:0},
  giki:{label:'GIKI',path:'/entry-test/giki',subjects:GIKI_SUBJECTS,labels:GIKI_LABELS,action:'entry-giki',pastPapers:false,passageSize:0},
+ iba:{label:'IBA',path:'/entry-test/iba',subjects:IBA_SUBJECTS,labels:IBA_LABELS,action:'entry-iba',pastPapers:false,passageSize:0},
  pieas:{label:'PIEAS',path:'/entry-test/pieas',subjects:PIEAS_SUBJECTS,labels:PIEAS_LABELS,action:'entry-pieas',pastPapers:false,passageSize:0},
 } as const;
 export function resolveEntryExam(code:unknown):EntryExam{return ENTRY_EXAMS.find(x=>x===code)||'ecat';}
@@ -32,5 +34,6 @@ export function examDefinitions(){
   {...LAT_BLUEPRINT,examCode:'lat'},
   {...GIKI_BLUEPRINT,examCode:'giki'},
   {...PIEAS_BLUEPRINT,examCode:'pieas'},
- ].map(b=>({examCode:b.examCode,version:b.version,source:b.source,durationSeconds:b.durationSeconds,questions:b.questions,marksCorrect:b.marksCorrect,marksIncorrect:b.marksIncorrect,marksBlank:b.marksBlank,combinations:b.combinations,...(b.examCode==='fast'?{editorial:true,officialTiming:false,calculatorAllowed:false,essaySeparate:true}:b.examCode==='usat'?{editorial:false,officialTiming:true,essaySeparate:true,essayMinutes:40,essayMarks:25}:b.examCode==='lat'?{editorial:false,officialTiming:true,essaySeparate:true,essayMinutes:40,essayMarks:25,essayMaxWords:200}:b.examCode==='giki'?{editorial:true,officialTiming:false,essaySeparate:false}:b.examCode==='pieas'?{editorial:false,officialTiming:true,essaySeparate:false}:{}),...ENTRY_EXAM_NAV[b.examCode as EntryExam]}));
+  {...IBA_BLUEPRINT,examCode:'iba'},
+ ].map(b=>({examCode:b.examCode,version:b.version,source:b.source,durationSeconds:b.durationSeconds,questions:b.questions,marksCorrect:b.marksCorrect,marksIncorrect:b.marksIncorrect,marksBlank:b.marksBlank,combinations:b.combinations,...(b.examCode==='fast'?{editorial:true,officialTiming:false,calculatorAllowed:false,essaySeparate:true}:b.examCode==='usat'?{editorial:false,officialTiming:true,essaySeparate:true,essayMinutes:40,essayMarks:25}:b.examCode==='lat'?{editorial:false,officialTiming:true,essaySeparate:true,essayMinutes:40,essayMarks:25,essayMaxWords:200}:b.examCode==='giki'?{editorial:true,officialTiming:false,essaySeparate:false}:b.examCode==='pieas'?{editorial:false,officialTiming:true,essaySeparate:false}:b.examCode==='iba'?{editorial:true,officialTiming:false,essaySeparate:false}:{}),...ENTRY_EXAM_NAV[b.examCode as EntryExam]}));
 }
