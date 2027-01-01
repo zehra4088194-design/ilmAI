@@ -232,7 +232,15 @@ export default async function SchoolAdminPage() {
                   action={
                     canReadPeople ? (
                       <Button asChild size="sm">
-                        <Link href="/school-admin/people">Add students</Link>
+                        <Link
+                          href={
+                            hasSchoolPermission(context, 'admissions.manage')
+                              ? '/school-admin/people?action=add-student#people-action'
+                              : '/school-admin/people'
+                          }
+                        >
+                          {hasSchoolPermission(context, 'admissions.manage') ? 'Add students' : 'Open directory'}
+                        </Link>
                       </Button>
                     ) : undefined
                   }
