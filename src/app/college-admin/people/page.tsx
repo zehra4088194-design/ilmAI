@@ -73,7 +73,7 @@ export default async function CollegePeoplePage() {
             </Card>
           )}
           {canEnroll && (
-            <Card className="border-emerald-500/25 bg-emerald-500/5">
+            <Card id="add-student" className="border-emerald-500/25 bg-emerald-500/5">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-base">
                   <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-500">

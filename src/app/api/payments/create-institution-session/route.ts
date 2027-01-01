@@ -3,7 +3,8 @@ import { requireSchoolContext } from '@/lib/school-erp/access';
 import { requireCollegeContext } from '@/lib/college-erp/access';
 import { getActiveStudentCount } from '@/lib/institution-payments/actions';
 import { getPlatformSettings } from '@/lib/platform-settings/server';
-import { resolveInstitutionPricing } from '@/lib/platform-settings/shared';
+import { resolveInstitutionScopePricing } from '@/lib/institution-payments/scope-pricing';
+import {createAdminClient} from '@/lib/supabase/server';
 import { createInstitutionCheckout, PaddleRequestError } from '@/lib/payments/paddle';
 import { getPaymentAvailability } from '@/lib/payments';
 import { getSiteUrl } from '@/lib/utils/siteUrl';
@@ -45,7 +46,11 @@ export async function POST(req: NextRequest) {
     const organizationId = context.organization.id;
     const settings = await getPlatformSettings();
     const studentCount = await getActiveStudentCount(institutionType, organizationId);
-    const pricing = resolveInstitutionPricing(settings, institutionType, billingCycle, studentCount);
+    const admin=await createAdminClient();
+    const {data:plan,error:planError}=await (admin as any).from(institutionType+'_organization_plan_settings').select('billing_scope,monthly_price_usd,student_plan_code').eq('organization_id',organizationId).maybeSingle();
+    if(planError||!plan)return NextResponse.json({error:'Institution pricing unavailable.'},{status:503});
+    const pricing=resolveInstitutionScopePricing(settings,institutionType,billingCycle,studentCount,plan);
+    if(!pricing.available)return NextResponse.json({error:'Institution pricing is not configured.'},{status:409});
 
     const appUrl = getSiteUrl();
     const settingsPath = institutionType === 'school' ? '/school-admin/settings' : '/college-admin/settings';
@@ -54,6 +59,8 @@ export async function POST(req: NextRequest) {
       institutionType,
       billingCycle,
       amountUsd: pricing.usd,
+      billingScope:pricing.scope,
+      studentPlanCode:pricing.scope==='institution_wide'?plan.student_plan_code:null,
       userId: user.id,
       userEmail: user.email || '',
       successUrl: `${appUrl}${settingsPath}?success=true`,

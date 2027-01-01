@@ -98,7 +98,7 @@ export function InstitutionInquiryTable() {
                     )}
                   </td>
                   <td className="p-4">
-                    <Badge variant="outline">{inquiry.plan_tier}</Badge>
+                    <Badge variant="outline">{inquiry.message?.startsWith('[PLAN_SCOPE:management]')?'Management only':inquiry.message?.includes('[STUDENT_PLAN:CUSTOM]')?'Management + custom AI':'Management + '+inquiry.plan_tier+' AI'}</Badge>
                     <p className="text-muted-foreground mt-1 text-xs">{inquiry.billing_cycle}</p>
                   </td>
                   <td className="p-4 font-medium">{inquiry.student_count.toLocaleString()}</td>

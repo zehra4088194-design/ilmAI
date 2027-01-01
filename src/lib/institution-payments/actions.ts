@@ -9,7 +9,7 @@ import { requireCollegeContext } from '@/lib/college-erp/access';
 import { syncOrganizationSchoolGrants } from '@/lib/school-erp/subscription-cascade';
 import { syncOrganizationCollegeGrants } from '@/lib/college-erp/subscription-cascade';
 import { getPlatformSettings } from '@/lib/platform-settings/server';
-import { resolveInstitutionPricing } from '@/lib/platform-settings/shared';
+import { resolveInstitutionScopePricing } from '@/lib/institution-payments/scope-pricing';
 import { calculateTransactionFee } from '@/lib/constants';
 import type { BillingCycle, InstitutionPaymentVerification, InstitutionType, PaymentMethod } from './types';
 
@@ -110,7 +110,11 @@ export async function submitInstitutionPaymentVerification(
     getPlatformSettings(),
     getActiveStudentCount(institutionType, organizationId),
   ]);
-  const pricing = resolveInstitutionPricing(platformSettings, institutionType, billingCycle, studentCount);
+  const {data:activePlan,error:planError}=await db.from(settingsTable).select('billing_scope,monthly_price_usd,student_plan_code').eq('organization_id',organizationId).maybeSingle();
+  if(planError||!activePlan)return {success:false,message:'Institution pricing could not be verified.'};
+  const pricing=resolveInstitutionScopePricing(platformSettings,institutionType,billingCycle,studentCount,activePlan);
+  if(!pricing.available)return {success:false,message:'Institution pricing is not configured.'};
+  const scopeNote='[BILLING_SCOPE:'+pricing.scope+'][STUDENT_PLAN:'+(pricing.scope==='institution_wide'?(activePlan.student_plan_code||'PRO'):'NONE')+']\n'+(notes||'');
   const amountUsd = pricing.usd + calculateTransactionFee(pricing.usd, 'USD');
   const amountPkr = pricing.pkr + calculateTransactionFee(pricing.pkr, 'PKR');
 
@@ -126,7 +130,7 @@ export async function submitInstitutionPaymentVerification(
     amount_pkr: amountPkr,
     method,
     contact_email: contactEmail,
-    notes,
+    notes:scopeNote,
     submitted_by: profileId,
     claim_code: claimCode,
   });
@@ -141,7 +145,7 @@ export async function submitInstitutionPaymentVerification(
       amount_pkr: amountPkr,
       method,
       contact_email: contactEmail,
-      notes,
+      notes:scopeNote,
       submitted_by: profileId,
       claim_code: claimCode,
     }));
@@ -214,6 +218,15 @@ export async function activateInstitutionPaymentClaim(
     .maybeSingle();
   if (!claim) return { success: false, message: 'Payment claim not found.' };
   if (claim.status !== 'pending_review') return { success: false, message: 'This claim was already reviewed.' };
+  // New claims carry the quoted billing scope. Refuse a paid activation if the
+  // owner/admin changed the plan after the claim was made. Historical claims
+  // remain reviewable via the existing manual-admin flow.
+  const claimScope=typeof claim.notes==='string'?claim.notes.match(/^\[BILLING_SCOPE:(management|institution_wide)\]\[STUDENT_PLAN:(PRO|ELITE|CUSTOM|NONE)\]/):null;
+  if(decision==='verified'&&claimScope){
+    const {data:current,error:scopeError}=await db.from(claim.institution_type+'_organization_plan_settings').select('billing_scope,student_plan_code').eq('organization_id',claim.organization_id).maybeSingle();
+    if(scopeError||!current||current.billing_scope!==claimScope[1]||(claimScope[1]==='institution_wide'&&current.student_plan_code!==claimScope[2]))return {success:false,message:'The quoted plan scope changed. Reconcile the payment manually before activation.'};
+  }
+
 
   const { error } = await db
     .from('institution_payment_verifications')

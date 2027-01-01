@@ -455,7 +455,7 @@ async function createEnrollmentRecord(
     .eq('status', 'active')
     .maybeSingle();
   if (!existingActive) await assertStudentLimit(db, context.organization.id);
-  await db.from('school_memberships').upsert(
+  const {error:membershipError}=await db.from('school_memberships').upsert(
     {
       organization_id: context.organization.id,
       profile_id: input.profileId,
@@ -465,6 +465,7 @@ async function createEnrollmentRecord(
     },
     { onConflict: 'organization_id,profile_id,member_role' }
   );
+  if(membershipError)throw new Error(membershipError.message);
   const { data, error } = await db
     .from('school_enrollments')
     .upsert(

@@ -86,6 +86,9 @@ export function PricingSectionV2({
   const [audience, setAudience] = useState<Audience>('student');
   const [billingCycle, setBillingCycle] = useState<BillingCycle>('monthly');
   const [institutionType, setInstitutionType] = useState<InstitutionType>('school');
+  const [institutionScope,setInstitutionScope]=useState<'management'|'institution_wide'>('management');
+  const [institutionStudentPlan,setInstitutionStudentPlan]=useState<'PRO'|'ELITE'>('PRO');
+  const [managementQuote,setManagementQuote]=useState<{usd:number;pkr:number;volumeDiscountApplied:boolean}|null>(null);
   const [institutionName, setInstitutionName] = useState('');
   const [studentCount, setStudentCount] = useState('');
   const [contactName, setContactName] = useState('');
@@ -121,6 +124,8 @@ export function PricingSectionV2({
     }
 
     setInstitutionType(values.institutionType);
+    if(values.scope==='management'||values.scope==='institution_wide')setInstitutionScope(values.scope);
+    if(values.planTier==='PRO'||values.planTier==='ELITE')setInstitutionStudentPlan(values.planTier);
     setInstitutionName(values.institutionName);
     setStudentCount(String(values.studentCount));
     setContactName(values.contactName);
@@ -246,7 +251,15 @@ export function PricingSectionV2({
     });
   }, [audience, billingCycle, settings]);
 
-  const institutionQuote = resolveInstitutionPricing(settings, institutionType, billingCycle, count);
+  useEffect(()=>{
+    setManagementQuote(null);
+    if(audience!=='institution'||institutionScope!=='management'||count<1||!allowCheckout)return;
+    const controller=new AbortController(),timer=setTimeout(()=>{
+      fetch('/api/institution-plan-inquiry?'+new URLSearchParams({institutionType,scope:institutionScope,billingCycle,studentCount:String(count)}),{signal:controller.signal}).then(r=>r.ok?r.json():null).then(x=>{if(!controller.signal.aborted)setManagementQuote(x?.quote||null)}).catch(()=>{});
+    },250);
+    return()=>{clearTimeout(timer);controller.abort();};
+  },[audience,institutionScope,institutionType,billingCycle,count,allowCheckout]);
+  const institutionQuote = institutionScope==='management'?(managementQuote||{usd:0,pkr:0,volumeDiscountApplied:false}):resolveInstitutionPricing(settings,institutionType,billingCycle,count);
   const institutionFeePkr = calculateTransactionFee(institutionQuote.pkr, 'PKR');
   const institutionFeeUsd = calculateTransactionFee(institutionQuote.usd, 'USD');
   const annualInstitutionMonthlyPkr =
@@ -266,6 +279,7 @@ export function PricingSectionV2({
         'institutionInquiryDraft',
         JSON.stringify({
           institutionType,
+          scope:institutionScope,planTier:institutionStudentPlan,
           institutionName,
           studentCount: count,
           contactName,
@@ -285,6 +299,7 @@ export function PricingSectionV2({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           institutionType,
+          scope:institutionScope,planTier:institutionStudentPlan,
           institutionName,
           studentCount: count,
           contactName,
@@ -442,7 +457,7 @@ export function PricingSectionV2({
               <CardHeader>
                 <CardTitle>Institution plans</CardTitle>
                 <CardDescription>
-                  Pricing scales with active student enrollment and uses the current configured discounts.
+                  Choose management only, or include an approved student AI package.
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -456,6 +471,11 @@ export function PricingSectionV2({
                   <option value="school">School</option>
                   <option value="college">College</option>
                 </select>
+                <fieldset className="mt-5 space-y-2"><legend className="text-sm font-semibold">Plan scope</legend>
+                  <label className="block rounded-lg border p-3"><input type="radio" name="institution-scope" checked={institutionScope==='management'} onChange={()=>setInstitutionScope('management')}/> <strong>Management only</strong><p className="text-xs text-muted-foreground">All linked students keep Free or their own personal paid plan.</p></label>
+                  <label className="block rounded-lg border p-3"><input type="radio" name="institution-scope" checked={institutionScope==='institution_wide'} onChange={()=>setInstitutionScope('institution_wide')}/> <strong>Management + student AI</strong><p className="text-xs text-muted-foreground">Request student AI benefits in addition to management.</p></label>
+                </fieldset>
+                {institutionScope==='institution_wide'&&<label className="mt-3 block text-sm">Student package<select value={institutionStudentPlan} onChange={e=>setInstitutionStudentPlan(e.target.value as 'PRO'|'ELITE')} className="bg-background mt-2 h-10 w-full rounded-md border px-3"><option value="PRO">Pro</option><option value="ELITE">Elite</option></select></label>}
                 <Label htmlFor="billing-cycle" className="mt-5 block">
                   Billing cycle
                 </Label>
@@ -474,14 +494,14 @@ export function PricingSectionV2({
                 </div>
                 <div className="bg-muted mt-6 rounded-lg p-4">
                   <p className="text-muted-foreground text-sm">Estimated {billingCycle} total</p>
-                  <p className="mt-1 text-3xl font-bold">{formatPkr(institutionQuote.pkr)}</p>
+                  <p className="mt-1 text-3xl font-bold">{institutionScope==='management'&&!managementQuote?'Enter enrollment for a configured quote':formatPkr(institutionQuote.pkr)}</p>
                   {institutionQuote.pkr > 0 && (
                     <p className="text-muted-foreground mt-1 text-xs">
                       + {formatPkr(institutionFeePkr)} / {formatUsd(institutionFeeUsd)} 5% transaction fee
                     </p>
                   )}
-                  <p className="text-muted-foreground mt-1 text-sm">Approximately {formatUsd(institutionQuote.usd)}</p>
-                  {count > 0 && billingCycle === 'annual' && (
+                  {institutionQuote.usd>0&&<p className="text-muted-foreground mt-1 text-sm">Approximately {formatUsd(institutionQuote.usd)}</p>}
+                  {institutionScope==='institution_wide'&&count > 0 && billingCycle === 'annual' && (
                     <p className="text-muted-foreground mt-3 text-xs">
                       Monthly rate: {formatPkr(annualInstitutionMonthlyPkr)}. Final quote is confirmed by our team.
                     </p>
@@ -491,8 +511,7 @@ export function PricingSectionV2({
                   )}
                 </div>
                 <p className="text-muted-foreground mt-4 text-xs">
-                  Estimates use the platform&apos;s configured per-student rate, exchange rate, and applicable
-                  discounts.
+                  {institutionScope==='management'?'The estimate uses a configured USD management tier and enrollment capacity, not a charge for student AI.':'Student AI estimates use the configured per-student rate and discounts. Final package confirmed by administration.'}
                 </p>
               </CardContent>
             </Card>

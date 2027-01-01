@@ -282,6 +282,13 @@ async function processPaddleEvent(result: { eventType?: string; payload?: unknow
         transaction.created_at ||
         new Date().toISOString();
       if (organizationId && institutionType) {
+        // Newly created transactions carry the exact scope quoted at checkout. A changed
+        // plan is never activated by a payment for a different scope/package.
+        const paymentScope=customData.institution_billing_scope;
+        if(paymentScope==='management'||paymentScope==='institution_wide'){
+          const {data:plan,error}=await (supabase as any).from(institutionType+'_organization_plan_settings').select('billing_scope,student_plan_code').eq('organization_id',organizationId).maybeSingle();
+          if(error||!plan||plan.billing_scope!==paymentScope||(paymentScope==='institution_wide'&&plan.student_plan_code!==customData.institution_student_plan))throw new Error('Institution checkout scope changed; manual reconciliation required.');
+        }
         const periodEnd =
           transaction.billing_period?.ends_at ||
           addBillingPeriod(periodStart, billingCycle === 'one_time' ? 'monthly' : billingCycle);

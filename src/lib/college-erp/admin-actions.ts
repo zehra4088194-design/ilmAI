@@ -121,12 +121,25 @@ export async function updateCollegePlanSettings(
     .maybeSingle();
   const { data: existingPlan } = await db
     .from('college_organization_plan_settings')
-    .select('trial_ends_at')
+    .select('trial_ends_at,billing_scope,student_plan_code,student_free_allowance,custom_student_price_usd')
     .eq('organization_id', organizationId)
     .maybeSingle();
 
   const billingStatus = String(formData.get('billing_status') || 'trial');
   const grantTier = String(formData.get('grant_tier') || 'PRO') === 'ELITE' ? 'ELITE' : 'PRO';
+  const rawScope=formData.get('billing_scope');
+  const billingScope=rawScope==='institution_wide'?'institution_wide':rawScope==='management'?'management':existingPlan?.billing_scope==='institution_wide'?'institution_wide':'management';
+  const rawStudentPlan=String(formData.get('student_plan_code')||existingPlan?.student_plan_code||'PRO');
+  let studentFields:Record<string,unknown>={};
+  if(billingScope==='institution_wide'){
+    if(!['PRO','ELITE','CUSTOM'].includes(rawStudentPlan))return {success:false,message:'Choose an active student AI plan.'};
+    const {data:cfg,error:cfgError}=await db.from('institution_ai_plan_config').select('free_student_allowance,student_price_usd').eq('institution_type','college').eq('plan_code',rawStudentPlan).eq('is_active',true).maybeSingle();
+    if(cfgError||!cfg)return {success:false,message:'Student AI plan is not available.'};
+    if((existingPlan?.billing_scope!=='institution_wide'||existingPlan?.student_plan_code!==rawStudentPlan)&&formData.get('confirm_student_ai')!=='on')
+      return {success:false,message:'Confirm the approved student AI billing scope before activating it.'};
+    studentFields={student_plan_code:rawStudentPlan,student_free_allowance:Number(cfg.free_student_allowance),custom_student_price_usd:rawStudentPlan==='CUSTOM'?Number(cfg.student_price_usd):null};
+  }
+
   const trialDaysRaw = Number(formData.get('trial_days'));
   const trialDays = Number.isFinite(trialDaysRaw) && trialDaysRaw > 0 ? Math.floor(trialDaysRaw) : null;
   // See school's updateSchoolPlanSettings for why this only recomputes on a fresh
@@ -143,6 +156,8 @@ export async function updateCollegePlanSettings(
     plan_tier_id: tier?.id || null,
     billing_status: billingStatus,
     grant_tier: grantTier,
+    billing_scope:billingScope,
+    ...studentFields,
     trial_days: trialDays,
     trial_ends_at: trialEndsAt,
     max_students: numberField('max_students', tier?.max_students || 200),

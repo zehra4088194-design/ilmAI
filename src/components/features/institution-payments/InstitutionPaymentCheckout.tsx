@@ -15,6 +15,7 @@ type CyclePrice = { usd: number; pkr: number };
 
 type Props = {
   institutionType: InstitutionType;
+  scope?: 'management'|'institution_wide';
   organizationId: string;
   planTierId: string | null;
   monthly: CyclePrice;
@@ -31,6 +32,7 @@ type Props = {
 
 export function InstitutionPaymentCheckout({
   institutionType,
+  scope='management',
   organizationId,
   planTierId,
   monthly,
@@ -56,7 +58,7 @@ export function InstitutionPaymentCheckout({
   });
 
   const amount = cycle === 'annual' ? annual : monthly;
-  const hasBillableStudents = currentStudentCount > 0 && amount.usd > 0;
+  const hasBillableStudents = amount.usd > 0 && (scope==='management'||currentStudentCount>0);
 
   const payNowWithCard = async () => {
     setPayingNow(true);
@@ -89,7 +91,8 @@ export function InstitutionPaymentCheckout({
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">Renew / upgrade plan</CardTitle>
+        <CardTitle className="text-base">Renew {scope==='management'?'management only':'management + student AI'}</CardTitle>
+        <a className="text-primary text-sm underline" href={'/institution-plan-setup?institutionType='+institutionType+'&organizationId='+organizationId}>Choose a different plan</a>
       </CardHeader>
       <CardContent className="space-y-5">
         {step === 'plan' ? (
@@ -109,7 +112,7 @@ export function InstitutionPaymentCheckout({
                 >
                   {option === 'monthly'
                     ? 'Monthly'
-                    : `Annual${annualDiscountPercent ? ` (-${annualDiscountPercent}%)` : ''}`}
+                    : `Annual${scope==='institution_wide'&&annualDiscountPercent ? ` (-${annualDiscountPercent}%)` : ''}`}
                 </button>
               ))}
             </div>
@@ -120,15 +123,14 @@ export function InstitutionPaymentCheckout({
               </p>
               <p className="text-muted-foreground mt-1 text-sm">= Rs {Math.round(amount.pkr).toLocaleString()}</p>
               <p className="text-muted-foreground mt-1 text-xs">
-                {perStudentPkr.toLocaleString()} × {currentStudentCount} active student
-                {currentStudentCount === 1 ? '' : 's'}
+                {scope==='management'?'Configured management fee · Students keep independent plans':`${perStudentPkr.toLocaleString()} × ${currentStudentCount} active student${currentStudentCount===1?'':'s'}`}
               </p>
               {volumeDiscountApplied && (
                 <p className="mt-1 text-xs font-semibold text-emerald-600">Volume discount applied</p>
               )}
             </div>
 
-            {volumeDiscountMinStudents > 0 && (
+            {scope==='institution_wide'&&volumeDiscountMinStudents > 0 && (
               <div className="rounded-xl border border-dashed p-3">
                 <p className="mb-2 text-xs font-semibold">Plan for growth</p>
                 <div className="flex flex-wrap items-center gap-2">
@@ -170,7 +172,7 @@ export function InstitutionPaymentCheckout({
               </Button>
             ) : (
               <p className="text-muted-foreground text-center text-xs">
-                Enroll active students first — plan cost is billed per student, so there&apos;s nothing to charge yet.
+                {scope==='management'?'Management pricing is not configured. Contact administration.':'Enroll active students first; no student AI charge is due yet.'}
               </p>
             )}
           </>

@@ -31,6 +31,11 @@ const handlers:Record<string,(r: NextRequest)=>Promise<Response>>={
   'POST university-pdf-text': async r => (await import('@/lib/mobile-university-tools')).mobileUniversityTool(r,'pdf'),
   'POST university-pharma': async r => (await import('@/lib/mobile-university-tools')).mobileUniversityTool(r,'pharma'),
   'GET institution-finance-read': async r => (await import('@/lib/mobile-institution-finance-read')).mobileInstitutionFinanceRead(r),
+  'GET institution-plan-setup': async r => (await import('@/app/api/institution-plan-setup/route')).GET(r),
+  'POST institution-plan-setup': async r => (await import('@/app/api/institution-plan-setup/route')).POST(r),
+  'GET institution-enrollment': async r => (await import('@/lib/mobile/institution-enrollment')).mobileInstitutionEnrollment(r),
+  'POST institution-enrollment': async r => (await import('@/lib/mobile/institution-enrollment')).mobileInstitutionEnrollment(r),
+
 
   'GET curriculum-reader': async r => {
     const { mobileCurriculumRead } = await import('@/lib/mobile-curriculum-route');

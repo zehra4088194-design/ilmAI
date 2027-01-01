@@ -219,6 +219,8 @@ export type InstitutionCheckoutParams = {
   institutionType: 'school' | 'college';
   billingCycle: 'monthly' | 'annual';
   amountUsd: number;
+  billingScope?:'management'|'institution_wide';
+  studentPlanCode?:string|null;
   userId: string;
   userEmail: string;
   successUrl: string;
@@ -252,6 +254,7 @@ export async function createInstitutionCheckout(params: InstitutionCheckoutParam
         organization_id: params.organizationId,
         institution_type: params.institutionType,
         billing_cycle: params.billingCycle,
+        ...(params.billingScope?{institution_billing_scope:params.billingScope,institution_student_plan:params.studentPlanCode||null}:{}),
         user_id: params.userId,
         user_email: params.userEmail,
         success_url: params.successUrl,
