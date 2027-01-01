@@ -51,7 +51,7 @@ export function InstitutionPlanSetup({institutionType,organizationId}:{instituti
     {plan.options.map(c=><label className="block rounded-xl border p-3" key={c.code}><input type="radio" name="student-plan" checked={code===c.code} onChange={()=>setCode(c.code)}/> {c.code} — {c.configuredStudentUsd!==null?`configured student rate $${c.configuredStudentUsd.toFixed(2)}`:'price confirmed by administration; not a free AI grant'}</label>)}
     {!plan.options.length&&<p>No student AI package configured.</p>}
    </fieldset>}
-   {scope==='management'&&plan.scope==='institution_wide'&&<label className="block rounded-xl border p-3"><input type="checkbox" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/> Remove this institution's included student AI access. Personally purchased student plans are not removed.</label>}
+   {scope==='management'&&plan.scope==='institution_wide'&&<label className="block rounded-xl border p-3"><input type="checkbox" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/> Remove this institution&apos;s included student AI access. Personally purchased student plans are not removed.</label>}
    <div role="status" className="text-sm">{message}</div>
    {done?<Button asChild><Link href={home}>Continue to management</Link></Button>:<Button disabled={saving||(scope==='management'&&plan.scope==='institution_wide'&&!confirmed)||(scope==='institution_wide'&&!plan.options.some(o=>o.code===code))} onClick={save}>{saving?'Saving…':scope==='institution_wide'?'Continue / request student AI':'Save management only'}</Button>}
   </>}
