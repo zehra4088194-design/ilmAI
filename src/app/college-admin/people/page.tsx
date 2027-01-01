@@ -1,7 +1,7 @@
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { GraduationCap, Upload, UserPlus, Users } from 'lucide-react';
+import { GraduationCap, UserPlus, Users } from 'lucide-react';
 import { AdminPageHeader } from '@/components/features/institution-admin/AdminPageHeader';
+import { AdminPeopleActions, getPeopleAction } from '@/components/features/institution-admin/AdminPeopleActions';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { CollegeActionForm } from '@/components/features/college-erp/CollegeActionForm';
@@ -12,12 +12,18 @@ import { getCollegePeople } from '@/lib/college-erp/queries';
 
 const selectClass = 'border-input bg-background h-10 w-full rounded-lg border px-3 text-sm';
 
-export default async function CollegePeoplePage() {
+export default async function CollegePeoplePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ action?: string | string[] }>;
+}) {
   const { supabase, context } = await requireCollegeContext('people.read', 'people');
   if (!context) redirect('/college-admin');
   const data = await getCollegePeople(supabase, context);
   const canManage = hasCollegePermission(context, 'people.manage');
   const canEnroll = hasCollegePermission(context, 'admissions.manage');
+  const active = getPeopleAction((await searchParams).action, canEnroll, canManage);
+  const canPrintCards = ['owner', 'admin'].includes(context.membership.member_role);
   const maxStudents = Number(data.planSettings?.max_students || 500);
 
   return (
@@ -26,24 +32,24 @@ export default async function CollegePeoplePage() {
         title="People"
         description="Students, teachers, staff, parents, enrollment and guardian relationships."
         action={
-          <div className="flex items-center gap-3">
-            {['owner','admin'].includes(context.membership.member_role) && <Link href="/college-admin/people/id-cards" className="border-border hover:bg-muted rounded-lg border px-3 py-2 text-xs font-medium">Student ID cards</Link>}
-            {canManage && (
-              <Link href="/college-admin/people/import" className="border-border hover:bg-muted inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium">
-                <Upload className="h-3.5 w-3.5" />
-                Bulk import
-              </Link>
-            )}
-            <div className="border-border bg-card rounded-lg border px-4 py-2 text-right">
-              <p className="text-muted-foreground text-[11px]">Student plan usage</p>
-              <p className="font-bold">{data.activeStudentCount.toLocaleString()} / {maxStudents.toLocaleString()}</p>
-            </div>
+          <div className="border-border bg-card rounded-lg border px-4 py-2 text-right">
+            <p className="text-muted-foreground text-[11px]">Student plan usage</p>
+            <p className="font-bold">
+              {data.activeStudentCount.toLocaleString()} / {maxStudents.toLocaleString()}
+            </p>
           </div>
         }
       />
-      {(canManage || canEnroll) && (
-        <div className="grid gap-5 xl:grid-cols-3">
-          {canManage && (
+      <AdminPeopleActions
+        kind="college"
+        active={active}
+        canEnroll={canEnroll}
+        canManage={canManage}
+        canPrintCards={canPrintCards}
+      />
+      {active && (
+        <section id="people-action" aria-label="Selected people action" className="max-w-2xl">
+          {active === 'add-staff' && (
             <Card className="border-violet-500/25 bg-violet-500/5">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-base">
@@ -59,21 +65,26 @@ export default async function CollegePeoplePage() {
                   <select name="member_role" className={selectClass} required>
                     <option value="">Role</option>
                     {['teacher', 'staff', 'accountant', 'admissions', 'coordinator', 'admin'].map((role) => (
-                      <option key={role} value={role} className="capitalize">{role}</option>
+                      <option key={role} value={role} className="capitalize">
+                        {role}
+                      </option>
                     ))}
                   </select>
-                  <Input name="designation" placeholder="Title, e.g. Vice Principal, Discipline Incharge, Sports Coordinator" />
+                  <Input
+                    name="designation"
+                    placeholder="Title, e.g. Vice Principal, Discipline Incharge, Sports Coordinator"
+                  />
                   <Input name="employee_code" placeholder="Employee code (optional)" />
                 </CollegeActionForm>
                 <p className="text-muted-foreground mt-3 text-xs">
                   No account yet? They&apos;ll get an email to set a password — no need to sign up first.
-                  &quot;Coordinator&quot; is a flexible role — give them any title above and it shows everywhere
-                  instead of the generic role name.
+                  &quot;Coordinator&quot; is a flexible role — give them any title above and it shows everywhere instead
+                  of the generic role name.
                 </p>
               </CardContent>
             </Card>
           )}
-          {canEnroll && (
+          {active === 'add-student' && (
             <Card id="add-student" className="border-emerald-500/25 bg-emerald-500/5">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-base">
@@ -89,12 +100,18 @@ export default async function CollegePeoplePage() {
                   <Input name="student_email" type="email" placeholder="Their email address" required />
                   <select name="academic_year_id" className={selectClass} required>
                     <option value="">Academic year</option>
-                    {data.years.map((item: any) => (<option key={item.id} value={item.id}>{item.name}</option>))}
+                    {data.years.map((item: any) => (
+                      <option key={item.id} value={item.id}>
+                        {item.name}
+                      </option>
+                    ))}
                   </select>
                   <select name="section_id" className={selectClass} required>
                     <option value="">Section</option>
                     {data.sections.map((item: any) => (
-                      <option key={item.id} value={item.id}>{item.college_semesters?.name} - {item.name}</option>
+                      <option key={item.id} value={item.id}>
+                        {item.college_semesters?.name} - {item.name}
+                      </option>
                     ))}
                   </select>
                   <div className="grid grid-cols-2 gap-3">
@@ -103,13 +120,13 @@ export default async function CollegePeoplePage() {
                   </div>
                 </CollegeActionForm>
                 <p className="text-muted-foreground mt-3 text-xs">
-                  New to ilm AI? That&apos;s fine — an account is created automatically and they get an email to set
-                  a password.
+                  New to ilm AI? That&apos;s fine — an account is created automatically and they get an email to set a
+                  password.
                 </p>
               </CardContent>
             </Card>
           )}
-          {canManage && (
+          {active === 'link-guardian' && (
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-base">
@@ -125,20 +142,28 @@ export default async function CollegePeoplePage() {
                     <option value="">Student</option>
                     {data.enrollments.map((item: any) => {
                       const profile = Array.isArray(item.profiles) ? item.profiles[0] : item.profiles;
-                      return (<option key={item.student_id} value={item.student_id}>{profile?.full_name}</option>);
+                      return (
+                        <option key={item.student_id} value={item.student_id}>
+                          {profile?.full_name}
+                        </option>
+                      );
                     })}
                   </select>
                   <Input name="guardian_email" type="email" placeholder="Registered guardian email" required />
                   <Input name="relationship" placeholder="Mother / Father / Guardian" />
-                  <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="is_primary" /> Primary guardian</label>
+                  <label className="flex items-center gap-2 text-sm">
+                    <input type="checkbox" name="is_primary" /> Primary guardian
+                  </label>
                 </CollegeActionForm>
               </CardContent>
             </Card>
           )}
-        </div>
+        </section>
       )}
       <Card>
-        <CardHeader><CardTitle className="text-base">Directory</CardTitle></CardHeader>
+        <CardHeader>
+          <CardTitle className="text-base">Directory</CardTitle>
+        </CardHeader>
         <CardContent>
           <PeopleDirectoryTable
             institutionType="college"
