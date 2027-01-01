@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { createAdminClient } from '@/lib/supabase/server';
+import { createServiceClient } from '@/lib/supabase/service';
 import { requireSchoolContext } from '@/lib/school-erp/access';
 import { requireCollegeContext } from '@/lib/college-erp/access';
 import type { InstitutionType, PaymentMethod } from './types';
@@ -169,26 +170,12 @@ export async function reviewFeePaymentClaim(
   }
   if (claim.status !== 'pending_review') return { success: false, message: 'This claim was already reviewed.' };
 
-  const { error } = await db
-    .from('institution_fee_payment_claims')
-    .update({ status: decision, reviewed_by: reviewerId, reviewed_at: new Date().toISOString() })
-    .eq('id', id);
-  if (error) return { success: false, message: error.message };
-
-  if (decision === 'verified') {
-    const receiptNumber = `MC-${Date.now().toString(36).toUpperCase()}`;
-    const { error: paymentError } = await db.from(PAYMENTS_TABLE[institutionType]).insert({
-      organization_id: claim.organization_id,
-      invoice_id: claim.invoice_id,
-      amount: claim.amount,
-      payment_method: PAYMENT_METHOD_MAP[claim.method as PaymentMethod] || 'online',
-      provider: claim.method,
-      receipt_number: receiptNumber,
-      received_by: reviewerId,
-      notes: claim.notes ? `Manual claim: ${claim.notes}` : 'Verified manual payment claim.',
-    });
-    if (paymentError) return { success: false, message: paymentError.message };
-  }
+  const {data: result,error} = await (createServiceClient() as any).rpc('institution_native_review_fee_claim', {
+    p_actor:reviewerId,p_org:context.organization.id,p_kind:institutionType,p_claim:id,p_decision:decision,
+  });
+  if(error || !result?.ok) return {success:false,message:error?.code==='55000'?
+    'Claim or invoice balance changed. No new collection was confirmed. Refresh before reviewing again.' :
+    'Atomic claim review unavailable. No new collection was confirmed.'};
 
   revalidatePath(institutionType === 'school' ? '/school-admin/fees' : '/college-admin/fees');
   return { success: true, message: decision === 'verified' ? 'Payment recorded.' : 'Claim rejected.' };

@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { createAdminClient, createClient } from '@/lib/supabase/server';
+import { createServiceClient } from '@/lib/supabase/service';
 import { institutionDeliveryContacts } from '@/lib/profiles/institution-contacts';
 import { checkDailyLimit } from '@/lib/rate-limit';
 import { getActiveSchoolOrganizationId, getSchoolContext, hasSchoolModule, hasSchoolPermission } from './access';
@@ -567,29 +568,18 @@ export async function upsertStaffCompensation(
 ): Promise<SchoolActionState> {
   try {
     const membershipId = text(formData, 'membership_id');
-    const baseSalary = numberValue(formData, 'base_salary');
+    const salaryRaw=text(formData,'base_salary');
+    if(!/^\d{1,10}(\.\d{1,2})?$/.test(salaryRaw))throw new Error('Enter a valid salary.');
+    const baseSalary=Number(salaryRaw);
     const effectiveFrom = dateValue(formData, 'effective_from') || new Date().toISOString().slice(0, 10);
     if (!membershipId || baseSalary < 0) throw new Error('Staff member and salary are required.');
-    const { db, context, user } = await mutationContext('payroll.manage', 'staff-compensation', 'payroll');
-    const { data, error } = await db
-      .from('school_staff_compensation')
-      .insert({
-        organization_id: context.organization.id,
-        membership_id: membershipId,
-        base_salary: baseSalary,
-        currency: text(formData, 'currency') || context.organization.currency,
-        pay_frequency: text(formData, 'pay_frequency') || 'monthly',
-        bank_account_title: optionalText(formData, 'bank_account_title'),
-        bank_account_number: optionalText(formData, 'bank_account_number'),
-        wallet_number: optionalText(formData, 'wallet_number'),
-        notes: optionalText(formData, 'notes'),
-        effective_from: effectiveFrom,
-        created_by: user.id,
-      })
-      .select('id')
-      .single();
-    if (error) throw new Error(error.message);
-    await audit(db, context, 'upsert', 'staff_compensation', data.id, { membershipId, baseSalary });
+    const { context, user } = await mutationContext('payroll.manage', 'staff-compensation', 'payroll');
+    const {data,error}=await (createServiceClient() as any).rpc('school_native_save_staff_compensation',{
+      p_actor:user.id,p_org:context.organization.id,p_member:membershipId,p_salary:baseSalary,p_currency:text(formData,'currency')||context.organization.currency,
+      p_frequency:text(formData,'pay_frequency')||'monthly',p_effective:effectiveFrom,p_bank_title:optionalText(formData,'bank_account_title'),
+      p_bank_number:optionalText(formData,'bank_account_number'),p_wallet:optionalText(formData,'wallet_number'),p_notes:optionalText(formData,'notes')
+    });
+    if(error||!data?.id)throw new Error('Salary setup could not be confirmed. Check for existing or overlapping effective dates.');
     return done('/school-admin/payroll', 'Staff salary saved.');
   } catch (error) {
     return failure(error);
@@ -600,43 +590,14 @@ export async function createPayrollRun(_state: SchoolActionState, formData: Form
   try {
     const payrollMonth = dateValue(formData, 'payroll_month');
     if (!payrollMonth) throw new Error('Payroll month is required.');
-    const { db, context, user } = await mutationContext('payroll.manage', 'payroll-run', 'payroll');
-    const { data: compensationRows, error: compensationError } = await db
-      .from('school_staff_compensation')
-      .select('membership_id, base_salary')
-      .eq('organization_id', context.organization.id)
-      .eq('is_active', true);
-    if (compensationError) throw new Error(compensationError.message);
-    const grossAmount = (compensationRows || []).reduce(
-      (sum: number, row: any) => sum + Number(row.base_salary || 0),
-      0
-    );
-    const { data: run, error } = await db
-      .from('school_payroll_runs')
-      .insert({
-        organization_id: context.organization.id,
-        payroll_month: payrollMonth,
-        gross_amount: grossAmount,
-        net_amount: grossAmount,
-        notes: optionalText(formData, 'notes'),
-        created_by: user.id,
-      })
-      .select('id')
-      .single();
-    if (error) throw new Error(error.message);
-    if (compensationRows?.length) {
-      const { error: itemsError } = await db.from('school_payroll_items').insert(
-        compensationRows.map((row: any) => ({
-          organization_id: context.organization.id,
-          payroll_run_id: run.id,
-          membership_id: row.membership_id,
-          base_salary: Number(row.base_salary || 0),
-          net_amount: Number(row.base_salary || 0),
-        }))
-      );
-      if (itemsError) throw new Error(itemsError.message);
-    }
-    await audit(db, context, 'create', 'payroll_run', run.id, { payrollMonth, grossAmount });
+    const { context, user } = await mutationContext('payroll.manage', 'payroll-run', 'payroll');
+    const month = payrollMonth.slice(0, 7) + '-01';
+    const { data, error } = await (createServiceClient() as any).rpc('school_native_create_payroll_draft', {
+      p_actor: user.id, p_organization: context.organization.id,
+      p_request: crypto.randomUUID(), p_month: month, p_notes: optionalText(formData, 'notes') || '',
+    });
+    if (error || !data?.runId) throw new Error(error?.code === '23505' ? 'Payroll for this month already exists. Refresh the records.' :
+      error?.code === '55000' ? 'Salary records need finance review before creating a draft.' : 'Atomic payroll draft service unavailable.');
     return done('/school-admin/payroll', 'Payroll run created.');
   } catch (error) {
     return failure(error);
@@ -646,37 +607,19 @@ export async function createPayrollRun(_state: SchoolActionState, formData: Form
 export async function updatePayrollItem(_state: SchoolActionState, formData: FormData): Promise<SchoolActionState> {
   try {
     const id = text(formData, 'id');
-    const bonus = Math.max(0, numberValue(formData, 'bonus_amount'));
-    const deduction = Math.max(0, numberValue(formData, 'deduction_amount'));
+    const bonusRaw=text(formData,'bonus_amount'),deductionRaw=text(formData,'deduction_amount');
+    if(!/^\d{1,10}(\.\d{1,2})?$/.test(bonusRaw)||!/^\d{1,10}(\.\d{1,2})?$/.test(deductionRaw))throw new Error('Enter valid bonus and deduction amounts.');
+    const bonus=Number(bonusRaw),deduction=Number(deductionRaw);
     const status = text(formData, 'payment_status') || 'unpaid';
     if (!id || !['unpaid', 'paid', 'held', 'cancelled'].includes(status))
       throw new Error('Payroll item and status are required.');
-    const { db, context } = await mutationContext('payroll.manage', 'payroll-item', 'payroll');
-    const { data: item } = await db
-      .from('school_payroll_items')
-      .select('base_salary')
-      .eq('organization_id', context.organization.id)
-      .eq('id', id)
-      .maybeSingle();
-    if (!item) throw new Error('Payroll item not found.');
-    const netAmount = Math.max(0, Number(item.base_salary || 0) + bonus - deduction);
-    const { error } = await db
-      .from('school_payroll_items')
-      .update({
-        bonus_amount: bonus,
-        deduction_amount: deduction,
-        net_amount: netAmount,
-        payment_status: status,
-        payment_method: optionalText(formData, 'payment_method'),
-        payment_reference: optionalText(formData, 'payment_reference'),
-        paid_at: status === 'paid' ? new Date().toISOString() : null,
-        notes: optionalText(formData, 'notes'),
-        updated_at: new Date().toISOString(),
-      })
-      .eq('organization_id', context.organization.id)
-      .eq('id', id);
-    if (error) throw new Error(error.message);
-    await audit(db, context, 'update', 'payroll_item', id, { status, netAmount });
+    const {context,user}=await mutationContext('payroll.manage','payroll-item','payroll');
+    const paid=status==='paid';
+    const {data,error}=await (createServiceClient() as any).rpc('school_native_update_payroll_item',{
+      p_actor:user.id,p_org:context.organization.id,p_item:id,p_bonus:bonus,p_deduction:deduction,p_status:status,p_method:paid?optionalText(formData,'payment_method'):null,
+      p_reference:paid?optionalText(formData,'payment_reference'):null,p_notes:optionalText(formData,'notes'),p_received_confirmed:paid&&formData.get('received_confirmed')==='on'
+    });
+    if(error||!data?.id)throw new Error('Payroll item could not be confirmed. Paid records are immutable; verify payment details and confirmation.');
     return done('/school-admin/payroll', 'Payroll item updated.');
   } catch (error) {
     return failure(error);

@@ -1,57 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { createServiceClient } from '@/lib/supabase/service';
-import { awardXp } from '@/lib/gamification/xp';
-import { awardCoins } from '@/lib/gamification/coins';
-import { recomputeCompetitionLeaderboard } from '@/lib/competitions/scoring';
-
-export const runtime = 'nodejs';
-
-export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ status: 'error', error: 'Login required.' }, { status: 401 });
-
-  const body = await req.json().catch(() => ({}));
-  const quizSessionId = String(body.quizSessionId || '') || null;
-  const score = Number(body.score) || 0;
-  const correctCount = Number.isFinite(Number(body.correctCount)) ? Number(body.correctCount) : null;
-  const timeSpent = Number.isFinite(Number(body.timeSpent)) ? Number(body.timeSpent) : null;
-
-  const db = createServiceClient() as any;
-  const { data: competition } = await db.from('competitions').select('id, xp_reward, coin_reward').eq('id', id).maybeSingle();
-  if (!competition) return NextResponse.json({ status: 'error', error: 'Competition not found.' }, { status: 404 });
-
-  const { data: entry } = await db.from('competition_entries').select('*').eq('competition_id', id).eq('user_id', user.id).maybeSingle();
-  if (!entry) return NextResponse.json({ status: 'error', error: 'Start the competition before completing it.' }, { status: 409 });
-  if (entry.completed_at) {
-    return NextResponse.json({ status: 'success', data: { rank: entry.rank, percentile: entry.percentile, alreadyCompleted: true } });
-  }
-
-  const { error: updateError } = await db
-    .from('competition_entries')
-    .update({
-      quiz_session_id: quizSessionId,
-      score,
-      correct_count: correctCount,
-      time_spent: timeSpent,
-      completed_at: new Date().toISOString(),
-    })
-    .eq('id', entry.id);
-  if (updateError) return NextResponse.json({ status: 'error', error: updateError.message }, { status: 500 });
-
-  await recomputeCompetitionLeaderboard(id);
-  const [{ data: updatedEntry }, xpResult] = await Promise.all([
-    db.from('competition_entries').select('rank, percentile').eq('id', entry.id).maybeSingle(),
-    awardXp(user.id, competition.xp_reward || 0, 'competition_complete'),
-  ]);
-  await awardCoins(user.id, competition.coin_reward || 0, 'competition_complete', id);
-
-  return NextResponse.json({
-    status: 'success',
-    data: { rank: updatedEntry?.rank ?? null, percentile: updatedEntry?.percentile ?? null, xpAwarded: xpResult.awarded },
-  });
+import {z} from 'zod';
+export const runtime='nodejs';
+const error=(message:string,status:number)=>NextResponse.json({status:'error',error:message},{status,headers:{'Cache-Control':'private, no-store'}});
+const bodySchema=z.object({attemptId:z.string().uuid(),answers:z.record(z.string().min(1).max(150),z.string().min(1).max(150))}).strict().refine(v=>Object.keys(v.answers).length<=100);
+export async function POST(req:NextRequest,{params}:{params:Promise<{id:string}>}){
+ const {id}=await params;if(!z.string().uuid().safeParse(id).success)return error('Invalid competition.',400);
+ const auth=await createClient(),{data:{user},error:authError}=await auth.auth.getUser();if(authError||!user||user.is_anonymous)return error('Login required.',401);
+ const p=bodySchema.safeParse(await req.json().catch(()=>null));if(!p.success)return error('Submit question choices, not a client-generated score. Older attempts cannot be certified.',400);
+ const db=createServiceClient() as any;
+ const {data,error:rpcError}=await db.rpc('competition_verified_complete',{p_actor:user.id,p_id:id,p_attempt:p.data.attemptId,p_answers:p.data.answers});
+ if(rpcError||!data)return error(rpcError?.code==='42501'?'This attempt is not available to your account.':rpcError?.code==='P0001'?'Attempt closed or invalid answers.':'Verified completion unavailable.',rpcError?.code==='42501'?403:409);
+ // Rewards and ranking were committed inside the scoring transaction. Achievement
+ // checks are service-side follow-up only, never repeat the score or credit.
+ if(!data.alreadyCompleted){try{const {checkAndAwardAchievements}=await import('@/lib/gamification/checkAchievements');await checkAndAwardAchievements(user.id,{source:'competition_complete'});}catch{/* score already committed; no retry reward */}}
+ return NextResponse.json({status:'success',data},{headers:{'Cache-Control':'private,no-store'}});
 }

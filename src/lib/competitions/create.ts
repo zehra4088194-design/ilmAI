@@ -36,27 +36,23 @@ export async function createDailyCompetitionIfMissing() {
     title,
   });
 
-  const { data: inserted, error } = await db
-    .from('competitions')
-    .insert({
+  const { data: inserted, error } = await db.rpc('competition_verified_create',{
+    p_meta:{
       competition_type: 'daily',
       scope: 'global',
       title,
       description: `Today's 10-question challenge from ${subjectName} — ${chapterName}. Same questions for everyone, ${TIME_LIMIT_SECONDS / 60} minutes on the clock.`,
       subject_id: pick.subjectId,
       chapter_id: pick.chapterId,
-      quiz_session_template: template,
       question_count: QUESTION_COUNT,
       time_limit_seconds: TIME_LIMIT_SECONDS,
       starts_at: startsAt.toISOString(),
       ends_at: endsAt.toISOString(),
       xp_reward: 60,
       coin_reward: 25,
-    })
-    .select('id')
-    .single();
+    },p_questions:template.questions});
   if (error) throw new Error(error.message);
-  return { created: true, id: inserted.id };
+  return { created: true, id: String(inserted) };
 }
 
 // Subject Championships (boss_quizzes) had a table and a dashboard teaser card
@@ -127,9 +123,8 @@ export async function createScopedCompetition(input: {
   const startsAt = new Date();
   const endsAt = new Date(startsAt.getTime() + input.durationHours * 60 * 60_000);
 
-  const { data: inserted, error } = await db
-    .from('competitions')
-    .insert({
+  const { data: inserted, error } = await db.rpc('competition_verified_create',{
+    p_meta:{
       competition_type: input.competitionType,
       scope: input.scope,
       organization_id: input.organizationId,
@@ -139,7 +134,6 @@ export async function createScopedCompetition(input: {
       description: `${subjectName} — ${chapterName}. ${input.durationHours}h to compete.`,
       subject_id: input.subjectId,
       chapter_id: input.chapterId,
-      quiz_session_template: template,
       question_count: QUESTION_COUNT,
       time_limit_seconds: TIME_LIMIT_SECONDS,
       starts_at: startsAt.toISOString(),
@@ -147,9 +141,7 @@ export async function createScopedCompetition(input: {
       xp_reward: 100,
       coin_reward: 40,
       created_by: input.createdBy,
-    })
-    .select('id')
-    .single();
+    },p_questions:template.questions});
   if (error) throw new Error(error.message);
-  return inserted.id as string;
+  return String(inserted);
 }

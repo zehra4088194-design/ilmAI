@@ -31,10 +31,10 @@ export function validateFinalCertificate(snapshot:unknown,owner:string,competiti
 }
 // This is a proposed native route. The prerequisite RPC is deliberately NOT installed by
 // this patch. Current production has no trusted finalization contract: fail closed.
-export async function mobileCompetitionFinalCertificate(req:NextRequest){
+export async function competitionFinalCertificate(competitionId:unknown){
   try{
-    const id=uuid.safeParse(req.nextUrl.searchParams.get('id'));
-    if(!id.success||req.nextUrl.searchParams.size!==1)return mobileJson({error:'Invalid competition.'},400);
+    const id=uuid.safeParse(competitionId);
+    if(!id.success)return mobileJson({error:'Invalid competition.'},400);
     const auth=await createClient(),{data:{user},error}=await auth.auth.getUser();
     if(error||!user||user.is_anonymous)return mobileJson({error:'Login required.'},401);
     const profile=await auth.from('profiles').select('role').eq('id',user.id).maybeSingle();
@@ -53,4 +53,9 @@ export async function mobileCompetitionFinalCertificate(req:NextRequest){
       totalParticipants:s.participants,score:s.score,dateLabel:new Date(s.endsAt).toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric',timeZone:'UTC'})});
     return new Response(new Uint8Array(pdf),{headers:{'Content-Type':'application/pdf','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Content-Disposition':'attachment'}});
   }catch{return mobileJson({error:'Verified final certificate unavailable.'},503);}
+}
+
+export async function mobileCompetitionFinalCertificate(req:NextRequest){
+  if(req.nextUrl.searchParams.size!==1)return mobileJson({error:'Invalid competition.'},400);
+  return competitionFinalCertificate(req.nextUrl.searchParams.get('id'));
 }

@@ -38,6 +38,12 @@ const handlers:Record<string,(r: NextRequest)=>Promise<Response>>={
   'POST institution-plan-setup': async r => (await import('@/app/api/institution-plan-setup/route')).POST(r),
   'GET institution-enrollment': async r => (await import('@/lib/mobile/institution-enrollment')).mobileInstitutionEnrollment(r),
   'POST institution-enrollment': async r => (await import('@/lib/mobile/institution-enrollment')).mobileInstitutionEnrollment(r),
+  'GET institution-finance-operations': async r => (await import('@/lib/mobile-institution-finance-operations')).mobileInstitutionFinanceOperations(r),
+  'GET school-payroll-management': async r => (await import('@/lib/mobile-school-payroll-management')).mobileSchoolPayrollManagement(r),
+  'POST school-payroll-management': async r => (await import('@/lib/mobile-school-payroll-management')).mobileSchoolPayrollManagement(r),
+  'POST school-payroll-draft': async r => (await import('@/lib/mobile-school-payroll-draft')).mobileSchoolPayrollDraft(r),
+  'POST school-bulk-fee': async r => (await import('@/lib/mobile-school-bulk-fee')).mobileSchoolBulkFee(r),
+  'POST college-bulk-fee': async r => (await import('@/lib/mobile-college-bulk-fee')).mobileCollegeBulkFee(r),
 
 
   'GET curriculum-reader': async r => {

@@ -108,7 +108,7 @@ export default async function SchoolPayrollPage() {
                     <td className="font-semibold">{Number(item.net_amount).toLocaleString()}</td>
                     <td><Badge variant={item.payment_status === 'paid' ? 'secondary' : 'outline'}>{item.payment_status}</Badge></td>
                     <td>
-                      {canManage && (
+                      {canManage && item.payment_status!=='paid' && (
                         <SchoolActionForm action={updatePayrollItem} submitLabel="Save" className="grid min-w-[280px] gap-2">
                           <input type="hidden" name="id" value={item.id} />
                           <div className="grid grid-cols-2 gap-2">
@@ -118,7 +118,9 @@ export default async function SchoolPayrollPage() {
                           <select name="payment_status" className={selectClass} defaultValue={item.payment_status}>
                             {['unpaid', 'paid', 'held', 'cancelled'].map((status) => <option key={status} value={status}>{status}</option>)}
                           </select>
-                          <Input name="payment_reference" defaultValue={item.payment_reference || ''} placeholder="Payment reference" />
+                          <select name="payment_method" className={selectClass} defaultValue={item.payment_method||'cash'}>{['cash','bank','wallet','card','online'].map(m=><option key={m} value={m}>{m}</option>)}</select>
+                          <Input name="payment_reference" defaultValue={item.payment_reference || ''} placeholder="Payment reference (for paid)" />
+                          <label className="text-xs"><input type="checkbox" name="received_confirmed"/> If marking paid, confirm funds have already been paid externally. No transfer is made.</label>
                         </SchoolActionForm>
                       )}
                     </td>
