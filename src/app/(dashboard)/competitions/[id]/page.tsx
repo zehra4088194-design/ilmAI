@@ -101,11 +101,11 @@ export default async function CompetitionDetailPage({ params }: { params: Promis
                 <p className="text-sm font-semibold">You scored {myEntry.score}% — rank #{myEntry.rank}{myEntry.percentile != null ? ` (top ${Math.round(100 - myEntry.percentile)}%)` : ''}</p>
                 <p className="text-muted-foreground text-xs">Completed. Come back next time for another shot.</p>
               </div>
-              <Button asChild variant="outline" size="sm">
+              {competition.quiz_session_template?.verified===true&&status==='completed'?<Button asChild variant="outline" size="sm">
                 <a href={`/api/competitions/${competition.id}/certificate`}>
-                  <Download className="h-3.5 w-3.5" /> Certificate
+                  <Download className="h-3.5 w-3.5" /> Verified final certificate
                 </a>
-              </Button>
+              </Button>:<p className="text-xs text-muted-foreground">{competition.quiz_session_template?.verified===true?'Final certificate available after the round ends.':'Historical result — not an official verified certificate.'}</p>}
             </div>
           ) : status === 'active' ? (
             <Button asChild variant="gradient" size="lg" className="w-full">
