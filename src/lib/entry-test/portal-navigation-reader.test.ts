@@ -36,3 +36,5 @@ it('preserves LAT study and essay selection',()=>{expect(entryExamNavigationPath
 
 it('preserves GIKI study selection',()=>{expect(entryExamNavigationPath('/entry-test','/entry-test/giki',null)).toBe('/entry-test/giki');expect(entryExamNavigationPath('/entry-test/study?exam=ecat','/entry-test/giki',null)).toBe('/entry-test/study?exam=giki');});
 it('preserves PIEAS study selection',()=>{expect(entryExamNavigationPath('/entry-test','/entry-test/pieas',null)).toBe('/entry-test/pieas');expect(entryExamNavigationPath('/entry-test/study?exam=ecat','/entry-test/pieas',null)).toBe('/entry-test/study?exam=pieas');});
+
+it('preserves IBA study selection',()=>{expect(entryExamNavigationPath('/entry-test','/entry-test/iba',null)).toBe('/entry-test/iba');expect(entryExamNavigationPath('/entry-test/study?exam=ecat','/entry-test/iba',null)).toBe('/entry-test/study?exam=iba');});

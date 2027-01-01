@@ -1,7 +1,7 @@
 // @vitest-environment node
 import {beforeEach,describe,expect,it,vi} from 'vitest';
 import {NextRequest} from 'next/server';
-const m=vi.hoisted(()=>({user:'student' as string|null,access:vi.fn(),legacy:vi.fn(),catalogue:vi.fn(),natCatalogue:vi.fn(),netCatalogue:vi.fn(),fastCatalogue:vi.fn(),usatCatalogue:vi.fn(),latCatalogue:vi.fn(),gikiCatalogue:vi.fn(),pieasCatalogue:vi.fn(),from:vi.fn(),rpc:vi.fn(),eq:vi.fn(),select:vi.fn(),order:vi.fn(),range:vi.fn()}));
+const m=vi.hoisted(()=>({user:'student' as string|null,access:vi.fn(),legacy:vi.fn(),catalogue:vi.fn(),natCatalogue:vi.fn(),netCatalogue:vi.fn(),fastCatalogue:vi.fn(),usatCatalogue:vi.fn(),latCatalogue:vi.fn(),gikiCatalogue:vi.fn(),pieasCatalogue:vi.fn(),ibaCatalogue:vi.fn(),from:vi.fn(),rpc:vi.fn(),eq:vi.fn(),select:vi.fn(),order:vi.fn(),range:vi.fn()}));
 vi.mock('@/lib/supabase/server',()=>({createClient:async()=>({auth:{getUser:async()=>({data:{user:m.user?{id:m.user}:null},error:null})}})}));
 vi.mock('@/lib/supabase/service',()=>({createServiceClient:()=>({from:m.from,rpc:m.rpc})}));
 vi.mock('@/lib/entry-test/access.server',()=>({entryPortalAccess:m.access}));
@@ -14,6 +14,7 @@ vi.mock('@/lib/usat/bank.server',()=>({entryCatalogue:m.usatCatalogue}));
 vi.mock('@/lib/lat/bank.server',()=>({entryCatalogue:m.latCatalogue}));
 vi.mock('@/lib/giki/bank.server',()=>({entryCatalogue:m.gikiCatalogue}));
 vi.mock('@/lib/pieas/bank.server',()=>({entryCatalogue:m.pieasCatalogue}));
+vi.mock('@/lib/iba/bank.server',()=>({entryCatalogue:m.ibaCatalogue}));
 import {GET} from './route';
 const request=(query:string)=>new NextRequest('https://study.invalid/api/entry-test/study?'+query);
 const item=(i:number)=>({id:'q'+i,subject:'math',chapter:'Algebra',topic_id:'11:algebra',grade:11,stem:'Unique synthetic question '+i,options:['one','two','three','four'],correct_index:1,explanation:'Verified synthetic explanation',source:'Fixture'});
@@ -122,3 +123,5 @@ it('LAT reader stays separate, hides case ID, and fails closed for unsupported p
 
 it('GIKI reader uses separate authenticated bank',async()=>{m.gikiCatalogue.mockResolvedValue({topics:[{id:'11:vectors'}]});const catalogue=await GET(request('exam=giki&action=catalogue'));expect(catalogue.status).toBe(200);expect(m.gikiCatalogue).toHaveBeenCalledWith('student');m.range.mockResolvedValue({data:[{...item(0),subject:'mathematics',chapter:'Vectors',topic_id:'11:vectors',difficulty:'moderate',case_group_id:'giki-math-case'}],error:null,count:1});const result=await GET(request('exam=giki&action=part&subject=mathematics&kind=chapter&topic=11%3Avectors&part=1'));expect(result.status).toBe(200);expect(m.from).toHaveBeenCalledWith('giki_bank_rows');expect((await result.json()).questions[0]).not.toHaveProperty('caseGroupId');});
 it('PIEAS reader uses separate authenticated bank',async()=>{m.pieasCatalogue.mockResolvedValue({topics:[{id:'9:vectors'}]});const catalogue=await GET(request('exam=pieas&action=catalogue'));expect(catalogue.status).toBe(200);expect(m.pieasCatalogue).toHaveBeenCalledWith('student');m.range.mockResolvedValue({data:[{...item(0),subject:'mathematics-ssc',grade:9,chapter:'Vectors',topic_id:'9:vectors',difficulty:'moderate',case_group_id:'pieas-math-case'}],error:null,count:1});const result=await GET(request('exam=pieas&action=part&subject=mathematics-ssc&kind=chapter&topic=9%3Avectors&part=1'));expect(result.status).toBe(200);expect(m.from).toHaveBeenCalledWith('pieas_bank_rows');expect((await result.json()).questions[0]).not.toHaveProperty('caseGroupId');});
+
+it('IBA reader stays in its own bank with canonical grade/topic',async()=>{m.ibaCatalogue.mockResolvedValue({topics:[{id:'11:algebra'}]});const c=await GET(request('exam=iba&action=catalogue'));expect(c.status).toBe(200);expect(m.ibaCatalogue).toHaveBeenCalledWith('student');m.range.mockResolvedValue({data:[{...item(0),subject:'mathematics',grade:11,chapter:'Algebra',topic_id:'11:algebra',difficulty:'moderate',case_group_id:'iba-math-case'}],error:null,count:1});const r=await GET(request('exam=iba&action=part&subject=mathematics&kind=chapter&topic=11%3Aalgebra&part=1'));expect(r.status).toBe(200);expect(m.from).toHaveBeenCalledWith('iba_bank_rows');expect((await r.json()).questions[0]).not.toHaveProperty('caseGroupId');});

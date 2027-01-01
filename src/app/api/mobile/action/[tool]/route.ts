@@ -29,6 +29,8 @@ const handlers:Record<string,(r: NextRequest)=>Promise<Response>>={
   'POST entry-giki': async r => (await import('@/app/api/giki/route')).POST(r),
   'GET entry-pieas': async r => (await import('@/app/api/pieas/route')).GET(r),
   'POST entry-pieas': async r => (await import('@/app/api/pieas/route')).POST(r),
+  'GET entry-iba': async r => (await import('@/app/api/iba/route')).GET(r),
+  'POST entry-iba': async r => (await import('@/app/api/iba/route')).POST(r),
   'GET entry-lat': async r => (await import('@/app/api/lat/route')).GET(r),
   'POST entry-lat': async r => (await import('@/app/api/lat/route')).POST(r),
   'GET entry-lat-essays': async () => (await import('@/app/api/lat/essays/route')).GET(),
