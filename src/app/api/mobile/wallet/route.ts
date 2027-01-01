@@ -3,6 +3,7 @@ import { getCreditBalances } from '@/lib/wallet/balance';
 import { shouldUseWallet } from '@/lib/wallet/charge';
 import { publicDb, walletDb } from '@/lib/wallet/client';
 import { isTeacherAuthorized } from '@/lib/teacher/authorization';
+import {walletUsageGauge} from '@/lib/wallet/usage-display';
 
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
@@ -16,7 +17,8 @@ export async function GET(request: Request) {
     const balance=shared?await getCreditBalances(id):null;
     const snapshot={id, available: balance?.available ?? null, frozen:balance?.frozen ?? true};
     // The high-frequency balance path is read only. Never create a wallet here.
-    if (!new URL(request.url).searchParams.has('verify')) return mobileJson(snapshot);
+    const params=new URL(request.url).searchParams;
+    if (!params.has('verify')) return mobileJson(params.get('gauge')==='1'?{...snapshot,usageGauge:await walletUsageGauge(id,balance)}:snapshot);
     const [profile, teacher]=await Promise.all([
       ctx.client.from('profiles').select('role,subscription_tier,subscription_expires_at,sponsored_institution_name').eq('id',id).single(),
       isTeacherAuthorized(ctx.client,id)

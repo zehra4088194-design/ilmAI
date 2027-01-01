@@ -365,6 +365,7 @@ export function SideChatWidget() {
         setMessages((prev) => prev.map((message) =>
           message.id === assistantMsg.id ? { ...message, content } : message));
       }) : '';
+      if (full.trim()) window.dispatchEvent(new Event('ilm-ai-credits-changed'));
       setMessages((prev) => prev.map((message) =>
         message.id === assistantMsg.id ? { ...message, content: full } : message));
       setStreamingId(null);
