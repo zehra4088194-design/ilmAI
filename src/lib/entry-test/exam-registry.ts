@@ -5,7 +5,8 @@ import {NET_BLUEPRINT,NET_SUBJECTS,SUBJECT_LABELS as NET_LABELS} from '@/lib/net
 import {FAST_BLUEPRINT,FAST_SUBJECTS,SUBJECT_LABELS as FAST_LABELS} from '@/lib/fast/official';
 import {USAT_BLUEPRINT,USAT_SUBJECTS,SUBJECT_LABELS as USAT_LABELS} from '@/lib/usat/official';
 import {LAT_BLUEPRINT,LAT_SUBJECTS,SUBJECT_LABELS as LAT_LABELS} from '@/lib/lat/official';
-export const ENTRY_EXAMS=['ecat','mdcat','nat','net','fast','usat','lat'] as const;
+import {GIKI_BLUEPRINT,GIKI_SUBJECTS,SUBJECT_LABELS as GIKI_LABELS} from '@/lib/giki/official';
+export const ENTRY_EXAMS=['ecat','mdcat','nat','net','fast','usat','lat','giki'] as const;
 export type EntryExam=typeof ENTRY_EXAMS[number];
 export const ENTRY_EXAM_NAV={
  ecat:{label:'ECAT',path:'/entry-test',subjects:ECAT_SUBJECTS,labels:ECAT_LABELS,action:'entry-ecat',pastPapers:true,passageSize:10},
@@ -15,6 +16,7 @@ export const ENTRY_EXAM_NAV={
  fast:{label:'FAST NU',path:'/entry-test/fast',subjects:FAST_SUBJECTS,labels:FAST_LABELS,action:'entry-fast',pastPapers:false,passageSize:0},
  usat:{label:'HEC USAT',path:'/entry-test/usat',subjects:USAT_SUBJECTS,labels:USAT_LABELS,action:'entry-usat',pastPapers:false,passageSize:0},
  lat:{label:'HEC LAT',path:'/entry-test/lat',subjects:LAT_SUBJECTS,labels:LAT_LABELS,action:'entry-lat',pastPapers:false,passageSize:0},
+ giki:{label:'GIKI',path:'/entry-test/giki',subjects:GIKI_SUBJECTS,labels:GIKI_LABELS,action:'entry-giki',pastPapers:false,passageSize:0},
 } as const;
 export function resolveEntryExam(code:unknown):EntryExam{return ENTRY_EXAMS.find(x=>x===code)||'ecat';}
 export function examDefinitions(){
@@ -26,5 +28,6 @@ export function examDefinitions(){
   {...FAST_BLUEPRINT,examCode:'fast'},
   {...USAT_BLUEPRINT,examCode:'usat'},
   {...LAT_BLUEPRINT,examCode:'lat'},
- ].map(b=>({examCode:b.examCode,version:b.version,source:b.source,durationSeconds:b.durationSeconds,questions:b.questions,marksCorrect:b.marksCorrect,marksIncorrect:b.marksIncorrect,marksBlank:b.marksBlank,combinations:b.combinations,...(b.examCode==='fast'?{editorial:true,officialTiming:false,calculatorAllowed:false,essaySeparate:true}:b.examCode==='usat'?{editorial:false,officialTiming:true,essaySeparate:true,essayMinutes:40,essayMarks:25}:b.examCode==='lat'?{editorial:false,officialTiming:true,essaySeparate:true,essayMinutes:40,essayMarks:25,essayMaxWords:200}:{}),...ENTRY_EXAM_NAV[b.examCode as EntryExam]}));
+  {...GIKI_BLUEPRINT,examCode:'giki'},
+ ].map(b=>({examCode:b.examCode,version:b.version,source:b.source,durationSeconds:b.durationSeconds,questions:b.questions,marksCorrect:b.marksCorrect,marksIncorrect:b.marksIncorrect,marksBlank:b.marksBlank,combinations:b.combinations,...(b.examCode==='fast'?{editorial:true,officialTiming:false,calculatorAllowed:false,essaySeparate:true}:b.examCode==='usat'?{editorial:false,officialTiming:true,essaySeparate:true,essayMinutes:40,essayMarks:25}:b.examCode==='lat'?{editorial:false,officialTiming:true,essaySeparate:true,essayMinutes:40,essayMarks:25,essayMaxWords:200}:b.examCode==='giki'?{editorial:true,officialTiming:false,essaySeparate:false}:{}),...ENTRY_EXAM_NAV[b.examCode as EntryExam]}));
 }
