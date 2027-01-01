@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import {EntryExamNav} from './EntryExamNav';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {useRouter,useSearchParams} from 'next/navigation';
 import {entryPortalTab} from '@/lib/entry-test/portal-navigation';
@@ -191,7 +192,7 @@ export function MDCATHub(){
       <div className="flex flex-wrap gap-2 mt-4 text-xs"><span className="rounded-full border bg-card px-3 py-1.5">MDCAT 2026 practice format</span><span className="rounded-full border bg-card px-3 py-1.5">180 questions · 180 minutes</span><span className="rounded-full border bg-card px-3 py-1.5">180 marks · No negative marking</span></div>
       <a href={MDCAT_SOURCE} target="_blank" rel="noreferrer" className="text-xs inline-block mt-3 underline text-muted-foreground">Official PMDC curriculum (2025, applicable to 2026) ↗</a>
     </header>
-    <nav aria-label="Entry exam" className="flex gap-2"><Link className={secondary} href="/entry-test">ECAT</Link><span aria-current="page" className={button}>MDCAT</span><Link className={secondary} href="/entry-test/nat">NAT-I</Link></nav>
+    <EntryExamNav exam="mdcat" active={button} secondary={secondary}/>
     <Link className={secondary+" inline-flex items-center gap-2"} href="/entry-test/study?exam=mdcat"><BookOpen className="h-4 w-4"/> Study MCQ notes</Link>
     <Link className={secondary+" inline-flex items-center gap-2"} href="/entry-test/mdcat/past-papers">Past Papers</Link>
     {alert}

@@ -1,0 +1,16 @@
+import {describe,expect,it} from 'vitest';
+import {NET_COMBINATIONS,type NETSubject,type EntryQuestion} from './official';
+import {makeMock,makePractice,catalogueFromCounts,publicAttempt} from './selection';
+import {validateImportItems} from './admin-validation';
+const q=(s:NETSubject,i:number,caseGroupId?:string,chapter='Fixture'):EntryQuestion=>({id:s+'-'+i,subject:s,chapter,topicId:'11:'+chapter.toLowerCase(),grade:11,stem:s+' test stem '+i,options:['One','Two','Three','Four'],correctIndex:0,explanation:'Synthetic explanation',source:'Synthetic fixture',difficulty:'moderate',...(caseGroupId?{caseGroupId}:{})});
+const stock=NET_COMBINATIONS.flatMap(c=>c.requirements).reduce((m,r)=>m.has(r.subject)?m:m.set(r.subject,Array.from({length:120},(_,i)=>q(r.subject,i))),new Map<NETSubject,EntryQuestion[]>());
+const pool=[...stock.values()].flat().concat([q('mathematics',121,'net-math-case'),q('mathematics',122,'net-math-case','Other fixture')]);
+describe('NET selection, versioned exact quotas and shared cases',()=>{
+ it.each(NET_COMBINATIONS)('builds all published variants: $id',(c)=>{
+  for(let i=0;i<10;i++){const selected=makeMock(pool,c.id);expect(selected).toHaveLength(200);for(const r of c.requirements)expect(selected.filter(x=>x.subject===r.subject)).toHaveLength(r.quota);expect(selected.filter(x=>x.caseGroupId)).toHaveLength(selected.filter(x=>x.caseGroupId).slice(0,1).length);}
+ });
+ it('rejects shortage rather than selecting second sibling',()=>{const subset=Array.from({length:5},(_,i)=>q('mathematics',i,'same-case'));expect(()=>makePractice(subset,'mathematics',null,5)).toThrow(/independent/);});
+ it('allows siblings across same-subject chapters and rejects cross-subject IDs',()=>{const item=(s:NETSubject,i:number,chapter='Fixture')=>{const {id,topicId,...base}=q(s,i,'case-a',chapter);void id;void topicId;return {...base,rights:'original',rightsEvidence:'Synthetic fixture authorship'};};expect(validateImportItems([item('mathematics',1),item('mathematics',2,'Other')]).errors).toHaveLength(0);expect(validateImportItems([item('mathematics',1),item('physics',2)]).errors).not.toHaveLength(0);});
+ it('uses true subject-wide independent counts rather than topic sum',()=>{const rows=[{subject:'mathematics' as const,chapter:'Fixture',topic_id:'11:fixture',grade:11 as const,count:60,independent_count:60},{subject:'mathematics' as const,chapter:'Other',topic_id:'11:other',grade:11 as const,count:40,independent_count:40},{subject:'english' as const,chapter:'Fixture',topic_id:'11:fixture',grade:11 as const,count:100,independent_count:100}];const c=catalogueFromCounts(rows,{mathematics:99,english:100});expect(c.counts.mathematics).toBe(100);expect(c.mockReady['net-natural-sciences']).toBe(false);});
+ it('never discloses group identity or keys in progress',()=>{const a=publicAttempt({id:'fixture',mode:'practice',combination:null,subject:'mathematics',topic:null,version:'nust-net-2027',status:'in_progress',revision:0,started_at:'now',deadline_at:null,completed_at:null,questions:[q('mathematics',1,'secret-case')],answers:{},score:null,correct_count:null,incorrect_count:null,skipped_count:null});expect(a.questions[0]).not.toHaveProperty('caseGroupId');expect(a.questions[0]).not.toHaveProperty('correctIndex');expect(a.questions[0]).not.toHaveProperty('source');});
+});

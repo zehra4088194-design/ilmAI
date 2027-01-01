@@ -274,7 +274,7 @@ export function DashboardSidebar({
         [...expected.entries()].every(([key, value]) => searchParams.get(key) === value)
       );
     }
-    if((href==='/entry-test'||href==='/entry-test/mdcat'||href==='/entry-test/nat')&&entryPortal&&(searchParams.get('tab')==='progress'||pathname==='/entry-test/study'))return false;
+    if((href==='/entry-test'||href==='/entry-test/mdcat'||href==='/entry-test/nat'||href==='/entry-test/net')&&entryPortal&&(searchParams.get('tab')==='progress'||pathname==='/entry-test/study'))return false;
     if (href === '/library' && ['pairing_scheme', 'guess_paper'].includes(searchParams.get('type') || '')) {
       return false;
     }

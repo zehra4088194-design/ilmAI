@@ -17,3 +17,9 @@ it('preserves NAT-I between preparation, progress and notes',()=>{
  expect(entryExamNavigationPath('/entry-test?tab=progress','/entry-test/study','nat')).toBe('/entry-test/nat?tab=progress');
  expect(entryExamNavigationPath('/entry-test/study?exam=ecat','/entry-test/nat',null)).toBe('/entry-test/study?exam=nat');
 });
+
+it('preserves NET and does not mix progress or notes',()=>{
+ expect(entryExamNavigationPath('/entry-test','/entry-test/net',null)).toBe('/entry-test/net');
+ expect(entryExamNavigationPath('/entry-test?tab=progress','/entry-test/study','net')).toBe('/entry-test/net?tab=progress');
+ expect(entryExamNavigationPath('/entry-test/study?exam=ecat','/entry-test/net',null)).toBe('/entry-test/study?exam=net');
+});
