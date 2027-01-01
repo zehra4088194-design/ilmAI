@@ -24,7 +24,7 @@ import { getCallingSettings } from '@/lib/calling/queries';
 import { InstitutionPaymentCheckout } from '@/components/features/institution-payments/InstitutionPaymentCheckout';
 import { getActiveStudentCount } from '@/lib/institution-payments/actions';
 import { getPlatformSettings } from '@/lib/platform-settings/server';
-import { resolveInstitutionPricing } from '@/lib/platform-settings/shared';
+import { resolveInstitutionScopePricing } from '@/lib/institution-payments/scope-pricing';
 
 export const metadata = { title: 'Settings | College Admin | ilm AI' };
 
@@ -34,17 +34,17 @@ export default async function CollegeAdminSettingsPage() {
   const { supabase, context: newContext } = await requireCollegeContext('organization.manage');
   if (newContext) {
     const data = await getCollegeAcademicSetup(supabase, newContext);
-    const { data: planSettings } = await supabase
+    const { data: planSettings } = await (supabase as any)
       .from('college_organization_plan_settings')
-      .select('billing_status, plan_tier_id, renews_on')
+      .select('billing_status, plan_tier_id, renews_on,billing_scope,monthly_price_usd')
       .eq('organization_id', newContext.organization.id)
       .maybeSingle();
     const [platformSettings, studentCount] = await Promise.all([
       getPlatformSettings(),
       getActiveStudentCount('college', newContext.organization.id),
     ]);
-    const monthlyPricing = resolveInstitutionPricing(platformSettings, 'college', 'monthly', studentCount);
-    const annualPricing = resolveInstitutionPricing(platformSettings, 'college', 'annual', studentCount);
+    const monthlyPricing = resolveInstitutionScopePricing(platformSettings, 'college', 'monthly', studentCount,planSettings||null);
+    const annualPricing = resolveInstitutionScopePricing(platformSettings, 'college', 'annual', studentCount,planSettings||null);
     const callingSettings = await getCallingSettings(supabase, 'college', newContext.organization.id);
     return (
       <div className="space-y-6">
@@ -110,6 +110,7 @@ export default async function CollegeAdminSettingsPage() {
               {planSettings?.renews_on && ` · renews ${planSettings.renews_on}`}
             </p>
             <InstitutionPaymentCheckout
+              scope={monthlyPricing.scope}
               institutionType="college"
               organizationId={newContext.organization.id}
               planTierId={planSettings?.plan_tier_id || null}

@@ -1,3 +1,4 @@
+import {AdminTodayActions} from '@/components/features/institution-admin/AdminTodayActions';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -6,12 +7,10 @@ import {
   CheckCircle2,
   ClipboardList,
   Clock,
-  CreditCard,
   FileText,
   GraduationCap,
   Inbox,
   PhoneCall,
-  Plus,
   ReceiptText,
   UserRoundCheck,
   Users,
@@ -33,7 +32,7 @@ import { getCallDirectory, getCallingSettings } from '@/lib/calling/queries';
 import { createAdminClient, createClient } from '@/lib/supabase/server';
 import { getCollegeAdminContext } from '@/lib/college/access';
 import { getPendingJoinRequests, getCollegeLectures, getCollegeResources, getApprovedStudents } from '@/lib/college/queries';
-import { hasCollegePermission, requireCollegeContext } from '@/lib/college-erp/access';
+import { hasCollegePermission, hasCollegeModule, requireCollegeContext } from '@/lib/college-erp/access';
 import { getCollegeOverview, getCollegeTodayAbsences } from '@/lib/college-erp/queries';
 
 export const metadata = { title: 'College Admin | ilm AI' };
@@ -122,34 +121,17 @@ export default async function CollegeAdminHomePage() {
         <AdminPageHeader
           title="College overview"
           description={`${context.organization.name} · enrollment, attendance, examinations and fee position by department and semester.`}
-          action={
-            <>
-              {canReadPeople && (
-                <Button asChild size="sm">
-                  <Link href="/college-admin/people">
-                    <Plus className="h-4 w-4" /> Add student or faculty
-                  </Link>
-                </Button>
-              )}
-              {canReadAdmissions && (
-                <Button asChild size="sm" variant="outline">
-                  <Link href="/college-admin/admissions">
-                    <ClipboardList className="h-4 w-4" /> Review admissions
-                  </Link>
-                </Button>
-              )}
-              {canManageFees && (
-                <Button asChild size="sm" variant="outline">
-                  <Link href="/college-admin/fees/collect">
-                    <CreditCard className="h-4 w-4" /> Collect payment
-                  </Link>
-                </Button>
-              )}
-            </>
-          }
+
         />
 
-        <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <AdminTodayActions kind="college"
+        canEnroll={hasCollegePermission(context,'admissions.manage')&&hasCollegeModule(context,'people')}
+        canManageAttendance={hasCollegePermission(context,'attendance.manage')&&hasCollegeModule(context,'attendance')}
+        canManageFees={canManageFees&&hasCollegeModule(context,'fees')}
+        canReadPeople={canReadPeople&&hasCollegeModule(context,'people')}
+        canPrintCards={['owner','admin'].includes(context.membership.member_role)&&hasCollegeModule(context,'people')}
+        canManagePeople={hasCollegePermission(context,'people.manage')&&hasCollegeModule(context,'people')}/>
+      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <AdminMetricCard
             label="Enrolled students"
             value={students}

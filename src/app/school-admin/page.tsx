@@ -1,3 +1,4 @@
+import {AdminTodayActions} from '@/components/features/institution-admin/AdminTodayActions';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import {
@@ -7,10 +8,8 @@ import {
   CheckCircle2,
   ClipboardList,
   Clock,
-  CreditCard,
   GraduationCap,
   PhoneCall,
-  Plus,
   ReceiptText,
   UserRoundCheck,
   Users2,
@@ -28,7 +27,7 @@ import { AbsenceAlertWidget } from '@/components/features/school-erp/AbsenceAler
 import { ReportsQuickLinks } from '@/components/features/school-erp/ReportsQuickLinks';
 import { CallDirectoryList } from '@/components/features/calling/CallDirectoryList';
 import { getCallDirectory, getCallingSettings } from '@/lib/calling/queries';
-import { hasSchoolPermission, requireSchoolContext } from '@/lib/school-erp/access';
+import { hasSchoolPermission, hasSchoolModule, requireSchoolContext } from '@/lib/school-erp/access';
 import { getSchoolOverview, getTodayAbsences } from '@/lib/school-erp/queries';
 
 export default async function SchoolAdminPage() {
@@ -101,41 +100,21 @@ export default async function SchoolAdminPage() {
     { key: 'unmarked', count: unmarked, className: 'bg-muted-foreground/20' },
   ].filter((segment) => segment.count > 0);
 
-  const quickAction =
-    canReadPeople || canManageFees || canReadAdmissions ? (
-      <>
-        {canReadPeople && (
-          <Button asChild size="sm">
-            <Link href="/school-admin/people">
-              <Plus className="h-4 w-4" /> Add student or staff
-            </Link>
-          </Button>
-        )}
-        {canReadAdmissions && (
-          <Button asChild size="sm" variant="outline">
-            <Link href="/school-admin/admissions">
-              <ClipboardList className="h-4 w-4" /> Review admissions
-            </Link>
-          </Button>
-        )}
-        {canManageFees && (
-          <Button asChild size="sm" variant="outline">
-            <Link href="/school-admin/fees/collect">
-              <CreditCard className="h-4 w-4" /> Collect payment
-            </Link>
-          </Button>
-        )}
-      </>
-    ) : undefined;
 
   return (
     <div className="space-y-6">
       <AdminPageHeader
         title="School overview"
         description={`${context.organization.name} · daily operations, admissions, attendance and fee position for the current academic cycle.`}
-        action={quickAction}
       />
 
+      <AdminTodayActions kind="school"
+        canEnroll={hasSchoolPermission(context,'admissions.manage')&&hasSchoolModule(context,'people')}
+        canManageAttendance={hasSchoolPermission(context,'attendance.manage')&&hasSchoolModule(context,'attendance')}
+        canManageFees={canManageFees&&hasSchoolModule(context,'fees')}
+        canReadPeople={canReadPeople&&hasSchoolModule(context,'people')}
+        canPrintCards={['owner','admin'].includes(context.membership.member_role)&&hasSchoolModule(context,'people')}
+        canManagePeople={hasSchoolPermission(context,'people.manage')&&hasSchoolModule(context,'people')}/>
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <AdminMetricCard
           label="Active students"

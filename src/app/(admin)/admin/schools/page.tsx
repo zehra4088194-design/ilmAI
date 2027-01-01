@@ -63,11 +63,16 @@ export default async function AdminSchoolsPage() {
                     <option value="">Custom plan</option>
                     {(planTiers || []).map((tier: any) => <option key={tier.id} value={tier.id}>{tier.name} - max {tier.max_students}</option>)}
                   </select>
+                  <div className="rounded-lg border p-2 text-xs space-y-2">
+                    <label className="block">Billing scope<select name="billing_scope" className={selectClass} defaultValue={plan?.billing_scope==='institution_wide'?'institution_wide':'management'}><option value="management">Management only</option><option value="institution_wide">Management + student AI</option></select></label>
+                    <label className="block">Student package (only if student AI enabled)<select name="student_plan_code" className={selectClass} defaultValue={plan?.student_plan_code||'PRO'}><option value="PRO">Pro</option><option value="ELITE">Elite</option><option value="CUSTOM">Custom quote</option></select></label>
+                    <label className="flex gap-2"><input name="confirm_student_ai" type="checkbox"/> Confirm approved student AI scope when changing it</label>
+                  </div>
                   <div className="grid grid-cols-2 gap-2">
                     <select name="billing_status" className={selectClass} defaultValue={plan?.billing_status || 'trial'}>
                       {['trial', 'active', 'past_due', 'manual_review', 'suspended', 'cancelled'].map((status) => <option key={status} value={status}>{status}</option>)}
                     </select>
-                    <select name="grant_tier" className={selectClass} defaultValue={plan?.grant_tier || 'PRO'} title="AI tier granted to every active member">
+                    <select name="grant_tier" className={selectClass} defaultValue={plan?.grant_tier || 'PRO'} title="AI tier for management staff">
                       <option value="PRO">Pro</option>
                       <option value="ELITE">Elite</option>
                     </select>

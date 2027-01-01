@@ -140,7 +140,8 @@ export function AdminShell({
   const pathname = usePathname();
   const { signOut } = useAuth();
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
+  const [collapsedGroups,setCollapsedGroups]=useState<Record<string,boolean>>(()=>Object.fromEntries(navGroups.map(g=>[g.key,g.key!=='overview'])));
+  const [menuSearch,setMenuSearch]=useState('');
   const accent = ACCENTS[institution];
 
   const flatItems = useMemo(
@@ -167,7 +168,7 @@ export function AdminShell({
   const showSwitcher = organizations.length > 1 && Boolean(switchAction);
 
   useEffect(() => {
-    setDrawerOpen(false);
+    setDrawerOpen(false);setMenuSearch('');
   }, [pathname]);
 
   useEffect(() => {
@@ -232,9 +233,13 @@ export function AdminShell({
       </div>
 
       <nav className="flex-1 overflow-y-auto px-3 py-4" aria-label="Administration">
-        <div className="space-y-4">
+        <label className="sr-only" htmlFor="institution-menu-search">Find a page</label><input id="institution-menu-search" className="border-sidebar-border bg-sidebar-accent text-sidebar-foreground mb-4 w-full rounded-lg border px-3 py-2 text-sm" placeholder="Find a page…" value={menuSearch} onChange={e=>setMenuSearch(e.target.value)}/>
+        <div className="space-y-3">
           {navGroups.map((group) => {
-            const collapsed = Boolean(collapsedGroups[group.key]);
+            const q=menuSearch.trim().toLowerCase();
+            const items=q?group.items.filter(item=>(group.label+' '+item.label).toLowerCase().includes(q)):group.items;
+            if(!items.length)return null;
+            const collapsed = !q&&Boolean(collapsedGroups[group.key]);
             return (
               <div key={group.key}>
                 <button
@@ -248,7 +253,7 @@ export function AdminShell({
                 </button>
                 {!collapsed && (
                   <div className="mt-1 space-y-0.5">
-                    {group.items.map((item) => {
+                    {items.map((item) => {
                       const Icon = ICONS[item.icon];
                       const isActive = active?.href === item.href;
                       return (

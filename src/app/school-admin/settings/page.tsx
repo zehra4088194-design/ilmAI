@@ -1,5 +1,5 @@
-import { redirect } from 'next/navigation';
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { SchoolActionForm } from '@/components/features/school-erp/SchoolActionForm';
@@ -22,7 +22,7 @@ import { getCallingSettings } from '@/lib/calling/queries';
 import { InstitutionPaymentCheckout } from '@/components/features/institution-payments/InstitutionPaymentCheckout';
 import { getActiveStudentCount, getActiveTeacherCount } from '@/lib/institution-payments/actions';
 import { getPlatformSettings } from '@/lib/platform-settings/server';
-import { resolveInstitutionPricing } from '@/lib/platform-settings/shared';
+import { resolveInstitutionScopePricing } from '@/lib/institution-payments/scope-pricing';
 import { TierLimitsDashboard } from '@/components/features/school-erp/TierLimitsDashboard';
 
 const selectClass = 'border-input bg-background h-10 w-full rounded-lg border px-3 text-sm';
@@ -32,9 +32,9 @@ export default async function SchoolSettingsPage() {
   if (!context) redirect('/school-admin');
   const data = await getSchoolAcademicSetup(supabase, context);
   const canManageAcademics = hasSchoolPermission(context, 'academics.manage');
-  const { data: planSettings } = await supabase
+  const { data: planSettings } = await (supabase as any)
     .from('school_organization_plan_settings')
-    .select('billing_status, plan_tier_id, renews_on, max_students, max_teachers, monthly_price_pkr')
+    .select('billing_status, plan_tier_id, renews_on, max_students, max_teachers, monthly_price_pkr, monthly_price_usd, billing_scope')
     .eq('organization_id', context.organization.id)
     .maybeSingle();
   const [platformSettings, studentCount, teacherCount] = await Promise.all([
@@ -42,8 +42,8 @@ export default async function SchoolSettingsPage() {
     getActiveStudentCount('school', context.organization.id),
     getActiveTeacherCount('school', context.organization.id),
   ]);
-  const monthlyPricing = resolveInstitutionPricing(platformSettings, 'school', 'monthly', studentCount);
-  const annualPricing = resolveInstitutionPricing(platformSettings, 'school', 'annual', studentCount);
+  const monthlyPricing = resolveInstitutionScopePricing(platformSettings, 'school', 'monthly', studentCount,planSettings||null);
+  const annualPricing = resolveInstitutionScopePricing(platformSettings, 'school', 'annual', studentCount,planSettings||null);
   const callingSettings = await getCallingSettings(supabase, 'school', context.organization.id);
 
   return (
@@ -195,6 +195,7 @@ export default async function SchoolSettingsPage() {
             {planSettings?.renews_on && ` · renews ${planSettings.renews_on}`}
           </p>
           <InstitutionPaymentCheckout
+              scope={monthlyPricing.scope}
             institutionType="school"
             organizationId={context.organization.id}
             planTierId={planSettings?.plan_tier_id || null}

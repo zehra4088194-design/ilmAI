@@ -38,19 +38,19 @@ const SCHOOL_NAV: Array<{ key: string; label: string; items: Array<GatedItem<Sch
   },
   {
     key: 'people',
-    label: 'Admissions & people',
+    label: 'Students & staff',
     items: [
       { href: '/school-admin/admissions', label: 'Admissions', icon: 'clipboard', permission: 'admissions.read', module: 'admissions' },
       { href: '/school-admin/applications', label: 'Applications', icon: 'applications', permission: 'people.manage', module: 'people' },
       { href: '/school-admin/people', label: 'Students & staff', icon: 'people', permission: 'people.read', module: 'people' },
-      { href: '/school-admin/people/id-cards', label: 'ID cards', icon: 'idCard', permission: 'people.read', module: 'people' },
+      { href: '/school-admin/people/id-cards', label: 'ID cards', icon: 'idCard', permission: 'organization.manage', module: 'people' },
       { href: '/school-admin/people/import', label: 'Bulk import', icon: 'import', permission: 'people.manage', module: 'people' },
       { href: '/school-admin/requests', label: 'Join requests', icon: 'requests', permission: 'people.manage', module: 'people' },
     ],
   },
   {
     key: 'academic',
-    label: 'Academic operations',
+    label: 'Attendance & academics',
     items: [
       { href: '/school-admin/academics', label: 'Academics', icon: 'academics', permission: 'academics.read', module: 'academics' },
       { href: '/school-admin/attendance', label: 'Attendance & leave', icon: 'attendance', permission: 'attendance.read', module: 'attendance' },
@@ -61,7 +61,7 @@ const SCHOOL_NAV: Array<{ key: string; label: string; items: Array<GatedItem<Sch
   },
   {
     key: 'finance',
-    label: 'Finance & HR',
+    label: 'Fees & payroll',
     items: [
       { href: '/school-admin/fees', label: 'Fees', icon: 'fees', permission: 'fees.read', module: 'fees' },
       { href: '/school-admin/fees/collect', label: 'Collect payment', icon: 'collect', permission: 'fees.manage', module: 'fees' },
@@ -80,7 +80,7 @@ const SCHOOL_NAV: Array<{ key: string; label: string; items: Array<GatedItem<Sch
   },
   {
     key: 'insights',
-    label: 'Insights',
+    label: 'Reports',
     items: [
       { href: '/school-admin/reports', label: 'Reports & audit', icon: 'reports', permission: 'reports.read', module: 'reports' },
       { href: '/school-admin/growth', label: 'Growth', icon: 'growth', permission: 'reports.read', module: 'reports' },
@@ -88,7 +88,7 @@ const SCHOOL_NAV: Array<{ key: string; label: string; items: Array<GatedItem<Sch
   },
   {
     key: 'setup',
-    label: 'Institution setup',
+    label: 'Settings',
     items: [
       { href: '/school-admin/settings', label: 'Organization settings', icon: 'settings', permission: 'organization.manage', module: 'dashboard' },
     ],
@@ -105,19 +105,19 @@ const COLLEGE_NAV: Array<{ key: string; label: string; items: Array<GatedItem<Co
   },
   {
     key: 'people',
-    label: 'Admissions & people',
+    label: 'Students & staff',
     items: [
       { href: '/college-admin/admissions', label: 'Admissions', icon: 'clipboard', permission: 'admissions.read', module: 'admissions' },
       { href: '/college-admin/applications', label: 'Applications', icon: 'applications', permission: 'people.manage', module: 'people' },
       { href: '/college-admin/people', label: 'Students & faculty', icon: 'people', permission: 'people.read', module: 'people' },
-      { href: '/college-admin/people/id-cards', label: 'ID cards', icon: 'idCard', permission: 'people.read', module: 'people' },
+      { href: '/college-admin/people/id-cards', label: 'ID cards', icon: 'idCard', permission: 'organization.manage', module: 'people' },
       { href: '/college-admin/people/import', label: 'Bulk import', icon: 'import', permission: 'people.manage', module: 'people' },
       { href: '/college-admin/requests', label: 'Join requests', icon: 'requests', permission: 'people.manage', module: 'people' },
     ],
   },
   {
     key: 'academic',
-    label: 'Academic management',
+    label: 'Attendance & academics',
     items: [
       { href: '/college-admin/academics', label: 'Academics', icon: 'academics', permission: 'academics.read', module: 'academics' },
       { href: '/college-admin/attendance', label: 'Attendance & leave', icon: 'attendance', permission: 'attendance.read', module: 'attendance' },
@@ -126,7 +126,7 @@ const COLLEGE_NAV: Array<{ key: string; label: string; items: Array<GatedItem<Co
   },
   {
     key: 'finance',
-    label: 'Finance',
+    label: 'Fees',
     items: [
       { href: '/college-admin/fees', label: 'Fees', icon: 'fees', permission: 'fees.read', module: 'fees' },
       { href: '/college-admin/fees/collect', label: 'Collect payment', icon: 'collect', permission: 'fees.manage', module: 'fees' },
@@ -144,7 +144,7 @@ const COLLEGE_NAV: Array<{ key: string; label: string; items: Array<GatedItem<Co
   },
   {
     key: 'insights',
-    label: 'Insights',
+    label: 'Reports',
     items: [
       { href: '/college-admin/reports', label: 'Reports & audit', icon: 'reports', permission: 'reports.read', module: 'reports' },
       { href: '/college-admin/growth', label: 'Growth', icon: 'growth', permission: 'reports.read', module: 'reports' },
@@ -152,7 +152,7 @@ const COLLEGE_NAV: Array<{ key: string; label: string; items: Array<GatedItem<Co
   },
   {
     key: 'setup',
-    label: 'Institution setup',
+    label: 'Settings',
     items: [
       { href: '/college-admin/settings', label: 'Organization settings', icon: 'settings', permission: 'organization.manage', module: 'dashboard' },
     ],
@@ -211,7 +211,7 @@ export function buildLegacyCollegeAdminNav(): AdminNavGroup[] {
     },
     {
       key: 'setup',
-      label: 'Institution setup',
+      label: 'Settings',
       items: [
         { href: '/college-admin/settings', label: 'Organization settings', icon: 'settings' },
       ],
