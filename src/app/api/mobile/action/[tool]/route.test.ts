@@ -95,7 +95,7 @@ describe('Native account and class actions',()=>{
   });
 });
 
-for(const tool of ['entry-ecat','entry-mdcat','entry-nat','entry-net','entry-fast','entry-fast-essays','entry-usat','entry-usat-essays','entry-lat','entry-lat-essays','entry-giki','entry-exams','entry-study','entry-past-papers','institution-submission-file','competition-final-certificate','institution-finance-read']){
+for(const tool of ['entry-ecat','entry-mdcat','entry-nat','entry-net','entry-fast','entry-fast-essays','entry-usat','entry-usat-essays','entry-lat','entry-lat-essays','entry-giki','entry-pieas','entry-exams','entry-study','entry-past-papers','institution-submission-file','competition-final-certificate','institution-finance-read']){
   it('gates native '+tool+' before reading exam data',async()=>{
     expect((await read(tool,'expired')).status).toBe(401);
     expect((await read(tool,'guest')).status).toBe(401);
