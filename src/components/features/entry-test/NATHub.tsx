@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import {EntryExamNav} from './EntryExamNav';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {useRouter,useSearchParams} from 'next/navigation';
 import {entryPortalTab} from '@/lib/entry-test/portal-navigation';
@@ -195,7 +196,7 @@ export function NATHub(){
       <div className="flex flex-wrap gap-2 mt-4 text-xs"><span className="rounded-full border bg-card px-3 py-1.5">NAT-I practice format</span><span className="rounded-full border bg-card px-3 py-1.5">90 questions · 120 minutes</span><span className="rounded-full border bg-card px-3 py-1.5">Practice scoring · +1 correct · 0 incorrect/blank</span></div>
       <a href={NAT_SOURCE} target="_blank" rel="noreferrer" className="text-xs inline-block mt-3 underline text-muted-foreground">Official NTS Category One paper pattern ↗</a>
     </header>
-    <nav aria-label="Entry exam" className="flex gap-2"><Link className={secondary} href="/entry-test">ECAT</Link><Link className={secondary} href="/entry-test/mdcat">MDCAT</Link><span aria-current="page" className={button}>NAT-I</span></nav>
+    <EntryExamNav exam="nat" active={button} secondary={secondary}/>
     <Link className={secondary+" inline-flex items-center gap-2"} href="/entry-test/study?exam=nat"><BookOpen className="h-4 w-4"/> Study MCQ notes</Link>
     {alert}
     <div className="flex gap-2"><button className={tab==='prepare'?button:secondary} onClick={()=>selectTab('prepare')}><BookOpen className="h-4 w-4 inline mr-1"/>Prepare</button><button className={tab==='progress'?button:secondary} onClick={()=>selectTab('progress')}><BarChart3 className="h-4 w-4 inline mr-1"/>My entry progress</button></div>

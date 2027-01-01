@@ -1,0 +1,16 @@
+import {NextResponse} from 'next/server';
+import {createClient} from '@/lib/supabase/server';
+import {entryPortalAccess} from '@/lib/entry-test/access.server';
+import {examDefinitions} from '@/lib/entry-test/exam-registry';
+export const dynamic='force-dynamic';
+export const runtime='nodejs';
+export async function GET(){
+ const headers={'Cache-Control':'private, no-store'};
+ try{
+  const db=await createClient(),{data:{user},error}=await db.auth.getUser();
+  if(error||!user)return NextResponse.json({error:'Login required.'},{status:401,headers});
+  const access=await entryPortalAccess(user.id);
+  if(access!=='eligible')return NextResponse.json({error:'Entry preparation unavailable.'},{status:access==='denied'?403:503,headers});
+  return NextResponse.json({exams:examDefinitions()},{headers});
+ }catch{return NextResponse.json({error:'Entry preparation unavailable.'},{status:503,headers});}
+}

@@ -1,13 +1,14 @@
 // @vitest-environment node
 import {beforeEach,describe,expect,it,vi} from 'vitest';
 import {NextRequest} from 'next/server';
-const m=vi.hoisted(()=>({user:'student' as string|null,access:vi.fn(),legacy:vi.fn(),catalogue:vi.fn(),natCatalogue:vi.fn(),from:vi.fn(),rpc:vi.fn(),eq:vi.fn(),select:vi.fn(),order:vi.fn(),range:vi.fn()}));
+const m=vi.hoisted(()=>({user:'student' as string|null,access:vi.fn(),legacy:vi.fn(),catalogue:vi.fn(),natCatalogue:vi.fn(),netCatalogue:vi.fn(),from:vi.fn(),rpc:vi.fn(),eq:vi.fn(),select:vi.fn(),order:vi.fn(),range:vi.fn()}));
 vi.mock('@/lib/supabase/server',()=>({createClient:async()=>({auth:{getUser:async()=>({data:{user:m.user?{id:m.user}:null},error:null})}})}));
 vi.mock('@/lib/supabase/service',()=>({createServiceClient:()=>({from:m.from,rpc:m.rpc})}));
 vi.mock('@/lib/entry-test/access.server',()=>({entryPortalAccess:m.access}));
 vi.mock('@/lib/syllabus/legacy-access',()=>({legacyQuestionAccessAllowed:m.legacy}));
 vi.mock('@/lib/mdcat/bank.server',()=>({entryCatalogue:m.catalogue}));
 vi.mock('@/lib/nat/bank.server',()=>({entryCatalogue:m.natCatalogue}));
+vi.mock('@/lib/net/bank.server',()=>({entryCatalogue:m.netCatalogue}));
 import {GET} from './route';
 const request=(query:string)=>new NextRequest('https://study.invalid/api/entry-test/study?'+query);
 const item=(i:number)=>({id:'q'+i,subject:'math',chapter:'Algebra',topic_id:'11:algebra',grade:11,stem:'Unique synthetic question '+i,options:['one','two','three','four'],correct_index:1,explanation:'Verified synthetic explanation',source:'Fixture'});
@@ -70,4 +71,16 @@ it('reads NAT-I five-question passage as one part from independent view',async()
  const r=await GET(request('exam=nat&action=part&subject=english&kind=passage&part=2'));expect(r.status).toBe(200);
  expect(await r.json()).toMatchObject({passage:text,parts:2,total:10,questions:expect.arrayContaining([expect.objectContaining({correctIndex:1})])});
  expect(m.from).toHaveBeenCalledWith('nat_passage_bank_rows');expect(m.range).toHaveBeenCalledWith(5,9);
+});
+
+it('reads NET only from reviewed NET rows, hides case IDs, and fails closed for malformed content',async()=>{
+ m.netCatalogue.mockResolvedValue({topics:[{id:'11:algebra'}]});
+ const catalogue=await GET(request('exam=net&action=catalogue'));expect(catalogue.status).toBe(200);expect(await catalogue.json()).toEqual({topics:[{id:'11:algebra'}],englishPassageGroups:0});
+ expect(m.netCatalogue).toHaveBeenCalledWith('student');
+ const query='exam=net&action=part&subject=mathematics&kind=chapter&topic=11%3Aalgebra&part=1';
+ m.range.mockResolvedValue({data:[{...item(0),subject:'mathematics',difficulty:'moderate',case_group_id:'net-math-case'}],error:null,count:1});
+ const r=await GET(request(query));expect(r.status).toBe(200);const body=await r.json();expect(body.questions).toHaveLength(1);expect(body.questions[0]).not.toHaveProperty('caseGroupId');expect(m.from).toHaveBeenCalledWith('net_bank_rows');
+ m.range.mockResolvedValue({data:[{...item(0),subject:'mathematics',difficulty:'bad'}],error:null,count:1});
+ expect((await GET(request(query))).status).toBe(503);
+ expect((await GET(request('exam=net&action=part&subject=english&kind=passage&part=1'))).status).toBe(400);
 });

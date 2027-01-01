@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import {EntryExamNav} from './EntryExamNav';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {useRouter,useSearchParams} from 'next/navigation';
 import {entryPortalTab} from '@/lib/entry-test/portal-navigation';
@@ -191,7 +192,7 @@ export function EntryTestHub(){
       <div className="flex flex-wrap gap-2 mt-4 text-xs"><span className="rounded-full border bg-card px-3 py-1.5">ECAT 2026 practice format</span><span className="rounded-full border bg-card px-3 py-1.5">100 questions · Official timing: 100 minutes</span><span className="rounded-full border bg-card px-3 py-1.5">400 marks · No negative marking</span></div>
       <a href={ECAT_SOURCE} target="_blank" rel="noreferrer" className="text-xs inline-block mt-3 underline text-muted-foreground">Official UET 2026 format ↗</a>
     </header>
-    <nav aria-label="Entry exam" className="flex gap-2"><span aria-current="page" className={button}>ECAT</span><Link className={secondary} href="/entry-test/mdcat">MDCAT</Link><Link className={secondary} href="/entry-test/nat">NAT-I</Link></nav>
+    <EntryExamNav exam="ecat" active={button} secondary={secondary}/>
     <Link className={secondary+" inline-flex items-center gap-2"} href="/entry-test/study?exam=ecat"><BookOpen className="h-4 w-4"/> Study MCQ notes</Link>
     <Link className={secondary+" inline-flex items-center gap-2"} href="/entry-test/past-papers">Past Papers</Link>
     {alert}

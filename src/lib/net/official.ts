@@ -1,0 +1,26 @@
+// NUST published five entry-test formats. Text-only design aptitude is practice, not official image replication.
+export const NET_VERSION='nust-net-2027';
+export const NET_SOURCE='https://nust.edu.pk/admissions/undergraduates/subjects-included-in-net-with-weightings/';
+export const NET_FAQ='https://nust.edu.pk/faq-category/ug-admission/';
+export const NET_DESIGN_SOURCE='https://sada.nust.edu.pk/in-the-spotlight/design-aptitude-net-guidelines/';
+export const NET_DURATION_SECONDS=180*60;
+export {ENTRY_MAX_CUSTOM_MINUTES} from '@/lib/entry-test/official';
+export const NET_SUBJECTS=['mathematics','physics','biology','chemistry','english','quantitative-mathematics','design-aptitude'] as const;
+export type NETSubject=typeof NET_SUBJECTS[number];
+export const SUBJECT_LABELS:Record<NETSubject,string>={"mathematics": "Mathematics", "physics": "Physics", "biology": "Biology", "chemistry": "Chemistry", "english": "English", "quantitative-mathematics": "Quantitative Mathematics", "design-aptitude": "Design Aptitude"};
+export const DIFFICULTIES=['easy','moderate','difficult'] as const;
+export type Difficulty=typeof DIFFICULTIES[number];
+export type Requirement={subject:NETSubject;chapter:null;quota:number};
+const req=(subject:NETSubject,quota:number):Requirement=>({subject,chapter:null,quota});
+export const NET_VARIANTS=[{id:'net-engineering',label:'NET · Engineering & Computing',requirements:[req('mathematics',100),req('physics',60),req('english',40)]},{id:'net-applied-sciences',label:'NET · Applied Sciences',requirements:[req('biology',100),req('chemistry',60),req('english',40)]},{id:'net-business-social-sciences',label:'NET · Business & Social Sciences',requirements:[req('quantitative-mathematics',100),req('english',100)]},{id:'net-architecture',label:'NET · Architecture & Industrial Design',requirements:[req('design-aptitude',100),req('mathematics',60),req('english',40)]},{id:'net-natural-sciences',label:'NET · Natural Sciences',requirements:[req('mathematics',100),req('english',100)]}] as const;
+export type NETVariant=typeof NET_VARIANTS[number]['id'];
+export const getCombination=(id:unknown)=>NET_VARIANTS.find(v=>v.id===id);
+export const NET_COMBINATIONS=NET_VARIANTS;
+export const NET_BLUEPRINT={version:NET_VERSION,examCode:'net',durationSeconds:NET_DURATION_SECONDS,questions:200,marksCorrect:1,marksIncorrect:0,marksBlank:0,source:NET_SOURCE,combinations:NET_VARIANTS} as const;
+export const validCaseGroupId=(s:unknown):s is string => typeof s==='string' && /^[a-z0-9][a-z0-9_-]{0,99}$/.test(s);
+export type EntryQuestion={id:string;subject:NETSubject;chapter:string;topicId:string;grade:11|12;stem:string;options:string[];correctIndex:number;explanation:string;source:string;difficulty:Difficulty;caseGroupId?:string};
+export type EntryMode='mock'|'practice';
+export type EntryAttempt={id:string;mode:EntryMode;combination:string|null;subject:NETSubject|null;topic:string|null;version:string;status:'in_progress'|'completed';revision:number;started_at:string;deadline_at:string|null;completed_at:string|null;questions:EntryQuestion[];answers:Record<string,number>;score:number|null;correct_count:number|null;incorrect_count:number|null;skipped_count:number|null};
+export type EntryAttemptPublic=Omit<EntryAttempt,'questions'>&{questions:(Pick<EntryQuestion,'subject'|'chapter'|'grade'|'stem'|'options'>&{correctIndex?:number;explanation?:string;source?:string;difficulty?:Difficulty})[];maxMarks:number;serverNow:string};
+export type EntryTopic={id:string;subject:NETSubject;label:string;grade:11|12;count:number;independentCount:number};
+export type EntryCatalogue={topics:EntryTopic[];counts:Record<NETSubject,number>;independentCounts:Record<NETSubject,number>;requirements:Record<string,{subject:NETSubject;chapter:string|null;quota:number;count:number}[]>;mockReady:Record<string,boolean>};

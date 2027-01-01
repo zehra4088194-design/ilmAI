@@ -3,15 +3,12 @@ export const isEntryPortalPath=(pathname:string|null|undefined)=>pathname==='/en
 export const canShowEntryPortalSwitch=(profile:EntryPortalProfile)=>profile?.role==='student'&&profile.isProfileComplete===true;
 export const entryPortalTab=(tab:string|null|undefined):'prepare'|'progress'=>tab==='progress'?'progress':'prepare';
 
+import {ENTRY_EXAMS,ENTRY_EXAM_NAV,resolveEntryExam} from './exam-registry';
 /** Keep examination context when moving between preparation, reading and progress. */
 export function entryExamNavigationPath(href:string,pathname:string,examParam:string|null){
- const nat=pathname.startsWith('/entry-test/nat')||(pathname==='/entry-test/study'&&examParam==='nat');
- if(nat&&href==='/entry-test/study?exam=ecat')return '/entry-test/study?exam=nat';
- if(nat&&href==='/entry-test')return '/entry-test/nat';
- if(nat&&href.startsWith('/entry-test?'))return href.replace('/entry-test?','/entry-test/nat?');
- const mdcat=pathname.startsWith('/entry-test/mdcat')||(pathname==='/entry-test/study'&&examParam==='mdcat');
- if(href==='/entry-test/study?exam=ecat')return '/entry-test/study?exam='+(mdcat?'mdcat':'ecat');
- if(mdcat&&href==='/entry-test')return '/entry-test/mdcat';
- if(mdcat&&href.startsWith('/entry-test?'))return href.replace('/entry-test?','/entry-test/mdcat?');
+ const exam=pathname==='/entry-test/study'?resolveEntryExam(examParam):ENTRY_EXAMS.find(e=>e!=='ecat'&&(pathname===ENTRY_EXAM_NAV[e].path||pathname.startsWith(ENTRY_EXAM_NAV[e].path+'/')))||'ecat';
+ if(href==='/entry-test/study?exam=ecat')return '/entry-test/study?exam='+exam;
+ if(exam!=='ecat'&&href==='/entry-test')return ENTRY_EXAM_NAV[exam].path;
+ if(exam!=='ecat'&&href.startsWith('/entry-test?'))return href.replace('/entry-test?',ENTRY_EXAM_NAV[exam].path+'?');
  return href;
 }
