@@ -27,6 +27,7 @@ export default async function SchoolPeoplePage() {
         description="Students, teachers, staff, parents, enrollment and guardian relationships."
         action={
           <div className="flex items-center gap-3">
+            {['owner','admin'].includes(context.membership.member_role) && <Link href="/school-admin/people/id-cards" className="border-border hover:bg-muted rounded-lg border px-3 py-2 text-xs font-medium">Student ID cards</Link>}
             {canManage && (
               <Link
                 href="/school-admin/people/import"

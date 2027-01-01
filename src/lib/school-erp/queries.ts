@@ -716,9 +716,12 @@ export async function getExamTabulation(supabase: SupabaseClient, context: Schoo
 
 // Student ID Card generator: active-student roster with photo, class/section, and primary
 // guardian's name/phone — powers the class/section picker + card grid.
-export async function getSchoolIdCardRoster(supabase: SupabaseClient, context: SchoolContext) {
+export async function getSchoolIdCardRoster(supabase: SupabaseClient, context: SchoolContext, page?: { offset: number; limit: number }) {
   const db = supabase as any;
   const organizationId = context.organization.id;
+  const enrollmentQuery = db.from('school_enrollments')
+    .select('id, student_id, admission_number, section_id, profiles!school_enrollments_student_id_fkey(id, full_name, avatar_url), school_sections!school_enrollments_section_id_fkey!inner(name,is_active, school_classes!school_sections_class_id_fkey(name))')
+    .eq('organization_id', organizationId).eq('status','active').eq('school_sections.is_active',true).order('roll_number').order('id');
   const [sections, enrollments] = await Promise.all([
     rows(
       db
@@ -728,16 +731,7 @@ export async function getSchoolIdCardRoster(supabase: SupabaseClient, context: S
         .eq('is_active', true)
         .order('name')
     ),
-    rows(
-      db
-        .from('school_enrollments')
-        .select(
-          'student_id, admission_number, section_id, profiles!school_enrollments_student_id_fkey(id, full_name, avatar_url), school_sections!school_enrollments_section_id_fkey(name, school_classes!school_sections_class_id_fkey(name))'
-        )
-        .eq('organization_id', organizationId)
-        .eq('status', 'active')
-        .order('roll_number')
-    ),
+    rows(page ? enrollmentQuery.range(page.offset,page.offset+page.limit-1) : enrollmentQuery),
   ]);
 
   const studentIds = enrollments.map((e: any) => e.student_id);
@@ -770,6 +764,7 @@ export async function getSchoolIdCardRoster(supabase: SupabaseClient, context: S
         : section.school_classes
       : null;
     return {
+      enrollmentId: e.id,
       studentId: e.student_id,
       sectionId: e.section_id,
       fullName: profile?.full_name || 'Student',

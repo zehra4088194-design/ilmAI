@@ -1,4 +1,7 @@
+import QRCode from 'react-qr-code';
+
 export type IdCardStudent = {
+  enrollmentId: string;
   studentId: string;
   sectionId: string;
   fullName: string;
@@ -6,7 +9,7 @@ export type IdCardStudent = {
   idNumber: string;
   classLabel: string;
   guardianName: string | null;
-  guardianPhone: string | null;
+  qrUrl?: string | null;
 };
 
 export type IdCardBranding = {
@@ -56,6 +59,14 @@ export function StudentIdCard({ student, branding }: { student: IdCardStudent; b
           <p><span className="text-muted-foreground">Class</span> {student.classLabel || '—'}</p>
           <p className="truncate"><span className="text-muted-foreground">Guardian</span> {student.guardianName || '—'}</p>
         </div>
+        {student.qrUrl && (
+          <div className="shrink-0 self-start text-center text-black">
+            <div className="bg-white" style={{padding:'2mm'}}>
+              <QRCode value={student.qrUrl} size={128} level="M" style={{width:'17mm',height:'17mm'}} aria-label="Scan to open authorized student profile" />
+            </div>
+            <p className="text-[6px] text-foreground">Private profile</p>
+          </div>
+        )}
       </div>
 
       <div className="border-border flex items-end justify-between border-t px-2.5 py-1">
