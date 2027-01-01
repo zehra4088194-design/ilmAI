@@ -25,13 +25,13 @@ const quickActions = [
   {
     title: 'Register student',
     description: 'Create student identity, guardian links, enrollment and app access.',
-    href: '/school-admin/people',
+    href: '/school-admin/people?action=add-student#people-action',
     icon: GraduationCap,
   },
   {
     title: 'Add staff member',
     description: 'Add teacher, accountant, admissions or administrative staff.',
-    href: '/school-admin/people',
+    href: '/school-admin/people?action=add-staff#people-action',
     icon: IdCard,
   },
   {

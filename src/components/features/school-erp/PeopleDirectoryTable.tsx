@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { PersonSearchInput } from './PersonSearchInput';
 import { useNameSearch } from '@/lib/hooks/useNameSearch';
@@ -21,6 +21,20 @@ type MembershipRow = {
   } | null;
 };
 
+const directoryFilters = [
+  { value: 'all', label: 'All' },
+  { value: 'student', label: 'Students' },
+  { value: 'staff', label: 'Teachers & staff' },
+  { value: 'parent', label: 'Guardians' },
+] as const;
+type DirectoryFilter = (typeof directoryFilters)[number]['value'];
+export function matchesDirectoryFilter(role: string, filter: DirectoryFilter): boolean {
+  if (filter === 'all') return true;
+  if (filter === 'staff')
+    return ['owner', 'admin', 'coordinator', 'admissions', 'teacher', 'staff', 'accountant'].includes(role);
+  return role === filter;
+}
+
 /**
  * Client-side searchable directory table with visible phone numbers. Calling no longer starts
  * an in-browser voice session; its action is a normal tel: link to the saved phone number.
@@ -39,13 +53,38 @@ export function PeopleDirectoryTable({
       `${item.profiles?.full_name || ''} ${item.profiles?.email || ''} ${item.profiles?.phone || ''}`,
     []
   );
-  const { query, setQuery, filtered, isFiltering } = useNameSearch(
-    memberships,
-    getSearchableText
+  const [roleFilter, setRoleFilter] = useState<DirectoryFilter>('all');
+  const roleRows = useMemo(
+    () => memberships.filter((item) => matchesDirectoryFilter(item.member_role, roleFilter)),
+    [memberships, roleFilter]
   );
+  const counts = useMemo(
+    () =>
+      Object.fromEntries(
+        directoryFilters.map(({ value }) => [
+          value,
+          memberships.filter((item) => matchesDirectoryFilter(item.member_role, value)).length,
+        ])
+      ),
+    [memberships]
+  );
+  const { query, setQuery, filtered, isFiltering } = useNameSearch(roleRows, getSearchableText);
 
   return (
     <div className="space-y-4">
+      <div role="group" aria-label="Filter directory by role" className="flex flex-wrap gap-2">
+        {directoryFilters.map(({ value, label }) => (
+          <button
+            type="button"
+            key={value}
+            aria-pressed={roleFilter === value}
+            onClick={() => setRoleFilter(value)}
+            className={`min-h-9 rounded-lg border px-3 py-1.5 text-sm font-medium ${roleFilter === value ? 'border-primary bg-primary/10 text-primary' : 'border-border hover:bg-muted'}`}
+          >
+            {label} <span className="text-muted-foreground text-xs">({counts[value]})</span>
+          </button>
+        ))}
+      </div>
       <PersonSearchInput
         value={query}
         onChange={setQuery}
@@ -74,9 +113,7 @@ export function PeopleDirectoryTable({
                 <td className="capitalize">{item.member_role}</td>
                 <td>{item.designation || '-'}</td>
                 <td>
-                  <Badge variant={item.status === 'active' ? 'secondary' : 'outline'}>
-                    {item.status}
-                  </Badge>
+                  <Badge variant={item.status === 'active' ? 'secondary' : 'outline'}>{item.status}</Badge>
                 </td>
                 {institutionType && organizationId && (
                   <td className="text-center">
@@ -103,7 +140,7 @@ export function PeopleDirectoryTable({
                   colSpan={institutionType && organizationId ? 7 : 6}
                   className="text-muted-foreground py-6 text-center"
                 >
-                  No matches.
+                  {isFiltering ? 'No matching people.' : 'No people in this category.'}
                 </td>
               </tr>
             )}

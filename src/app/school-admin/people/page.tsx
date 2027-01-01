@@ -1,10 +1,10 @@
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { GraduationCap, Upload, UserPlus, Users } from 'lucide-react';
+import { GraduationCap, UserPlus, Users } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { SchoolActionForm } from '@/components/features/school-erp/SchoolActionForm';
 import { AdminPageHeader } from '@/components/features/institution-admin/AdminPageHeader';
+import { AdminPeopleActions, getPeopleAction } from '@/components/features/institution-admin/AdminPeopleActions';
 import { PeopleDirectoryTable } from '@/components/features/school-erp/PeopleDirectoryTable';
 import { addSchoolMember, enrollStudent, linkGuardian } from '@/lib/school-erp/actions';
 import { hasSchoolPermission, requireSchoolContext } from '@/lib/school-erp/access';
@@ -12,12 +12,18 @@ import { getSchoolPeople } from '@/lib/school-erp/queries';
 
 const selectClass = 'border-input bg-background h-10 w-full rounded-lg border px-3 text-sm';
 
-export default async function SchoolPeoplePage() {
+export default async function SchoolPeoplePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ action?: string | string[] }>;
+}) {
   const { supabase, context } = await requireSchoolContext('people.read', 'people');
   if (!context) redirect('/school-admin');
   const data = await getSchoolPeople(supabase, context);
   const canManage = hasSchoolPermission(context, 'people.manage');
   const canEnroll = hasSchoolPermission(context, 'admissions.manage');
+  const active = getPeopleAction((await searchParams).action, canEnroll, canManage);
+  const canPrintCards = ['owner', 'admin'].includes(context.membership.member_role);
   const maxStudents = Number(data.planSettings?.max_students || 200);
 
   return (
@@ -26,24 +32,24 @@ export default async function SchoolPeoplePage() {
         title="People"
         description="Students, teachers, staff, parents, enrollment and guardian relationships."
         action={
-          <div className="flex items-center gap-3">
-            {['owner','admin'].includes(context.membership.member_role) && <Link href="/school-admin/people/id-cards" className="border-border hover:bg-muted rounded-lg border px-3 py-2 text-xs font-medium">Student ID cards</Link>}
-            {canManage && (
-              <Link
-                href="/school-admin/people/import"
-                className="border-border hover:bg-muted inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium"
-              >
-                <Upload className="h-3.5 w-3.5" />
-                Bulk import
-              </Link>
-            )}
-            <div className="border-border bg-card rounded-lg border px-4 py-2 text-right"><p className="text-muted-foreground text-[11px]">Student plan usage</p><p className="font-bold">{data.activeStudentCount.toLocaleString()} / {maxStudents.toLocaleString()}</p></div>
+          <div className="border-border bg-card rounded-lg border px-4 py-2 text-right">
+            <p className="text-muted-foreground text-[11px]">Student plan usage</p>
+            <p className="font-bold">
+              {data.activeStudentCount.toLocaleString()} / {maxStudents.toLocaleString()}
+            </p>
           </div>
         }
       />
-      {(canManage || canEnroll) && (
-        <div className="grid gap-5 xl:grid-cols-3">
-          {canManage && (
+      <AdminPeopleActions
+        kind="school"
+        active={active}
+        canEnroll={canEnroll}
+        canManage={canManage}
+        canPrintCards={canPrintCards}
+      />
+      {active && (
+        <section id="people-action" aria-label="Selected people action" className="max-w-2xl">
+          {active === 'add-staff' && (
             <Card className="border-violet-500/25 bg-violet-500/5">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-base">
@@ -64,19 +70,22 @@ export default async function SchoolPeoplePage() {
                       </option>
                     ))}
                   </select>
-                  <Input name="designation" placeholder="Title, e.g. Vice Principal, Discipline Incharge, Sports Coordinator" />
+                  <Input
+                    name="designation"
+                    placeholder="Title, e.g. Vice Principal, Discipline Incharge, Sports Coordinator"
+                  />
                   <Input name="employee_code" placeholder="Employee code (optional)" />
                 </SchoolActionForm>
                 <p className="text-muted-foreground mt-3 text-xs">
                   No account yet? They&apos;ll get an email to set a password — no need to sign up first.
                   &quot;Coordinator&quot; is a flexible role — give them any title above (Vice Principal, Discipline
-                  Incharge, Sports Coordinator, whatever your school calls it) and it shows everywhere instead of
-                  the generic role name.
+                  Incharge, Sports Coordinator, whatever your school calls it) and it shows everywhere instead of the
+                  generic role name.
                 </p>
               </CardContent>
             </Card>
           )}
-          {canEnroll && (
+          {active === 'add-student' && (
             <Card id="add-student" className="border-emerald-500/25 bg-emerald-500/5">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-base">
@@ -112,13 +121,13 @@ export default async function SchoolPeoplePage() {
                   </div>
                 </SchoolActionForm>
                 <p className="text-muted-foreground mt-3 text-xs">
-                  New to ilm AI? That&apos;s fine — an account is created automatically and they get an email to set
-                  a password.
+                  New to ilm AI? That&apos;s fine — an account is created automatically and they get an email to set a
+                  password.
                 </p>
               </CardContent>
             </Card>
           )}
-          {canManage && (
+          {active === 'link-guardian' && (
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-base">
@@ -150,7 +159,7 @@ export default async function SchoolPeoplePage() {
               </CardContent>
             </Card>
           )}
-        </div>
+        </section>
       )}
       <Card>
         <CardHeader>
