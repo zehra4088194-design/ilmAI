@@ -7,7 +7,8 @@ export async function GET() {
     {
       status: 'ok',
       service: 'ilm-ai-web',
-      mobileApi: 8,
+      // API9 pairs the institution native management, atomic finance and verified certificate companion.
+      mobileApi: 9,
       version: process.env.NEXT_PUBLIC_APP_VERSION || 'development',
       timestamp: new Date().toISOString(),
     },

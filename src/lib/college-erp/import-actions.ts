@@ -8,12 +8,16 @@
 // ============================================
 
 import { revalidatePath } from 'next/cache';
+import {createHash} from 'node:crypto';
+import {importBodyHash,verifyImportProof} from '@/lib/mobile/institution-import-proof';
 import { createAdminClient, createClient } from '@/lib/supabase/server';
 import { checkDailyLimit } from '@/lib/rate-limit';
+import { inviteOrFindProfileId } from '@/lib/auth/inviteOrFindProfile';
+import { mapInstitutionRoleToProfileRole } from '@/lib/auth/mapInstitutionRoleToProfileRole';
 import { parseCsv } from '@/lib/school-erp/csv';
 import { getActiveCollegeOrganizationId, getCollegeContext, hasCollegeModule, hasCollegePermission } from './access';
 import { INITIAL_COLLEGE_IMPORT_STATE, type CollegeImportState } from './import-types';
-import { isCollegeOrganizationBillingActive, syncOrganizationCollegeGrants } from './subscription-cascade';
+import { isCollegeOrganizationBillingActive, syncOrganizationCollegeGrants, grantCollegeSubscription } from './subscription-cascade';
 import type { CollegeContext } from './types';
 
 const MAX_ROWS = 400;
@@ -23,16 +27,17 @@ function fail(message: string): CollegeImportState {
   return { ...INITIAL_COLLEGE_IMPORT_STATE, message };
 }
 
-async function importContext(module: 'people') {
+async function importContext(module: 'people', explicitOrg?:string) {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) throw new Error('You must be signed in.');
-  const organizationId = await getActiveCollegeOrganizationId();
-  const context =
-    (organizationId ? await getCollegeContext(supabase, user.id, organizationId) : null) ||
-    (await getCollegeContext(supabase, user.id));
+  const organizationId = explicitOrg || await getActiveCollegeOrganizationId();
+  const context = explicitOrg ? await getCollegeContext(supabase,user.id,explicitOrg) :
+    ((organizationId ? await getCollegeContext(supabase, user.id, organizationId) : null) ||
+    (await getCollegeContext(supabase, user.id)));
+  if(explicitOrg&&(!context||context.organization.id!==explicitOrg||!['owner','admin'].includes(context.membership.member_role)))throw new Error('Current institution administrator access required.');
   if (!context || !hasCollegePermission(context, 'people.manage')) {
     throw new Error('You do not have permission to import people.');
   }
@@ -49,24 +54,33 @@ function generatePassword() {
   return Array.from(bytes, (value) => alphabet[value % alphabet.length]).join('');
 }
 
-function fallbackEmail(context: CollegeContext, identifier: string) {
+function fallbackEmail(context: CollegeContext, identifier: string, nativeSafe=false) {
   const handle = identifier
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '')
     .slice(0, 40);
-  return `${handle}.${context.organization.slug}@students.ilmai.study`;
+  return nativeSafe? `${handle}-${createHash('sha256').update(identifier).digest('hex').slice(0,10)}.${context.organization.slug}.college-${context.organization.id.slice(0,8)}@students.ilmai.study`:`${handle}.${context.organization.slug}@students.ilmai.study`;
 }
 
 async function resolveProfile(
   admin: any,
   email: string,
   fullName: string,
-  phone: string | null
-): Promise<{ id: string; password: string | null }> {
+  phone: string | null,nativeRole?:string,controlled=false,approvedInvites:ReadonlySet<string>=new Set()
+): Promise<{ id: string; password: string | null; invited?:boolean }> {
   const normalized = email.trim().toLowerCase();
-  const { data: existing } = await admin.from('profiles').select('id').eq('email', normalized).maybeSingle();
+  const { data: existing,error:lookupError } = await admin.from('profiles').select('id').eq('email', normalized).maybeSingle();
+  if(nativeRole&&lookupError)throw new Error('Account lookup unavailable.');
   if (existing?.id) return { id: existing.id, password: null };
+  // Native imports invite external mailboxes instead of minting a password for
+  // an unverified third-party email. Controlled institutional IDs retain the
+  // explicit one-time credentials flow.
+  if(nativeRole&&!controlled){
+   if(!approvedInvites.has(normalized))throw new Error('New invitation recipient was not approved. Review the file again.');
+   const profile=await inviteOrFindProfileId(normalized,{fullNameHint:fullName,profileRole:mapInstitutionRoleToProfileRole(nativeRole)});
+   return {id:profile.id,password:null,invited:profile.invited};
+  }
 
   const password = generatePassword();
   const { data: created, error } = await admin.auth.admin.createUser({
@@ -83,13 +97,13 @@ async function resolveProfile(
 
   await admin
     .from('profiles')
-    .update({ full_name: fullName, ...(phone ? { phone } : {}) })
+    .update({ full_name: fullName, ...(nativeRole?{role:mapInstitutionRoleToProfileRole(nativeRole)}:{}), ...(phone ? { phone } : {}) })
     .eq('id', created.user.id);
   return { id: created.user.id, password };
 }
 
 async function upsertMembership(admin: any, context: CollegeContext, profileId: string, role: string, extra: any = {}) {
-  await admin.from('college_memberships').upsert(
+  const {error}=await admin.from('college_memberships').upsert(
     {
       organization_id: context.organization.id,
       profile_id: profileId,
@@ -100,33 +114,46 @@ async function upsertMembership(admin: any, context: CollegeContext, profileId: 
     },
     { onConflict: 'organization_id,profile_id,member_role' }
   );
+  if(error)throw new Error('Membership could not be saved.');
 }
 
 export async function importCollegeStudents(
   _state: CollegeImportState,
-  formData: FormData
+  formData: FormData, explicitOrg?:string
 ): Promise<CollegeImportState> {
   let context: CollegeContext;
   let admin: any;
   try {
-    ({ context, admin } = await importContext('people'));
+    ({ context, admin } = await importContext('people',explicitOrg));
   } catch (error) {
     return fail(error instanceof Error ? error.message : 'Import failed.');
+  }
+
+  const approvedInvites=new Set<string>();
+  if(explicitOrg){
+    let list:unknown;try{list=JSON.parse(String(formData.get('nativeInviteRecipients')||'[]'));}catch{return fail('Confirm the exact invitation recipients again.');}
+    if(!Array.isArray(list)||list.length>200||list.some(x=>typeof x!=='string'||x.length>200))return fail('Invalid invitation recipients.');
+    for(const address of list)approvedInvites.add(address);
+    const hash=importBodyHash('college',explicitOrg,'students',String(formData.get('csv')||''),String(formData.get('academic_year_id')||''),String(formData.get('section_id')||''),[...approvedInvites]);
+    if(!verifyImportProof(String(formData.get('nativeImportProof')||''),context.userId,hash))return fail('Review the exact file and invitations again before import.');
   }
 
   const academicYearId = String(formData.get('academic_year_id') || '').trim();
   const defaultSectionId = String(formData.get('section_id') || '').trim();
   const { rows } = parseCsv(String(formData.get('csv') || ''));
   if (!academicYearId) return fail('Select the academic year these students belong to.');
+  const {data:year,error:yearError}=await admin.from('college_academic_years').select('id').eq('organization_id',context.organization.id).eq('id',academicYearId).maybeSingle();
+  if(yearError||!year)return fail('Academic year is not in this institution.');
   if (!rows.length) return fail('The file has no data rows. Add a header row and at least one student.');
   if (rows.length > MAX_ROWS) return fail(`Import up to ${MAX_ROWS} students at a time. Split the file and re-upload.`);
 
   const { data: sections } = await admin
     .from('college_sections')
-    .select('id, name, college_semesters(name)')
-    .eq('organization_id', context.organization.id);
+    .select('id, name, college_semesters(name,academic_year_id)')
+    .eq('organization_id', context.organization.id).eq('is_active',true);
+  const scopedSections=explicitOrg?(sections||[]).filter((s:any)=>(Array.isArray(s.college_semesters)?s.college_semesters[0]:s.college_semesters)?.academic_year_id===academicYearId):(sections||[]);
   const sectionByName = new Map<string, string>();
-  for (const section of sections || []) {
+  for (const section of scopedSections) {
     const semesterName = (Array.isArray(section.college_semesters) ? section.college_semesters[0] : section.college_semesters)?.name;
     sectionByName.set(String(section.name).toLowerCase(), section.id);
     if (semesterName) sectionByName.set(`${semesterName} ${section.name}`.toLowerCase(), section.id);
@@ -161,11 +188,11 @@ export async function importCollegeStudents(
       if (!registrationNumber) throw new Error('registration_number is required');
 
       const sectionId = row.section ? sectionByName.get(row.section.toLowerCase()) || '' : defaultSectionId;
-      if (!sectionId) throw new Error(row.section ? `Section "${row.section}" not found` : 'No section selected');
+      if (!sectionId||!scopedSections.some((s:any)=>s.id===sectionId)) throw new Error('Section is not in this institution.');
 
       const { data: existingEnrollment } = await admin
         .from('college_enrollments')
-        .select('id')
+        .select('id,student_id')
         .eq('organization_id', context.organization.id)
         .eq('academic_year_id', academicYearId)
         .eq('registration_number', registrationNumber)
@@ -174,8 +201,11 @@ export async function importCollegeStudents(
         throw new Error(`Student limit reached (${maxStudents}). Upgrade the institution plan to add more.`);
       }
 
-      const email = (row.email || '').trim().toLowerCase() || fallbackEmail(context, registrationNumber);
-      const student = await resolveProfile(admin, email, fullName, row.phone || null);
+      const explicitEmail=(row.email||'').trim().toLowerCase();
+      const email = explicitEmail || fallbackEmail(context, registrationNumber,!!explicitOrg);
+      const student = explicitOrg&&existingEnrollment?.student_id&&!explicitEmail?{id:existingEnrollment.student_id,password:null}:await resolveProfile(admin,email,fullName,row.phone||null,explicitOrg?'student':undefined,!explicitEmail,approvedInvites);
+      if(explicitOrg&&existingEnrollment?.student_id&&existingEnrollment.student_id!==student.id)throw new Error('Admission or registration number belongs to another existing student.');
+
       if (student.password) {
         state.credentials.push({ name: fullName, email, password: student.password, role: 'student' });
       }
@@ -199,12 +229,12 @@ export async function importCollegeStudents(
       const guardianName = row.guardian_name || row.father_name || '';
       const guardianEmail = (row.guardian_email || '').trim().toLowerCase();
       if (guardianName || guardianEmail) {
-        const resolvedGuardianEmail = guardianEmail || fallbackEmail(context, `g-${registrationNumber}`);
+        const resolvedGuardianEmail = guardianEmail || fallbackEmail(context, `g-${registrationNumber}`,!!explicitOrg);
         const guardian = await resolveProfile(
           admin,
           resolvedGuardianEmail,
           guardianName || `${fullName} guardian`,
-          row.guardian_phone || null
+          row.guardian_phone || null,explicitOrg?'parent':undefined,!guardianEmail,approvedInvites
         );
         if (guardian.password) {
           state.credentials.push({
@@ -215,7 +245,7 @@ export async function importCollegeStudents(
           });
         }
         await upsertMembership(admin, context, guardian.id, 'parent');
-        await admin.from('college_guardians').upsert(
+        const {error:guardianError}=await admin.from('college_guardians').upsert(
           {
             organization_id: context.organization.id,
             student_id: student.id,
@@ -226,7 +256,10 @@ export async function importCollegeStudents(
           },
           { onConflict: 'organization_id,student_id,guardian_id' }
         );
+        if(guardianError)throw new Error('Guardian relationship could not be saved.');
+        if(explicitOrg)await grantCollegeSubscription(context.organization.id,guardian.id);
       }
+      if(explicitOrg)await grantCollegeSubscription(context.organization.id,student.id);
 
       if (existingEnrollment) state.updated += 1;
       else {
@@ -243,17 +276,26 @@ export async function importCollegeStudents(
     }
   }
 
-  await finishImport(admin, context, state, 'students');
+  await finishImport(admin, context, state, 'students',!!explicitOrg);
   return state;
 }
 
-export async function importCollegeStaff(_state: CollegeImportState, formData: FormData): Promise<CollegeImportState> {
+export async function importCollegeStaff(_state: CollegeImportState, formData: FormData, explicitOrg?:string): Promise<CollegeImportState> {
   let context: CollegeContext;
   let admin: any;
   try {
-    ({ context, admin } = await importContext('people'));
+    ({ context, admin } = await importContext('people',explicitOrg));
   } catch (error) {
     return fail(error instanceof Error ? error.message : 'Import failed.');
+  }
+
+  const approvedInvites=new Set<string>();
+  if(explicitOrg){
+    let list:unknown;try{list=JSON.parse(String(formData.get('nativeInviteRecipients')||'[]'));}catch{return fail('Confirm the exact invitation recipients again.');}
+    if(!Array.isArray(list)||list.length>200||list.some(x=>typeof x!=='string'||x.length>200))return fail('Invalid invitation recipients.');
+    for(const address of list)approvedInvites.add(address);
+    const hash=importBodyHash('college',explicitOrg,'staff',String(formData.get('csv')||''),String(formData.get('academic_year_id')||''),String(formData.get('section_id')||''),[...approvedInvites]);
+    if(!verifyImportProof(String(formData.get('nativeImportProof')||''),context.userId,hash))return fail('Review the exact file and invitations again before import.');
   }
 
   const { rows } = parseCsv(String(formData.get('csv') || ''));
@@ -271,10 +313,11 @@ export async function importCollegeStaff(_state: CollegeImportState, formData: F
 
     try {
       if (!fullName) throw new Error('full_name is required');
-      if (!STAFF_ROLES.includes(role)) throw new Error(`role must be one of: ${STAFF_ROLES.join(', ')}`);
+      if (!STAFF_ROLES.includes(role)||explicitOrg&&role==='admin'&&context.membership.member_role!=='owner') throw new Error('Staff role is not permitted for this importer.');
 
-      const email = (row.email || '').trim().toLowerCase() || fallbackEmail(context, `${fullName}-${line}`);
-      const member = await resolveProfile(admin, email, fullName, row.phone || null);
+      const explicitEmail=(row.email||'').trim().toLowerCase();
+      const email=explicitEmail||fallbackEmail(context,explicitOrg?(row.employee_code||fullName):`${fullName}-${line}`,!!explicitOrg);
+      const member=await resolveProfile(admin,email,fullName,row.phone||null,explicitOrg?role:undefined,!explicitEmail,approvedInvites);
       if (member.password) state.credentials.push({ name: fullName, email, password: member.password, role });
 
       await upsertMembership(admin, context, member.id, role, {
@@ -282,7 +325,8 @@ export async function importCollegeStaff(_state: CollegeImportState, formData: F
         designation: row.designation || null,
       });
 
-      if (member.password) state.created += 1;
+      if(explicitOrg)await grantCollegeSubscription(context.organization.id,member.id);
+      if (member.password||member.invited) state.created += 1;
       else state.updated += 1;
     } catch (error) {
       state.failed += 1;
@@ -294,13 +338,13 @@ export async function importCollegeStaff(_state: CollegeImportState, formData: F
     }
   }
 
-  await finishImport(admin, context, state, 'staff');
+  await finishImport(admin, context, state, 'staff',!!explicitOrg);
   return state;
 }
 
-async function finishImport(admin: any, context: CollegeContext, state: CollegeImportState, kind: string) {
+async function finishImport(admin: any, context: CollegeContext, state: CollegeImportState, kind: string, nativeSafe=false) {
   const touched = state.created + state.updated;
-  if (touched && (await isCollegeOrganizationBillingActive(admin, context.organization.id))) {
+  if (!nativeSafe && touched && (await isCollegeOrganizationBillingActive(admin, context.organization.id))) {
     await syncOrganizationCollegeGrants(context.organization.id, true);
   }
 
