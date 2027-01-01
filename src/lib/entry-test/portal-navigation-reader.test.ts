@@ -29,3 +29,5 @@ it('preserves FAST entry and separate essay context',()=>{
  expect(entryExamNavigationPath('/entry-test?tab=progress','/entry-test/study','fast')).toBe('/entry-test/fast?tab=progress');
  expect(entryExamNavigationPath('/entry-test/study?exam=ecat','/entry-test/fast',null)).toBe('/entry-test/study?exam=fast');
 });
+
+it('preserves USAT study and essay selection',()=>{expect(entryExamNavigationPath('/entry-test','/entry-test/usat/essays',null)).toBe('/entry-test/usat');expect(entryExamNavigationPath('/entry-test/study?exam=ecat','/entry-test/usat',null)).toBe('/entry-test/study?exam=usat');});

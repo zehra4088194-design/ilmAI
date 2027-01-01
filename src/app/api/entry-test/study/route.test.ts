@@ -1,7 +1,7 @@
 // @vitest-environment node
 import {beforeEach,describe,expect,it,vi} from 'vitest';
 import {NextRequest} from 'next/server';
-const m=vi.hoisted(()=>({user:'student' as string|null,access:vi.fn(),legacy:vi.fn(),catalogue:vi.fn(),natCatalogue:vi.fn(),netCatalogue:vi.fn(),fastCatalogue:vi.fn(),from:vi.fn(),rpc:vi.fn(),eq:vi.fn(),select:vi.fn(),order:vi.fn(),range:vi.fn()}));
+const m=vi.hoisted(()=>({user:'student' as string|null,access:vi.fn(),legacy:vi.fn(),catalogue:vi.fn(),natCatalogue:vi.fn(),netCatalogue:vi.fn(),fastCatalogue:vi.fn(),usatCatalogue:vi.fn(),from:vi.fn(),rpc:vi.fn(),eq:vi.fn(),select:vi.fn(),order:vi.fn(),range:vi.fn()}));
 vi.mock('@/lib/supabase/server',()=>({createClient:async()=>({auth:{getUser:async()=>({data:{user:m.user?{id:m.user}:null},error:null})}})}));
 vi.mock('@/lib/supabase/service',()=>({createServiceClient:()=>({from:m.from,rpc:m.rpc})}));
 vi.mock('@/lib/entry-test/access.server',()=>({entryPortalAccess:m.access}));
@@ -10,6 +10,7 @@ vi.mock('@/lib/mdcat/bank.server',()=>({entryCatalogue:m.catalogue}));
 vi.mock('@/lib/nat/bank.server',()=>({entryCatalogue:m.natCatalogue}));
 vi.mock('@/lib/net/bank.server',()=>({entryCatalogue:m.netCatalogue}));
 vi.mock('@/lib/fast/bank.server',()=>({entryCatalogue:m.fastCatalogue}));
+vi.mock('@/lib/usat/bank.server',()=>({entryCatalogue:m.usatCatalogue}));
 import {GET} from './route';
 const request=(query:string)=>new NextRequest('https://study.invalid/api/entry-test/study?'+query);
 const item=(i:number)=>({id:'q'+i,subject:'math',chapter:'Algebra',topic_id:'11:algebra',grade:11,stem:'Unique synthetic question '+i,options:['one','two','three','four'],correct_index:1,explanation:'Verified synthetic explanation',source:'Fixture'});
@@ -94,4 +95,14 @@ it('FAST reader stays separate, hides case ID, and fails closed for unsupported 
  m.range.mockResolvedValue({data:[{...item(0),subject:'basic-math',difficulty:'moderate',case_group_id:'fast-math-case'}],error:null,count:1});
  const r=await GET(request(query));expect(r.status).toBe(200);const body=await r.json();expect(body.questions).toHaveLength(1);expect(body.questions[0]).not.toHaveProperty('caseGroupId');expect(m.from).toHaveBeenCalledWith('fast_bank_rows');
  expect((await GET(request('exam=fast&action=part&subject=english&kind=passage&part=1'))).status).toBe(400);
+});
+
+it('USAT reader stays separate, hides case ID, and fails closed for unsupported passage mode',async()=>{
+ m.usatCatalogue.mockResolvedValue({topics:[{id:'11:algebra'}]});
+ const catalogue=await GET(request('exam=usat&action=catalogue'));expect(catalogue.status).toBe(200);expect(await catalogue.json()).toEqual({topics:[{id:'11:algebra'}],englishPassageGroups:0});
+ expect(m.usatCatalogue).toHaveBeenCalledWith('student');
+ const query='exam=usat&action=part&subject=mathematics&kind=chapter&topic=11%3Aalgebra&part=1';
+ m.range.mockResolvedValue({data:[{...item(0),subject:'mathematics',difficulty:'moderate',case_group_id:'usat-math-case'}],error:null,count:1});
+ const r=await GET(request(query));expect(r.status).toBe(200);const body=await r.json();expect(body.questions).toHaveLength(1);expect(body.questions[0]).not.toHaveProperty('caseGroupId');expect(m.from).toHaveBeenCalledWith('usat_bank_rows');
+ expect((await GET(request('exam=usat&action=part&subject=english&kind=passage&part=1'))).status).toBe(400);
 });

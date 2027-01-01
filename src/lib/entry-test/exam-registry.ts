@@ -3,7 +3,8 @@ import {MDCAT_BLUEPRINT,MDCAT_SUBJECTS,MDCAT_COMBINATIONS,SUBJECT_LABELS as MDCA
 import {NAT_BLUEPRINT,NAT_SUBJECTS,SUBJECT_LABELS as NAT_LABELS} from '@/lib/nat/official';
 import {NET_BLUEPRINT,NET_SUBJECTS,SUBJECT_LABELS as NET_LABELS} from '@/lib/net/official';
 import {FAST_BLUEPRINT,FAST_SUBJECTS,SUBJECT_LABELS as FAST_LABELS} from '@/lib/fast/official';
-export const ENTRY_EXAMS=['ecat','mdcat','nat','net','fast'] as const;
+import {USAT_BLUEPRINT,USAT_SUBJECTS,SUBJECT_LABELS as USAT_LABELS} from '@/lib/usat/official';
+export const ENTRY_EXAMS=['ecat','mdcat','nat','net','fast','usat'] as const;
 export type EntryExam=typeof ENTRY_EXAMS[number];
 export const ENTRY_EXAM_NAV={
  ecat:{label:'ECAT',path:'/entry-test',subjects:ECAT_SUBJECTS,labels:ECAT_LABELS,action:'entry-ecat',pastPapers:true,passageSize:10},
@@ -11,6 +12,7 @@ export const ENTRY_EXAM_NAV={
  nat:{label:'NAT-I',path:'/entry-test/nat',subjects:NAT_SUBJECTS,labels:NAT_LABELS,action:'entry-nat',pastPapers:false,passageSize:5},
  net:{label:'NUST NET',path:'/entry-test/net',subjects:NET_SUBJECTS,labels:NET_LABELS,action:'entry-net',pastPapers:false,passageSize:0},
  fast:{label:'FAST NU',path:'/entry-test/fast',subjects:FAST_SUBJECTS,labels:FAST_LABELS,action:'entry-fast',pastPapers:false,passageSize:0},
+ usat:{label:'HEC USAT',path:'/entry-test/usat',subjects:USAT_SUBJECTS,labels:USAT_LABELS,action:'entry-usat',pastPapers:false,passageSize:0},
 } as const;
 export function resolveEntryExam(code:unknown):EntryExam{return ENTRY_EXAMS.find(x=>x===code)||'ecat';}
 export function examDefinitions(){
@@ -20,5 +22,6 @@ export function examDefinitions(){
   {...NAT_BLUEPRINT,examCode:'nat'},
   {...NET_BLUEPRINT,examCode:'net'},
   {...FAST_BLUEPRINT,examCode:'fast'},
- ].map(b=>({examCode:b.examCode,version:b.version,source:b.source,durationSeconds:b.durationSeconds,questions:b.questions,marksCorrect:b.marksCorrect,marksIncorrect:b.marksIncorrect,marksBlank:b.marksBlank,combinations:b.combinations,...(b.examCode==='fast'?{editorial:true,officialTiming:false,calculatorAllowed:false,essaySeparate:true}:{}),...ENTRY_EXAM_NAV[b.examCode as EntryExam]}));
+  {...USAT_BLUEPRINT,examCode:'usat'},
+ ].map(b=>({examCode:b.examCode,version:b.version,source:b.source,durationSeconds:b.durationSeconds,questions:b.questions,marksCorrect:b.marksCorrect,marksIncorrect:b.marksIncorrect,marksBlank:b.marksBlank,combinations:b.combinations,...(b.examCode==='fast'?{editorial:true,officialTiming:false,calculatorAllowed:false,essaySeparate:true}:b.examCode==='usat'?{editorial:false,officialTiming:true,essaySeparate:true,essayMinutes:40,essayMarks:25}:{}),...ENTRY_EXAM_NAV[b.examCode as EntryExam]}));
 }

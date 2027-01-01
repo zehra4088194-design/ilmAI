@@ -11,7 +11,7 @@ export async function GET(req?:NextRequest){
   if(error||!user)return NextResponse.json({error:'Login required.'},{status:401,headers});
   const access=await entryPortalAccess(user.id);
   if(access!=='eligible')return NextResponse.json({error:'Entry preparation unavailable.'},{status:access==='denied'?403:503,headers});
-  const schema=req?.nextUrl.searchParams.get('schema')==='2';
-  return NextResponse.json({exams:examDefinitions().filter(e=>schema||e.examCode!=='fast')},{headers});
+  const schema=req?.nextUrl.searchParams.get('schema');
+  return NextResponse.json({exams:examDefinitions().filter(e=>schema==='3'||(schema==='2'?e.examCode!=='usat':e.examCode!=='fast'&&e.examCode!=='usat'))},{headers});
  }catch{return NextResponse.json({error:'Entry preparation unavailable.'},{status:503,headers});}
 }

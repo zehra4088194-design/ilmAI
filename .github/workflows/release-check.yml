@@ -73,6 +73,7 @@ jobs:
           PGLITE_MODULE="$sql_test_dir/node_modules/@electric-sql/pglite/dist/index.js" node database/migrations/verification/041_manual_plan_credit_grants_assertions.mjs
           PGLITE_MODULE="$sql_test_dir/node_modules/@electric-sql/pglite/dist/index.js" node database/review/net-assertions.mjs
           PGLITE_MODULE="$sql_test_dir/node_modules/@electric-sql/pglite/dist/index.js" node database/review/fast-assertions.mjs
+          PGLITE_MODULE="$sql_test_dir/node_modules/@electric-sql/pglite/dist/index.js" node database/review/usat-assertions.mjs
           PGLITE_MODULE="$sql_test_dir/node_modules/@electric-sql/pglite/dist/index.js" node database/review/institution-student-card-assertions.mjs
           PGLITE_MODULE="$sql_test_dir/node_modules/@electric-sql/pglite/dist/index.js" node database/review/native-finance-management-assertions.mjs
           PGLITE_MODULE="$sql_test_dir/node_modules/@electric-sql/pglite/dist/index.js" node database/review/verified-competition-certificate-assertions.mjs
