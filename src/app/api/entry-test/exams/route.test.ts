@@ -4,11 +4,14 @@ const m=vi.hoisted(()=>({user:'student' as string|null,access:vi.fn()}));
 vi.mock('@/lib/supabase/server',()=>({createClient:async()=>({auth:{getUser:async()=>({data:{user:m.user?{id:m.user}:null},error:null})}})}));
 vi.mock('@/lib/entry-test/access.server',()=>({entryPortalAccess:m.access}));
 import {GET} from './route';
+import {NextRequest} from 'next/server';
 beforeEach(()=>{m.user='student';m.access.mockResolvedValue('eligible');});
 it('authenticated registry advertises only tested, known versioned adapters and exact quotas',async()=>{
- const r=await GET();expect(r.status).toBe(200);expect(r.headers.get('Cache-Control')).toContain('no-store');
- const {exams}=await r.json();expect(exams.map((x:any)=>x.examCode)).toEqual(['ecat','mdcat','nat','net']);
+ const legacy=await GET();expect((await legacy.json()).exams.map((x:any)=>x.examCode)).toEqual(['ecat','mdcat','nat','net']);
+ const r=await GET(new NextRequest('https://study.invalid/api/entry-test/exams?schema=2'));expect(r.status).toBe(200);expect(r.headers.get('Cache-Control')).toContain('no-store');
+ const {exams}=await r.json();expect(exams.map((x:any)=>x.examCode)).toEqual(['ecat','mdcat','nat','net','fast']);
  const net=exams[3];expect(net.action).toBe('entry-net');expect(net.questions).toBe(200);expect(net.durationSeconds).toBe(10800);expect(net.combinations).toHaveLength(5);
  for(const c of net.combinations)expect(c.requirements.reduce((sum:number,x:{quota:number})=>sum+x.quota,0)).toBe(200);
+ const fast=exams[4];expect(fast).toMatchObject({action:'entry-fast',editorial:true,officialTiming:false,durationSeconds:0,marksIncorrect:-.25,calculatorAllowed:false,essaySeparate:true});expect(fast.combinations.map((c:any)=>c.defaultCount)).toEqual([100,85]);
 });
 it('registry requires verified student',async()=>{m.user=null;expect((await GET()).status).toBe(401);m.user='teacher';m.access.mockResolvedValue('denied');expect((await GET()).status).toBe(403);m.access.mockResolvedValue('unavailable');expect((await GET()).status).toBe(503);});
