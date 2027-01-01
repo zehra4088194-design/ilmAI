@@ -27,6 +27,9 @@ import {entryCatalogue as latCatalogue} from '@/lib/lat/bank.server';
 import {GIKI_SUBJECTS,type GIKISubject,type Difficulty as GIKIDifficulty} from '@/lib/giki/official';
 import {normalizeBankQuestion as normalizeGIKI,deduplicateBank as dedupGIKI} from '@/lib/giki/selection';
 import {entryCatalogue as gikiCatalogue} from '@/lib/giki/bank.server';
+import {PIEAS_SUBJECTS,type PIEASSubject,type Difficulty as PIEASDifficulty} from '@/lib/pieas/official';
+import {normalizeBankQuestion as normalizePIEAS,deduplicateBank as dedupPIEAS} from '@/lib/pieas/selection';
+import {entryCatalogue as pieasCatalogue} from '@/lib/pieas/bank.server';
 import {ENTRY_EXAMS} from '@/lib/entry-test/exam-registry';
 export const dynamic='force-dynamic';
 export const runtime='nodejs';
@@ -62,6 +65,7 @@ export async function GET(req:NextRequest){
     return json({topics:catalogue.topics,englishPassageGroups:0});
    }
    if(p.exam==='giki'){const catalogue=await gikiCatalogue(user.id);return json({topics:catalogue.topics,englishPassageGroups:0});}
+   if(p.exam==='pieas'){const catalogue=await pieasCatalogue(user.id);return json({topics:catalogue.topics,englishPassageGroups:0});}
    if(p.exam==='lat'){
     const catalogue=await latCatalogue(user.id);
     return json({topics:catalogue.topics,englishPassageGroups:0});
@@ -79,13 +83,13 @@ export async function GET(req:NextRequest){
    if(result.error||!result.data)return unavailable();
    return json(result.data);
   }
-  const subjects:readonly string[]=p.exam==='ecat'?ECAT_SUBJECTS:p.exam==='nat'?NAT_SUBJECTS:p.exam==='net'?NET_SUBJECTS:p.exam==='fast'?FAST_SUBJECTS:p.exam==='usat'?USAT_SUBJECTS:p.exam==='lat'?LAT_SUBJECTS:p.exam==='giki'?GIKI_SUBJECTS:MDCAT_SUBJECTS;
+  const subjects:readonly string[]=p.exam==='ecat'?ECAT_SUBJECTS:p.exam==='nat'?NAT_SUBJECTS:p.exam==='net'?NET_SUBJECTS:p.exam==='fast'?FAST_SUBJECTS:p.exam==='usat'?USAT_SUBJECTS:p.exam==='lat'?LAT_SUBJECTS:p.exam==='giki'?GIKI_SUBJECTS:p.exam==='pieas'?PIEAS_SUBJECTS:MDCAT_SUBJECTS;
   if(!p.subject||!subjects.includes(p.subject)||!p.part||!p.kind)return json({error:'Invalid study selection.'},400);
   const passage=p.kind==='passage';
-  if(passage&&((p.exam==='mdcat'||p.exam==='net'||p.exam==='fast'||p.exam==='usat'||p.exam==='lat'||p.exam==='giki')||p.subject!=='english'||p.topic)||!passage&&!p.topic)return json({error:'Invalid study selection.'},400);
+  if(passage&&((p.exam==='mdcat'||p.exam==='net'||p.exam==='fast'||p.exam==='usat'||p.exam==='lat'||p.exam==='giki'||p.exam==='pieas')||p.subject!=='english'||p.topic)||!passage&&!p.topic)return json({error:'Invalid study selection.'},400);
   const size=passage?(p.exam==='nat'?5:10):pageSize,offset=(p.part-1)*size;
-  const table=p.exam==='nat'?(passage?'nat_passage_bank_rows':'nat_standalone_bank_rows'):passage?'entry_test_passage_bank_rows':p.exam==='ecat'?'entry_test_standalone_bank_rows':p.exam==='net'?'net_bank_rows':p.exam==='fast'?'fast_bank_rows':p.exam==='usat'?'usat_bank_rows':p.exam==='lat'?'lat_bank_rows':p.exam==='giki'?'giki_bank_rows':'mdcat_bank_rows';
-  let query=db.from(table).select(fields+(p.exam==='nat'?',difficulty'+(passage?',passage_id,passage_text,passage_position':''):passage?',passage_id,passage_text,passage_source,passage_position':(p.exam==='net'||p.exam==='fast'||p.exam==='usat'||p.exam==='lat'||p.exam==='giki')?',difficulty,case_group_id':p.exam==='mdcat'?',difficulty':''),{count:'exact'}).eq('subject',p.subject);
+  const table=p.exam==='nat'?(passage?'nat_passage_bank_rows':'nat_standalone_bank_rows'):passage?'entry_test_passage_bank_rows':p.exam==='ecat'?'entry_test_standalone_bank_rows':p.exam==='net'?'net_bank_rows':p.exam==='fast'?'fast_bank_rows':p.exam==='usat'?'usat_bank_rows':p.exam==='lat'?'lat_bank_rows':p.exam==='giki'?'giki_bank_rows':p.exam==='pieas'?'pieas_bank_rows':'mdcat_bank_rows';
+  let query=db.from(table).select(fields+(p.exam==='nat'?',difficulty'+(passage?',passage_id,passage_text,passage_position':''):passage?',passage_id,passage_text,passage_source,passage_position':(p.exam==='net'||p.exam==='fast'||p.exam==='usat'||p.exam==='lat'||p.exam==='giki'||p.exam==='pieas')?',difficulty,case_group_id':p.exam==='mdcat'?',difficulty':''),{count:'exact'}).eq('subject',p.subject);
   if(!passage){
    query=query.eq('topic_id',p.topic!);
    if(p.exam==='ecat'&&!await legacyQuestionAccessAllowed()) query=query.eq('origin','original');
@@ -130,6 +134,13 @@ export async function GET(req:NextRequest){
    const normalized=rows.map(r=>normalizeGIKI({...r,subject:r.subject as GIKISubject,topicId:r.topic_id,correctAnswer:r.correct_index,difficulty:r.difficulty as GIKIDifficulty,...(r.case_group_id?{caseGroupId:r.case_group_id}:{})}));
    if(normalized.some(q=>!q))return unavailable();
    const unique=dedupGIKI(normalized as NonNullable<typeof normalized[number]>[]);
+   if(unique.length!==rows.length)return unavailable();
+   return json({part:p.part,parts,total:count,passage:null,questions:unique.map(publicQuestion)});
+  }
+  if(p.exam==='pieas'){
+   const normalized=rows.map(r=>normalizePIEAS({...r,subject:r.subject as PIEASSubject,topicId:r.topic_id,correctAnswer:r.correct_index,difficulty:r.difficulty as PIEASDifficulty,...(r.case_group_id?{caseGroupId:r.case_group_id}:{})}));
+   if(normalized.some(q=>!q))return unavailable();
+   const unique=dedupPIEAS(normalized as NonNullable<typeof normalized[number]>[]);
    if(unique.length!==rows.length)return unavailable();
    return json({part:p.part,parts,total:count,passage:null,questions:unique.map(publicQuestion)});
   }
