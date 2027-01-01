@@ -1,0 +1,115 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { z } from 'zod';
+import { createClient } from '@/lib/supabase/server';
+import { createServiceClient } from '@/lib/supabase/service';
+import { entryBank, entryCatalogue } from '@/lib/giki/bank.server';
+import { entryPortalAccess } from '@/lib/entry-test/access.server';
+import { makeMock, makePractice, publicAttempt } from '@/lib/giki/selection';
+import { GIKI_BLUEPRINT, ENTRY_MAX_CUSTOM_MINUTES, GIKI_SUBJECTS, getCombination,mockRequirements, type EntryAttempt } from '@/lib/giki/official';
+
+export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
+const headers = { 'Cache-Control': 'private, no-store' };
+const errorResponse = (error:string,status:number) => NextResponse.json({error},{status,headers});
+const json = (data:unknown) => NextResponse.json(data,{headers});
+const Subject = z.enum(GIKI_SUBJECTS);
+const topic = z.string().min(1).max(160).nullable();
+const payload = z.discriminatedUnion('action',[
+  z.object({ action:z.literal('mock'), combination:z.string().min(1).max(80), mockCount:z.number().int().min(1).max(80).optional(), durationMinutes:z.number().int().min(1).max(ENTRY_MAX_CUSTOM_MINUTES).nullable().optional() }).strict(),
+  z.object({ action:z.literal('practice'), subject:Subject, topic, count:z.union([z.literal(5),z.literal(10),z.literal(20),z.literal(30)]) }).strict(),
+  z.object({ action:z.literal('answer'), id:z.string().uuid(), revision:z.number().int().nonnegative(), index:z.number().int().min(0).max(79), option:z.number().int().min(0).max(3).nullable() }).strict(),
+  z.object({ action:z.literal('submit'), id:z.string().uuid(), revision:z.number().int().nonnegative() }).strict(),
+]);
+
+async function identity(){
+  const auth = await createClient();
+  const { data:{user}, error } = await auth.auth.getUser();
+  if(error || !user) return { response:errorResponse('Login required.',401) };
+  const access=await entryPortalAccess(user.id);
+  if(access==='unavailable')return {response:errorResponse('Entry Test Preparation is temporarily unavailable.',503)};
+  if(access!=='eligible')return {response:errorResponse('Entry Test Preparation is available to student profiles only.',403)};
+  return { owner:user.id };
+}
+function dbError(error: { message?:string; code?:string } | null | undefined) {
+  const message=error?.message || '';
+  if (message.includes('giki_conflict')) return errorResponse('This attempt changed in another tab. Refresh to continue.',409);
+  if (message.includes('giki_not_found')) return errorResponse('Attempt not found.',404);
+  if (message.includes('giki_ineligible')) return errorResponse('Entry Test Preparation is not available for this profile.',403);
+  if (message.includes('giki_daily_limit')) return errorResponse('Daily practice limit reached. Try again later.',429);
+  if (message.includes('giki_invalid')||message.includes('giki_duplicate')) return errorResponse('Invalid practice selection or answer.',400);
+  // Never transmit raw DB error/schema details or answer-bearing snapshots.
+  console.error('[giki] database unavailable',error?.code || 'unknown');
+  return errorResponse('Entry Test Preparation is not available right now. Please try again later.',503);
+}
+async function mutate(db:ReturnType<typeof createServiceClient>, owner:string,id:string,action:'resume'|'answer'|'submit',revision:number|null,index:number|null,option:number|null) {
+  const {data,error}=await db.rpc('giki_mutate',{p_owner:owner,p_attempt:id,p_action:action,p_revision:revision,p_index:index,p_option:option});
+  if(error || !data) return {response:dbError(error)};
+  return {row:data as EntryAttempt};
+}
+export async function GET(req: NextRequest){
+  try {
+    const auth=await identity(); if(auth.response) return auth.response;
+    const owner=auth.owner!;
+    const action=req.nextUrl.searchParams.get('action') || 'dashboard';
+    const db=createServiceClient();
+    if(action==='attempt'){
+      const id=z.string().uuid().safeParse(req.nextUrl.searchParams.get('id')); if(!id.success)return errorResponse('Invalid attempt.',400);
+      const result=await mutate(db,owner,id.data,'resume',null,null,null); if(result.response)return result.response;
+      return json({attempt:publicAttempt(result.row!)});
+    }
+    if(action!=='dashboard')return errorResponse('Invalid request.',400);
+    const [catalogue, active, history, progress] = await Promise.all([
+      entryCatalogue(owner),
+      db.from('giki_attempts').select('id').eq('owner_id',owner).eq('status','in_progress').maybeSingle(),
+      db.from('giki_attempts').select('id,mode,combination,subject,topic,started_at,completed_at,score,correct_count,incorrect_count,skipped_count').eq('owner_id',owner).eq('status','completed').order('completed_at',{ascending:false}).limit(100),
+      db.rpc('giki_progress',{p_owner:owner}),
+    ]);
+    if(active.error || history.error || progress.error || !progress.data)return dbError(active.error || history.error || progress.error);
+    let attempt=null;
+    const rows=history.data || [];
+    if(active.data){
+      const result=await mutate(db,owner,active.data.id,'resume',null,null,null); if(result.response)return result.response;
+      attempt=publicAttempt(result.row!);
+      if(attempt.status==='completed'&&!rows.some(r=>r.id===attempt!.id)) {
+        const {id,mode,combination,subject,topic,started_at,completed_at,score,correct_count,incorrect_count,skipped_count}=attempt;
+        rows.unshift({id,mode,combination,subject,topic,started_at,completed_at,score,correct_count,incorrect_count,skipped_count});
+      }
+    }
+    const refreshedProgress=attempt?.status==='completed'?await db.rpc('giki_progress',{p_owner:owner}):progress;
+    if(refreshedProgress.error||!refreshedProgress.data)return dbError(refreshedProgress.error);
+    return json({catalogue,attempt,history:rows.slice(0,100),progress:refreshedProgress.data});
+  } catch(error) {console.error('[giki] load failure',error instanceof Error?error.name:'unknown');return dbError(null);}
+}
+export async function POST(req:NextRequest){
+  try{
+    if(!req.headers.get('content-type')?.toLowerCase().startsWith('application/json'))return errorResponse('JSON required.',415);
+    if(req.headers.get('sec-fetch-site')==='cross-site')return errorResponse('Invalid request origin.',403);
+    const auth=await identity();if(auth.response)return auth.response;
+    const body=payload.safeParse(await req.json().catch(()=>null));if(!body.success)return errorResponse('Invalid request.',400);
+    const owner=auth.owner!;
+    const db=createServiceClient();
+    const p=body.data;
+    if(p.action==='answer'||p.action==='submit'){
+      const result=await mutate(db,owner,p.id,p.action,p.revision,p.action==='answer'?p.index:null,p.action==='answer'?p.option:null);
+      return result.response||json({attempt:publicAttempt(result.row!)});
+    }
+    if(p.action==='mock'&&!mockRequirements(p.combination,p.mockCount))return errorResponse('Invalid GIKI selection or practice count.',400);
+    const active=await db.from('giki_attempts').select('id').eq('owner_id',owner).eq('status','in_progress').maybeSingle();
+    if(active.error)return dbError(active.error);
+    if(active.data){
+      const result=await mutate(db,owner,active.data.id,'resume',null,null,null);if(result.response)return result.response;
+      if(result.row!.status==='in_progress')return json({attempt:publicAttempt(result.row!),resumed:true});
+    }
+    const {pool}=await entryBank(owner,p.action==='mock'?'mock':'practice',p.action==='mock'?p.combination:null,p.action==='practice'?p.subject:null,p.action==='practice'?p.topic:null,p.action==='practice'?p.count:(p.mockCount??getCombination(p.combination)!.defaultCount));
+    let questions;
+    try { questions = p.action==='mock'?makeMock(pool,p.combination,p.mockCount):makePractice(pool,p.subject,p.topic,p.count); }
+    catch(error){return errorResponse(error instanceof Error?error.message:'Not enough verified questions.',409);}
+    const startArgs={
+      p_owner:owner,p_mode:p.action==='mock'?'mock':'practice',p_combination:p.action==='mock'?p.combination:null,
+      p_subject:p.action==='practice'?p.subject:null,p_topic:p.action==='practice'?p.topic:null,p_questions:questions
+    };
+    const {data,error}=await db.rpc('giki_start',{...startArgs,p_duration_minutes:p.action==='mock'?(p.durationMinutes===undefined?getCombination(p.combination)!.defaultDurationMinutes:p.durationMinutes):null});
+    if(error||!data)return dbError(error);
+    return json({attempt:publicAttempt(data as EntryAttempt)});
+  }catch(error){console.error('[giki] request failure',error instanceof Error?error.name:'unknown');return dbError(null);}
+}

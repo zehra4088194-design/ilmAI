@@ -33,3 +33,5 @@ it('preserves FAST entry and separate essay context',()=>{
 it('preserves USAT study and essay selection',()=>{expect(entryExamNavigationPath('/entry-test','/entry-test/usat/essays',null)).toBe('/entry-test/usat');expect(entryExamNavigationPath('/entry-test/study?exam=ecat','/entry-test/usat',null)).toBe('/entry-test/study?exam=usat');});
 
 it('preserves LAT study and essay selection',()=>{expect(entryExamNavigationPath('/entry-test','/entry-test/lat/essays',null)).toBe('/entry-test/lat');expect(entryExamNavigationPath('/entry-test/study?exam=ecat','/entry-test/lat',null)).toBe('/entry-test/study?exam=lat');});
+
+it('preserves GIKI study selection',()=>{expect(entryExamNavigationPath('/entry-test','/entry-test/giki',null)).toBe('/entry-test/giki');expect(entryExamNavigationPath('/entry-test/study?exam=ecat','/entry-test/giki',null)).toBe('/entry-test/study?exam=giki');});
