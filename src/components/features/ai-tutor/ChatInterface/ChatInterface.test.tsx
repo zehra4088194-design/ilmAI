@@ -34,6 +34,7 @@ beforeEach(() => {
   useChatStore.getState().clearAll();
   useChatStore.getState().setStreaming(false);
   io.load.mockResolvedValue([]);
+  io.save.mockClear();
   io.save.mockResolvedValue(undefined);
   io.rich.mockClear();
   Element.prototype.scrollIntoView = vi.fn();
@@ -42,6 +43,7 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 describe('AI Tutor stream and persistence', () => {
   it('renders text only while chunks arrive, preserves split Unicode, and saves the finished formatted answer', async () => {
+    const usage=vi.fn();window.addEventListener('ilm-ai-credits-changed',usage,{once:true});
     let controller!: ReadableStreamDefaultController<Uint8Array>;
     const body = new ReadableStream<Uint8Array>({start(c) { controller=c; }});
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(body,{headers:{'content-type':'text/plain; charset=utf-8'}})));
@@ -61,12 +63,22 @@ describe('AI Tutor stream and persistence', () => {
     await act(async()=>controller.enqueue(bytes.slice(split)));
     expect(writeSpy).toHaveBeenCalledTimes(previousWrites);
     expect(io.rich).not.toHaveBeenCalled();
+    expect(usage).not.toHaveBeenCalled();
     await act(async()=>controller.close());
     await waitFor(()=>expect(screen.getByTestId('formatted-answer')).toHaveTextContent('Chemistry 🧪 and Urdu جواب'));
     expect(io.save).toHaveBeenCalledTimes(2);
     expect(io.save.mock.calls[1][0].id).toBe(io.save.mock.calls[0][0].id);
     expect(io.save.mock.calls[1][0].messages.at(-1).content).toBe('Chemistry 🧪 and Urdu جواب');
     expect(io.rich).toHaveBeenCalledTimes(1);
+    expect(usage).toHaveBeenCalledTimes(1);
     writeSpy.mockRestore();
+  });
+  it('does not refresh usage for a failed stream',async()=>{
+    const usage=vi.fn();window.addEventListener('ilm-ai-credits-changed',usage);
+    try{
+      vi.stubGlobal('fetch',vi.fn().mockResolvedValue(new Response(JSON.stringify({error:'Unavailable'}),{status:503,headers:{'content-type':'application/json'}})));
+      render(<ChatInterface/>);const send=screen.getByRole('button',{name:'Send'});await waitFor(()=>expect(send).toBeEnabled());fireEvent.click(send);
+      await waitFor(()=>expect(io.save).toHaveBeenCalledTimes(2));expect(usage).not.toHaveBeenCalled();
+    }finally{window.removeEventListener('ilm-ai-credits-changed',usage);}
   });
 });

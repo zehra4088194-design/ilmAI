@@ -173,6 +173,7 @@ export function ChatInterface() {
         fullText += decoder.decode();
       }
       if (!fullText.trim()) throw new Error('AI returned an empty response.');
+      window.dispatchEvent(new Event('ilm-ai-credits-changed'));
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Something went wrong.');
       fullText ||= 'Sorry, something went wrong. Please try again.';
