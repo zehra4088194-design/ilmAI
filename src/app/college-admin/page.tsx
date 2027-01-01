@@ -253,7 +253,15 @@ export default async function CollegeAdminHomePage() {
                     action={
                       canReadPeople ? (
                         <Button asChild size="sm">
-                          <Link href="/college-admin/people">Add students</Link>
+                          <Link
+                            href={
+                              hasCollegePermission(context, 'admissions.manage')
+                                ? '/college-admin/people?action=add-student#people-action'
+                                : '/college-admin/people'
+                            }
+                          >
+                            {hasCollegePermission(context, 'admissions.manage') ? 'Add students' : 'Open directory'}
+                          </Link>
                         </Button>
                       ) : undefined
                     }
