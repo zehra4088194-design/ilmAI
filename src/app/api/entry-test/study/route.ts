@@ -15,6 +15,9 @@ import {entryCatalogue as natCatalogue} from '@/lib/nat/bank.server';
 import {NET_SUBJECTS,type NETSubject,type Difficulty as NETDifficulty} from '@/lib/net/official';
 import {normalizeBankQuestion as normalizeNET,deduplicateBank as dedupNET} from '@/lib/net/selection';
 import {entryCatalogue as netCatalogue} from '@/lib/net/bank.server';
+import {FAST_SUBJECTS,type FASTSubject,type Difficulty as FASTDifficulty} from '@/lib/fast/official';
+import {normalizeBankQuestion as normalizeFAST,deduplicateBank as dedupFAST} from '@/lib/fast/selection';
+import {entryCatalogue as fastCatalogue} from '@/lib/fast/bank.server';
 import {ENTRY_EXAMS} from '@/lib/entry-test/exam-registry';
 export const dynamic='force-dynamic';
 export const runtime='nodejs';
@@ -41,6 +44,10 @@ export async function GET(req:NextRequest){
     const catalogue=await natCatalogue(user.id);
     return json({topics:catalogue.topics.filter(t=>!(t.subject==='english'&&t.label==='Comprehension')),englishPassageGroups:catalogue.passageGroups});
    }
+   if(p.exam==='fast'){
+    const catalogue=await fastCatalogue(user.id);
+    return json({topics:catalogue.topics,englishPassageGroups:0});
+   }
    if(p.exam==='net'){
     const catalogue=await netCatalogue(user.id);
     return json({topics:catalogue.topics,englishPassageGroups:0});
@@ -54,13 +61,13 @@ export async function GET(req:NextRequest){
    if(result.error||!result.data)return unavailable();
    return json(result.data);
   }
-  const subjects:readonly string[]=p.exam==='ecat'?ECAT_SUBJECTS:p.exam==='nat'?NAT_SUBJECTS:p.exam==='net'?NET_SUBJECTS:MDCAT_SUBJECTS;
+  const subjects:readonly string[]=p.exam==='ecat'?ECAT_SUBJECTS:p.exam==='nat'?NAT_SUBJECTS:p.exam==='net'?NET_SUBJECTS:p.exam==='fast'?FAST_SUBJECTS:MDCAT_SUBJECTS;
   if(!p.subject||!subjects.includes(p.subject)||!p.part||!p.kind)return json({error:'Invalid study selection.'},400);
   const passage=p.kind==='passage';
-  if(passage&&((p.exam==='mdcat'||p.exam==='net')||p.subject!=='english'||p.topic)||!passage&&!p.topic)return json({error:'Invalid study selection.'},400);
+  if(passage&&((p.exam==='mdcat'||p.exam==='net'||p.exam==='fast')||p.subject!=='english'||p.topic)||!passage&&!p.topic)return json({error:'Invalid study selection.'},400);
   const size=passage?(p.exam==='nat'?5:10):pageSize,offset=(p.part-1)*size;
-  const table=p.exam==='nat'?(passage?'nat_passage_bank_rows':'nat_standalone_bank_rows'):passage?'entry_test_passage_bank_rows':p.exam==='ecat'?'entry_test_standalone_bank_rows':p.exam==='net'?'net_bank_rows':'mdcat_bank_rows';
-  let query=db.from(table).select(fields+(p.exam==='nat'?',difficulty'+(passage?',passage_id,passage_text,passage_position':''):passage?',passage_id,passage_text,passage_source,passage_position':p.exam==='net'?',difficulty,case_group_id':p.exam==='mdcat'?',difficulty':''),{count:'exact'}).eq('subject',p.subject);
+  const table=p.exam==='nat'?(passage?'nat_passage_bank_rows':'nat_standalone_bank_rows'):passage?'entry_test_passage_bank_rows':p.exam==='ecat'?'entry_test_standalone_bank_rows':p.exam==='net'?'net_bank_rows':p.exam==='fast'?'fast_bank_rows':'mdcat_bank_rows';
+  let query=db.from(table).select(fields+(p.exam==='nat'?',difficulty'+(passage?',passage_id,passage_text,passage_position':''):passage?',passage_id,passage_text,passage_source,passage_position':(p.exam==='net'||p.exam==='fast')?',difficulty,case_group_id':p.exam==='mdcat'?',difficulty':''),{count:'exact'}).eq('subject',p.subject);
   if(!passage){
    query=query.eq('topic_id',p.topic!);
    if(p.exam==='ecat'&&!await legacyQuestionAccessAllowed()) query=query.eq('origin','original');
@@ -86,6 +93,13 @@ export async function GET(req:NextRequest){
    const groups=completePassageGroups(normalized as NonNullable<typeof normalized[number]>[]);
    if(groups.length!==1)return unavailable();
    return json({part:p.part,parts,total:count,passage:groups[0]![0]!.passageText,questions:groups[0]!.map(publicQuestion)});
+  }
+  if(p.exam==='fast'){
+   const normalized=rows.map(r=>normalizeFAST({...r,subject:r.subject as FASTSubject,topicId:r.topic_id,correctAnswer:r.correct_index,difficulty:r.difficulty as FASTDifficulty,...(r.case_group_id?{caseGroupId:r.case_group_id}:{})}));
+   if(normalized.some(q=>!q))return unavailable();
+   const unique=dedupFAST(normalized as NonNullable<typeof normalized[number]>[]);
+   if(unique.length!==rows.length)return unavailable();
+   return json({part:p.part,parts,total:count,passage:null,questions:unique.map(publicQuestion)});
   }
   if(p.exam==='net'){
    const normalized=rows.map(r=>normalizeNET({...r,subject:r.subject as NETSubject,topicId:r.topic_id,correctAnswer:r.correct_index,difficulty:r.difficulty as NETDifficulty,...(r.case_group_id?{caseGroupId:r.case_group_id}:{})}));

@@ -23,3 +23,9 @@ it('preserves NET and does not mix progress or notes',()=>{
  expect(entryExamNavigationPath('/entry-test?tab=progress','/entry-test/study','net')).toBe('/entry-test/net?tab=progress');
  expect(entryExamNavigationPath('/entry-test/study?exam=ecat','/entry-test/net',null)).toBe('/entry-test/study?exam=net');
 });
+
+it('preserves FAST entry and separate essay context',()=>{
+ expect(entryExamNavigationPath('/entry-test','/entry-test/fast/essays',null)).toBe('/entry-test/fast');
+ expect(entryExamNavigationPath('/entry-test?tab=progress','/entry-test/study','fast')).toBe('/entry-test/fast?tab=progress');
+ expect(entryExamNavigationPath('/entry-test/study?exam=ecat','/entry-test/fast',null)).toBe('/entry-test/study?exam=fast');
+});
