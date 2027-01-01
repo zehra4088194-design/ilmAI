@@ -615,9 +615,12 @@ export async function getCollegeExamTabulation(supabase: SupabaseClient, context
 }
 
 // College-side mirror of getSchoolIdCardRoster.
-export async function getCollegeIdCardRoster(supabase: SupabaseClient, context: CollegeContext) {
+export async function getCollegeIdCardRoster(supabase: SupabaseClient, context: CollegeContext, page?: { offset: number; limit: number }) {
   const db = supabase as any;
   const organizationId = context.organization.id;
+  const enrollmentQuery = db.from('college_enrollments')
+    .select('id, student_id, registration_number, section_id, profiles!college_enrollments_student_id_fkey(id, full_name, avatar_url), college_sections!college_enrollments_section_id_fkey!inner(name,is_active, college_semesters!college_sections_semester_id_fkey(name))')
+    .eq('organization_id', organizationId).eq('status','active').eq('college_sections.is_active',true).order('roll_number').order('id');
   const [sections, enrollments] = await Promise.all([
     rows(
       db
@@ -627,16 +630,7 @@ export async function getCollegeIdCardRoster(supabase: SupabaseClient, context: 
         .eq('is_active', true)
         .order('name')
     ),
-    rows(
-      db
-        .from('college_enrollments')
-        .select(
-          'student_id, registration_number, section_id, profiles!college_enrollments_student_id_fkey(id, full_name, avatar_url), college_sections!college_enrollments_section_id_fkey(name, college_semesters!college_sections_semester_id_fkey(name))'
-        )
-        .eq('organization_id', organizationId)
-        .eq('status', 'active')
-        .order('roll_number')
-    ),
+    rows(page ? enrollmentQuery.range(page.offset,page.offset+page.limit-1) : enrollmentQuery),
   ]);
 
   const studentIds = enrollments.map((e: any) => e.student_id);
@@ -669,6 +663,7 @@ export async function getCollegeIdCardRoster(supabase: SupabaseClient, context: 
         : section.college_semesters
       : null;
     return {
+      enrollmentId: e.id,
       studentId: e.student_id,
       sectionId: e.section_id,
       fullName: profile?.full_name || 'Student',

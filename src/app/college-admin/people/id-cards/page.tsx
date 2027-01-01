@@ -6,7 +6,7 @@ import { StudentIdCardGenerator } from '@/components/features/id-cards/StudentId
 
 export default async function CollegeIdCardsPage() {
   const { supabase, context } = await requireCollegeContext('people.read', 'people');
-  if (!context) redirect('/college-admin');
+  if (!context || !['owner','admin'].includes(context.membership.member_role)) redirect('/college-admin');
   const { sections, students } = await getCollegeIdCardRoster(supabase, context);
 
   return (
@@ -16,7 +16,9 @@ export default async function CollegeIdCardsPage() {
         description="Pick a section or search a student, tick who needs a card, and print or save as PDF."
       />
       <StudentIdCardGenerator
-        students={students}
+        students={students.map(({guardianPhone: _phone,...student}) => student)}
+        institutionType="college"
+        organizationId={context.organization.id}
         sections={sections}
         branding={{
           orgName: context.organization.name,

@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { getSchoolContext, schoolAdminHomeForRole } from '@/lib/school-erp/access';
 import { getCollegeContext, collegeAdminHomeForRole } from '@/lib/college-erp/access';
+import { isStudentCardPath } from '@/lib/student-cards/policy';
 import { resolveKidsDashboardEligibility } from '@/lib/kids/resolveEligibility';
 
 export type MembershipRedirectResult = {
@@ -31,7 +32,7 @@ export async function resolveMembershipRedirect(
   if (schoolContext && schoolContext.membership.member_role !== 'student') {
     const home = schoolAdminHomeForRole(schoolContext.membership.member_role);
     return {
-      destination: isDeepLinkWithin(requestedRedirect, SCHOOL_PORTAL_PREFIXES) ? requestedRedirect : home,
+      destination: isStudentCardPath(requestedRedirect) || isDeepLinkWithin(requestedRedirect, SCHOOL_PORTAL_PREFIXES) ? requestedRedirect : home,
       institutionType: 'school',
     };
   }
@@ -40,7 +41,7 @@ export async function resolveMembershipRedirect(
   if (collegeContext && collegeContext.membership.member_role !== 'student') {
     const home = collegeAdminHomeForRole(collegeContext.membership.member_role);
     return {
-      destination: isDeepLinkWithin(requestedRedirect, COLLEGE_PORTAL_PREFIXES) ? requestedRedirect : home,
+      destination: isStudentCardPath(requestedRedirect) || isDeepLinkWithin(requestedRedirect, COLLEGE_PORTAL_PREFIXES) ? requestedRedirect : home,
       institutionType: 'college',
     };
   }
