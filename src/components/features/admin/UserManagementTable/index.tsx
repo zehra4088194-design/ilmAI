@@ -44,6 +44,7 @@ type GrantSelection = {
   duration: ManualSubscriptionDuration;
   institutionType: InstitutionType | null;
   institutionName: string;
+  accessOnly?: boolean;
 };
 
 const DURATION_LABELS: Record<ManualSubscriptionDuration, string> = {
@@ -139,6 +140,7 @@ export function UserManagementTable() {
           userId: user.id,
           tier: selection.tier,
           duration: selection.duration,
+          creditMode: selection.tier === 'FREE' || selection.duration === 'lifetime' || selection.accessOnly ? 'access_only' : 'include_credits',
           sponsoredInstitutionName: selection.institutionName.trim() || undefined,
           sponsoredInstitutionType: selection.institutionName.trim() ? selection.institutionType || undefined : undefined,
         }),
@@ -147,8 +149,10 @@ export function UserManagementTable() {
       if (!res.ok) throw new Error(json.error || 'The update failed.');
       toast.success(
         selection.tier === 'FREE'
-          ? 'The user was moved back to the Free plan.'
-          : `${selection.tier} access granted for ${DURATION_LABELS[selection.duration]}`
+          ? (json.user?.subscription_tier === 'FREE' ? 'Manual access revoked; user is Free.' : 'Manual access revoked; other membership preserved.')
+          : json.allowanceAlreadyGranted
+          ? `${selection.tier} grant already recorded for this period; no duplicate credits added.`
+          : `${selection.tier} access granted for ${DURATION_LABELS[selection.duration]}${json.creditsGranted ? ` with ${Number(json.creditsGranted).toLocaleString()} plan credits` : ' (no new credits)'}`
       );
       await load(query);
     } catch (error) {
@@ -161,22 +165,33 @@ export function UserManagementTable() {
   const isActing = (userId: string, tier: SubscriptionTier, duration: ManualSubscriptionDuration) =>
     actingOn === `${userId}:${tier}:${duration}`;
 
+  const manualDuration = (user: AdminUser): ManualSubscriptionDuration => {
+    const source = user.latest_subscription;
+    if (source?.provider === 'manual_admin' && source.status === 'active') {
+      for (const duration of ['monthly', 'yearly', 'lifetime'] as const) {
+        if (source.provider_subscription_id === `manual_${source.tier.toLowerCase()}_${duration}_${user.id}`) return duration;
+      }
+    }
+    return user.subscription_tier !== 'FREE' && user.subscription_expires_at === null ? 'lifetime' : 'monthly';
+  };
+
   const getSelection = (user: AdminUser): GrantSelection =>
     grantSelections[user.id] || {
       tier: user.subscription_tier === 'FREE' ? 'PRO' : user.subscription_tier,
-      duration: user.subscription_tier !== 'FREE' && user.subscription_expires_at === null ? 'lifetime' : 'monthly',
+      duration: manualDuration(user),
       institutionType: user.sponsored_institution_type,
       institutionName: user.sponsored_institution_name || '',
     };
 
   const updateSelection = (userId: string, next: Partial<GrantSelection>) => {
     setGrantSelections((current) => {
-      const existing = current[userId] || {
+      const sourceUser = users.find((item) => item.id === userId);
+      const existing = current[userId] || (sourceUser ? getSelection(sourceUser) : {
         tier: 'PRO' as SubscriptionTier,
         duration: 'monthly' as ManualSubscriptionDuration,
         institutionType: null,
         institutionName: '',
-      };
+      });
       const merged = { ...existing, ...next };
       return {
         ...current,
@@ -384,6 +399,23 @@ export function UserManagementTable() {
                             </SelectContent>
                           </Select>
                         </div>
+
+                        {selection.tier !== 'FREE' && (
+                          <div className="rounded-lg border p-3 text-sm">
+                            {selection.duration === 'lifetime' ? (
+                              <p>Lifetime grants are access-only. They do not issue an unlimited or renewing credit allowance.</p>
+                            ) : (
+                              <>
+                                <label className="flex items-center gap-2">
+                                  <input type="checkbox" checked={Boolean(selection.accessOnly)}
+                                    onChange={(event) => updateSelection(selectedUser.id, { accessOnly: event.target.checked })} />
+                                  Access only (do not grant plan credits)
+                                </label>
+                                <p className="mt-1 text-xs text-muted-foreground">By default, the configured plan allowance is issued once for the selected period. An existing allowance or paid membership is preserved; repeating the same grant does not refill credits.</p>
+                              </>
+                            )}
+                          </div>
+                        )}
 
                         {selection.tier !== 'FREE' && (
                           <div>
