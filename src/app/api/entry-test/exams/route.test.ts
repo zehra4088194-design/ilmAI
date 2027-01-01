@@ -12,6 +12,7 @@ it('authenticated registry advertises only tested, known versioned adapters and 
  const {exams}=await r.json();expect(exams.map((x:any)=>x.examCode)).toEqual(['ecat','mdcat','nat','net','fast']);
  const net=exams[3];expect(net.action).toBe('entry-net');expect(net.questions).toBe(200);expect(net.durationSeconds).toBe(10800);expect(net.combinations).toHaveLength(5);
  for(const c of net.combinations)expect(c.requirements.reduce((sum:number,x:{quota:number})=>sum+x.quota,0)).toBe(200);
+ const v3=await GET(new NextRequest('https://study.invalid/api/entry-test/exams?schema=3'));const {exams:all}=await v3.json();expect(all.map((x:any)=>x.examCode)).toEqual(['ecat','mdcat','nat','net','fast','usat']);expect(all[5]).toMatchObject({questions:75,durationSeconds:6000,essayMinutes:40,essayMarks:25});for(const c of all[5].combinations)expect(c.requirements.reduce((sum:number,x:{quota:number})=>sum+x.quota,0)).toBe(75);
  const fast=exams[4];expect(fast).toMatchObject({action:'entry-fast',editorial:true,officialTiming:false,durationSeconds:0,marksIncorrect:-.25,calculatorAllowed:false,essaySeparate:true});expect(fast.combinations.map((c:any)=>c.defaultCount)).toEqual([100,85]);
 });
 it('registry requires verified student',async()=>{m.user=null;expect((await GET()).status).toBe(401);m.user='teacher';m.access.mockResolvedValue('denied');expect((await GET()).status).toBe(403);m.access.mockResolvedValue('unavailable');expect((await GET()).status).toBe(503);});
