@@ -21,6 +21,9 @@ import {entryCatalogue as fastCatalogue} from '@/lib/fast/bank.server';
 import {USAT_SUBJECTS,type USATSubject,type Difficulty as USATDifficulty} from '@/lib/usat/official';
 import {normalizeBankQuestion as normalizeUSAT,deduplicateBank as dedupUSAT} from '@/lib/usat/selection';
 import {entryCatalogue as usatCatalogue} from '@/lib/usat/bank.server';
+import {LAT_SUBJECTS,type LATSubject,type Difficulty as LATDifficulty} from '@/lib/lat/official';
+import {normalizeBankQuestion as normalizeLAT,deduplicateBank as dedupLAT} from '@/lib/lat/selection';
+import {entryCatalogue as latCatalogue} from '@/lib/lat/bank.server';
 import {ENTRY_EXAMS} from '@/lib/entry-test/exam-registry';
 export const dynamic='force-dynamic';
 export const runtime='nodejs';
@@ -55,6 +58,10 @@ export async function GET(req:NextRequest){
     const catalogue=await usatCatalogue(user.id);
     return json({topics:catalogue.topics,englishPassageGroups:0});
    }
+   if(p.exam==='lat'){
+    const catalogue=await latCatalogue(user.id);
+    return json({topics:catalogue.topics,englishPassageGroups:0});
+   }
    if(p.exam==='net'){
     const catalogue=await netCatalogue(user.id);
     return json({topics:catalogue.topics,englishPassageGroups:0});
@@ -68,13 +75,13 @@ export async function GET(req:NextRequest){
    if(result.error||!result.data)return unavailable();
    return json(result.data);
   }
-  const subjects:readonly string[]=p.exam==='ecat'?ECAT_SUBJECTS:p.exam==='nat'?NAT_SUBJECTS:p.exam==='net'?NET_SUBJECTS:p.exam==='fast'?FAST_SUBJECTS:p.exam==='usat'?USAT_SUBJECTS:MDCAT_SUBJECTS;
+  const subjects:readonly string[]=p.exam==='ecat'?ECAT_SUBJECTS:p.exam==='nat'?NAT_SUBJECTS:p.exam==='net'?NET_SUBJECTS:p.exam==='fast'?FAST_SUBJECTS:p.exam==='usat'?USAT_SUBJECTS:p.exam==='lat'?LAT_SUBJECTS:MDCAT_SUBJECTS;
   if(!p.subject||!subjects.includes(p.subject)||!p.part||!p.kind)return json({error:'Invalid study selection.'},400);
   const passage=p.kind==='passage';
-  if(passage&&((p.exam==='mdcat'||p.exam==='net'||p.exam==='fast'||p.exam==='usat')||p.subject!=='english'||p.topic)||!passage&&!p.topic)return json({error:'Invalid study selection.'},400);
+  if(passage&&((p.exam==='mdcat'||p.exam==='net'||p.exam==='fast'||p.exam==='usat'||p.exam==='lat')||p.subject!=='english'||p.topic)||!passage&&!p.topic)return json({error:'Invalid study selection.'},400);
   const size=passage?(p.exam==='nat'?5:10):pageSize,offset=(p.part-1)*size;
-  const table=p.exam==='nat'?(passage?'nat_passage_bank_rows':'nat_standalone_bank_rows'):passage?'entry_test_passage_bank_rows':p.exam==='ecat'?'entry_test_standalone_bank_rows':p.exam==='net'?'net_bank_rows':p.exam==='fast'?'fast_bank_rows':p.exam==='usat'?'usat_bank_rows':'mdcat_bank_rows';
-  let query=db.from(table).select(fields+(p.exam==='nat'?',difficulty'+(passage?',passage_id,passage_text,passage_position':''):passage?',passage_id,passage_text,passage_source,passage_position':(p.exam==='net'||p.exam==='fast'||p.exam==='usat')?',difficulty,case_group_id':p.exam==='mdcat'?',difficulty':''),{count:'exact'}).eq('subject',p.subject);
+  const table=p.exam==='nat'?(passage?'nat_passage_bank_rows':'nat_standalone_bank_rows'):passage?'entry_test_passage_bank_rows':p.exam==='ecat'?'entry_test_standalone_bank_rows':p.exam==='net'?'net_bank_rows':p.exam==='fast'?'fast_bank_rows':p.exam==='usat'?'usat_bank_rows':p.exam==='lat'?'lat_bank_rows':'mdcat_bank_rows';
+  let query=db.from(table).select(fields+(p.exam==='nat'?',difficulty'+(passage?',passage_id,passage_text,passage_position':''):passage?',passage_id,passage_text,passage_source,passage_position':(p.exam==='net'||p.exam==='fast'||p.exam==='usat'||p.exam==='lat')?',difficulty,case_group_id':p.exam==='mdcat'?',difficulty':''),{count:'exact'}).eq('subject',p.subject);
   if(!passage){
    query=query.eq('topic_id',p.topic!);
    if(p.exam==='ecat'&&!await legacyQuestionAccessAllowed()) query=query.eq('origin','original');
@@ -112,6 +119,13 @@ export async function GET(req:NextRequest){
    const normalized=rows.map(r=>normalizeUSAT({...r,subject:r.subject as USATSubject,topicId:r.topic_id,correctAnswer:r.correct_index,difficulty:r.difficulty as USATDifficulty,...(r.case_group_id?{caseGroupId:r.case_group_id}:{})}));
    if(normalized.some(q=>!q))return unavailable();
    const unique=dedupUSAT(normalized as NonNullable<typeof normalized[number]>[]);
+   if(unique.length!==rows.length)return unavailable();
+   return json({part:p.part,parts,total:count,passage:null,questions:unique.map(publicQuestion)});
+  }
+  if(p.exam==='lat'){
+   const normalized=rows.map(r=>normalizeLAT({...r,subject:r.subject as LATSubject,topicId:r.topic_id,correctAnswer:r.correct_index,difficulty:r.difficulty as LATDifficulty,...(r.case_group_id?{caseGroupId:r.case_group_id}:{})}));
+   if(normalized.some(q=>!q))return unavailable();
+   const unique=dedupLAT(normalized as NonNullable<typeof normalized[number]>[]);
    if(unique.length!==rows.length)return unavailable();
    return json({part:p.part,parts,total:count,passage:null,questions:unique.map(publicQuestion)});
   }

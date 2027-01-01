@@ -12,6 +12,6 @@ export async function GET(req?:NextRequest){
   const access=await entryPortalAccess(user.id);
   if(access!=='eligible')return NextResponse.json({error:'Entry preparation unavailable.'},{status:access==='denied'?403:503,headers});
   const schema=req?.nextUrl.searchParams.get('schema');
-  return NextResponse.json({exams:examDefinitions().filter(e=>schema==='3'||(schema==='2'?e.examCode!=='usat':e.examCode!=='fast'&&e.examCode!=='usat'))},{headers});
+  return NextResponse.json({exams:examDefinitions().filter(e=>schema==='4'||(e.examCode!=='lat'&&(schema==='3'||(schema==='2'?e.examCode!=='usat':e.examCode!=='fast'&&e.examCode!=='usat'))))},{headers});
  }catch{return NextResponse.json({error:'Entry preparation unavailable.'},{status:503,headers});}
 }
