@@ -116,7 +116,7 @@ export async function revokeSchoolSubscription(organizationId: string, profileId
   await reconcileProfileTier(admin, profileId);
 }
 
-export async function syncOrganizationSchoolGrants(organizationId: string, shouldGrant: boolean) {
+export async function syncOrganizationSchoolGrants(organizationId: string, shouldGrant: boolean, studentScopeOnly = false) {
   const admin = (await createAdminClient()) as any;
   const billingActive = await isOrganizationBillingActive(admin, organizationId);
   if(!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(organizationId))throw new Error('Invalid institution.');
@@ -136,10 +136,11 @@ export async function syncOrganizationSchoolGrants(organizationId: string, shoul
   const rolesByUser=new Map<string,string[]>();
   for(const row of members||[]){const id=String(row.profile_id);rolesByUser.set(id,[...(rolesByUser.get(id)||[]),String(row.member_role||'')]);}
   const staleProfiles=(previous||[]).filter((r:any)=>r.provider_subscription_id===schoolGrantSubscriptionId(organizationId,String(r.user_id))).map((r:any)=>String(r.user_id));
-  const allProfileIds:string[]=Array.from(new Set([...rolesByUser.keys(),...staleProfiles]));
+  const allProfileIds:string[]=Array.from(new Set([...rolesByUser.keys(),...staleProfiles]))
+    .filter(id=>!studentScopeOnly||!institutionRolesEligible(rolesByUser.get(id)||[],'management'));
   if(!allProfileIds.length)return;
   const {tier,studentTier,periodEnd,billingScope}=await resolveGrantParams(admin,organizationId);
-  const eligible=new Set(shouldGrant&&billingActive?[...rolesByUser].filter(([,roles])=>institutionRolesEligible(roles,billingScope)).map(([id])=>id):[]);
+  const eligible=new Set(shouldGrant&&billingActive?[...rolesByUser].filter(([id,roles])=>allProfileIds.includes(id)&&institutionRolesEligible(roles,billingScope)).map(([id])=>id):[]);
   const eligibleIds=[...eligible];const staleIds=allProfileIds.filter(id=>!eligible.has(id));
   // Batch to avoid REST URL/response truncation. Existing paid personal subscriptions remain unchanged.
   for(let i=0;i<eligibleIds.length;i+=100){

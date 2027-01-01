@@ -57,8 +57,8 @@ export async function POST(request:Request){
    .eq('organization_id',organizationId).eq('updated_at',a.plan.updated_at).select('organization_id').maybeSingle();
   if(error||!data)return json({error:'Plan changed; refresh before retrying.'},409);
   try{
-   if(institutionType==='school')await syncOrganizationSchoolGrants(organizationId,true);
-   else await syncOrganizationCollegeGrants(organizationId,true);
+   if(institutionType==='school')await syncOrganizationSchoolGrants(organizationId,true,true);
+   else await syncOrganizationCollegeGrants(organizationId,true,true);
   }catch{return json({error:'Management-only saved, but entitlement reconciliation could not be confirmed. Retry the same selection.'},503);}
   return json({ok:true,scope:'management',studentAi:'not_included',status:'saved'});
  }

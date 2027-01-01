@@ -24,7 +24,7 @@ describe('institution-plan selection',()=>{
   const r=await POST(req({scope:'management'}));expect(r.status).toBe(200);expect(await r.json()).toMatchObject({studentAi:'not_included'});
   expect(s.updates[0].p).toMatchObject({billing_scope:'management',plan_setup_complete:true});
   expect(s.updates[0].p).not.toHaveProperty('grant_tier');expect(s.updates[0].p).not.toHaveProperty('student_plan_code');
-  expect(s.sync).toHaveBeenCalledWith(org,true);
+  expect(s.sync).toHaveBeenCalledWith(org,true,true);
  });
  it('paid student AI request cannot self-activate from management',async()=>{
   const r=await POST(req({scope:'institution_wide',planCode:'ELITE'}));expect(r.status).toBe(200);
