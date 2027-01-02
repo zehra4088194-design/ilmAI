@@ -8,6 +8,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { AiAnswerRenderer } from '@/components/features/ai/AiAnswerRenderer';
 import { toast } from 'sonner';
+import { scanFailureMessage } from './scan-feedback';
 
 const SCAN_TYPES = [
   { value: 'textbook_page', label: 'Textbook page' },
@@ -135,7 +136,7 @@ export function VisionScanClient() {
     if (!pending.length || (visual&&!cloudConsent)) return;
     setScanning(true);
     setResult(null);
-    let failed = 0;
+    const failures: string[] = [];
     await scanEach(pending, async (item) => {
       patch(item.key, { status: 'scanning', error: undefined });
       try {
@@ -147,8 +148,9 @@ export function VisionScanClient() {
         const res = await fetch('/api/vision/scan', { method: 'POST', body: form });
         const json = await res.json();
         if (!res.ok||json.status!=='success'||!String(json.data?.ocr_text||'').trim()) {
-          failed += 1;
-          patch(item.key, { status: 'failed', error: json.error||'No readable text was found.' });
+          const message=scanFailureMessage(res.ok && json.status==='success' ? 422 : res.status,json.code);
+          failures.push(message);
+          patch(item.key, { status: 'failed', error: message });
           return;
         }
         // A scan can succeed and still yield nothing readable; the row exists, it just contributes
@@ -156,12 +158,14 @@ export function VisionScanClient() {
         patch(item.key, { status: 'done', scanId: json.data?.id, noText: !String(json.data?.ocr_text || '').trim() });
         setResult({...json.data,pageKey:item.key,pageName:item.file.name,scanType});
       } catch {
-        failed += 1;
-        patch(item.key, { status: 'failed', error: 'The scan could not be processed.' });
+        const message=scanFailureMessage(0,undefined);
+        failures.push(message);
+        patch(item.key, { status: 'failed', error: message });
       }
     });
     setScanning(false);
-    if (failed) toast.error(`${failed} page${failed > 1 ? 's' : ''} could not be scanned. Try those again.`);
+    if (failures.length === 1) toast.error(failures[0]!);
+    else if (failures.length > 1) toast.error(`${failures.length} pages could not be scanned. See each page for the reason.`);
   };
 
   // Only here — not at upload time — are the pages gathered together: the request carries the ids of
