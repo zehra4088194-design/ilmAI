@@ -3,6 +3,7 @@ import sharp from 'sharp';
 import { checkProviderDailyLimit } from '@/lib/rate-limit';
 import { GatewayError } from '@/lib/ai/gateway';
 import type { DocumentOcrResult } from '@/lib/wallet/document-ocr-metering';
+import { documentOcrDiagnostic } from './document-ocr-diagnostic';
 
 const GATEWAY_URL = process.env.AI_GATEWAY_URL || 'http://127.0.0.1:8787';
 const GATEWAY_SECRET = process.env.AI_GATEWAY_SECRET || '';
@@ -175,7 +176,11 @@ export async function performMeteredDocumentOcr({imageBuffer,documentType,langua
  catch{throw new GatewayError('Invalid or oversized scan image',400)}
  const budget=await checkProviderDailyLimit('gemini');if(!budget.success)throw new GatewayError('Daily document OCR budget reached',429);
  const response=await fetch(`${GATEWAY_URL}/document-scan-metered`,{method:'POST',redirect:'error',headers:{'Content-Type':'application/json',Authorization:`Bearer ${GATEWAY_SECRET}`},body:JSON.stringify({imageBase64:image.toString('base64'),mimeType:'image/jpeg',includeSummary,documentType,language}),signal:AbortSignal.timeout(120_000)});
- if(!response.ok)throw new GatewayError('Document OCR could not read this image',response.status===422?422:response.status===429?429:503);
+ if(!response.ok){
+   let details:unknown;
+   try{details=await response.json()}catch{/* Unknown private response, never log it. */}
+   throw new GatewayError('Document OCR could not be completed',response.status===422?422:response.status===429?429:503,documentOcrDiagnostic(details));
+ }
  return await response.json();
 }
 

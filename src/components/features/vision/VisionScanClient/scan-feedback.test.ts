@@ -16,3 +16,5 @@ describe('scan feedback',()=>{
   expect(scanFailureMessage(200,{error:'secret'})).not.toContain('secret');
  });
 });
+
+it('offers a smaller section for a proven model response limit',()=>{expect(scanFailureMessage(503,'SCAN_DOCUMENT_OUTPUT_LIMIT')).toContain('smaller handwritten section')});

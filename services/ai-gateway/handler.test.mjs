@@ -485,7 +485,7 @@ test('metered document returns readable result with actual usage using sequentia
  globalThis.fetch=async(url,options)=>{
   calls++;assert.match(url,/gemini-3\.5-flash-lite:generateContent$/);
   chosen.push(options.headers['x-goog-api-key']);
-  const request=JSON.parse(options.body);assert.equal(request.generationConfig.maxOutputTokens,2048);assert.equal(request.generationConfig.responseMimeType,'application/json');assert.equal(request.contents[0].parts[1].mediaResolution.level,'MEDIA_RESOLUTION_HIGH');assert.equal(options.redirect,'error');
+  const request=JSON.parse(options.body);assert.equal(request.generationConfig.maxOutputTokens,2048);assert.equal(request.generationConfig.responseMimeType,'application/json');for(const unsupported of ['temperature','topP','topK','candidateCount'])assert.equal(request.generationConfig[unsupported],undefined);assert.deepEqual(request.generationConfig.thinkingConfig,{thinkingLevel:'MINIMAL',includeThoughts:false});assert.match(request.contents[0].parts[0].text,/at most 120 words/);assert.equal(request.contents[0].parts[1].mediaResolution.level,'MEDIA_RESOLUTION_HIGH');assert.equal(options.redirect,'error');
   return Response.json(readableFixture);
  };
  try{const response=await gateway.fetch(meteredDocumentReq(),meteredEnv);const result=await response.json();assert.equal(response.status,200);assert.deepEqual(result.usage,readableFixture.usageMetadata);assert.equal(result.providerUsed,'gemini-flash-lite');assert.equal(calls,1);assert.equal((await gateway.fetch(meteredDocumentReq(),meteredEnv)).status,200);assert.equal(calls,2);assert.notEqual(chosen[0],chosen[1]);assert.ok(chosen.every(key=>['unrelated-key','authorized-existing-key','another-key'].includes(key)))}
@@ -494,14 +494,25 @@ test('metered document returns readable result with actual usage using sequentia
 test('metered document rejects incomplete, unreadable, missing or invalid usage; provider failure never retried',async()=>{
  const original=globalThis.fetch;let calls=0;
  const cases=[
- [{...readableFixture,modelVersion:'unapproved-other-model'},502],
- [{...readableFixture,usageMetadata:undefined},502],
- [{...readableFixture,candidates:[{finishReason:'STOP',content:{parts:[{text:'{"readable":true,"text":"F=ma","summary":""}'}]}}]},422],
- [{...readableFixture,usageMetadata:{...readableFixture.usageMetadata,totalTokenCount:1}},502],
- [{...readableFixture,candidates:[{...readableFixture.candidates[0],finishReason:'MAX_TOKENS'}]},422],
- [{...readableFixture,candidates:[{finishReason:'STOP',content:{parts:[{text:'{"readable":false,"text":"","summary":""}'}]}}]},422],
+ [{...readableFixture,modelVersion:'unapproved-other-model'},502,'MODEL_UNVERIFIED'],
+ [{...readableFixture,usageMetadata:undefined},502,'USAGE_UNVERIFIED'],
+ [{...readableFixture,candidates:[...readableFixture.candidates,...readableFixture.candidates]},502,'CANDIDATE_INCOMPLETE'],
+ [{...readableFixture,candidates:[{finishReason:'STOP',content:{parts:[{text:'{"readable":true,"text":"F=ma","summary":""}'}]}}]},502,'INVALID_SUMMARY'],
+ [{...readableFixture,usageMetadata:{...readableFixture.usageMetadata,totalTokenCount:1}},502,'USAGE_UNVERIFIED'],
+ [{...readableFixture,candidates:[{...readableFixture.candidates[0],finishReason:'MAX_TOKENS'}]},502,'OUTPUT_LIMIT'],
+ [{...readableFixture,candidates:[{...readableFixture.candidates[0],finishReason:'SAFETY'}]},502,'CANDIDATE_INCOMPLETE'],
+ [{...readableFixture,candidates:[{finishReason:'STOP',content:{parts:[{text:'provider secret raw text'}]}}]},502,'INVALID_JSON'],
+ [{...readableFixture,candidates:[{finishReason:'STOP',content:{parts:[{text:'{"readable":false,"text":"","summary":""}'}]}}]},422,'UNREADABLE'],
+ [{...readableFixture,candidates:[{finishReason:'STOP',content:{parts:[{text:'{"readable":true,"text":"F = [illegible]","summary":"uncertain"}'}]}}]},422,'UNREADABLE'],
  ];
- try{for(const [fixture,status] of cases){globalThis.fetch=async()=>{calls++;return Response.json(fixture)};assert.equal((await gateway.fetch(meteredDocumentReq(),meteredEnv)).status,status)}assert.equal(calls,cases.length)}
+ try{for(const [fixture,status,reason] of cases){globalThis.fetch=async()=>{calls++;return Response.json(fixture)};const response=await gateway.fetch(meteredDocumentReq(),meteredEnv);assert.equal(response.status,status);const body=await response.json();assert.equal(body.reason,reason);assert.doesNotMatch(JSON.stringify(body),/provider secret raw text/)}
+ for(const upstream of [400,403]) {
+  globalThis.fetch=async()=>{calls++;return new Response('private provider body',{status:upstream})};
+  const response=await gateway.fetch(meteredDocumentReq(),meteredEnv);
+  assert.equal(response.status,502);
+  assert.deepEqual(await response.json(),{error:'Document OCR could not be completed',reason:'PROVIDER_HTTP_ERROR',providerStatus:upstream});
+ }
+ assert.equal(calls,cases.length+2)}
  finally{globalThis.fetch=original}
 });
 
@@ -510,8 +521,8 @@ test('metered document respects provider Retry-After and pauses pool on unknown 
  Date.now=()=>now;
  try{
   globalThis.fetch=async()=>{calls++;return new Response('quota',{status:429,headers:{'Retry-After':'60'}})};
-  assert.equal((await gateway.fetch(meteredDocumentReq(),meteredEnv)).status,429);assert.equal(calls,1);
-  now+=59_000;assert.equal((await gateway.fetch(meteredDocumentReq(),meteredEnv)).status,429);assert.equal(calls,1);
+  const quota=await gateway.fetch(meteredDocumentReq(),meteredEnv);assert.equal(quota.status,429);assert.equal((await quota.json()).reason,'PROVIDER_QUOTA');assert.equal(calls,1);
+  now+=59_000;const paused=await gateway.fetch(meteredDocumentReq(),meteredEnv);assert.equal(paused.status,429);assert.equal((await paused.json()).reason,'QUOTA_PAUSED');assert.equal(calls,1);
   now+=1_001;globalThis.fetch=async()=>{calls++;return Response.json(readableFixture)};
   assert.equal((await gateway.fetch(meteredDocumentReq(),meteredEnv)).status,200);assert.equal(calls,2);
   globalThis.fetch=async()=>{calls++;return new Response('unknown quota',{status:429})};
@@ -542,7 +553,7 @@ test('one fixed synthetic online smoke requires separate adult authorization, us
   const b=JSON.parse(options.body),f=b.contents[0].parts[1].inline_data;
   const hash=await crypto.subtle.digest('SHA-256',Uint8Array.from(Buffer.from(f.data,'base64')));
   assert.equal(Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join(''),'a073af89c3d9912b7f69fe396aab273af43e6a5d052b816d765a33175f926b17');
-  assert.equal(b.generationConfig.maxOutputTokens,512);assert.equal(b.generationConfig.candidateCount,1);
+  assert.equal(b.generationConfig.maxOutputTokens,512);for(const unsupported of ['temperature','topP','topK','candidateCount'])assert.equal(b.generationConfig[unsupported],undefined);
   assert.equal(b.generationConfig.thinkingConfig.thinkingLevel,'MINIMAL');assert.equal(options.redirect,'error');
   return Response.json({...readableFixture,candidates:[{finishReason:'STOP',content:{parts:[{text:JSON.stringify({readable:true,text:'F=ma',summary:'Newton second law'})}]}}]});
  };
