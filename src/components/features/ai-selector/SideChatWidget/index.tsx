@@ -384,7 +384,7 @@ export function SideChatWidget() {
 
   const dialogClass = isExpanded
     ? 'fixed left-1/2 top-1/2 z-[80] flex h-[min(86svh,48rem)] w-[min(92vw,64rem)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-3xl border border-white/15 bg-background/95 shadow-2xl shadow-black/50 backdrop-blur-xl'
-    : 'fixed right-2 bottom-2 z-[70] flex h-[min(40rem,calc(100svh-1rem))] w-[calc(100vw-1rem)] flex-col overflow-hidden rounded-2xl border border-white/10 bg-background shadow-2xl shadow-black/45 sm:right-5 sm:bottom-5 sm:h-[32rem] sm:w-96';
+    : 'fixed right-2 bottom-2 z-[70] flex h-[min(40rem,calc(100svh-1rem))] w-[calc(100vw-1rem)] flex-col overflow-hidden rounded-2xl border border-white/10 bg-background shadow-2xl shadow-black/45 sm:right-5 sm:bottom-5 sm:h-[min(32rem,calc(100svh-2.5rem))] sm:w-96';
 
   return (
     <>
@@ -419,13 +419,13 @@ export function SideChatWidget() {
               exit={{ opacity: 0, y: 20, scale: 0.95 }}
               className={dialogClass}
             >
-              <div className="border-border/80 bg-background/70 flex shrink-0 items-center gap-2 border-b p-3 backdrop-blur-xl">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-violet-500 to-indigo-600">
+              <div className="border-border/80 bg-background/70 relative z-20 flex shrink-0 items-center gap-2 border-b p-3 backdrop-blur-xl">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-violet-500 to-indigo-600">
                   <Brain className="h-4 w-4 text-white" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold">Quick Help</p>
-                  <p className="text-muted-foreground text-[10px]">Side chat | ask anything</p>
+                  <p className="truncate text-sm font-semibold">Quick Help</p>
+                  <p className="text-muted-foreground truncate text-[10px]">Side chat | ask anything</p>
                 </div>
                 <AIProviderSelector
                   provider={provider}
@@ -436,11 +436,13 @@ export function SideChatWidget() {
                   }}
                   isFreeTier={isFreeTier}
                   compact
+                  panelAligned
                 />
                 <Button
                   type="button"
                   size="icon-sm"
                   variant="ghost"
+                  className="shrink-0"
                   onClick={() => setIsExpanded((value) => !value)}
                   aria-label={isExpanded ? 'Minimize chat' : 'Expand chat'}
                   title={isExpanded ? 'Minimize' : 'Expand'}
@@ -452,7 +454,7 @@ export function SideChatWidget() {
                     setIsOpen(false);
                     setIsExpanded(false);
                   }}
-                  className="text-muted-foreground hover:text-foreground transition-colors"
+                  className="text-muted-foreground hover:text-foreground shrink-0 transition-colors"
                   aria-label="Close chat"
                 >
                   <X className="h-4 w-4" />
