@@ -17,7 +17,8 @@ COPY projects/plants-project/package*.json ./projects/plants-project/
 RUN --mount=type=cache,id=ilmai-npm,target=/root/.npm cd projects/plants-project && sh /usr/local/bin/docker-npm-ci.sh
 
 ARG BUILD_NODE_OPTIONS=--max-old-space-size=2048
-ARG NEXT_BUILD_LOW_MEMORY=false
+# Default to the existing low-memory build profile for small deployment servers.
+ARG NEXT_BUILD_LOW_MEMORY=true
 ENV CI=1 \
     NEXT_TELEMETRY_DISABLED=1 \
     NODE_OPTIONS=$BUILD_NODE_OPTIONS \
