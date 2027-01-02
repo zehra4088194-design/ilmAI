@@ -2,11 +2,12 @@ import { meteredRoute } from '@/lib/wallet/metering-context';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { generateFlashcardsViaGateway } from '@/lib/ai/gateway';
+import { resolveAiRoutingProvider } from '@/lib/platform-settings/server';
 import { checkAiMessageLimit, consumeAiCredits, getConfiguredLimitExceededMessage } from '@/lib/rate-limit';
 import type { SubscriptionTier } from '@/types';
 
 export const runtime = 'nodejs';
-export const maxDuration = 30;
+export const maxDuration = 60;
 
 async function post(req: NextRequest) {
   try {
@@ -27,9 +28,15 @@ async function post(req: NextRequest) {
     const { topic, subjectId, count = 10 } = await req.json();
     if (!topic) return NextResponse.json({ status: 'error', error: 'A topic is required' }, { status: 400 });
 
-    const aiResult = await generateFlashcardsViaGateway(topic, subjectId || 'General', count, 'gemini', 'mini');
+    // Use the same server-owned Study Tools provider as /api/ai/flashcards.
+    // Do not hard-code Gemini; global token metering requires verifiable costs.
+    const provider = await resolveAiRoutingProvider('studyTools');
+    const aiResult = await generateFlashcardsViaGateway(topic, subjectId || 'General', count, provider, 'mini');
     const cleaned = aiResult.replace(/```json|```/g, '').trim();
-    const cards = JSON.parse(cleaned);
+    const cards: unknown = JSON.parse(cleaned);
+    if (!Array.isArray(cards) || cards.length === 0 || cards.some((card) => !card || typeof card.front !== 'string' || !card.front.trim() || typeof card.back !== 'string' || !card.back.trim() || (card.hint != null && typeof card.hint !== 'string'))) {
+      return NextResponse.json({ status: 'error', error: 'The AI returned an invalid flashcard format. Please try again.' }, { status: 502 });
+    }
 
     // flashcard_decks.id and flashcards.id are both `uuid default
     // uuid_generate_v4()` in the schema, so we let Postgres generate them and
