@@ -23,17 +23,17 @@ export function parseVisualNote(markdown: string): NoteLine[] | null {
 
 function appendInline(parent: HTMLElement, text: string) {
   const doc = parent.ownerDocument;
+  if (!text) { parent.append(doc.createElement('br')); return; }
   let offset = 0;
   for (const match of text.matchAll(/\*\*([^*\n]+)\*\*/g)) {
     const index = match.index!;
-    parent.append(doc.createTextNode(text.slice(offset, index)));
+    if (index > offset) parent.append(doc.createTextNode(text.slice(offset, index)));
     const strong = doc.createElement('strong');
     strong.textContent = match[1];
     parent.append(strong);
     offset = index + match[0].length;
   }
-  parent.append(doc.createTextNode(text.slice(offset)));
-  if (!text) parent.append(doc.createElement('br'));
+  if (offset < text.length) parent.append(doc.createTextNode(text.slice(offset)));
 }
 
 /** DOM creation only: no user-generated HTML is ever parsed or assigned. */
@@ -82,18 +82,20 @@ function inline(node: Node, alreadyBold = false): string {
 
 function lineText(node: HTMLElement) {
   // Browsers keep an otherwise empty editing block alive with a placeholder BR.
-  if (node.childNodes.length === 1 && node.firstChild instanceof HTMLBRElement) return '';
-  return Array.from(node.childNodes).map(child => inline(child)).join('').replace(/\*\*\*\*/g, '');
+  const children = Array.from(node.childNodes).filter(child => child.nodeType !== 3 || child.textContent !== '');
+  if (children.length === 1 && children[0] instanceof HTMLBRElement) return '';
+  return Array.from(node.childNodes).map(child => inline(child)).join('');
 }
 
 /** Only text and the three supported presentation tags are serialized. */
 export function serializeVisualNote(root: HTMLElement) {
+  if (root.childNodes.length === 1 && root.firstChild instanceof HTMLBRElement) return '';
   const lines: string[] = [];
   let pendingInline = '';
   let pending = false;
   const flush = () => {
     if (!pending) return;
-    lines.push(pendingInline.replace(/\*\*\*\*/g, ''));
+    lines.push(pendingInline);
     pendingInline = '';
     pending = false;
   };
