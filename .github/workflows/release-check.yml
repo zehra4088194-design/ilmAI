@@ -45,7 +45,7 @@ jobs:
       - name: Validate Oracle Compose
         run: |
           docker compose --env-file .env.oracle.example -f docker-compose.oracle.yml config --quiet
-          docker compose --env-file .env.oracle.example -f docker-compose.oracle.yml config --format json | python3 -c 'import json,sys; w=json.load(sys.stdin)["services"]["web"]; assert w["build"]["args"]["BUILD_NODE_OPTIONS"]=="--max-old-space-size=2048"; assert w["build"]["args"]["NEXT_BUILD_LOW_MEMORY"]=="true"; assert "BUILD_NODE_OPTIONS" not in w["environment"]; assert "NEXT_BUILD_LOW_MEMORY" not in w["environment"]'
+          docker compose --env-file .env.oracle.example -f docker-compose.oracle.yml config --format json | python3 -c 'import json,sys; w=json.load(sys.stdin)["services"]["web"]; assert w["build"]["args"]["BUILD_NODE_OPTIONS"]=="--max-old-space-size=2560"; assert w["build"]["args"]["NEXT_BUILD_LOW_MEMORY"]=="true"; assert "BUILD_NODE_OPTIONS" not in w["environment"]; assert "NEXT_BUILD_LOW_MEMORY" not in w["environment"]'
           BUILD_NODE_OPTIONS=--max-old-space-size=3072 NEXT_BUILD_LOW_MEMORY=false docker compose --env-file .env.oracle.example -f docker-compose.oracle.yml config --format json | python3 -c 'import json,sys; a=json.load(sys.stdin)["services"]["web"]["build"]["args"]; assert a["BUILD_NODE_OPTIONS"]=="--max-old-space-size=3072"; assert a["NEXT_BUILD_LOW_MEMORY"]=="false"'
 
       - name: Verify Study Play price sync runtime environment
@@ -88,7 +88,7 @@ jobs:
         env:
           NODE_OPTIONS: --max-old-space-size=2560
           NEXT_BUILD_LOW_MEMORY: 'true'
-        # Measure the 2560 MB candidate; the production default remains 2048 MB pending host capacity verification.
+        # Match the verified 2560 MB Oracle default and measure peak RSS.
         # The service role is injected at runtime only.
         run: /usr/bin/time -v env -u SUPABASE_SERVICE_ROLE_KEY npm run build
 
