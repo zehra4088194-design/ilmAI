@@ -6,6 +6,8 @@ services:
       context: .
       dockerfile: Dockerfile
       args:
+        BUILD_NODE_OPTIONS: '${BUILD_NODE_OPTIONS:---max-old-space-size=2048}'
+        NEXT_BUILD_LOW_MEMORY: '${NEXT_BUILD_LOW_MEMORY:-true}'
         NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:?}
         NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY:?}
         NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:?}
