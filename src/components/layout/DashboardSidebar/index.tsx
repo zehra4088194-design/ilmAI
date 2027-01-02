@@ -255,6 +255,7 @@ export function DashboardSidebar({
   const user=signingOut?null:dashboardDisplayUser(accountSummary,authenticatedOwner&&clientUser?.id!==authenticatedOwner?null:clientUser);
   const [uncontrolledMobileOpen, setUncontrolledMobileOpen] = useState(false);
   const [supportOpen, setSupportOpen] = useState(false);
+  const [accountExpanded, setAccountExpanded] = useState(true);
   const navRef = useRef<HTMLElement | null>(null);
   const canEnter=entryPortalEnabled&&!signingOut&&(accountSummary?true:canShowEntryPortalSwitch(user));
   const entryPortal=isEntryPortalPath(pathname)&&canEnter;
@@ -309,9 +310,11 @@ showConsumerGroups && user?.role !== 'parent' &&
           user?.role !== 'principal' &&
           (entryPortal?ENTRY_PORTAL_NAV_GROUPS:user?.educationLevel === 'university' ? UNIVERSITY_NAV_GROUPS : NAV_GROUPS).filter(group=>(group.label==='Account')===accountOnly).map((group) => (
             <div key={group.label}>
-              <p className="text-sidebar-foreground/30 mb-1.5 px-2 text-[10px] font-bold tracking-widest uppercase">
-                {group.label}
-              </p>
+              {!accountOnly && (
+                <p className="text-sidebar-foreground/30 mb-1.5 px-2 text-[10px] font-bold tracking-widest uppercase">
+                  {group.label}
+                </p>
+              )}
               <div className="space-y-0.5">
                 {group.items.map((item) => {
                   if (item.href === '/join-class' && user?.role !== 'student') return null;
@@ -360,7 +363,7 @@ showConsumerGroups && user?.role !== 'parent' &&
           ))
   );
 
-  const SidebarContent = () => (
+  const renderSidebarContent = (viewport: 'desktop' | 'mobile') => (
     <div className="flex h-full flex-col">
       {/* Logo */}
       <div className="border-sidebar-border flex items-center justify-between border-b p-5">
@@ -917,8 +920,27 @@ showConsumerGroups && user?.role !== 'parent' &&
         {renderConsumerGroups(false)}
       </nav>
 
-      {/* Account navigation stays visible independently of the long learning rail. */}
-      {showConsumerGroups&&<div aria-label="Account navigation" className="border-sidebar-border max-h-[38dvh] shrink-0 overflow-y-auto border-t px-3 py-2">{renderConsumerGroups(true)}</div>}
+      {/* Keep Account independently reachable while allowing its links to collapse together. */}
+      {showConsumerGroups && (
+        <div aria-label="Account navigation" className="border-sidebar-border shrink-0 border-t px-3 py-2">
+          <button
+            type="button"
+            aria-expanded={accountExpanded}
+            aria-controls={`sidebar-account-${viewport}`}
+            onClick={() => setAccountExpanded((expanded) => !expanded)}
+            className="text-sidebar-foreground/60 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground focus-visible:ring-violet-400 flex min-h-8 w-full items-center justify-between rounded-md px-2 text-[10px] font-bold tracking-widest uppercase focus-visible:ring-2 focus-visible:outline-none"
+          >
+            Account
+            <ChevronRight
+              aria-hidden="true"
+              className={cn('h-3 w-3 shrink-0 transition-transform', accountExpanded && 'rotate-90')}
+            />
+          </button>
+          <div id={`sidebar-account-${viewport}`} hidden={!accountExpanded} className="max-h-[30dvh] overflow-y-auto">
+            {renderConsumerGroups(true)}
+          </div>
+        </div>
+      )}
 
       {/* Support us */}
       <div className="shrink-0 px-3 pt-2">
@@ -981,7 +1003,7 @@ showConsumerGroups && user?.role !== 'parent' &&
         onMouseLeave={() => onDesktopHoverChange?.(false)}
         className={`bg-sidebar border-sidebar-border fixed top-0 left-0 z-40 hidden h-dvh w-64 flex-col overflow-hidden border-r transition-transform duration-300 lg:flex ${desktopOpen ? 'translate-x-0' : '-translate-x-full'}`}
       >
-        <SidebarContent />
+        {renderSidebarContent('desktop')}
       </aside>
 
       <SupportDonateWidget open={supportOpen} onOpenChange={setSupportOpen} />
@@ -1002,7 +1024,7 @@ showConsumerGroups && user?.role !== 'parent' &&
         <>
           <div className="fixed inset-0 z-[85] bg-black/60 lg:hidden" onClick={() => setMobileOpen(false)} />
           <aside className="border-sidebar-border bg-sidebar fixed top-0 left-0 z-[95] h-dvh w-72 max-w-[86vw] overflow-hidden border-r shadow-2xl lg:hidden">
-            <SidebarContent />
+            {renderSidebarContent('mobile')}
           </aside>
         </>
       )}
