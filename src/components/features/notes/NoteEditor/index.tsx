@@ -1,5 +1,5 @@
 'use client';
-import { useRef, useState, useCallback } from 'react';
+import { useRef, useState, useCallback, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Star, ArrowLeft, Save, Sparkles, Camera, Bold, Heading2, List, Folder, PenLine, Type } from 'lucide-react';
@@ -12,6 +12,7 @@ import { toast } from 'sonner';
 import { cn } from '@/lib/utils/cn';
 import { enqueueOfflineItem } from '@/lib/offline/sync-queue';
 import { HANDWRITTEN_PALETTE, handwrittenColour, type NoteStyle } from '@/lib/constants/handwriting';
+import { parseVisualNote, renderVisualNote, serializeVisualNote } from './visual-markdown';
 
 export function NoteEditor({ note }: { note: any }) {
   const [title, setTitle] = useState(note.title || '');
@@ -24,12 +25,64 @@ export function NoteEditor({ note }: { note: any }) {
   const [saving, setSaving] = useState(false);
   const [aiSummarizing, setAiSummarizing] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const visualRef = useRef<HTMLDivElement>(null);
+  const lastVisualContent = useRef<string | null>(null);
+  const savedSelection = useRef<Range | null>(null);
+  const [sourceMode, setSourceMode] = useState(false);
+  const supportsVisual = parseVisualNote(content) !== null;
+  const visualMode = supportsVisual && !sourceMode;
   const router = useRouter();
   const supabase = createClient();
   const { user } = useAuth();
   const canUseAiSummary = (user?.subscriptionTier || 'FREE') !== 'FREE';
   const handwritten = style === 'handwritten';
   const colour = handwrittenColour(accentColour);
+
+  // External changes (scan, AI summary, source edits) refresh the visual editor.
+  // Local input does not rewrite its DOM, which would reset selection and undo.
+  useEffect(() => {
+    const root = visualRef.current;
+    if (!visualMode || !root) {
+      lastVisualContent.current = null;
+      savedSelection.current = null;
+      return;
+    }
+    if (lastVisualContent.current === content) return;
+    if (renderVisualNote(root, content)) {
+      lastVisualContent.current = content;
+      savedSelection.current = null;
+    }
+  }, [content, visualMode]);
+
+  const updateVisual = () => {
+    const root = visualRef.current;
+    if (!root) return;
+    const next = serializeVisualNote(root);
+    lastVisualContent.current = next;
+    setContent(next);
+  };
+
+  const rememberSelection = () => {
+    const root = visualRef.current;
+    const selection = window.getSelection();
+    if (root && selection?.rangeCount && root.contains(selection.getRangeAt(0).commonAncestorContainer)) {
+      savedSelection.current = selection.getRangeAt(0).cloneRange();
+    }
+  };
+
+  const focusVisual = () => {
+    const root = visualRef.current;
+    if (!root) return;
+    root.focus();
+    const selection = window.getSelection();
+    if (!selection) return;
+    if (selection.rangeCount && root.contains(selection.getRangeAt(0).commonAncestorContainer)) return;
+    const saved = savedSelection.current;
+    const range = saved && root.contains(saved.commonAncestorContainer) ? saved : document.createRange();
+    if (range !== saved) { range.selectNodeContents(root); range.collapse(false); }
+    selection.removeAllRanges();
+    selection.addRange(range);
+  };
 
   const save = useCallback(async () => {
     setSaving(true);
@@ -63,6 +116,18 @@ export function NoteEditor({ note }: { note: any }) {
   // selection so notes stay plain-text/markdown (no heavy editor dependency)
   // while still giving bold / heading / list quick-actions.
   const applyFormat = (type: 'bold' | 'heading' | 'list') => {
+    if (visualMode) {
+      focusVisual();
+      // Native browser editing operations preserve selection and undo history.
+      // Only allow the three local formatting commands; no arbitrary HTML is inserted.
+      document.execCommand('styleWithCSS', false, 'false');
+      if (type === 'bold') document.execCommand('bold');
+      else if (type === 'heading') document.execCommand('formatBlock', false, 'h2');
+      else document.execCommand('insertUnorderedList');
+      updateVisual();
+      rememberSelection();
+      return;
+    }
     const ta = textareaRef.current;
     if (!ta) return;
     const { selectionStart: start, selectionEnd: end } = ta;
@@ -198,21 +263,63 @@ export function NoteEditor({ note }: { note: any }) {
       </div>
 
       {/* Formatting toolbar */}
-      <div className="flex items-center gap-1 pb-2 border-b border-border">
-        <button onClick={() => applyFormat('bold')} title="Bold" className="p-2 rounded-md hover:bg-muted transition-colors">
+      <div className="flex flex-wrap items-center gap-1 pb-2 border-b border-border">
+        <button onMouseDown={e => { if (visualMode) e.preventDefault(); }} onClick={() => applyFormat('bold')} title="Bold" aria-label="Bold" className="p-2 rounded-md hover:bg-muted transition-colors">
           <Bold className="w-4 h-4" />
         </button>
-        <button onClick={() => applyFormat('heading')} title="Heading" className="p-2 rounded-md hover:bg-muted transition-colors">
+        <button onMouseDown={e => { if (visualMode) e.preventDefault(); }} onClick={() => applyFormat('heading')} title="Heading" aria-label="Heading" className="p-2 rounded-md hover:bg-muted transition-colors">
           <Heading2 className="w-4 h-4" />
         </button>
-        <button onClick={() => applyFormat('list')} title="Bullet list" className="p-2 rounded-md hover:bg-muted transition-colors">
+        <button onMouseDown={e => { if (visualMode) e.preventDefault(); }} onClick={() => applyFormat('list')} title="Bullet list" aria-label="Bullet list" className="p-2 rounded-md hover:bg-muted transition-colors">
           <List className="w-4 h-4" />
         </button>
-        <span className="text-[10px] text-muted-foreground ml-2">Markdown supported: **bold**, ## heading, - list</span>
+        <button type="button" aria-pressed={visualMode} disabled={!supportsVisual} onClick={() => setSourceMode(false)} className="ml-2 text-xs rounded px-2 py-1.5 hover:bg-muted disabled:opacity-40">Visual</button>
+        <button type="button" aria-pressed={!visualMode} onClick={() => setSourceMode(true)} className="text-xs rounded px-2 py-1.5 hover:bg-muted">Markdown</button>
+        {!supportsVisual && <span className="text-xs text-muted-foreground">Advanced Markdown is kept in source mode to preserve all content.</span>}
       </div>
 
-      {/* Content */}
-      <textarea
+      {/* Content. Visual mode creates safe DOM nodes from the supported Markdown
+          subset. Advanced Markdown stays editable as its exact original source. */}
+      {visualMode ? (
+        <div
+          ref={visualRef}
+          contentEditable
+          suppressContentEditableWarning
+          role="textbox"
+          aria-label="Note content"
+          aria-multiline="true"
+          onInput={updateVisual}
+          onMouseUp={rememberSelection}
+          onKeyUp={rememberSelection}
+          onPaste={event => {
+            event.preventDefault();
+            const text = event.clipboardData.getData('text/plain');
+            focusVisual();
+            if (!text) return;
+            if (!document.execCommand('insertText', false, text)) {
+              const selection = window.getSelection();
+              const root = visualRef.current;
+              if (root && selection?.rangeCount && root.contains(selection.getRangeAt(0).commonAncestorContainer)) {
+                const range = selection.getRangeAt(0);
+                range.deleteContents();
+                const inserted = document.createTextNode(text);
+                range.insertNode(inserted);
+                range.setStartAfter(inserted);
+                range.collapse(true);
+                selection.removeAllRanges();
+                selection.addRange(range);
+              }
+            }
+            updateVisual();
+            rememberSelection();
+          }}
+          onDrop={event => event.preventDefault()}
+          className={cn(
+            'w-full min-h-[calc(100vh-22rem)] border-none outline-none leading-relaxed whitespace-pre-wrap break-words [&_b]:font-bold [&_strong]:font-bold [&_h2]:text-xl [&_h2]:font-bold [&_ul]:list-disc [&_ul]:pl-6 [font-synthesis:weight]',
+            handwritten ? cn('font-handwritten rounded-xl p-4 text-lg', colour.bg, colour.text) : 'bg-transparent text-sm'
+          )}
+        />
+      ) : <textarea
         ref={textareaRef}
         value={content}
         onChange={e => setContent(e.target.value)}
@@ -223,7 +330,7 @@ export function NoteEditor({ note }: { note: any }) {
             ? cn('font-handwritten rounded-xl p-4 text-lg', colour.bg, colour.text)
             : 'bg-transparent text-sm'
         )}
-      />
+      />}
     </div>
   );
 }
