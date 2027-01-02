@@ -43,7 +43,10 @@ jobs:
         run: npm ci
 
       - name: Validate Oracle Compose
-        run: docker compose --env-file .env.oracle.example -f docker-compose.oracle.yml config --quiet
+        run: |
+          docker compose --env-file .env.oracle.example -f docker-compose.oracle.yml config --quiet
+          docker compose --env-file .env.oracle.example -f docker-compose.oracle.yml config --format json | python3 -c 'import json,sys; w=json.load(sys.stdin)["services"]["web"]; assert w["build"]["args"]["BUILD_NODE_OPTIONS"]=="--max-old-space-size=2048"; assert w["build"]["args"]["NEXT_BUILD_LOW_MEMORY"]=="true"; assert "BUILD_NODE_OPTIONS" not in w["environment"]; assert "NEXT_BUILD_LOW_MEMORY" not in w["environment"]'
+          BUILD_NODE_OPTIONS=--max-old-space-size=3072 NEXT_BUILD_LOW_MEMORY=false docker compose --env-file .env.oracle.example -f docker-compose.oracle.yml config --format json | python3 -c 'import json,sys; a=json.load(sys.stdin)["services"]["web"]["build"]["args"]; assert a["BUILD_NODE_OPTIONS"]=="--max-old-space-size=3072"; assert a["NEXT_BUILD_LOW_MEMORY"]=="false"'
 
       - name: Verify Study Play price sync runtime environment
         run: |
@@ -83,9 +86,11 @@ jobs:
 
       - name: Build project experiences and Study app
         env:
-          NODE_OPTIONS: --max-old-space-size=4096
-        # Match the Oracle image build. The service role is injected at runtime only.
-        run: env -u SUPABASE_SERVICE_ROLE_KEY npm run build
+          NODE_OPTIONS: --max-old-space-size=2048
+          NEXT_BUILD_LOW_MEMORY: 'true'
+        # Match the default Oracle image build profile and measure peak RSS.
+        # The service role is injected at runtime only.
+        run: /usr/bin/time -v env -u SUPABASE_SERVICE_ROLE_KEY npm run build
 
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
