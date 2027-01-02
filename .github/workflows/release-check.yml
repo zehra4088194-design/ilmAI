@@ -86,9 +86,9 @@ jobs:
 
       - name: Build project experiences and Study app
         env:
-          NODE_OPTIONS: --max-old-space-size=2048
+          NODE_OPTIONS: --max-old-space-size=2560
           NEXT_BUILD_LOW_MEMORY: 'true'
-        # Match the default Oracle image build profile and measure peak RSS.
+        # Measure the 2560 MB candidate; the production default remains 2048 MB pending host capacity verification.
         # The service role is injected at runtime only.
         run: /usr/bin/time -v env -u SUPABASE_SERVICE_ROLE_KEY npm run build
 
