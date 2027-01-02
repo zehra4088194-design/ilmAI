@@ -45,10 +45,10 @@ describe('NoteEditor visual toolbar', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Bold' }));
     expect(editor.querySelector('b')?.textContent).toBe('Husnain Noor');
     expect(editor.textContent).toBe('hello Husnain Noor');
-    fireEvent.click(screen.getByRole('button', { name: 'Markdown', exact: true }));
+    fireEvent.click(screen.getByRole('button', { name: 'Markdown' }));
     const source = screen.getByPlaceholderText('Start writing here, or use the scan button to scan a textbook page') as HTMLTextAreaElement;
     expect(source.value).toBe('hello **Husnain Noor**');
-    fireEvent.click(screen.getByRole('button', { name: 'Visual', exact: true }));
+    fireEvent.click(screen.getByRole('button', { name: 'Visual' }));
     expect(screen.getByRole('textbox', { name: 'Note content' }).querySelector('strong')?.textContent).toBe('Husnain Noor');
   });
 
@@ -56,6 +56,6 @@ describe('NoteEditor visual toolbar', () => {
     const content = 'Equation $x^2$\n```python\nprint("x")\n```';
     render(<NoteEditor note={{ id: 'n2', title: 'Math', content }} />);
     expect((screen.getByPlaceholderText('Start writing here, or use the scan button to scan a textbook page') as HTMLTextAreaElement).value).toBe(content);
-    expect((screen.getByRole('button', { name: 'Visual', exact: true }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole('button', { name: 'Visual' }) as HTMLButtonElement).disabled).toBe(true);
   });
 });
