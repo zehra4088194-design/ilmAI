@@ -121,3 +121,25 @@ it('disabled local OCR does not even check document billing or upload a photo',a
 it('operator free-pool confirmation gate blocks billing and storage',async()=>{vi.stubEnv('GEMINI_DOCUMENT_OCR_FREE_POOL_OPERATOR_CONFIRMED','false');vi.stubEnv('GEMINI_DOCUMENT_OCR_STUDENT_PERMISSION_VERIFIED','true');const r=await POST(request(false,'handwritten'));expect(r.status).toBe(503);expect(m.documentPreflight).not.toHaveBeenCalled();expect(m.upload).not.toHaveBeenCalled()});
 it('requires explicit image disclosure consent before billing, storage or provider',async()=>{const r=await POST(request(false,'handwritten',false));expect(r.status).toBe(400);expect((await r.json()).code).toBe('SCAN_CONSENT');expect(m.documentPreflight).not.toHaveBeenCalled();expect(m.documentOcr).not.toHaveBeenCalled();expect(m.upload).not.toHaveBeenCalled()});
 it('rejects unverified scan type/language before billing, storage or image call',async()=>{vi.stubEnv('GEMINI_DOCUMENT_OCR_ALLOWED_SCANS','diagram:en');const r=await POST(request(false,'handwritten'));expect(r.status).toBe(503);expect((await r.json()).code).toBe('SCAN_DOCUMENT_UNSUPPORTED');expect(m.documentPreflight).not.toHaveBeenCalled()});
+
+it('distinguishes a truncated model response from illegible handwriting without saving or charging',async()=>{
+ const warn=vi.spyOn(console,'warn').mockImplementation(()=>{});
+ try{
+  m.meterDocument.mockRejectedValueOnce({status:503,details:{reason:'OUTPUT_LIMIT',raw:'do not disclose'}});
+  const response=await POST(request(false,'handwritten')),result=await response.json();
+  expect(response.status).toBe(503);expect(result.code).toBe('SCAN_DOCUMENT_OUTPUT_LIMIT');expect(result.error).toContain('smaller section');
+  expect(warn).toHaveBeenCalledWith('Document OCR failed',{reference:result.reference,status:503,reason:'OUTPUT_LIMIT'});
+  expect(m.upload).not.toHaveBeenCalled();expect(m.credits).not.toHaveBeenCalled();expect(JSON.stringify(result)).not.toContain('do not disclose');
+ }finally{warn.mockRestore()}
+});
+it('logs provider HTTP status internally without passing the provider payload to students',async()=>{
+ const warn=vi.spyOn(console,'warn').mockImplementation(()=>{});
+ try{
+  m.meterDocument.mockRejectedValueOnce({status:503,details:{reason:'PROVIDER_HTTP_ERROR',providerStatus:403,raw:'do not disclose'}});
+  const response=await POST(request(false,'handwritten')),result=await response.json();
+  expect(response.status).toBe(503);expect(result.code).toBe('SCAN_DOCUMENT_OCR');
+  expect(warn).toHaveBeenCalledWith('Document OCR failed',{reference:result.reference,status:503,reason:'PROVIDER_HTTP_ERROR',providerStatus:403});
+  expect(result).not.toHaveProperty('providerStatus');expect(result.error).not.toContain('403');expect(JSON.stringify(result)).not.toContain('do not disclose');
+  expect(m.upload).not.toHaveBeenCalled();expect(m.credits).not.toHaveBeenCalled();
+ }finally{warn.mockRestore()}
+});

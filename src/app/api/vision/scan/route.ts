@@ -8,6 +8,7 @@ import { resolveAiRoutingProvider } from '@/lib/platform-settings/server';
 import { checkOcrCredits, consumeOcrCredits, getConfiguredLimitExceededMessage } from '@/lib/rate-limit';
 import { prepareDocumentOcr, meteredDocumentOcr } from '@/lib/wallet/document-ocr-metering';
 import type { SubscriptionTier } from '@/types';
+import { documentOcrDiagnostic } from '@/lib/ocr/document-ocr-diagnostic';
 
 export const runtime = 'nodejs';
 export const maxDuration = 240;
@@ -91,7 +92,10 @@ async function post(req: NextRequest) {
       } catch (error) {
         const code = (error as {status?:number})?.status;
         const status = code===422?422:code===429?429:code===402?402:code===400?400:503;
-        return NextResponse.json({status:'error',code:'SCAN_DOCUMENT_OCR',reference,error: status===422?'Unable to read this page clearly. Retake the photo or type the text.':status===429?'The daily document scan budget is exhausted.':status===402?'Not enough available AI credits.':'Document OCR could not be completed. Please try again later.'},{status});
+        const diagnostic=documentOcrDiagnostic((error as {details?:unknown})?.details);
+        console.warn('Document OCR failed',{reference,status,...diagnostic});
+        const outputLimit=status===503&&diagnostic.reason==='OUTPUT_LIMIT';
+        return NextResponse.json({status:'error',code:outputLimit?'SCAN_DOCUMENT_OUTPUT_LIMIT':'SCAN_DOCUMENT_OCR',reference,error: outputLimit?'The scan exceeded the model response limit. Try a smaller section of the page.':status===422?'Unable to read this page clearly. Retake the photo or type the text.':status===429?'The daily document scan budget is exhausted.':status===402?'Not enough available AI credits.':'Document OCR could not be completed. Please try again later.'},{status});
       }
       const {result,creditCost} = completed;
       const explanation = extractOnly?'':result.summary||'';

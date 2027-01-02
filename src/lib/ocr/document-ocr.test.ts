@@ -3,7 +3,7 @@ import {beforeEach,afterEach,it,expect,vi} from 'vitest';
 import sharp from 'sharp';
 const m=vi.hoisted(()=>({budget:vi.fn()}));
 vi.mock('@/lib/rate-limit',()=>({checkProviderDailyLimit:m.budget}));
-vi.mock('@/lib/ai/gateway',()=>({GatewayError:class extends Error{constructor(message:string,public status:number){super(message)}}}));
+vi.mock('@/lib/ai/gateway',()=>({GatewayError:class extends Error{constructor(message:string,public status:number,public details?:unknown){super(message)}}}));
 const readFixture={text:'F = ma',summary:'Newton second law',providerUsed:'gemini-flash-lite',modelUsed:'gemini-3.5-flash-lite',usage:{promptTokenCount:900,candidatesTokenCount:100,thoughtsTokenCount:20,totalTokenCount:1020}};
 let testImage:Buffer;
 beforeEach(async()=>{
@@ -41,3 +41,11 @@ it('never retries provider errors or falls through to old document scan',async()
 });
 
 it('keeps provider 429 without trying another configured key',async()=>{const f=vi.fn().mockResolvedValue(new Response('quota',{status:429}));vi.stubGlobal('fetch',f);const {performMeteredDocumentOcr}=await import('./index');await expect(performMeteredDocumentOcr(options())).rejects.toMatchObject({status:429});expect(f).toHaveBeenCalledTimes(1)});
+
+it('preserves only allowlisted internal error details, never upstream raw content',async()=>{
+ const f=vi.fn().mockResolvedValueOnce(Response.json({reason:'PROVIDER_HTTP_ERROR',providerStatus:403,raw:'do not disclose'},{status:502})).mockResolvedValueOnce(Response.json({reason:'private raw content',providerStatus:403},{status:502}));
+ vi.stubGlobal('fetch',f);const {performMeteredDocumentOcr}=await import('./index');
+ await expect(performMeteredDocumentOcr(options())).rejects.toMatchObject({status:503,details:{reason:'PROVIDER_HTTP_ERROR',providerStatus:403}});
+ await expect(performMeteredDocumentOcr(options())).rejects.toMatchObject({status:503,details:{reason:'UNKNOWN'}});
+ expect(f).toHaveBeenCalledTimes(2);
+});
