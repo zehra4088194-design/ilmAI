@@ -3,9 +3,9 @@ import { syllabusRequiredMessage } from '@/lib/syllabus/policy';
 import { meteredRoute } from '@/lib/wallet/metering-context';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
-import { gatewayChat } from '@/lib/ai/gateway';
+import { GatewayError, gatewayChat } from '@/lib/ai/gateway';
 import { checkAiMessageLimit, consumeAiCredits } from '@/lib/rate-limit';
-import { parseAiJson } from '@/lib/utils/json-extract';
+import { parseScannedTestPaper } from '@/lib/ai/scanned-test-paper';
 import { verifiedSourceInstruction } from '@/lib/resources/evidence';
 import { getPlatformSettings } from '@/lib/platform-settings/server';
 import { getAdminAiProvider } from '@/lib/platform-settings/shared';
@@ -160,15 +160,6 @@ async function post(req: NextRequest) {
       const mcqCount = mcqShares[index];
       const shortCount = shortShares[index];
       const longCount = longShares[index];
-      const fallback: FullTestPaper = {
-        title,
-        totalMarks: mcqCount + shortCount * 3 + longCount * 8,
-        timeAllowed: Math.max(15, mcqCount + shortCount * 5 + longCount * 12),
-        mcqs: [],
-        shortQs: [],
-        longQs: [],
-      };
-
       const result = await gatewayChat({
         provider: providerToUse,
         tier: 'mini',
@@ -176,6 +167,8 @@ async function post(req: NextRequest) {
         temperature: 0.25,
         strictProvider: true,
         routingPolicy: 'text',
+        // Match the grader's input contract before the gateway settles credits.
+        validateResponse: text => parseScannedTestPaper(text) !== null,
         messages: [
           {
             role: 'system',
@@ -188,7 +181,9 @@ async function post(req: NextRequest) {
         ],
       });
 
-      generated.push(parseAiJson<FullTestPaper>(result.text, fallback));
+      const valid = parseScannedTestPaper(result.text);
+      if (!valid) throw new GatewayError('The scan did not produce a complete, gradable test.', 502);
+      generated.push(valid);
     }
 
     const mcqs: FullTestPaper['mcqs'] = [];
@@ -207,13 +202,16 @@ async function post(req: NextRequest) {
       for (const question of paper.shortQs || []) shortQs.push(question);
       for (const question of paper.longQs || []) longQs.push(question);
     }
+    const includedMcqs = mcqs.slice(0, requestedMcq);
+    const includedShort = shortQs.slice(0, requestedShort);
+    const includedLong = longQs.slice(0, requestedLong);
     const paper: FullTestPaper = {
       title,
-      totalMarks: mcqs.length + shortQs.length * 3 + longQs.length * 8,
-      timeAllowed: Math.max(15, mcqs.length + shortQs.length * 5 + longQs.length * 12),
-      mcqs: mcqs.slice(0, requestedMcq),
-      shortQs: shortQs.slice(0, requestedShort),
-      longQs: longQs.slice(0, requestedLong),
+      totalMarks: includedMcqs.length + [...includedShort, ...includedLong].reduce((sum, question) => sum + question.marks, 0),
+      timeAllowed: Math.max(15, includedMcqs.length + includedShort.length * 5 + includedLong.length * 12),
+      mcqs: includedMcqs,
+      shortQs: includedShort,
+      longQs: includedLong,
     };
 
     if (!paper.mcqs.length && !paper.shortQs.length && !paper.longQs.length) {
@@ -229,10 +227,15 @@ async function post(req: NextRequest) {
       data: { paper, skippedPages: skipped, scannedPages: pages.length },
     });
   } catch (error) {
-    console.error('Vision test generation failed:', error);
+    console.error('Vision test generation failed:', error instanceof GatewayError ? error.status : error instanceof Error ? error.name : 'unknown');
+    if (error instanceof GatewayError) {
+      if (error.status === 402) return NextResponse.json({ status: 'error', error: 'Not enough available AI credits to build this test.' }, { status: 402 });
+      if (error.status === 429) return NextResponse.json({ status: 'error', error: 'Test generation providers are busy. Please try again later.' }, { status: 429 });
+      if (error.status === 502) return NextResponse.json({ status: 'error', error: 'A complete, gradable test could not be built from this scan. Try a clearer page or fewer questions.' }, { status: 502 });
+    }
     return NextResponse.json(
-      { status: 'error', error: error instanceof Error ? error.message : 'The test could not be generated.' },
-      { status: 500 }
+      { status: 'error', error: 'The test could not be generated. Please try again.' },
+      { status: 503 }
     );
   }
 }

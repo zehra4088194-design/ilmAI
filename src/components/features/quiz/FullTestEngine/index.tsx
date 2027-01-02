@@ -17,6 +17,7 @@ import { toast } from 'sonner';
 import { nanoid } from 'nanoid';
 import { useAuth } from '@/hooks/auth/useAuth';
 import { AiAnswerRenderer } from '@/components/features/ai/AiAnswerRenderer';
+import { parseGradedPaper } from '@/lib/ai/grade-response';
 
 const BOARD_PATTERNS: Record<string, { mcq: number; short: number; long: number; marks: number; time: number }> = {
   GRADE_9: { mcq: 15, short: 6, long: 3, marks: 75, time: 180 },
@@ -269,17 +270,28 @@ export function FullTestSetup({
           aiTier,
         }),
       });
-      const json = await res.json();
-      if (json.status === 'error') {
-        toast.error(json.error || 'Grading failed.');
+      const json = await res.json().catch(() => null);
+      if (!res.ok || json?.status !== 'success') {
+        const error = typeof json?.error === 'string' && json.error.trim()
+          ? json.error
+          : `The grading service did not return a result (HTTP ${res.status}). Your answers are still here. Try again later.`;
+        toast.error(error);
         setState('paper');
         return;
       }
-      const writeEvals = Array.isArray(json.data)
-        ? json.data
-        : json.data?.written || writeQuestions.map(() => ({ score: 0, grade: '?', feedback: 'Grading pending' }));
+      // The current grader returns IDs and indices. Never fabricate a zero
+      // or present an incomplete/malformed response as the student's result.
+      const graded = parseGradedPaper(JSON.stringify(json.data), writeQuestions.map(q => ({
+        id: q.id, marks: q.marks, unanswered: !writeAnswers[q.id]?.trim(),
+      })), mcqResults.length);
+      if (!graded) {
+        toast.error('The grading service returned an incomplete result. Your answers are still here.');
+        setState('paper');
+        return;
+      }
+      const writeEvals = graded.written;
       const explanationByIndex = new Map(
-        (json.data?.mcqExplanations || []).map((item: any) => [Number(item.index), String(item.explanation || '')])
+        graded.mcqExplanations.map(item => [item.index, item.explanation])
       );
       setGradeResults([
         ...mcqResults.map((r: any, index: number) => ({
@@ -291,7 +303,7 @@ export function FullTestSetup({
       ]);
       setState('result');
     } catch {
-      toast.error('Grading failed.');
+      toast.error('The grading request was interrupted. Your answers are still here. Check your connection before retrying.');
       setState('paper');
     }
   };
