@@ -947,7 +947,10 @@ async function callPinnedDocumentOcr(key,{imageBase64,mimeType,includeSummary,do
       method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},
       body:JSON.stringify({
         contents:[{role:'user',parts:[{text:prompt},{inline_data:{mime_type:mimeType,data:imageBase64},mediaResolution:{level:'MEDIA_RESOLUTION_HIGH'}}]}],
-        generationConfig:{maxOutputTokens,temperature:0.1,responseMimeType:'application/json',candidateCount:1,thinkingConfig:{thinkingLevel:'MINIMAL',includeThoughts:false},
+        // Gemini 3.5 Flash-Lite deprecates temperature/topP/topK and does not
+        // support candidateCount. Request the normal single candidate and verify
+        // the actual returned count instead.
+        generationConfig:{maxOutputTokens,responseMimeType:'application/json',thinkingConfig:{thinkingLevel:'MINIMAL',includeThoughts:false},
           responseSchema:{type:'OBJECT',properties:{readable:{type:'BOOLEAN'},text:{type:'STRING'},summary:{type:'STRING'}},required:['readable','text','summary']}},
       }),
       redirect:'error',signal:AbortSignal.timeout(100_000),
